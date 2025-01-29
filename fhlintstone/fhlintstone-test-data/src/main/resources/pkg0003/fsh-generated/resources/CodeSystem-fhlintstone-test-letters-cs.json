@@ -1,0 +1,118 @@
+{
+  "resourceType": "CodeSystem",
+  "status": "draft",
+  "content": "complete",
+  "name": "FhlintstoneTestLettersCS",
+  "id": "fhlintstone-test-letters-cs",
+  "title": "Letters according to NATO phonetic alphabet.",
+  "version": "0.1.0",
+  "url": "http://the.name.space/fhlintstone/test/pkg0003/cs/letters",
+  "concept": [
+    {
+      "code": "A",
+      "display": "Alfa"
+    },
+    {
+      "code": "B",
+      "display": "Bravo"
+    },
+    {
+      "code": "C",
+      "display": "Charlie"
+    },
+    {
+      "code": "D",
+      "display": "Delta"
+    },
+    {
+      "code": "E",
+      "display": "Echo"
+    },
+    {
+      "code": "F",
+      "display": "Foxtrot"
+    },
+    {
+      "code": "G",
+      "display": "Golf"
+    },
+    {
+      "code": "H",
+      "display": "Hotel"
+    },
+    {
+      "code": "I",
+      "display": "India"
+    },
+    {
+      "code": "J",
+      "display": "Juliett"
+    },
+    {
+      "code": "K",
+      "display": "Kilo"
+    },
+    {
+      "code": "L",
+      "display": "Lima"
+    },
+    {
+      "code": "M",
+      "display": "Mike"
+    },
+    {
+      "code": "N",
+      "display": "November"
+    },
+    {
+      "code": "O",
+      "display": "Oscar"
+    },
+    {
+      "code": "P",
+      "display": "Papa"
+    },
+    {
+      "code": "Q",
+      "display": "Quebec"
+    },
+    {
+      "code": "R",
+      "display": "Romeo"
+    },
+    {
+      "code": "S",
+      "display": "Sierra"
+    },
+    {
+      "code": "T",
+      "display": "Tango"
+    },
+    {
+      "code": "U",
+      "display": "Uniform"
+    },
+    {
+      "code": "V",
+      "display": "Victor"
+    },
+    {
+      "code": "W",
+      "display": "Whiskey"
+    },
+    {
+      "code": "X",
+      "display": "Xray"
+    },
+    {
+      "code": "Y",
+      "display": "Yankee"
+    },
+    {
+      "code": "Z",
+      "display": "Zulu"
+    }
+  ],
+  "caseSensitive": false,
+  "count": 26
+}

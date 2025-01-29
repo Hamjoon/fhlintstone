@@ -1,10 +1,14 @@
 # FHIR packages provided by this module
  
-| Name    | Contents |
-| ------- | -------- |
-| pkg0001 | empty package, minimal manifest, depends on R4 core only |
-| pkg0002 | empty package, minimal manifest, depends on R4 core and pkg0001 |
-| pkg0003 | contains a code system and a value set, depends on R4 core only |
+| Name    | Tooling   | Contents |
+| ------- | --------- | -------- |
+| pkg0001 | manual    | empty package, minimal manifest, depends on R4 core only, no index |
+| pkg0002 | manual    | empty package, minimal manifest, depends on R4 core and pkg0001, no index |
+| pkg0003 | FSH/sushi | contains a code system and a value set, depends on R4 core only, no index |
+
+When using FSH/sushi, the generated package files are currently checked into the Git repository because the tooling is (not) yet integrated into the Maven build process.
+
+Since the [index file is optional](https://hl7.org/fhir/packages.html#2.1.10.4), not all packages contain an index.
 
 # References
 

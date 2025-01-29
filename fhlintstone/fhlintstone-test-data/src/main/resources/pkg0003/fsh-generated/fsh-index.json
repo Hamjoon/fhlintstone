@@ -1,0 +1,18 @@
+[
+  {
+    "outputFile": "CodeSystem-fhlintstone-test-letters-cs.json",
+    "fshName": "FhlintstoneTestLettersCS",
+    "fshType": "CodeSystem",
+    "fshFile": "codesystem.fsh",
+    "startLine": 1,
+    "endLine": 32
+  },
+  {
+    "outputFile": "ValueSet-fhlintstone-test-letters-vs.json",
+    "fshName": "FhlintstoneTestLettersVS",
+    "fshType": "ValueSet",
+    "fshFile": "valueset.fsh",
+    "startLine": 1,
+    "endLine": 5
+  }
+]

@@ -21,6 +21,7 @@
 					<descriptors>
 						<descriptor>src/assembly/pkg0001.xml</descriptor>
 						<descriptor>src/assembly/pkg0002.xml</descriptor>
+						<descriptor>src/assembly/pkg0003.xml</descriptor>
 					</descriptors>
 				</configuration>
 				<executions>
