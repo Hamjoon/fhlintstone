@@ -3,18 +3,33 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
+
 	<groupId>the.name.space.fhlintstone</groupId>
 	<artifactId>fhlintstone</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<packaging>pom</packaging>
+
 	<name>Fhlintstone Parent Project</name>
+	<url>http://the.name.space/fhlintstone</url>
+
+	<packaging>pom</packaging>
+
+	<prerequisites>
+		<maven>${maven.version}</maven>
+	</prerequisites>
+
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<maven.compiler.source>21</maven.compiler.source>
+		<maven.compiler.target>21</maven.compiler.target>
+		<maven.version>3.3.9</maven.version>
 	</properties>
+
 	<modules>
 		<module>fhlintstone-test-data</module>
 		<module>fhlintstone-core</module>
 		<module>fhlintstone-maven-plugin</module>
 		<module>fhlintstone-demo</module>
+		<module>fhlintstone-cli</module>
 	</modules>
+	
 </project>

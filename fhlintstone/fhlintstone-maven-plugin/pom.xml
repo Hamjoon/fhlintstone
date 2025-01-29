@@ -3,32 +3,18 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
+	
 	<parent>
 		<artifactId>fhlintstone</artifactId>
 		<groupId>the.name.space.fhlintstone</groupId>
 		<version>0.0.1-SNAPSHOT</version>
 	</parent>
 
-	<groupId>the.name.space.fhlintstone</groupId>
 	<artifactId>fhlintstone-maven-plugin</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
+		
+	<name>Fhlintstone Maven Plugin</name>
+
 	<packaging>maven-plugin</packaging>
-
-	<name>fhlintstone-maven-plugin Maven Plugin</name>
-
-	<!-- FIXME change it to the project's website -->
-	<url>http://www.example.com</url>
-
-	<prerequisites>
-		<maven>${maven.version}</maven>
-	</prerequisites>
-
-	<properties>
-		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<maven.compiler.source>8</maven.compiler.source>
-		<maven.compiler.target>8</maven.compiler.target>
-		<maven.version>3.3.9</maven.version>
-	</properties>
 
 	<dependencies>
 		<dependency>
@@ -65,6 +51,12 @@
 			<artifactId>maven-plugin-annotations</artifactId>
 			<version>3.13.1</version>
 			<scope>provided</scope>
+		</dependency>
+		<dependency>
+			<groupId>the.name.space.fhlintstone</groupId>
+			<artifactId>fhlintstone-test-data</artifactId>
+			<version>0.0.1-SNAPSHOT</version>
+			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>junit</groupId>
