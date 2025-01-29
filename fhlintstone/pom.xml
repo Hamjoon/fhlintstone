@@ -6,6 +6,7 @@
   <packaging>pom</packaging>
   <name>Fhlintstone Parent Project</name>
   <modules>
+	  <module>fhlintstone-test-data</module>
 	  <module>fhlintstone-core</module>
 	  <module>fhlintstone-maven-plugin</module>
 	  <module>fhlintstone-demo</module>
