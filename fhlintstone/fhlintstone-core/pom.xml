@@ -2,19 +2,19 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
-	
+
 	<parent>
 		<groupId>the.name.space.fhlintstone</groupId>
 		<artifactId>fhlintstone</artifactId>
 		<version>0.0.1-SNAPSHOT</version>
 	</parent>
-	
+
 	<artifactId>fhlintstone-core</artifactId>
-	
+
 	<name>Fhlintstone Core Library</name>
-	
+
 	<packaging>jar</packaging>
-	
+
 	<dependencies>
 		<dependency>
 			<groupId>the.name.space.fhlintstone</groupId>
@@ -23,4 +23,29 @@
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
+
+	<build>
+		<plugins>
+			<plugin>
+				<!--  fetch generated test resources  -->
+				<artifactId>maven-remote-resources-plugin</artifactId>
+				<version>3.3.0</version>
+				<configuration>
+					<resourcesDirectory>${project.build.directory}</resourcesDirectory>
+					<resourceBundles>
+						<resourceBundle>the.name.space.fhlintstone:fhlintstone-test-data:${project.version}</resourceBundle>
+					</resourceBundles>
+				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>process</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+		</plugins>
+	</build>
+
 </project>

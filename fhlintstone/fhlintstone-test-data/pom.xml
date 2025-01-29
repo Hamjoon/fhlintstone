@@ -2,40 +2,62 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
-	
+
 	<parent>
 		<groupId>the.name.space.fhlintstone</groupId>
 		<artifactId>fhlintstone</artifactId>
 		<version>0.0.1-SNAPSHOT</version>
 	</parent>
-	
+
 	<artifactId>fhlintstone-test-data</artifactId>
 	<name>Fhlintstone Test Data</name>
-	
+
 	<build>
 		<plugins>
+			<!--  generate the package files (see https://hl7.org/fhir/packages.html) -->
 			<plugin>
 				<artifactId>maven-assembly-plugin</artifactId>
 				<version>3.7.1</version>
 				<configuration>
 					<finalName>test-data</finalName>
 					<appendAssemblyId>true</appendAssemblyId>
+					<outputDirectory>${project.build.outputDirectory}</outputDirectory>
 					<descriptors>
-						<descriptor>src/assembly/pkg0001.xml</descriptor>
-						<descriptor>src/assembly/pkg0002.xml</descriptor>
-						<descriptor>src/assembly/pkg0003.xml</descriptor>
+						<descriptor>src/main/fhir/pkg0001/assembly.xml</descriptor>
+						<descriptor>src/main/fhir/pkg0002/assembly.xml</descriptor>
+						<descriptor>src/main/fhir/pkg0003/assembly.xml</descriptor>
 					</descriptors>
 				</configuration>
 				<executions>
 					<execution>
 						<id>make-assembly</id>
-						<phase>package</phase>
+						<phase>generate-resources</phase>
 						<goals>
 							<goal>single</goal>
 						</goals>
 					</execution>
 				</executions>
 			</plugin>
+
+			<!-- provision files to dependent packages -->
+			<plugin>
+				<artifactId>maven-remote-resources-plugin</artifactId>
+				<version>3.3.0</version>
+				<executions>
+					<execution>
+						<goals>
+							<goal>bundle</goal>
+						</goals>
+					</execution>
+				</executions>
+				<configuration>
+					<resourcesDirectory>${project.build.outputDirectory}</resourcesDirectory>
+					<includes>
+						<include>*.tgz</include>
+					</includes>
+				</configuration>
+			</plugin>
+
 		</plugins>
 	</build>
 </project>

@@ -28,4 +28,29 @@
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
+	
+	<build>
+		<plugins>
+			<plugin>
+				<!--  fetch generated test resources  -->
+				<artifactId>maven-remote-resources-plugin</artifactId>
+				<version>3.3.0</version>
+				<configuration>
+					<resourcesDirectory>${project.build.directory}</resourcesDirectory>
+					<resourceBundles>
+						<resourceBundle>the.name.space.fhlintstone:fhlintstone-test-data:${project.version}</resourceBundle>
+					</resourceBundles>
+				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>process</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+		</plugins>
+	</build>
+
 </project>
