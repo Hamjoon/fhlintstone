@@ -17,7 +17,6 @@
 			<!--  generate the package files (see https://hl7.org/fhir/packages.html) -->
 			<plugin>
 				<artifactId>maven-assembly-plugin</artifactId>
-				<version>3.7.1</version>
 				<configuration>
 					<finalName>test-data</finalName>
 					<appendAssemblyId>true</appendAssemblyId>
