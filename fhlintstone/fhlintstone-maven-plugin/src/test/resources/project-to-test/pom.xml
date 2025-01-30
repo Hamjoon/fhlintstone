@@ -16,8 +16,7 @@
         <groupId>the.name.space.fhlintstone</groupId>
         <artifactId>fhlintstone-maven-plugin</artifactId>
         <configuration>
-          <!-- Specify the MyMojo parameter -->
-          <outputDirectory>target/test-harness/project-to-test</outputDirectory>
+          <fhirVersion>R4</fhirVersion>
         </configuration>
       </plugin>
     </plugins>
