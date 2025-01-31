@@ -1,5 +1,8 @@
 package the.name.space.fhlintstone.maven.plugin;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import javax.inject.Inject;
 
 import org.apache.maven.plugin.AbstractMojo;
@@ -13,7 +16,9 @@ import org.slf4j.ext.XLoggerFactory;
 import ca.uhn.fhir.context.FhirContext;
 import ca.uhn.fhir.context.FhirVersionEnum;
 import the.name.space.fhlintstone.process.IProcessor;
+import the.name.space.fhlintstone.process.PackageSourceConfiguration;
 import the.name.space.fhlintstone.process.ProcessConfiguration;
+import the.name.space.fhlintstone.process.ProcessException;
 
 /**
  * Goal to generate the source code according to the configuration.
@@ -28,8 +33,14 @@ public class CodeGeneratorMojo extends AbstractMojo {
 	/**
 	 * The FHIR base version to use. Among other things, this controls the {@link FhirContext} instantiation.
 	 */
-	@Parameter(name="fhirVersion", required = true)
+	@Parameter(name = "fhirVersion", required = true)
 	private FhirVersionEnum fhirVersion;
+
+	/**
+	 * The list of package sources to use for generation.
+	 */
+	@Parameter(name = "packageSources", required = true)
+	private final List<PackageSource> packageSources = new ArrayList<>();
 
 	/**
 	 * Constructor for dependency injection.
@@ -44,10 +55,24 @@ public class CodeGeneratorMojo extends AbstractMojo {
 	@Override
 	public void execute() throws MojoExecutionException {
 		this.logger.entry();
+
+		final var packageSourceConfigurations = new ArrayList<PackageSourceConfiguration>();
+		for (final var packageSource: this.packageSources) {
+			packageSourceConfigurations.add(
+					PackageSourceConfiguration.builder()
+					.withSourceFile(packageSource.getSourceFile())
+					.build());
+		}
+
 		final var config = ProcessConfiguration.builder()
 				.withFhirVersion(this.fhirVersion)
+				.withPackageSources(packageSourceConfigurations)
 				.build();
-		this.processor.execute(config);
+		try {
+			this.processor.execute(config);
+		} catch (final ProcessException e) {
+			throw new MojoExecutionException(e.getMessage(), e);
+		}
 		this.logger.exit();
 	}
 }

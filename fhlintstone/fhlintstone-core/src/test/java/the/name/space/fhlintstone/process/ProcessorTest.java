@@ -1,0 +1,86 @@
+package the.name.space.fhlintstone.process;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.verify;
+
+import java.io.File;
+import java.util.List;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoSession;
+import org.mockito.quality.Strictness;
+
+import ca.uhn.fhir.context.FhirVersionEnum;
+import the.name.space.fhlintstone.packages.IPackageRegistry;
+import the.name.space.fhlintstone.packages.PackageFileException;
+
+class ProcessorTest {
+
+	@Mock
+	IContextProvider contextProvider;
+
+	@Mock
+	IPackageRegistry packageRegistry;
+
+	MockitoSession mockito;
+
+	@BeforeEach
+	public void setup() {
+		this.mockito = Mockito.mockitoSession()
+				.initMocks(this)
+				.strictness(Strictness.STRICT_STUBS)
+				.startMocking();
+	}
+
+	@AfterEach
+	public void tearDown() {
+		this.mockito.finishMocking();
+	}
+
+	@Test
+	void test_Execute_MustTransferFhirVersion() throws ProcessException {
+		final var packageFile = new File("target/maven-shared-archive-resources/test-data-pkg0001.tgz");
+		final var packageSource = PackageSourceConfiguration.builder().withSourceFile(packageFile).build();
+
+		final var configuration = ProcessConfiguration.builder()
+				.withFhirVersion(FhirVersionEnum.R4)
+				.withPackageSources(List.of(packageSource))
+				.build();
+
+		final var processor = new Processor(this.contextProvider, this.packageRegistry);
+		processor.execute(configuration);
+		verify(this.contextProvider).setFhirVersion(FhirVersionEnum.R4);
+	}
+
+	@Test
+	void test_Execute_WithoutPackages_MustThrowException() {
+		final var configuration = ProcessConfiguration.builder()
+				.withFhirVersion(FhirVersionEnum.R4)
+				.build();
+
+		final var processor = new Processor(this.contextProvider, this.packageRegistry);
+		assertThrows(ProcessException.class, () -> {
+			processor.execute(configuration);
+		});
+	}
+
+	@Test
+	void test_Execute_MustTransferPackageSource() throws ProcessException, PackageFileException {
+		final var packageFile = new File("target/maven-shared-archive-resources/test-data-pkg0001.tgz");
+		final var packageSource = PackageSourceConfiguration.builder().withSourceFile(packageFile).build();
+
+		final var configuration = ProcessConfiguration.builder()
+				.withFhirVersion(FhirVersionEnum.R4)
+				.withPackageSources(List.of(packageSource))
+				.build();
+
+		final var processor = new Processor(this.contextProvider, this.packageRegistry);
+		processor.execute(configuration);
+		verify(this.packageRegistry).register(packageFile);
+	}
+
+}

@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
 	<fhirVersion>R4</fhirVersion>
+	<packageSources>
+		<packageSource>
+			<!-- the integration test is executed in .../fhlintstone-cli/ -->
+			<sourceFile>target/maven-shared-archive-resources/test-data-pkg0001.tgz</sourceFile>
+		</packageSource>
+	</packageSources>
 </configuration>

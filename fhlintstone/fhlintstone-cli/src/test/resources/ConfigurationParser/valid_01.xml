@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
 	<fhirVersion>R4</fhirVersion>
+	<packageSources>
+		<packageSource>
+			<sourceFile>foo-bar.tgz</sourceFile>
+		</packageSource>
+	</packageSources>
 </configuration>

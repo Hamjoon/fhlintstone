@@ -1,6 +1,12 @@
 package the.name.space.fhlintstone.process;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+
 import javax.annotation.processing.Generated;
+
+import com.google.common.collect.ImmutableList;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
 
@@ -10,10 +16,12 @@ import ca.uhn.fhir.context.FhirVersionEnum;
 public class ProcessConfiguration {
 
 	private final FhirVersionEnum fhirVersion;
+	private final ImmutableList<PackageSourceConfiguration> packageSources;
 
 	@Generated("SparkTools")
 	private ProcessConfiguration(Builder builder) {
 		this.fhirVersion = builder.fhirVersion;
+		this.packageSources = ImmutableList.copyOf(builder.packageSources);
 	}
 
 	/**
@@ -22,6 +30,14 @@ public class ProcessConfiguration {
 	 */
 	public FhirVersionEnum getFhirVersion() {
 		return this.fhirVersion;
+	}
+
+	/**
+	 * Returns the configured package sources.
+	 * @return the configured package sources
+	 */
+	public ImmutableList<PackageSourceConfiguration> getPackageSources() {
+		return this.packageSources;
 	}
 
 	/**
@@ -39,6 +55,7 @@ public class ProcessConfiguration {
 	@Generated("SparkTools")
 	public static final class Builder {
 		private FhirVersionEnum fhirVersion;
+		private final List<PackageSourceConfiguration> packageSources = new ArrayList<>();
 
 		private Builder() {
 		}
@@ -50,6 +67,16 @@ public class ProcessConfiguration {
 		 */
 		public Builder withFhirVersion(FhirVersionEnum fhirVersion) {
 			this.fhirVersion = fhirVersion;
+			return this;
+		}
+
+		/**
+		 * Builder method for packageSources parameter.
+		 * @param packageSources field to set
+		 * @return builder
+		 */
+		public Builder withPackageSources(Collection<PackageSourceConfiguration> packageSources) {
+			this.packageSources.addAll(packageSources);
 			return this;
 		}
 

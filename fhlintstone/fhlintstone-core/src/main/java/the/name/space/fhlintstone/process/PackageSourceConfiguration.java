@@ -1,0 +1,79 @@
+package the.name.space.fhlintstone.process;
+
+import java.io.File;
+import java.util.Optional;
+
+import jakarta.annotation.Generated;
+
+/**
+ * The configuration of a package source (currently always a file, but might be extended to cover e.g. package
+ * downloads in the future).
+ */
+public class PackageSourceConfiguration {
+
+	private final Optional<File> sourceFile;
+
+	@Generated("SparkTools")
+	private PackageSourceConfiguration(Builder builder) {
+		this.sourceFile = builder.sourceFile;
+	}
+
+	/**
+	 * Returns the package source file, if any.
+	 * @return the package source file, if any
+	 */
+	public Optional<File> getSourceFile() {
+		return this.sourceFile;
+	}
+
+	/**
+	 * Creates builder to build {@link PackageSourceConfiguration}.
+	 * @return created builder
+	 */
+	@Generated("SparkTools")
+	public static Builder builder() {
+		return new Builder();
+	}
+
+	/**
+	 * Builder to build {@link PackageSourceConfiguration}.
+	 */
+	@Generated("SparkTools")
+	public static final class Builder {
+		private Optional<File> sourceFile = Optional.empty();
+
+		private Builder() {
+		}
+
+		/**
+		 * Builder method for sourceFile parameter.
+		 * @param sourceFile field to set
+		 * @return builder
+		 */
+		public Builder withSourceFile(Optional<File> sourceFile) {
+			this.sourceFile = sourceFile;
+			return this;
+		}
+
+		/**
+		 * Builder method for sourceFile parameter.
+		 * @param sourceFile field to set
+		 * @return builder
+		 */
+		public Builder withSourceFile(File sourceFile) {
+			this.sourceFile = Optional.of(sourceFile);
+			return this;
+		}
+
+		/**
+		 * Builder method of the builder.
+		 * @return built class
+		 */
+		public PackageSourceConfiguration build() {
+			return new PackageSourceConfiguration(this);
+		}
+	}
+
+
+
+}

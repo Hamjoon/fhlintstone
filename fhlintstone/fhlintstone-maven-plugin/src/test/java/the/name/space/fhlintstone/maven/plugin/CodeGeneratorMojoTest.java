@@ -1,44 +1,34 @@
 package the.name.space.fhlintstone.maven.plugin;
 
-
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
-
 import java.io.File;
 
-import org.apache.maven.plugin.testing.MojoRule;
-import org.junit.Rule;
-import org.junit.Test;
+import org.apache.maven.plugin.testing.AbstractMojoTestCase;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 
-class CodeGeneratorMojoTest
-{
-	@Rule
-	public MojoRule rule = new MojoRule()
-	{
-		@Override
-		protected void before() throws Throwable
-		{
-		}
+class CodeGeneratorMojoTest extends AbstractMojoTestCase {
 
-		@Override
-		protected void after()
-		{
-		}
-	};
+	@Override
+	@BeforeEach
+	public void setUp() throws Exception {
+		super.setUp();
+	}
 
-	/**
-	 * @throws Exception if any
-	 */
+	@Override
+	@AfterEach
+	protected void tearDown() throws Exception {
+		super.tearDown();
+	}
+
 	@Test
-	public void testSomething() throws Exception
-	{
-		final File pom = new File("target/test-classes/project-to-test/");
+	void testSomething() throws Exception {
+		final File pom = new File("src/test/resources/project-to-test/pom.xml");
 		assertNotNull(pom);
 		assertTrue(pom.exists());
-		final CodeGeneratorMojo generatorMojo = (CodeGeneratorMojo) this.rule.lookupConfiguredMojo(pom, "generate-code");
+		final var generatorMojo = (CodeGeneratorMojo) lookupMojo("generate-code", pom);
 		assertNotNull(generatorMojo);
 		generatorMojo.execute();
 	}
 
 }
-

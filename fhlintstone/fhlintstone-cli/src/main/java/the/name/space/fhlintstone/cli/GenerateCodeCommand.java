@@ -14,6 +14,7 @@ import picocli.CommandLine.Parameters;
 import the.name.space.fhlintstone.cli.config.GeneratorConfiguration;
 import the.name.space.fhlintstone.cli.config.IConfigurationParser;
 import the.name.space.fhlintstone.process.IProcessor;
+import the.name.space.fhlintstone.process.ProcessException;
 
 /**
  * The <a href="https://picocli.info/#_subcommands">subcommands</a> to generate the Java code.
@@ -54,9 +55,13 @@ public class GenerateCodeCommand implements Runnable {
 			this.logger.error("Unable to parse configuration file", e);
 		}
 		if (configuration != null) {
-			this.logger.info("Starting generator...");
-			this.processor.execute(configuration.toProcessorConfiguration());
-			this.logger.info("Done.");
+			try {
+				this.logger.info("Starting generator...");
+				this.processor.execute(configuration.toProcessorConfiguration());
+				this.logger.info("Done.");
+			} catch (final ProcessException e) {
+				this.logger.error(e.getMessage(), e);
+			}
 		}
 		this.logger.exit();
 	}

@@ -8,6 +8,7 @@ public interface IProcessor {
 	/**
 	 * Execute the code generation process with the configuration supplied.
 	 * @param configuration
+	 * @throws ProcessException
 	 */
-	void execute(ProcessConfiguration configuration);
+	void execute(ProcessConfiguration configuration) throws ProcessException;
 }

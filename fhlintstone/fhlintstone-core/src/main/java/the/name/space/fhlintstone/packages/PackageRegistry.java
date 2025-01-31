@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import javax.inject.Named;
+import javax.inject.Singleton;
 
 import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.npm.NpmPackage;
@@ -24,18 +25,19 @@ import the.name.space.fhlintstone.packages.PackageFileException.Reason;
  * Default implementation of {@link IPackageRegistry}.
  */
 @Named
+@Singleton
 public class PackageRegistry implements IPackageRegistry {
 
 	final XLogger logger = XLoggerFactory.getXLogger(PackageRegistry.class);
 
-	final Collection<IFhirPackage> packages = new ArrayList<IFhirPackage>();
+	final Collection<IFhirPackage> packages = new ArrayList< >();
 
 	@Override
 	public IFhirPackage register(File packageFile) throws PackageFileException {
 		this.logger.entry(packageFile);
 
 		// ensure that we're dealing with a readable file
-		final String packageFileName = packageFile.getName();
+		final String packageFileName = packageFile.getAbsolutePath();
 		if (!packageFile.isFile() || !packageFile.canRead()) {
 			throw new PackageFileException(packageFileName, Reason.FILE_NOT_ACCESSIBLE);
 		}

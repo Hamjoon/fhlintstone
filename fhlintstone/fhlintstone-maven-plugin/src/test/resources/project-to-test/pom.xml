@@ -1,24 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
-    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-  <modelVersion>4.0.0</modelVersion>
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
 
-  <groupId>the.name.space.fhlintstone</groupId>
-  <artifactId>project-to-test</artifactId>
-  <version>0.0.1-SNAPSHOT</version>
-  <packaging>jar</packaging>
-  <name>Test MyMojo</name>
+	<groupId>the.name.space.fhlintstone</groupId>
+	<artifactId>project-to-test</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<packaging>jar</packaging>
+	<name>Test MyMojo</name>
 
-  <build>
-    <plugins>
-      <plugin>
-        <groupId>the.name.space.fhlintstone</groupId>
-        <artifactId>fhlintstone-maven-plugin</artifactId>
-        <configuration>
-          <fhirVersion>R4</fhirVersion>
-        </configuration>
-      </plugin>
-    </plugins>
-  </build>
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>the.name.space.fhlintstone</groupId>
+				<artifactId>fhlintstone-maven-plugin</artifactId>
+				<configuration>
+					<fhirVersion>R4</fhirVersion>
+					<packageSources>
+						<packageSource>
+							<!-- the integration test is executed in .../fhlintstone-maven-plugin/ -->
+							<sourceFile>target/maven-shared-archive-resources/test-data-pkg0001.tgz</sourceFile>
+						</packageSource>
+					</packageSources>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
 </project>
