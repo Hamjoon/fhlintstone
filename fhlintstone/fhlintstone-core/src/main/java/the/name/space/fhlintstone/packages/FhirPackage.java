@@ -8,6 +8,9 @@ import com.google.common.collect.ImmutableMap;
 
 import jakarta.annotation.Generated;
 
+/**
+ * Default implementation of {@link IFhirPackage}.
+ */
 public class FhirPackage implements IFhirPackage {
 
 	private final File sourceFile;
@@ -50,11 +53,18 @@ public class FhirPackage implements IFhirPackage {
 		return this.dependencies;
 	}
 
+	/**
+	 * Creates builder to build {@link FhirPackage}.
+	 * @return created builder
+	 */
 	@Generated("SparkTools")
 	public static Builder builder() {
 		return new Builder();
 	}
 
+	/**
+	 * Builder to build {@link FhirPackage}.
+	 */
 	@Generated("SparkTools")
 	public static final class Builder {
 		private File sourceFile;
@@ -66,31 +76,60 @@ public class FhirPackage implements IFhirPackage {
 		private Builder() {
 		}
 
+		/**
+		 * Builder method for sourceFile parameter.
+		 * @param sourceFile field to set
+		 * @return builder
+		 */
 		public Builder withSourceFile(File sourceFile) {
 			this.sourceFile = sourceFile;
 			return this;
 		}
 
+		/**
+		 * Builder method for name parameter.
+		 * @param name field to set
+		 * @return builder
+		 */
 		public Builder withName(String name) {
 			this.name = name;
 			return this;
 		}
 
+		/**
+		 * Builder method for version parameter.
+		 * @param version field to set
+		 * @return builder
+		 */
 		public Builder withVersion(String version) {
 			this.version = version;
 			return this;
 		}
 
+		/**
+		 * Builder method for canonicalURL parameter.
+		 * @param canonicalURL field to set
+		 * @return builder
+		 */
 		public Builder withCanonicalURL(URL canonicalURL) {
 			this.canonicalURL = canonicalURL;
 			return this;
 		}
 
+		/**
+		 * Builder method for dependencies parameter.
+		 * @param dependencies field to set
+		 * @return builder
+		 */
 		public Builder withDependencies(Map<String, String> dependencies) {
 			this.dependencies = ImmutableMap.copyOf(dependencies);
 			return this;
 		}
 
+		/**
+		 * Builder method of the builder.
+		 * @return built class
+		 */
 		public IFhirPackage build() {
 			return new FhirPackage(this);
 		}

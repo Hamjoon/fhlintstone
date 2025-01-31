@@ -4,7 +4,7 @@ import java.io.File;
 
 /**
  * Keeps track of the FHIR packages and their contents.
- * @see https://hl7.org/fhir/packages.html
+ * @see <a href="https://hl7.org/fhir/packages.html">FHIR Packages</a>
  */
 public interface IPackageRegistry {
 

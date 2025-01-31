@@ -11,6 +11,9 @@ import org.slf4j.ext.XLoggerFactory;
 import ca.uhn.fhir.context.FhirContext;
 import ca.uhn.fhir.context.FhirVersionEnum;
 
+/**
+ * Default implementation of {@link IContextProvider}.
+ */
 @Named
 @Singleton
 public class ContextProvider implements IContextProvider {

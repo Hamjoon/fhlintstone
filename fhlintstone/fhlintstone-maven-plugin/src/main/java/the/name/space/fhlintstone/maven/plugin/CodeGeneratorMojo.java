@@ -31,6 +31,10 @@ public class CodeGeneratorMojo extends AbstractMojo {
 	@Parameter(name="fhirVersion", required = true)
 	private FhirVersionEnum fhirVersion;
 
+	/**
+	 * Constructor for dependency injection.
+	 * @param processor the {@link IProcessor} to use
+	 */
 	@Inject
 	public CodeGeneratorMojo(IProcessor processor) {
 		super();

@@ -13,7 +13,7 @@ public interface IContextProvider {
 
 	/**
 	 * Returns the FHIR version, if set.
-	 * @return
+	 * @return the FHIR version, if set
 	 */
 	Optional<FhirVersionEnum> getFhirVersion();
 
@@ -27,7 +27,7 @@ public interface IContextProvider {
 
 	/**
 	 * Returns the {@link FhirContext} instance.
-	 * @return
+	 * @return the {@link FhirContext} instance
 	 */
 	FhirContext get();
 

@@ -10,7 +10,7 @@ import org.apache.maven.plugin.testing.MojoRule;
 import org.junit.Rule;
 import org.junit.Test;
 
-public class CodeGeneratorMojoTest
+class CodeGeneratorMojoTest
 {
 	@Rule
 	public MojoRule rule = new MojoRule()

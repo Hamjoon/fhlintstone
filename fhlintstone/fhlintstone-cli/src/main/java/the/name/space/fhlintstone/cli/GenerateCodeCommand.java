@@ -15,6 +15,9 @@ import the.name.space.fhlintstone.cli.config.GeneratorConfiguration;
 import the.name.space.fhlintstone.cli.config.IConfigurationParser;
 import the.name.space.fhlintstone.process.IProcessor;
 
+/**
+ * The <a href="https://picocli.info/#_subcommands">subcommands</a> to generate the Java code.
+ */
 @Named
 @Command(name = "generate-code", description = "Generates the Java implementation as specified by the configuration file")
 public class GenerateCodeCommand implements Runnable {
@@ -28,6 +31,11 @@ public class GenerateCodeCommand implements Runnable {
 	@Parameters(index = "0", arity = "1", description = "the generator configuration file to use")
 	private File configFile;
 
+	/**
+	 * Constructor for dependency injection
+	 * @param configurationParser the {@link IConfigurationParser} to use
+	 * @param processor the {@link IProcessor} to use
+	 */
 	@Inject
 	public GenerateCodeCommand(IConfigurationParser configurationParser, IProcessor processor) {
 		super();

@@ -7,34 +7,34 @@ import com.google.common.collect.ImmutableMap;
 
 /**
  * Representation of a FHIR package read from an input file.
- * @see https://hl7.org/fhir/packages.html
+ * @see <a href="https://hl7.org/fhir/packages.html">FHIR Packages</a>
  */
 public interface IFhirPackage {
 
 	/**
 	 * Returns the source file the package information was read from.
-	 * @return
+	 * @return the source file the package information was read from
 	 */
 	File getSourceFile();
 
 	/**
 	 * Returns the package name without version information.
 	 * This information is contained in the mandatory name attribute of the package manifest.
-	 * @return
+	 * @return the package name without version information
 	 */
 	String getName();
 
 	/**
 	 * Returns the package version.
 	 * This information is contained in the mandatory version attribute of the package manifest.
-	 * @return
+	 * @return the package version
 	 */
 	String getVersion();
 
 	/**
 	 * Returns the canonical package URL.
 	 * This information is contained in the mandatory canonical attribute of the package manifest.
-	 * @return
+	 * @return the canonical package URL
 	 */
 	URL getCanonicalURL();
 
@@ -49,7 +49,7 @@ public interface IFhirPackage {
 	 * Packages SHOULD be referred to by the whole package version number and not use wildcards, except for the patch
 	 * version in a semver version reference. The x here (e.g. in 5.0.x) means that a package resolver should accept
 	 * the package with the highest found patch number.
-	 * @return
+	 * @return the dependency information
 	 */
 	ImmutableMap<String, String> getDependencies();
 

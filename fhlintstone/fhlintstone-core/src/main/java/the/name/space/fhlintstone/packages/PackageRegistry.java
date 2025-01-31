@@ -20,6 +20,9 @@ import org.slf4j.ext.XLoggerFactory;
 
 import the.name.space.fhlintstone.packages.PackageFileException.Reason;
 
+/**
+ * Default implementation of {@link IPackageRegistry}.
+ */
 @Named
 public class PackageRegistry implements IPackageRegistry {
 

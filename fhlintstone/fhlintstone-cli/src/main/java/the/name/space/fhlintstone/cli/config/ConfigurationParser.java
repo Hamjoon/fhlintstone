@@ -10,6 +10,9 @@ import org.slf4j.ext.XLoggerFactory;
 import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
 
+/**
+ * Default implementation of {@link IConfigurationParser}.
+ */
 @Named
 public class ConfigurationParser implements IConfigurationParser {
 

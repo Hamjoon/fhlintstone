@@ -13,12 +13,18 @@ import com.google.inject.Injector;
 import picocli.CommandLine;
 import picocli.CommandLine.IFactory;
 
+/**
+ * Factory to create objects via dependency injection.
+ */
 public class CommandLineFactory implements IFactory {
 
 	final XLogger logger = XLoggerFactory.getXLogger(CommandLineFactory.class);
 
 	private final Injector injector;
 
+	/**
+	 * Default constructor.
+	 */
 	public CommandLineFactory() {
 		this.injector = Guice.createInjector(
 				new WireModule(
