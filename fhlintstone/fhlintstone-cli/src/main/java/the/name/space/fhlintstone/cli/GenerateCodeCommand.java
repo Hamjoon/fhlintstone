@@ -3,6 +3,7 @@ package the.name.space.fhlintstone.cli;
 import java.io.File;
 
 import javax.inject.Inject;
+import javax.inject.Named;
 
 import org.slf4j.ext.XLogger;
 import org.slf4j.ext.XLoggerFactory;
@@ -14,6 +15,7 @@ import the.name.space.fhlintstone.cli.config.GeneratorConfiguration;
 import the.name.space.fhlintstone.cli.config.IConfigurationParser;
 import the.name.space.fhlintstone.process.IProcessor;
 
+@Named
 @Command(name = "generate-code", description = "Generates the Java implementation as specified by the configuration file")
 public class GenerateCodeCommand implements Runnable {
 

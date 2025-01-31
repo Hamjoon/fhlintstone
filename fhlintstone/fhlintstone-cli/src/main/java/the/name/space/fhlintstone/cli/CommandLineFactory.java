@@ -2,6 +2,9 @@ package the.name.space.fhlintstone.cli;
 
 import org.eclipse.sisu.space.SpaceModule;
 import org.eclipse.sisu.space.URLClassSpace;
+import org.eclipse.sisu.wire.WireModule;
+import org.slf4j.ext.XLogger;
+import org.slf4j.ext.XLoggerFactory;
 
 import com.google.inject.ConfigurationException;
 import com.google.inject.Guice;
@@ -12,12 +15,15 @@ import picocli.CommandLine.IFactory;
 
 public class CommandLineFactory implements IFactory {
 
+	final XLogger logger = XLoggerFactory.getXLogger(CommandLineFactory.class);
+
 	private final Injector injector;
 
 	public CommandLineFactory() {
-		final var classloader = CommandLineProcessor.class.getClassLoader();
-		final var module = new SpaceModule(new URLClassSpace(classloader), SpaceModule.LOCAL_INDEX, true);
-		this.injector = Guice.createInjector(module);
+		this.injector = Guice.createInjector(
+				new WireModule(
+						new SpaceModule(
+								new URLClassSpace(getClass().getClassLoader()), SpaceModule.GLOBAL_INDEX, true)));
 	}
 
 	@Override

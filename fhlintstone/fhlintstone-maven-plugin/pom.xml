@@ -83,11 +83,12 @@
 
 	<build>
 		<plugins>
+		
+
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-plugin-plugin</artifactId>
 				<configuration>
-					<!-- <goalPrefix>maven-archetype-plugin</goalPrefix> -->
 					<skipErrorNoDescriptorsFound>true</skipErrorNoDescriptorsFound>
 				</configuration>
 				<executions>
@@ -127,8 +128,6 @@
 
 		</plugins>
 	</build>
-
-
 
 	<profiles>
 		<profile>
