@@ -3,6 +3,7 @@ package the.name.space.fhlintstone.packages;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
@@ -10,6 +11,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import javax.inject.Named;
 import javax.inject.Singleton;
@@ -18,8 +20,6 @@ import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.slf4j.ext.XLogger;
 import org.slf4j.ext.XLoggerFactory;
-
-import the.name.space.fhlintstone.packages.PackageFileException.Reason;
 
 /**
  * Default implementation of {@link IPackageRegistry}.
@@ -39,7 +39,7 @@ public class PackageRegistry implements IPackageRegistry {
 		// ensure that we're dealing with a readable file
 		final String packageFileName = packageFile.getAbsolutePath();
 		if (!packageFile.isFile() || !packageFile.canRead()) {
-			throw new PackageFileException(packageFileName, Reason.FILE_NOT_ACCESSIBLE);
+			throw new PackageFileException(String.format("Package file %s is not a file or could not be read", packageFileName));
 		}
 
 		// load the package contents
@@ -49,25 +49,16 @@ public class PackageRegistry implements IPackageRegistry {
 			final var manifest = npmPackage.getNpm();
 
 			// extract and validate manifest information
-			final var name = getSingleStringChecked(packageFileName, manifest, "name", Reason.MANIFEST_NAME_INVALID);
-			final var version = getSingleStringChecked(packageFileName, manifest, "version",
-					Reason.MANIFEST_VERSION_INVALID);
-			final var canonical = getSingleStringChecked(packageFileName, manifest, "canonical",
-					Reason.MANIFEST_CANONICAL_INVALID);
-			URL canonicalURL;
-			try {
-				canonicalURL = new URI(canonical).toURL();
-			} catch (final URISyntaxException e) {
-				this.logger.error("Invalid canonical URL {} in package file {}", canonical, packageFileName, e);
-				throw new PackageFileException(packageFileName, Reason.MANIFEST_CANONICAL_INVALID, e);
-			}
+			final var name = readName(packageFileName, manifest);
+			final var version = readVersion(packageFileName, manifest);
+			final var canonicalURL = readCanonicalURL(packageFileName, manifest);
 
 			// check folder structure
 			final var folders = npmPackage.getFolders();
 			if (!folders.containsKey("package")) {
-				throw new PackageFileException(packageFileName, Reason.NO_PACKAGE_FOLDER);
+				throw new PackageFileException(String.format("Package file %s does not contain a package folder", packageFileName));
 			}
-			final var packageFolder = folders.get("package");
+			//			final var packageFolder = folders.get("package");
 
 			this.logger.info("Loaded package {} version {} from file {}", name, version, packageFileName);
 
@@ -88,27 +79,59 @@ public class PackageRegistry implements IPackageRegistry {
 			// }
 			// }
 
-			final var fhirPackage = FhirPackage.builder().withSourceFile(packageFile).withName(name)
-					.withVersion(version).withCanonicalURL(canonicalURL).withDependencies(dependencies).build();
+			final var fhirPackage = FhirPackage.builder()
+					.withSourceFile(packageFile)
+					.withName(name)
+					.withVersion(version)
+					.withCanonicalURL(canonicalURL)
+					.withDependencies(dependencies)
+					.build();
 			this.packages.add(fhirPackage);
 			return this.logger.exit(fhirPackage);
 		} catch (final IOException e) {
-			throw new PackageFileException(packageFileName, Reason.ARCHIVE_FORMAT_ERROR, e);
+			throw this.logger.throwing(new PackageFileException(String.format("Package file %s is not a valid .tar.gz archive or contains an invalid manifest", packageFileName), e));
 		}
 	}
 
-	private String getSingleStringChecked(String packageFileName, JsonObject manifest, String name,
-			PackageFileException.Reason failureReason) throws PackageFileException {
-		this.logger.entry(name);
-		final var entries = manifest.getStrings(name);
+	private String readName(final String packageFileName, JsonObject manifest) throws PackageFileException {
+		this.logger.entry(manifest);
+		final var entries = manifest.getStrings("name");
 		if (entries.size() != 1) {
-			throw new PackageFileException(packageFileName, failureReason);
+			throw this.logger.throwing(new PackageFileException(String.format("Manifest of package file %s contains an invalid name", packageFileName)));
 		}
 		return this.logger.exit(entries.getFirst());
 	}
 
-	private Map<String, String> getDependencies(String packageFileName, JsonObject manifest)
-			throws PackageFileException {
+	private String readVersion(final String packageFileName, JsonObject manifest) throws PackageFileException {
+		this.logger.entry(manifest);
+		final var entries = manifest.getStrings("version");
+		if (entries.size() != 1) {
+			throw new PackageFileException(String.format("Manifest of package file %s contains an invalid version", packageFileName));
+		}
+		return this.logger.exit(entries.getFirst());
+	}
+
+	private Optional<URL> readCanonicalURL(final String packageFileName, JsonObject manifest) throws PackageFileException {
+		this.logger.entry(manifest);
+		final var entries = manifest.getStrings("canonical");
+		switch(entries.size()) {
+		case 0:
+			this.logger.warn("Manifest of package file {} does not contain a canonical URL", packageFileName);
+			return this.logger.exit(Optional.empty());
+		case 1:
+			final var canonical = entries.getFirst();
+			try {
+				final var canonicalURL = new URI(canonical).toURL();
+				return this.logger.exit(Optional.of(canonicalURL));
+			} catch (final MalformedURLException | URISyntaxException e) {
+				throw new PackageFileException(String.format("Manifest of package file %s contains an invalid canonical URL %s", packageFileName, canonical));
+			}
+		default:
+			throw new PackageFileException(String.format("Manifest of package file %s contains an invalid canonical URL", packageFileName));
+		}
+	}
+
+	private Map<String, String> getDependencies(String packageFileName, JsonObject manifest) throws PackageFileException {
 		this.logger.entry(manifest);
 		final var result = new HashMap<String, String>();
 
@@ -117,7 +140,7 @@ public class PackageRegistry implements IPackageRegistry {
 		// package is required"
 		final var deps = manifest.get("dependencies");
 		if ((deps == null) || !deps.isJsonObject()) {
-			throw new PackageFileException(packageFileName, Reason.MANIFEST_DEPENDENCIES_INVALID);
+			throw new PackageFileException(String.format("Manifest file of package file %s does not contain any dependencies.", packageFileName));
 		}
 
 		for (final var property : deps.asJsonObject().getProperties()) {
@@ -125,7 +148,7 @@ public class PackageRegistry implements IPackageRegistry {
 			final var dependencyVersion = property.getValue();
 			if (!dependencyVersion.isJsonString()) {
 				this.logger.error("Version of dependency {} in package {} is not a string", dependencyName, packageFileName);
-				throw new PackageFileException(packageFileName, Reason.MANIFEST_DEPENDENCIES_INVALID);
+				throw new PackageFileException(String.format("Manifest file of package file %s contains an invalid dependency.", packageFileName));
 			}
 			result.put(dependencyName, dependencyVersion.asJsonString().getValue());
 		}

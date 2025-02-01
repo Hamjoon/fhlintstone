@@ -2,6 +2,7 @@ package the.name.space.fhlintstone.packages;
 
 import java.io.File;
 import java.net.URL;
+import java.util.Optional;
 
 import com.google.common.collect.ImmutableMap;
 
@@ -36,7 +37,7 @@ public interface IFhirPackage {
 	 * This information is contained in the mandatory canonical attribute of the package manifest.
 	 * @return the canonical package URL
 	 */
-	URL getCanonicalURL();
+	Optional<URL> getCanonicalURL();
 
 	/**
 	 * Returns the dependency information as a map where the key is the package name or the local path and the value

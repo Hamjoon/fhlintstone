@@ -11,6 +11,8 @@ public interface IPackageRegistry {
 	/**
 	 * Adds a package (contained in a NPM package file) to the registry.
 	 * @param packageFile
+	 * @return the package object
+	 * @throws PackageFileException
 	 */
 	IFhirPackage register(File packageFile) throws PackageFileException;
 

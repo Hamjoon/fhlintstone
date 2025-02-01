@@ -11,7 +11,6 @@ import org.slf4j.ext.XLoggerFactory;
 
 import the.name.space.fhlintstone.packages.IPackageRegistry;
 import the.name.space.fhlintstone.packages.PackageFileException;
-import the.name.space.fhlintstone.process.ProcessException.Reason;
 
 /**
  * Default implementation of {@link IProcessor}.
@@ -46,7 +45,7 @@ public class Processor implements IProcessor {
 
 		final var packageSources = configuration.getPackageSources();
 		if (packageSources.isEmpty()) {
-			throw new ProcessException(Reason.PACKAGES_MISSING);
+			throw new ProcessException("No source packages have been specified");
 		}
 		for (final var packageSource : packageSources) {
 			final Optional<File> sourceFile = packageSource.getSourceFile();
@@ -54,10 +53,10 @@ public class Processor implements IProcessor {
 				try {
 					this.packageRegistry.register(sourceFile.get());
 				} catch (final PackageFileException e) {
-					throw new ProcessException(Reason.PACKAGE_REGISTRATION_ERROR, e);
+					throw new ProcessException("Unable to register a source package", e);
 				}
 			} else {
-				throw new ProcessException(Reason.PACKAGE_REGISTRATION_ERROR);
+				throw new ProcessException("Unable to register a source package");
 			}
 		}
 

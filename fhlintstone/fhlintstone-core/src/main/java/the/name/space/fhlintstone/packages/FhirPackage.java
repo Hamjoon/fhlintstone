@@ -3,6 +3,7 @@ package the.name.space.fhlintstone.packages;
 import java.io.File;
 import java.net.URL;
 import java.util.Map;
+import java.util.Optional;
 
 import com.google.common.collect.ImmutableMap;
 
@@ -16,7 +17,7 @@ public class FhirPackage implements IFhirPackage {
 	private final File sourceFile;
 	private final String name;
 	private final String version;
-	private final URL canonicalURL;
+	private final Optional<URL> canonicalURL;
 	private final ImmutableMap<String, String> dependencies;
 
 	@Generated("SparkTools")
@@ -44,7 +45,7 @@ public class FhirPackage implements IFhirPackage {
 	}
 
 	@Override
-	public URL getCanonicalURL() {
+	public Optional<URL> getCanonicalURL() {
 		return this.canonicalURL;
 	}
 
@@ -70,7 +71,7 @@ public class FhirPackage implements IFhirPackage {
 		private File sourceFile;
 		private String name;
 		private String version;
-		private URL canonicalURL;
+		private Optional<URL> canonicalURL;
 		private ImmutableMap<String, String> dependencies;
 
 		private Builder() {
@@ -111,7 +112,7 @@ public class FhirPackage implements IFhirPackage {
 		 * @param canonicalURL field to set
 		 * @return builder
 		 */
-		public Builder withCanonicalURL(URL canonicalURL) {
+		public Builder withCanonicalURL(Optional<URL> canonicalURL) {
 			this.canonicalURL = canonicalURL;
 			return this;
 		}

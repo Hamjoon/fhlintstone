@@ -17,7 +17,8 @@ class PackageRegistryTest {
 	@CsvSource({
 		"test-data-pkg0001.tgz, the.name.space.fhlintstone.test.pkg0001, 0.1.0, http://the.name.space/fhlintstone/test/pkg0001",
 		"test-data-pkg0002.tgz, the.name.space.fhlintstone.test.pkg0002, 0.1.0, http://the.name.space/fhlintstone/test/pkg0002",
-		"test-data-pkg0003.tgz, the.name.space.fhlintstone.test.pkg0003, 0.1.0, http://the.name.space/fhlintstone/test/pkg0003"
+		"test-data-pkg0003.tgz, the.name.space.fhlintstone.test.pkg0003, 0.1.0, http://the.name.space/fhlintstone/test/pkg0003",
+		"test-data-pkg0004.tgz, the.name.space.fhlintstone.test.pkg0004, 0.1.0, #"
 	})
 	void test_Register_MustAcceptValidFile(String fileName, String packageName, String packageVersion, String canonicalURL) throws Exception {
 		final var packageFile = new File(String.format("target/maven-shared-archive-resources/%s", fileName));
@@ -26,7 +27,12 @@ class PackageRegistryTest {
 		assertEquals(packageFile, fhirPackage.getSourceFile());
 		assertEquals(packageName, fhirPackage.getName());
 		assertEquals(packageVersion, fhirPackage.getVersion());
-		assertEquals(canonicalURL, fhirPackage.getCanonicalURL().toString());
+		final var fhirCanonicalURL = fhirPackage.getCanonicalURL();
+		if (canonicalURL.equals("#")) {
+			assertTrue(fhirCanonicalURL.isEmpty());
+		} else {
+			assertEquals(canonicalURL, fhirCanonicalURL.orElseThrow().toString());
+		}
 	}
 
 	@ParameterizedTest

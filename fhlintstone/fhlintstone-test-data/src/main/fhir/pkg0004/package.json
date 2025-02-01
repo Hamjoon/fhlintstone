@@ -1,0 +1,10 @@
+{
+  "name": "the.name.space.fhlintstone.test.pkg0004",
+  "version": "0.1.0",
+  "dependencies": {
+    "hl7.fhir.r4.core": "4.0.1",
+	"the.name.space.fhlintstone.test.pkg0001": "0.1.0"
+  },
+  "author": "Fhlintstone Project",
+  "description": "Test Data Package 0004"
+}
