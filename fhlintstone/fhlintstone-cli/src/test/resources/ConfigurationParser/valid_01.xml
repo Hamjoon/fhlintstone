@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
 	<fhirVersion>R4</fhirVersion>
+	<outputPath>src-gen</outputPath>
 	<defaultNamespace>foo.bar</defaultNamespace>
 	<packageSources>
 		<packageSource>

@@ -40,6 +40,12 @@ public class CodeGeneratorMojo extends AbstractMojo {
 	private FhirVersionEnum fhirVersion;
 
 	/**
+	 * The output path to use for code generation.
+	 */
+	@Parameter(name = "outputPath", required = true)
+	private String outputPath;
+
+	/**
 	 * The default namespace to use for code generation.
 	 */
 	@Parameter(name = "defaultNamespace", required = false)
@@ -91,6 +97,7 @@ public class CodeGeneratorMojo extends AbstractMojo {
 
 		final var config = ProcessConfiguration.builder()
 				.withFhirVersion(this.fhirVersion)
+				.withOutputPath(this.outputPath)
 				.withDefaultNamespace(Optional.ofNullable(this.defaultNamespace))
 				.withPackageSources(packageSourceConfigurations)
 				.withValueSetEnums(valueSetEnumConfigurations)

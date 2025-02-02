@@ -27,6 +27,7 @@ public class GeneratorConfiguration {
 	final XLogger logger = XLoggerFactory.getXLogger(GeneratorConfiguration.class);
 
 	private FhirVersionEnum fhirVersion;
+	private String outputPath;
 	private String defaultNamespace;
 	private List<PackageSource> packageSources = new ArrayList<>();
 	private List<ValueSetEnum> valueSetEnums = new ArrayList<>();
@@ -46,6 +47,23 @@ public class GeneratorConfiguration {
 	 */
 	public void setFhirVersion(FhirVersionEnum fhirVersion) {
 		this.fhirVersion = fhirVersion;
+	}
+
+	/**
+	 * Returns the output path.
+	 * @return the output path
+	 */
+	@XmlElement(name = "outputPath", required = true)
+	public String getOutputPath() {
+		return this.outputPath;
+	}
+
+	/**
+	 * Changes the output path.
+	 * @param outputPath the output path to set
+	 */
+	public void setOutputPath(String outputPath) {
+		this.outputPath = outputPath;
 	}
 
 	/**
@@ -125,6 +143,7 @@ public class GeneratorConfiguration {
 		}
 		final var result = ProcessConfiguration.builder()
 				.withFhirVersion(this.fhirVersion)
+				.withOutputPath(this.outputPath)
 				.withDefaultNamespace(Optional.ofNullable(this.defaultNamespace))
 				.withPackageSources(packageSourcesConfiguration)
 				.withValueSetEnums(valueSetEnumConfigurations)

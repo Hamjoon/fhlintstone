@@ -29,6 +29,10 @@ class CodeGeneratorMojoTest extends AbstractMojoTestCase {
 		final var generatorMojo = (CodeGeneratorMojo) lookupMojo("generate-code", pom);
 		assertNotNull(generatorMojo);
 		generatorMojo.execute();
+		final var valueSetFile1 = new File("target/src-gen/foo/bar/LettersInDefaultNamespace.java");
+		assertTrue(valueSetFile1.canRead());
+		final var valueSetFile2 = new File("target/src-gen/boo/far/LettersInDifferentNamespace.java");
+		assertTrue(valueSetFile2.canRead());
 	}
 
 }

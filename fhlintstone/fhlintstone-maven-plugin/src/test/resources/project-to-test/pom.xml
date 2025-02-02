@@ -17,26 +17,23 @@
 				<artifactId>fhlintstone-maven-plugin</artifactId>
 				<configuration>
 					<fhirVersion>R4</fhirVersion>
+					<outputPath>target/src-gen</outputPath>
 					<defaultNamespace>foo.bar</defaultNamespace>
 					<packageSources>
 						<packageSource>
 							<!-- the integration test is executed in .../fhlintstone-maven-plugin/ -->
-							<sourceFile>target/maven-shared-archive-resources/test-data-pkg0001.tgz</sourceFile>
-						</packageSource>
-						<packageSource>
-							<!-- the integration test is executed in .../fhlintstone-maven-plugin/ -->
-							<sourceFile>target/maven-shared-archive-resources/test-data-pkg0002.tgz</sourceFile>
+							<sourceFile>target/maven-shared-archive-resources/test-data-pkg0003.tgz</sourceFile>
 						</packageSource>
 					</packageSources>
 					<valueSetEnums>
 						<valueSetEnum>
-							<valueSet>http://foo.bar</valueSet>
-							<enumName>TheFirst</enumName>
+							<valueSet>http://the.name.space/fhlintstone/test/pkg0003/letters</valueSet>
+							<enumName>LettersInDefaultNamespace</enumName>
 						</valueSetEnum>
 						<valueSetEnum>
-							<valueSet>http://bar.baz</valueSet>
+							<valueSet>http://the.name.space/fhlintstone/test/pkg0003/letters</valueSet>
 							<targetNamespace>boo.far</targetNamespace>
-							<enumName>TheSecond</enumName>
+							<enumName>LettersInDifferentNamespace</enumName>
 						</valueSetEnum>
 					</valueSetEnums>
 				</configuration>

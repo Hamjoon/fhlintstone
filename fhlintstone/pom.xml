@@ -80,6 +80,12 @@
 				<artifactId>org.hl7.fhir.utilities</artifactId>
 				<version>${hl7.fhir.version}</version>
 			</dependency>
+			<!-- code generation -->
+			<dependency>
+				<groupId>com.palantir.javapoet</groupId>
+				<artifactId>javapoet</artifactId>
+				<version>0.6.0</version>
+			</dependency>
 			<!-- dependency injection -->
 			<dependency>
 				<groupId>jakarta.inject</groupId>

@@ -1,0 +1,126 @@
+package the.name.space.fhlintstone.generator.valueset;
+
+import java.util.Optional;
+
+import jakarta.annotation.Generated;
+
+/**
+ * An enum constant representing a ValueSet value.
+ */
+public class ValueSetEnumConstant {
+
+	private final String constantName;
+	private final String code;
+	private final String system;
+	private final Optional<String> display;
+
+	@Generated("SparkTools")
+	private ValueSetEnumConstant(Builder builder) {
+		this.constantName = builder.constantName;
+		this.code = builder.code;
+		this.system = builder.system;
+		this.display = builder.display;
+	}
+
+	/**
+	 * @return the constantName
+	 */
+	public String getConstantName() {
+		return this.constantName;
+	}
+
+	/**
+	 * @return the code
+	 */
+	public String getCode() {
+		return this.code;
+	}
+
+	/**
+	 * @return the system
+	 */
+	public String getSystem() {
+		return this.system;
+	}
+
+	/**
+	 * @return the display text
+	 */
+	public Optional<String> getDisplay() {
+		return this.display;
+	}
+
+	/**
+	 * Creates builder to build {@link ValueSetEnumConstant}.
+	 * @return created builder
+	 */
+	@Generated("SparkTools")
+	public static Builder builder() {
+		return new Builder();
+	}
+
+	/**
+	 * Builder to build {@link ValueSetEnumConstant}.
+	 */
+	@Generated("SparkTools")
+	public static final class Builder {
+		private String constantName;
+		private String code;
+		private String system;
+		private Optional<String> display = Optional.empty();
+
+		private Builder() {
+		}
+
+		/**
+		 * Builder method for constantName parameter.
+		 * @param constantName field to set
+		 * @return builder
+		 */
+		public Builder withConstantName(String constantName) {
+			this.constantName = constantName;
+			return this;
+		}
+
+		/**
+		 * Builder method for code parameter.
+		 * @param code field to set
+		 * @return builder
+		 */
+		public Builder withCode(String code) {
+			this.code = code;
+			return this;
+		}
+
+		/**
+		 * Builder method for system parameter.
+		 * @param system field to set
+		 * @return builder
+		 */
+		public Builder withSystem(String system) {
+			this.system = system;
+			return this;
+		}
+
+		/**
+		 * Builder method for display parameter.
+		 * @param display field to set
+		 * @return builder
+		 */
+		public Builder withDisplay(Optional<String> display) {
+			this.display = display;
+			return this;
+		}
+
+		/**
+		 * Builder method of the builder.
+		 * @return built class
+		 */
+		public ValueSetEnumConstant build() {
+			return new ValueSetEnumConstant(this);
+		}
+	}
+
+
+
+}

@@ -17,6 +17,7 @@ import ca.uhn.fhir.context.FhirVersionEnum;
 public class ProcessConfiguration {
 
 	private final FhirVersionEnum fhirVersion;
+	private final String outputPath;
 	private final Optional<String> defaultNamespace;
 	private final ImmutableList<PackageSourceConfiguration> packageSources;
 	private final ImmutableList<ValueSetEnumConfiguration> valueSetEnums;
@@ -24,6 +25,7 @@ public class ProcessConfiguration {
 	@Generated("SparkTools")
 	private ProcessConfiguration(Builder builder) {
 		this.fhirVersion = builder.fhirVersion;
+		this.outputPath = builder.outputPath;
 		this.defaultNamespace = builder.defaultNamespace;
 		this.packageSources = ImmutableList.copyOf(builder.packageSources);
 		this.valueSetEnums = ImmutableList.copyOf(builder.valueSetEnums);
@@ -35,6 +37,14 @@ public class ProcessConfiguration {
 	 */
 	public FhirVersionEnum getFhirVersion() {
 		return this.fhirVersion;
+	}
+
+	/**
+	 * Returns the output path to use.
+	 * @return the output path to use
+	 */
+	public String getOutputPath() {
+		return this.outputPath;
 	}
 
 	/**
@@ -76,6 +86,7 @@ public class ProcessConfiguration {
 	@Generated("SparkTools")
 	public static final class Builder {
 		private FhirVersionEnum fhirVersion;
+		private String outputPath;
 		private Optional<String> defaultNamespace = Optional.empty();
 		private final List<PackageSourceConfiguration> packageSources = new ArrayList<>();
 		private final List<ValueSetEnumConfiguration> valueSetEnums = new ArrayList<>();
@@ -94,6 +105,16 @@ public class ProcessConfiguration {
 		}
 
 		/**
+		 * Builder method for outputPath parameter.
+		 * @param outputPath field to set
+		 * @return builder
+		 */
+		public Builder withOutputPath(String outputPath) {
+			this.outputPath = outputPath;
+			return this;
+		}
+
+		/**
 		 * Builder method for defaultNamespace parameter.
 		 * @param defaultNamespace field to set
 		 * @return builder
@@ -105,8 +126,8 @@ public class ProcessConfiguration {
 
 		/**
 		 * Builder method for packageSources parameter.
-		 * @param packageSources field to set
-		 * @return builder
+		 * @param packageSources  field to set
+		 * @return  builder
 		 */
 		public Builder withPackageSources(Collection<PackageSourceConfiguration> packageSources) {
 			this.packageSources.addAll(packageSources);
@@ -115,8 +136,8 @@ public class ProcessConfiguration {
 
 		/**
 		 * Builder method for valueSetEnums parameter.
-		 * @param valueSetEnums field to set
-		 * @return builder
+		 * @param valueSetEnums  field to set
+		 * @return  builder
 		 */
 		public Builder withValueSetEnums(Collection<ValueSetEnumConfiguration> valueSetEnums) {
 			this.valueSetEnums.addAll(valueSetEnums);

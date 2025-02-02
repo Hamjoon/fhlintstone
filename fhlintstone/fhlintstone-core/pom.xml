@@ -53,6 +53,11 @@
 			<groupId>ca.uhn.hapi.fhir</groupId>
 			<artifactId>org.hl7.fhir.utilities</artifactId>
 		</dependency>
+		<!-- code generation -->
+		<dependency>
+			<groupId>com.palantir.javapoet</groupId>
+			<artifactId>javapoet</artifactId>
+		</dependency>
 		<!-- dependency injection -->
 		<dependency>
 			<groupId>jakarta.inject</groupId>
