@@ -22,6 +22,10 @@
 							<!-- the integration test is executed in .../fhlintstone-maven-plugin/ -->
 							<sourceFile>target/maven-shared-archive-resources/test-data-pkg0001.tgz</sourceFile>
 						</packageSource>
+						<packageSource>
+							<!-- the integration test is executed in .../fhlintstone-maven-plugin/ -->
+							<sourceFile>target/maven-shared-archive-resources/test-data-pkg0002.tgz</sourceFile>
+						</packageSource>
 					</packageSources>
 				</configuration>
 			</plugin>

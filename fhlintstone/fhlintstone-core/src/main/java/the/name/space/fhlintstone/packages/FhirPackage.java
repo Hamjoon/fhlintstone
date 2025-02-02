@@ -5,6 +5,8 @@ import java.net.URL;
 import java.util.Map;
 import java.util.Optional;
 
+import org.hl7.fhir.utilities.npm.NpmPackage;
+
 import com.google.common.collect.ImmutableMap;
 
 import jakarta.annotation.Generated;
@@ -14,6 +16,7 @@ import jakarta.annotation.Generated;
  */
 public class FhirPackage implements IFhirPackage {
 
+	private final NpmPackage npmPackage;
 	private final File sourceFile;
 	private final String name;
 	private final String version;
@@ -22,11 +25,17 @@ public class FhirPackage implements IFhirPackage {
 
 	@Generated("SparkTools")
 	private FhirPackage(Builder builder) {
+		this.npmPackage = builder.npmPackage;
 		this.sourceFile = builder.sourceFile;
 		this.name = builder.name;
 		this.version = builder.version;
 		this.canonicalURL = builder.canonicalURL;
 		this.dependencies = builder.dependencies;
+	}
+
+	@Override
+	public NpmPackage getNpmPackage() {
+		return this.npmPackage;
 	}
 
 	@Override
@@ -68,13 +77,24 @@ public class FhirPackage implements IFhirPackage {
 	 */
 	@Generated("SparkTools")
 	public static final class Builder {
+		private NpmPackage npmPackage;
 		private File sourceFile;
 		private String name;
 		private String version;
-		private Optional<URL> canonicalURL;
+		private Optional<URL> canonicalURL = Optional.empty();
 		private ImmutableMap<String, String> dependencies;
 
 		private Builder() {
+		}
+
+		/**
+		 * Builder method for npmPackage parameter.
+		 * @param npmPackage field to set
+		 * @return builder
+		 */
+		public Builder withNpmPackage(NpmPackage npmPackage) {
+			this.npmPackage = npmPackage;
+			return this;
 		}
 
 		/**
@@ -122,6 +142,16 @@ public class FhirPackage implements IFhirPackage {
 		 * @param dependencies field to set
 		 * @return builder
 		 */
+		public Builder withDependencies(ImmutableMap<String, String> dependencies) {
+			this.dependencies = dependencies;
+			return this;
+		}
+
+		/**
+		 * Builder method for dependencies parameter.
+		 * @param dependencies  field to set
+		 * @return  builder
+		 */
 		public Builder withDependencies(Map<String, String> dependencies) {
 			this.dependencies = ImmutableMap.copyOf(dependencies);
 			return this;
@@ -129,13 +159,12 @@ public class FhirPackage implements IFhirPackage {
 
 		/**
 		 * Builder method of the builder.
-		 * @return built class
+		 * @return  built class
 		 */
 		public IFhirPackage build() {
 			return new FhirPackage(this);
 		}
+
 	}
-
-
 
 }

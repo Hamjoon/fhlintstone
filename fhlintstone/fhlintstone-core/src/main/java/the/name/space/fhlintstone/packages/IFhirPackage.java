@@ -10,7 +10,7 @@ import com.google.common.collect.ImmutableMap;
  * Representation of a FHIR package read from an input file.
  * @see <a href="https://hl7.org/fhir/packages.html">FHIR Packages</a>
  */
-public interface IFhirPackage {
+public interface IFhirPackage extends IFhirPackageBase {
 
 	/**
 	 * Returns the source file the package information was read from.

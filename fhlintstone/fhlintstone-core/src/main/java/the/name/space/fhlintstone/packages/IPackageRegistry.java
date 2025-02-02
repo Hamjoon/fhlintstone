@@ -1,6 +1,12 @@
 package the.name.space.fhlintstone.packages;
 
 import java.io.File;
+import java.net.URI;
+import java.util.Optional;
+
+import org.hl7.fhir.instance.model.api.IBaseResource;
+
+import com.google.common.collect.ImmutableList;
 
 /**
  * Keeps track of the FHIR packages and their contents.
@@ -15,5 +21,52 @@ public interface IPackageRegistry {
 	 * @throws PackageFileException
 	 */
 	IFhirPackage register(File packageFile) throws PackageFileException;
+
+	/**
+	 * Retrieves a list of all resources accessible from a package.
+	 * @param fhirPackage the {@link IFhirPackage} object
+	 * @return the list of all resources accessible from the package
+	 */
+	ImmutableList<IBaseResource> getResources(IFhirPackage fhirPackage);
+
+	/**
+	 * Retrieves a list of all resources of a certain type accessible from a package.
+	 * @param resourceType the {@link FhirResourceType} to filter for
+	 * @param fhirPackage the {@link IFhirPackage} object
+	 * @return the list of all resources of the given type accessible from the package
+	 */
+	ImmutableList<IBaseResource> getResources(FhirResourceType resourceType, IFhirPackage fhirPackage);
+
+	/**
+	 * Retrieves a list of all resources designated with a certain URI.
+	 * @param resourceURI the {@link URI} to filter for
+	 * @return the list of all resources claiming the URI given
+	 */
+	ImmutableList<IBaseResource> getResources(URI resourceURI);
+
+	/**
+	 * Retrieves a list of all resources of a certain type designated with a certain URI.
+	 * @param resourceType the {@link FhirResourceType} to filter for
+	 * @param resourceURI the {@link URI} to filter for
+	 * @return the list of all resources of the given type claiming the URI given
+	 */
+	ImmutableList<IBaseResource> getResources(FhirResourceType resourceType, URI resourceURI);
+
+	/**
+	 * Retrieves a unique resource designated with a certain URI, if present.
+	 * @param resourceURI the {@link URI} to filter for
+	 * @return an {@link Optional} of the resource (which may be empty if no matching resource was found)
+	 * @throws AmbiguousResourceURIException if more than one resource claim the URI
+	 */
+	Optional<IBaseResource> getUniqueResource(URI resourceURI) throws AmbiguousResourceURIException;
+
+	/**
+	 * Retrieves a unique resource of a certain type designated with a certain URI, if present.
+	 * @param resourceType the {@link FhirResourceType} to filter for
+	 * @param resourceURI the {@link URI} to filter for
+	 * @return an {@link Optional} of the resource (which may be empty if no matching resource was found)
+	 * @throws AmbiguousResourceURIException if more than one resource claim the URI
+	 */
+	Optional<IBaseResource> getUniqueResource(FhirResourceType resourceType, URI resourceURI) throws AmbiguousResourceURIException;
 
 }

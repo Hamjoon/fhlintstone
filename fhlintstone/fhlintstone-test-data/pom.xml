@@ -26,6 +26,8 @@
 						<descriptor>src/main/fhir/pkg0002/assembly.xml</descriptor>
 						<descriptor>src/main/fhir/pkg0003/assembly.xml</descriptor>
 						<descriptor>src/main/fhir/pkg0004/assembly.xml</descriptor>
+						<descriptor>src/main/fhir/pkg0005/assembly.xml</descriptor>
+						<descriptor>src/main/fhir/pkg0006/assembly.xml</descriptor>
 					</descriptors>
 				</configuration>
 				<executions>
