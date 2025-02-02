@@ -1,4 +1,4 @@
-package the.name.space.fhlintstone.cli.integration;
+package the.name.space.fhlintstone.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
