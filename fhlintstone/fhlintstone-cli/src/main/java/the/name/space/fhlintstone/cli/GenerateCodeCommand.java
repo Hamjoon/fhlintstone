@@ -1,6 +1,7 @@
 package the.name.space.fhlintstone.cli;
 
 import java.io.File;
+import java.util.concurrent.Callable;
 
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -21,7 +22,7 @@ import the.name.space.fhlintstone.process.ProcessException;
  */
 @Named
 @Command(name = "generate-code", description = "Generates the Java implementation as specified by the configuration file")
-public class GenerateCodeCommand implements Runnable {
+public class GenerateCodeCommand implements Callable<Integer> {
 
 	final XLogger logger = XLoggerFactory.getXLogger(GenerateCodeCommand.class);
 
@@ -45,7 +46,8 @@ public class GenerateCodeCommand implements Runnable {
 	}
 
 	@Override
-	public void run() {
+	public Integer call() {
+		Integer rc = 0;
 		this.logger.entry();
 		this.logger.info("Loading configuration from file {}", this.configFile.getName());
 		GeneratorConfiguration configuration = null;
@@ -53,6 +55,7 @@ public class GenerateCodeCommand implements Runnable {
 			configuration = this.configurationParser.parseGeneratorConfiguration(this.configFile);
 		} catch (final JAXBException e) {
 			this.logger.error("Unable to parse configuration file", e);
+			rc = 1;
 		}
 		if (configuration != null) {
 			try {
@@ -61,9 +64,10 @@ public class GenerateCodeCommand implements Runnable {
 				this.logger.info("Done.");
 			} catch (final ProcessException e) {
 				this.logger.error(e.getMessage(), e);
+				rc = 2;
 			}
 		}
-		this.logger.exit();
+		return this.logger.exit(rc);
 	}
 
 }
