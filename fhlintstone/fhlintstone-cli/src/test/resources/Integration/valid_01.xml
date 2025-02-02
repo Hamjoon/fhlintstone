@@ -1,10 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
 	<fhirVersion>R4</fhirVersion>
+	<defaultNamespace>foo.bar</defaultNamespace>
 	<packageSources>
 		<packageSource>
 			<!-- the integration test is executed in .../fhlintstone-cli/ -->
 			<sourceFile>target/maven-shared-archive-resources/test-data-pkg0001.tgz</sourceFile>
 		</packageSource>
 	</packageSources>
+	<valueSetEnums>
+		<valueSetEnum>
+			<valueSet>http://foo.bar</valueSet>
+			<enumName>TheFirst</enumName>
+		</valueSetEnum>
+		<valueSetEnum>
+			<valueSet>http://boo.far</valueSet>
+			<targetNamespace>boo.far</targetNamespace>
+			<enumName>TheSecond</enumName>
+		</valueSetEnum>
+	</valueSetEnums>
 </configuration>

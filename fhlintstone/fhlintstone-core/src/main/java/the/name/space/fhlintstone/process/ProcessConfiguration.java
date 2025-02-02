@@ -3,6 +3,7 @@ package the.name.space.fhlintstone.process;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 
 import javax.annotation.processing.Generated;
 
@@ -16,12 +17,16 @@ import ca.uhn.fhir.context.FhirVersionEnum;
 public class ProcessConfiguration {
 
 	private final FhirVersionEnum fhirVersion;
+	private final Optional<String> defaultNamespace;
 	private final ImmutableList<PackageSourceConfiguration> packageSources;
+	private final ImmutableList<ValueSetEnumConfiguration> valueSetEnums;
 
 	@Generated("SparkTools")
 	private ProcessConfiguration(Builder builder) {
 		this.fhirVersion = builder.fhirVersion;
+		this.defaultNamespace = builder.defaultNamespace;
 		this.packageSources = ImmutableList.copyOf(builder.packageSources);
+		this.valueSetEnums = ImmutableList.copyOf(builder.valueSetEnums);
 	}
 
 	/**
@@ -33,11 +38,27 @@ public class ProcessConfiguration {
 	}
 
 	/**
+	 * Returns the default target namespace, if set.
+	 * @return the default target namespace, if set
+	 */
+	public Optional<String> getDefaultNamespace() {
+		return this.defaultNamespace;
+	}
+
+	/**
 	 * Returns the configured package sources.
 	 * @return the configured package sources
 	 */
 	public ImmutableList<PackageSourceConfiguration> getPackageSources() {
 		return this.packageSources;
+	}
+
+	/**
+	 * Returns the configured enums to generate for value sets.
+	 * @return the configured enums to generate for value sets
+	 */
+	public ImmutableList<ValueSetEnumConfiguration> getValueSetEnums() {
+		return this.valueSetEnums;
 	}
 
 	/**
@@ -55,7 +76,9 @@ public class ProcessConfiguration {
 	@Generated("SparkTools")
 	public static final class Builder {
 		private FhirVersionEnum fhirVersion;
+		private Optional<String> defaultNamespace = Optional.empty();
 		private final List<PackageSourceConfiguration> packageSources = new ArrayList<>();
+		private final List<ValueSetEnumConfiguration> valueSetEnums = new ArrayList<>();
 
 		private Builder() {
 		}
@@ -71,12 +94,32 @@ public class ProcessConfiguration {
 		}
 
 		/**
+		 * Builder method for defaultNamespace parameter.
+		 * @param defaultNamespace field to set
+		 * @return builder
+		 */
+		public Builder withDefaultNamespace(Optional<String> defaultNamespace) {
+			this.defaultNamespace = defaultNamespace;
+			return this;
+		}
+
+		/**
 		 * Builder method for packageSources parameter.
 		 * @param packageSources field to set
 		 * @return builder
 		 */
 		public Builder withPackageSources(Collection<PackageSourceConfiguration> packageSources) {
 			this.packageSources.addAll(packageSources);
+			return this;
+		}
+
+		/**
+		 * Builder method for valueSetEnums parameter.
+		 * @param valueSetEnums field to set
+		 * @return builder
+		 */
+		public Builder withValueSetEnums(Collection<ValueSetEnumConfiguration> valueSetEnums) {
+			this.valueSetEnums.addAll(valueSetEnums);
 			return this;
 		}
 

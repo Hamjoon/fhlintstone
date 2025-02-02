@@ -36,4 +36,14 @@ class GeneratorConfigurationTest {
 		assertEquals("the-source-file.tgz", packageSourceFileOut.get().getName());
 	}
 
+	@Test
+	void test_DefaultNamespace_MustBeTransferred() {
+		final var configIn = new GeneratorConfiguration();
+		configIn.setDefaultNamespace("foo.bar.baz");
+		final var configOut = configIn.toProcessorConfiguration();
+		final var defaultNamespaceOut = configOut.getDefaultNamespace();
+		assertTrue(defaultNamespaceOut.isPresent());
+		assertEquals("foo.bar.baz", defaultNamespaceOut.get());
+	}
+
 }

@@ -4,6 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
 
 import java.io.File;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
@@ -15,6 +17,8 @@ import org.mockito.MockitoSession;
 import org.mockito.quality.Strictness;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
+import the.name.space.fhlintstone.generator.GeneratorException;
+import the.name.space.fhlintstone.generator.valueset.IValueSetGenerator;
 import the.name.space.fhlintstone.packages.IPackageRegistry;
 import the.name.space.fhlintstone.packages.PackageFileException;
 
@@ -25,6 +29,9 @@ class ProcessorTest {
 
 	@Mock
 	IPackageRegistry packageRegistry;
+
+	@Mock
+	IValueSetGenerator valueSetGenerator;
 
 	MockitoSession mockito;
 
@@ -51,7 +58,7 @@ class ProcessorTest {
 				.withPackageSources(List.of(packageSource))
 				.build();
 
-		final var processor = new Processor(this.contextProvider, this.packageRegistry);
+		final var processor = new Processor(this.contextProvider, this.packageRegistry, this.valueSetGenerator);
 		processor.execute(configuration);
 		verify(this.contextProvider).setFhirVersion(FhirVersionEnum.R4);
 	}
@@ -62,7 +69,7 @@ class ProcessorTest {
 				.withFhirVersion(FhirVersionEnum.R4)
 				.build();
 
-		final var processor = new Processor(this.contextProvider, this.packageRegistry);
+		final var processor = new Processor(this.contextProvider, this.packageRegistry, this.valueSetGenerator);
 		assertThrows(ProcessException.class, () -> {
 			processor.execute(configuration);
 		});
@@ -78,9 +85,30 @@ class ProcessorTest {
 				.withPackageSources(List.of(packageSource))
 				.build();
 
-		final var processor = new Processor(this.contextProvider, this.packageRegistry);
+		final var processor = new Processor(this.contextProvider, this.packageRegistry, this.valueSetGenerator);
 		processor.execute(configuration);
 		verify(this.packageRegistry).register(packageFile);
+	}
+
+	@Test
+	void test_Execute_MustCallValueSetGenerator() throws URISyntaxException, ProcessException, GeneratorException {
+		final var packageFile = new File("target/maven-shared-archive-resources/test-data-pkg0001.tgz");
+		final var packageSource = PackageSourceConfiguration.builder().withSourceFile(packageFile).build();
+
+		final var valueSetEnumConfig = ValueSetEnumConfiguration.builder()
+				.withValueSet(new URI("http://the.name.space/fhlintstone/test/pkg0003/letters"))
+				.withEnumName("Dummy")
+				.build();
+
+		final var configuration = ProcessConfiguration.builder()
+				.withFhirVersion(FhirVersionEnum.R4)
+				.withPackageSources(List.of(packageSource))
+				.withValueSetEnums(List.of(valueSetEnumConfig))
+				.build();
+
+		final var processor = new Processor(this.contextProvider, this.packageRegistry, this.valueSetGenerator);
+		processor.execute(configuration);
+		verify(this.valueSetGenerator).generate(configuration, valueSetEnumConfig);
 	}
 
 }

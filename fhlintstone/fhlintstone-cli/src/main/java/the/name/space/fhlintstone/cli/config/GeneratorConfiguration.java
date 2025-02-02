@@ -3,6 +3,7 @@ package the.name.space.fhlintstone.cli.config;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import org.slf4j.ext.XLogger;
 import org.slf4j.ext.XLoggerFactory;
@@ -14,6 +15,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import the.name.space.fhlintstone.cli.GenerateCodeCommand;
 import the.name.space.fhlintstone.process.PackageSourceConfiguration;
 import the.name.space.fhlintstone.process.ProcessConfiguration;
+import the.name.space.fhlintstone.process.ValueSetEnumConfiguration;
 
 /**
  * The root element of the configuration file used by
@@ -25,11 +27,12 @@ public class GeneratorConfiguration {
 	final XLogger logger = XLoggerFactory.getXLogger(GeneratorConfiguration.class);
 
 	private FhirVersionEnum fhirVersion;
+	private String defaultNamespace;
 	private List<PackageSource> packageSources = new ArrayList<>();
+	private List<ValueSetEnum> valueSetEnums = new ArrayList<>();
 
 	/**
 	 * Returns the FHIR version to use.
-	 *
 	 * @return the FHIR version to use
 	 */
 	@XmlElement(name = "fhirVersion", required = true)
@@ -39,7 +42,6 @@ public class GeneratorConfiguration {
 
 	/**
 	 * Sets the FHIR version to use.
-	 *
 	 * @param fhirVersion the FHIR version to use
 	 */
 	public void setFhirVersion(FhirVersionEnum fhirVersion) {
@@ -47,8 +49,24 @@ public class GeneratorConfiguration {
 	}
 
 	/**
+	 * Returns the default namespace.
+	 * @return the default namespace
+	 */
+	@XmlElement(name = "defaultNamespace")
+	public String getDefaultNamespace() {
+		return this.defaultNamespace;
+	}
+
+	/**
+	 * Changes the default namespace.
+	 * @param defaultNamespace the default namespace to set
+	 */
+	public void setDefaultNamespace(String defaultNamespace) {
+		this.defaultNamespace = defaultNamespace;
+	}
+
+	/**
 	 * Returns the list of package sources to use for generation.
-	 *
 	 * @return the list of package sources to use for generation
 	 */
 	@XmlElementWrapper(name = "packageSources")
@@ -59,11 +77,28 @@ public class GeneratorConfiguration {
 
 	/**
 	 * Sets the list of package sources to use for generation.
-	 *
 	 * @param packageSources the list of package sources to use for generation.
 	 */
 	public void setPackageSources(List<PackageSource> packageSources) {
 		this.packageSources = packageSources;
+	}
+
+	/**
+	 * Returns the list of value set generation rules.
+	 * @return the list of value set generation rules
+	 */
+	@XmlElementWrapper(name = "valueSetEnums")
+	@XmlElement(name = "valueSetEnum")
+	public List<ValueSetEnum> getValueSetEnums() {
+		return this.valueSetEnums;
+	}
+
+	/**
+	 * Changes the value set generation rules.
+	 * @param valueSetEnums the value set generation rules to set
+	 */
+	public void setValueSetEnums(List<ValueSetEnum> valueSetEnums) {
+		this.valueSetEnums = valueSetEnums;
 	}
 
 	/**
@@ -80,9 +115,19 @@ public class GeneratorConfiguration {
 					.withSourceFile(new File(packageSource.getSourceFile()))
 					.build());
 		}
+		final var valueSetEnumConfigurations = new ArrayList<ValueSetEnumConfiguration>();
+		for (final var valueSetEnum: this.valueSetEnums) {
+			valueSetEnumConfigurations.add(ValueSetEnumConfiguration.builder()
+					.withValueSet(valueSetEnum.getValueSet())
+					.withTargetNamespace(Optional.ofNullable(valueSetEnum.getTargetNamespace()))
+					.withEnumName(valueSetEnum.getEnumName())
+					.build());
+		}
 		final var result = ProcessConfiguration.builder()
 				.withFhirVersion(this.fhirVersion)
+				.withDefaultNamespace(Optional.ofNullable(this.defaultNamespace))
 				.withPackageSources(packageSourcesConfiguration)
+				.withValueSetEnums(valueSetEnumConfigurations)
 				.build();
 		return this.logger.exit(result);
 	}

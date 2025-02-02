@@ -17,6 +17,7 @@
 				<artifactId>fhlintstone-maven-plugin</artifactId>
 				<configuration>
 					<fhirVersion>R4</fhirVersion>
+					<defaultNamespace>foo.bar</defaultNamespace>
 					<packageSources>
 						<packageSource>
 							<!-- the integration test is executed in .../fhlintstone-maven-plugin/ -->
@@ -27,6 +28,17 @@
 							<sourceFile>target/maven-shared-archive-resources/test-data-pkg0002.tgz</sourceFile>
 						</packageSource>
 					</packageSources>
+					<valueSetEnums>
+						<valueSetEnum>
+							<valueSet>http://foo.bar</valueSet>
+							<enumName>TheFirst</enumName>
+						</valueSetEnum>
+						<valueSetEnum>
+							<valueSet>http://bar.baz</valueSet>
+							<targetNamespace>boo.far</targetNamespace>
+							<enumName>TheSecond</enumName>
+						</valueSetEnum>
+					</valueSetEnums>
 				</configuration>
 			</plugin>
 		</plugins>

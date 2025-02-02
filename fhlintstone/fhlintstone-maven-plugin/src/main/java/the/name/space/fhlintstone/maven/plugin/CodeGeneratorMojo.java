@@ -2,6 +2,7 @@ package the.name.space.fhlintstone.maven.plugin;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import javax.inject.Inject;
 
@@ -19,6 +20,7 @@ import the.name.space.fhlintstone.process.IProcessor;
 import the.name.space.fhlintstone.process.PackageSourceConfiguration;
 import the.name.space.fhlintstone.process.ProcessConfiguration;
 import the.name.space.fhlintstone.process.ProcessException;
+import the.name.space.fhlintstone.process.ValueSetEnumConfiguration;
 
 /**
  * Goal to generate the source code according to the configuration.
@@ -31,10 +33,17 @@ public class CodeGeneratorMojo extends AbstractMojo {
 	private final IProcessor processor;
 
 	/**
-	 * The FHIR base version to use. Among other things, this controls the {@link FhirContext} instantiation.
+	 * The FHIR base version to use. Among other things, this controls the
+	 * {@link FhirContext} instantiation.
 	 */
 	@Parameter(name = "fhirVersion", required = true)
 	private FhirVersionEnum fhirVersion;
+
+	/**
+	 * The default namespace to use for code generation.
+	 */
+	@Parameter(name = "defaultNamespace", required = false)
+	private String defaultNamespace;
 
 	/**
 	 * The list of package sources to use for generation.
@@ -43,7 +52,14 @@ public class CodeGeneratorMojo extends AbstractMojo {
 	private final List<PackageSource> packageSources = new ArrayList<>();
 
 	/**
+	 * The list of ValueSet enum generator rules to use.
+	 */
+	@Parameter(name = "valueSetEnums", required = false)
+	private final List<ValueSetEnum> valueSetEnums = new ArrayList<>();
+
+	/**
 	 * Constructor for dependency injection.
+	 *
 	 * @param processor the {@link IProcessor} to use
 	 */
 	@Inject
@@ -64,9 +80,20 @@ public class CodeGeneratorMojo extends AbstractMojo {
 					.build());
 		}
 
+		final var valueSetEnumConfigurations = new ArrayList<ValueSetEnumConfiguration>();
+		for (final var valueSetEnum: this.valueSetEnums) {
+			valueSetEnumConfigurations.add(ValueSetEnumConfiguration.builder()
+					.withValueSet(valueSetEnum.getValueSet())
+					.withTargetNamespace(Optional.ofNullable(valueSetEnum.getTargetNamespace()))
+					.withEnumName(valueSetEnum.getEnumName())
+					.build());
+		}
+
 		final var config = ProcessConfiguration.builder()
 				.withFhirVersion(this.fhirVersion)
+				.withDefaultNamespace(Optional.ofNullable(this.defaultNamespace))
 				.withPackageSources(packageSourceConfigurations)
+				.withValueSetEnums(valueSetEnumConfigurations)
 				.build();
 		try {
 			this.processor.execute(config);

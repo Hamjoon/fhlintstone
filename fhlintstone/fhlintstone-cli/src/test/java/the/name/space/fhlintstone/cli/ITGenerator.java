@@ -8,8 +8,6 @@ import java.io.StringWriter;
 import org.junit.jupiter.api.Test;
 
 import picocli.CommandLine;
-import the.name.space.fhlintstone.cli.CommandLineFactory;
-import the.name.space.fhlintstone.cli.CommandLineProcessor;
 
 class ITGenerator {
 
@@ -23,7 +21,6 @@ class ITGenerator {
 
 		final int exitCode = cmd.execute("generate-code", "src/test/resources/Integration/valid_01.xml");
 		assertEquals(0, exitCode);
-
 	}
 
 }
