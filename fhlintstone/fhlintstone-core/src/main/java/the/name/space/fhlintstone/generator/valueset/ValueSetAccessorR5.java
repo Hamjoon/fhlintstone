@@ -62,7 +62,11 @@ public class ValueSetAccessorR5 implements IValueSetAccessor {
 
 	@Override
 	public Optional<String> getValueSetDescription() {
-		return Optional.ofNullable(this.valueSet.getDescription());
+		if (this.valueSet.hasDescription()) {
+			return Optional.of(this.valueSet.getDescription());
+		} else {
+			return Optional.empty();
+		}
 	}
 
 	/**
