@@ -3,6 +3,8 @@ package the.name.space.fhlintstone.generator.valueset;
 import java.io.File;
 import java.io.IOException;
 import java.net.URI;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.Optional;
 
 import javax.inject.Inject;
@@ -15,6 +17,7 @@ import org.slf4j.ext.XLogger;
 import org.slf4j.ext.XLoggerFactory;
 
 import com.google.common.base.Strings;
+import com.palantir.javapoet.AnnotationSpec;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.JavaFile;
 import com.palantir.javapoet.MethodSpec;
@@ -22,6 +25,7 @@ import com.palantir.javapoet.TypeSpec;
 import com.palantir.javapoet.TypeSpec.Builder;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
+import jakarta.annotation.Generated;
 import the.name.space.fhlintstone.generator.GeneratorException;
 import the.name.space.fhlintstone.packages.AmbiguousResourceURIException;
 import the.name.space.fhlintstone.packages.FhirResourceType;
@@ -156,6 +160,10 @@ public class ValueSetGenerator implements IValueSetGenerator {
 		this.logger.entry(className);
 		final var enumBuilder = TypeSpec.enumBuilder(className)
 				.addModifiers(Modifier.PUBLIC)
+				.addAnnotation(AnnotationSpec.builder(Generated.class)
+						.addMember("value", "$S", "fhlintstone")
+						.addMember("date", "$S", ZonedDateTime.now().format(DateTimeFormatter.ISO_INSTANT))
+						.build())
 				.addJavadoc("Representation of the HL7 FHIR ValueSet $L.\n($L)\n",
 						accessor.getValueSetName(), accessor.getValueSetUrl());
 		final Optional<String> valueSetDescription = accessor.getValueSetDescription();
