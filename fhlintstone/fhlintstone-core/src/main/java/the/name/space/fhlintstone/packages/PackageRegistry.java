@@ -30,10 +30,10 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.MultimapBuilder;
 
-import ca.uhn.fhir.context.FhirVersionEnum;
 import ca.uhn.fhir.parser.IParser;
 import ca.uhn.fhir.parser.LenientErrorHandler;
 import the.name.space.fhlintstone.process.IContextProvider;
+import the.name.space.fhlintstone.utilities.IResourceUtilities;
 
 /**
  * Default implementation of {@link IPackageRegistry}.
@@ -41,13 +41,6 @@ import the.name.space.fhlintstone.process.IContextProvider;
 @Named
 @Singleton
 public class PackageRegistry implements IPackageRegistry {
-
-	/**
-	 * Structure used to transfer the values extracted from the resource URI (may
-	 * also contain a version).
-	 */
-	private record ResourceURIContents(Optional<URI> uri, Optional<String> version) {
-	}
 
 	/**
 	 * Structure used to keep the information extracted for a resource during the
@@ -60,6 +53,7 @@ public class PackageRegistry implements IPackageRegistry {
 	final XLogger logger = XLoggerFactory.getXLogger(PackageRegistry.class);
 
 	private final IContextProvider contextProvider;
+	private final IResourceUtilities resourceUtilities;
 
 	final Collection<IFhirPackage> packages = new ArrayList<>();
 
@@ -69,14 +63,17 @@ public class PackageRegistry implements IPackageRegistry {
 	Multimap<FhirResourceType, ResourceInformation> resourcesByType = MultimapBuilder.hashKeys().linkedListValues()
 			.build();
 
+
 	/**
 	 * Constructor for dependency injection
 	 *
 	 * @param contextProvider the {@link IContextProvider} to use
+	 * @param resourceUtilities the {@link IResourceUtilities} to use
 	 */
 	@Inject
-	public PackageRegistry(IContextProvider contextProvider) {
+	public PackageRegistry(IContextProvider contextProvider, IResourceUtilities resourceUtilities) {
 		this.contextProvider = contextProvider;
+		this.resourceUtilities = resourceUtilities;
 	}
 
 	@Override
@@ -257,13 +254,14 @@ public class PackageRegistry implements IPackageRegistry {
 
 				final var resourceType = readResourceType(resource, nextFile);
 				if (resourceType.isPresent()) {
-					final var resourceURI = readResourceURI(resource, nextFile);
-					if (resourceURI.uri.isEmpty()) {
+					final var resourceURI = this.resourceUtilities.readResourceURI(resource);
+					final Optional<URI> uri = resourceURI.uri();
+					if (uri.isEmpty()) {
 						this.logger.warn("Unable to determine URI of resource contained in {}, file is ignored",
 								nextFile);
 					} else {
-						final var info = new ResourceInformation(resourceType.get(), resourceURI.uri.get(),
-								resourceURI.version, fhirPackage, resource);
+						final var info = new ResourceInformation(resourceType.get(), uri.get(),
+								resourceURI.version(), fhirPackage, resource);
 						this.resourcesByPackage.put(fhirPackage, info);
 						this.resourcesByURI.put(info.uri, info);
 						this.resourcesByType.put(resourceType.get(), info);
@@ -288,82 +286,6 @@ public class PackageRegistry implements IPackageRegistry {
 			this.logger.warn("Unable to determine type of resource contained in {}, file is ignored", fileName, e);
 			return this.logger.exit(Optional.empty());
 		}
-	}
-
-	/**
-	 * Reads the URI and version information of a resource.
-	 *
-	 * @param resource
-	 * @param fileName
-	 * @return
-	 */
-	private ResourceURIContents readResourceURI(IBaseResource resource, String fileName) {
-		this.logger.entry(resource, fileName);
-		Optional<URI> resultURI = Optional.empty();
-		Optional<String> resultVersion = Optional.empty();
-		var uriString = readResourceURL(resource, fileName);
-		if (uriString == null) {
-			// TODO this happens with NamingSystems - find a workaround for this issue
-			this.logger.warn("No URI reported for resource {}", fileName);
-		} else {
-			// split version suffix if present
-			final var pipeIndex = uriString.indexOf("|");
-			if (pipeIndex >= 0) {
-				resultVersion = Optional.of(uriString.substring(pipeIndex + 1));
-				uriString = uriString.substring(0, pipeIndex - 1);
-			}
-
-			// parse the remaining URI
-			if (!uriString.isEmpty()) {
-				try {
-					final var uri = new URI(uriString);
-					resultURI = Optional.of(uri);
-				} catch (final URISyntaxException e) {
-					this.logger.error("Malformed resource URI: {}", uriString, e);
-				}
-
-			}
-		}
-		return this.logger.exit(new ResourceURIContents(resultURI, resultVersion));
-	}
-
-	/**
-	 * Read the URL string of a resource (which might contain a |x.y.z version
-	 * suffix!).
-	 *
-	 * @param resource
-	 * @param fileName
-	 * @return
-	 */
-	private String readResourceURL(IBaseResource resource, String fileName) {
-		var uriString = "";
-		final FhirVersionEnum fhirVersion = resource.getStructureFhirVersionEnum();
-		if (fhirVersion == null) {
-			// TODO this use case currently only occurs during unit tests - adapt tests and
-			// remove this
-			this.logger.warn("No FHIR version reported for resource {}", fileName);
-		} else {
-			switch (fhirVersion) {
-			case R4:
-				if (resource instanceof final org.hl7.fhir.r4.model.MetadataResource metadataResource) {
-					uriString = metadataResource.getUrl();
-				}
-				break;
-			case R4B:
-				if (resource instanceof final org.hl7.fhir.r4b.model.MetadataResource metadataResource) {
-					uriString = metadataResource.getUrl();
-				}
-				break;
-			case R5:
-				if (resource instanceof final org.hl7.fhir.r5.model.MetadataResource metadataResource) {
-					uriString = metadataResource.getUrl();
-				}
-				break;
-			default:
-				this.logger.warn("Unsupported FHIR version {}", fhirVersion);
-			}
-		}
-		return uriString;
 	}
 
 	@Override
