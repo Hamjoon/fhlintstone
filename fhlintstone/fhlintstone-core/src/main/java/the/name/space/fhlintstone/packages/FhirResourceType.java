@@ -2,6 +2,8 @@ package the.name.space.fhlintstone.packages;
 
 import org.hl7.fhir.instance.model.api.IBaseResource;
 
+import com.google.common.base.Strings;
+
 /**
  * These values represent the known values returned by {@link IBaseResource#fhirType()}
  */
@@ -86,6 +88,19 @@ public enum FhirResourceType {
 		} else {
 			throw new IllegalArgumentException(String.format("Unknown FHIR resource type %s", value));
 		}
+	}
+
+	/**
+	 * Determines the enum value from an {@link IBaseResource}
+	 * @param resource the {@link IBaseResource} to examine
+	 * @return the corresponding enum representation
+	 */
+	public static FhirResourceType fromResource(IBaseResource resource) {
+		final var typeString = resource.fhirType();
+		if (Strings.isNullOrEmpty(typeString)) {
+			throw new IllegalArgumentException("Resource did not provide a FHIR type");
+		}
+		return FhirResourceType.fromString(typeString);
 	}
 
 	@Override

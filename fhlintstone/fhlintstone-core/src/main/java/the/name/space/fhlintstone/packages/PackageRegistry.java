@@ -26,7 +26,6 @@ import org.hl7.fhir.utilities.npm.NpmPackage.NpmPackageFolder;
 import org.slf4j.ext.XLogger;
 import org.slf4j.ext.XLoggerFactory;
 
-import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Multimap;
 import com.google.common.collect.MultimapBuilder;
@@ -72,6 +71,7 @@ public class PackageRegistry implements IPackageRegistry {
 
 	/**
 	 * Constructor for dependency injection
+	 *
 	 * @param contextProvider the {@link IContextProvider} to use
 	 */
 	@Inject
@@ -135,6 +135,7 @@ public class PackageRegistry implements IPackageRegistry {
 
 	/**
 	 * Reads the name from the package manifest.
+	 *
 	 * @param packageFileName
 	 * @param manifest
 	 * @return the package name
@@ -152,6 +153,7 @@ public class PackageRegistry implements IPackageRegistry {
 
 	/**
 	 * Reads the version from the package manifest.
+	 *
 	 * @param packageFileName
 	 * @param manifest
 	 * @return the package version
@@ -169,6 +171,7 @@ public class PackageRegistry implements IPackageRegistry {
 
 	/**
 	 * Reads the canonical URL from the package manifest.
+	 *
 	 * @param packageFileName
 	 * @param manifest
 	 * @return the canonical URL, if set
@@ -200,6 +203,7 @@ public class PackageRegistry implements IPackageRegistry {
 
 	/**
 	 * Reads the dependencies from the package manifest.
+	 *
 	 * @param packageFileName
 	 * @param manifest
 	 * @return the dependencies (list may be empty in special cases)
@@ -239,6 +243,7 @@ public class PackageRegistry implements IPackageRegistry {
 
 	/**
 	 * Reads the package contents and adds the resources to the index
+	 *
 	 * @param fhirPackage
 	 * @param packageFolder
 	 */
@@ -270,29 +275,24 @@ public class PackageRegistry implements IPackageRegistry {
 
 	/**
 	 * Reads the FHIR type of a resource.
+	 *
 	 * @param resource
 	 * @param fileName
 	 * @return
 	 */
 	private Optional<FhirResourceType> readResourceType(IBaseResource resource, String fileName) {
 		this.logger.entry(resource, fileName);
-		FhirResourceType resourceType = null;
-		final var typeString = resource.fhirType();
-		if (Strings.isNullOrEmpty(typeString)) {
-			this.logger.warn("Unable to determine type of resource contained in {}, file is ignored", fileName);
-		} else {
-			try {
-				resourceType = FhirResourceType.fromString(resource.fhirType());
-			} catch (final IllegalArgumentException e) {
-				this.logger.warn("Unable to determine type of resource contained in {}, file is ignored", fileName,
-						e);
-			}
+		try {
+			return this.logger.exit(Optional.of(FhirResourceType.fromResource(resource)));
+		} catch (final IllegalArgumentException e) {
+			this.logger.warn("Unable to determine type of resource contained in {}, file is ignored", fileName, e);
+			return this.logger.exit(Optional.empty());
 		}
-		return this.logger.exit(Optional.ofNullable(resourceType));
 	}
 
 	/**
 	 * Reads the URI and version information of a resource.
+	 *
 	 * @param resource
 	 * @param fileName
 	 * @return
@@ -328,7 +328,9 @@ public class PackageRegistry implements IPackageRegistry {
 	}
 
 	/**
-	 * Read the URL string of a resource (which might contain a |x.y.z version suffix!).
+	 * Read the URL string of a resource (which might contain a |x.y.z version
+	 * suffix!).
+	 *
 	 * @param resource
 	 * @param fileName
 	 * @return
@@ -368,8 +370,8 @@ public class PackageRegistry implements IPackageRegistry {
 	public ImmutableList<IBaseResource> getResources(IFhirPackage fhirPackage) {
 		this.logger.entry(fhirPackage);
 		if (!this.resourcesByPackage.containsKey(fhirPackage)) {
-			throw this.logger.throwing(new IllegalArgumentException(String.format("Package %s has not been registered",
-					fhirPackage.getName())));
+			throw this.logger.throwing(new IllegalArgumentException(
+					String.format("Package %s has not been registered", fhirPackage.getName())));
 		}
 		final var result = this.resourcesByPackage.get(fhirPackage).stream().map(info -> info.resource).toList();
 		return this.logger.exit(ImmutableList.copyOf(result));
@@ -379,8 +381,8 @@ public class PackageRegistry implements IPackageRegistry {
 	public ImmutableList<IBaseResource> getResources(FhirResourceType resourceType, IFhirPackage fhirPackage) {
 		this.logger.entry(resourceType, fhirPackage);
 		if (!this.resourcesByPackage.containsKey(fhirPackage)) {
-			throw this.logger.throwing(new IllegalArgumentException(String.format("Package %s has not been registered",
-					fhirPackage.getName())));
+			throw this.logger.throwing(new IllegalArgumentException(
+					String.format("Package %s has not been registered", fhirPackage.getName())));
 		}
 		final var result = this.resourcesByPackage.get(fhirPackage).stream()
 				.filter(info -> info.resourceType.equals(resourceType)).map(info -> info.resource).toList();
