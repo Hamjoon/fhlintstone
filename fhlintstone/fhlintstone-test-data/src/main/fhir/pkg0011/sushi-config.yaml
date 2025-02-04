@@ -1,0 +1,8 @@
+canonical: http://the.name.space/fhlintstone/test/pkg0011
+version: 0.1.0
+fhirVersion: 4.0.1 # https://www.hl7.org/fhir/valueset-FHIR-version.html
+FSHOnly: true
+instanceOptions:
+  manualSliceOrdering: true # true | false
+dependencies:
+  hl7.fhir.r4.core: 4.0.1

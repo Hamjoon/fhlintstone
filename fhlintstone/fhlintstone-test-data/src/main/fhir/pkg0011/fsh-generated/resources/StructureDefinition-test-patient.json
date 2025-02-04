@@ -1,0 +1,50 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "test-patient",
+  "url": "http://the.name.space/fhlintstone/test/pkg0011/test-patient",
+  "version": "0.1.0",
+  "name": "TestPatient",
+  "title": "Test Patient",
+  "status": "draft",
+  "description": "Test Patient with some complex extensions",
+  "fhirVersion": "4.0.1",
+  "kind": "resource",
+  "abstract": false,
+  "type": "Patient",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Patient",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Patient.extension:singleExt",
+        "path": "Patient.extension",
+        "sliceName": "singleExt",
+        "min": 0,
+        "max": "1",
+        "type": [
+          {
+            "code": "Extension",
+            "profile": [
+              "http://the.name.space/fhlintstone/test/pkg0011/test-extension-single"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Patient.extension:multipleExt",
+        "path": "Patient.extension",
+        "sliceName": "multipleExt",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension",
+            "profile": [
+              "http://the.name.space/fhlintstone/test/pkg0011/test-extension-multiple"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

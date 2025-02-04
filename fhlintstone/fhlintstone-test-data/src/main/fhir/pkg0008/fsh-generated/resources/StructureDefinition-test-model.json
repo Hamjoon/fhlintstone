@@ -1,0 +1,117 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "test-model",
+  "url": "http://the.name.space/fhlintstone/test/pkg0008/test-model",
+  "version": "0.1.0",
+  "name": "TestModel",
+  "title": "A Logical Model",
+  "status": "draft",
+  "description": "A Logical Model For Testing With Some Fields",
+  "fhirVersion": "4.0.1",
+  "kind": "logical",
+  "abstract": false,
+  "type": "http://the.name.space/fhlintstone/test/pkg0008/test-model",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Element",
+  "derivation": "specialization",
+  "differential": {
+    "element": [
+      {
+        "id": "test-model",
+        "path": "test-model",
+        "short": "A Logical Model",
+        "definition": "A Logical Model For Testing With Some Fields"
+      },
+      {
+        "id": "test-model.FieldOne",
+        "path": "test-model.FieldOne",
+        "short": "any number of strings",
+        "definition": "any number of strings",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "test-model.FieldTwo",
+        "path": "test-model.FieldTwo",
+        "short": "an optional date",
+        "definition": "an optional date",
+        "min": 0,
+        "max": "1",
+        "type": [
+          {
+            "code": "date"
+          }
+        ]
+      },
+      {
+        "id": "test-model.FieldThree",
+        "path": "test-model.FieldThree",
+        "short": "one or multiple integers",
+        "definition": "one or multiple integers",
+        "min": 1,
+        "max": "*",
+        "type": [
+          {
+            "code": "integer"
+          }
+        ]
+      },
+      {
+        "id": "test-model.FieldFour",
+        "path": "test-model.FieldFour",
+        "short": "exactly one boolean",
+        "definition": "exactly one boolean",
+        "min": 1,
+        "max": "1",
+        "type": [
+          {
+            "code": "boolean"
+          }
+        ]
+      },
+      {
+        "id": "test-model.FieldFive",
+        "path": "test-model.FieldFive",
+        "short": "an optional structure",
+        "definition": "an optional structure",
+        "min": 0,
+        "max": "1",
+        "type": [
+          {
+            "code": "BackboneElement"
+          }
+        ]
+      },
+      {
+        "id": "test-model.FieldFive.FieldSix",
+        "path": "test-model.FieldFive.FieldSix",
+        "short": "with an an optional date",
+        "definition": "with an an optional date",
+        "min": 0,
+        "max": "1",
+        "type": [
+          {
+            "code": "date"
+          }
+        ]
+      },
+      {
+        "id": "test-model.FieldFive.FieldSeven",
+        "path": "test-model.FieldFive.FieldSeven",
+        "short": "and any number of strings",
+        "definition": "and any number of strings",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "string"
+          }
+        ]
+      }
+    ]
+  }
+}

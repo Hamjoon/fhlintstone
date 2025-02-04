@@ -1,0 +1,2 @@
+Output File                          Name       Type     FSH File   Lines
+StructureDefinition-test-model.json  TestModel  Logical  model.fsh  1 - 13

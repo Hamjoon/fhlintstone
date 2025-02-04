@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
 	<fhirVersion>R4</fhirVersion>
-	<outputPath>target/src-gen</outputPath>
+	<outputPath>target/src-gen/ValueSets01</outputPath>
 	<defaultNamespace>foo.bar</defaultNamespace>
 	<packageSources>
 		<!-- the integration test is executed in .../fhlintstone-cli/ -->

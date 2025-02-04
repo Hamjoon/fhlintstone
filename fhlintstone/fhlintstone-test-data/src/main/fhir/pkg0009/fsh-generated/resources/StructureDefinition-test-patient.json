@@ -1,0 +1,53 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "test-patient",
+  "url": "http://the.name.space/fhlintstone/test/pkg0009/test-patient",
+  "version": "0.1.0",
+  "name": "TestPatient",
+  "title": "Test Patient",
+  "status": "draft",
+  "description": "Test Patient with adaptations to existing components",
+  "fhirVersion": "4.0.1",
+  "kind": "resource",
+  "abstract": false,
+  "type": "Patient",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Patient",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Patient.meta",
+        "path": "Patient.meta",
+        "min": 1
+      },
+      {
+        "id": "Patient.meta.profile",
+        "path": "Patient.meta.profile",
+        "min": 1,
+        "max": "1",
+        "fixedCanonical": "http://the.name.space/fhlintstone/test/pkg0009/test-patient"
+      },
+      {
+        "id": "Patient.identifier",
+        "path": "Patient.identifier",
+        "min": 1
+      },
+      {
+        "id": "Patient.name",
+        "path": "Patient.name",
+        "min": 1,
+        "max": "1"
+      },
+      {
+        "id": "Patient.address",
+        "path": "Patient.address",
+        "max": "1"
+      },
+      {
+        "id": "Patient.photo",
+        "path": "Patient.photo",
+        "max": "0"
+      }
+    ]
+  }
+}

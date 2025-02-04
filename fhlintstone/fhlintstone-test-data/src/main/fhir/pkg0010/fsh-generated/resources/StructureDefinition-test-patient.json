@@ -1,0 +1,85 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "test-patient",
+  "url": "http://the.name.space/fhlintstone/test/pkg0010/test-patient",
+  "version": "0.1.0",
+  "name": "TestPatient",
+  "title": "Test Patient",
+  "status": "draft",
+  "description": "Test Patient with some simple extensions",
+  "fhirVersion": "4.0.1",
+  "kind": "resource",
+  "abstract": false,
+  "type": "Patient",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Patient",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Patient.extension",
+        "path": "Patient.extension",
+        "min": 2
+      },
+      {
+        "id": "Patient.extension:stringExt",
+        "path": "Patient.extension",
+        "sliceName": "stringExt",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension",
+            "profile": [
+              "http://the.name.space/fhlintstone/test/pkg0010/test-extension-string"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Patient.extension:dateExt",
+        "path": "Patient.extension",
+        "sliceName": "dateExt",
+        "min": 0,
+        "max": "1",
+        "type": [
+          {
+            "code": "Extension",
+            "profile": [
+              "http://the.name.space/fhlintstone/test/pkg0010/test-extension-date"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Patient.extension:integerExt",
+        "path": "Patient.extension",
+        "sliceName": "integerExt",
+        "min": 1,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension",
+            "profile": [
+              "http://the.name.space/fhlintstone/test/pkg0010/test-extension-integer"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Patient.extension:booleanExt",
+        "path": "Patient.extension",
+        "sliceName": "booleanExt",
+        "min": 1,
+        "max": "1",
+        "type": [
+          {
+            "code": "Extension",
+            "profile": [
+              "http://the.name.space/fhlintstone/test/pkg0010/test-extension-boolean"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

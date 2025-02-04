@@ -1,0 +1,10 @@
+[
+  {
+    "outputFile": "StructureDefinition-test-model.json",
+    "fshName": "TestModel",
+    "fshType": "Logical",
+    "fshFile": "model.fsh",
+    "startLine": 1,
+    "endLine": 13
+  }
+]

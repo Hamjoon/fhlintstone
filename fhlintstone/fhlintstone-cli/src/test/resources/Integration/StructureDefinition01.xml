@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+	<fhirVersion>R4</fhirVersion>
+	<outputPath>target/src-gen/StructureDefinition01</outputPath>
+	<defaultNamespace>foo.bar</defaultNamespace>
+	<packageSources>
+		<!-- the integration test is executed in .../fhlintstone-cli/ -->
+		<packageSource>
+			<sourceFile>target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz</sourceFile>
+		</packageSource>
+		<packageSource>
+			<sourceFile>target/maven-shared-archive-resources/test-data-pkg0008.tgz</sourceFile>
+		</packageSource>
+	</packageSources>
+	<structureDefinitionClasses>
+		<structureDefinitionClass>
+			<structureDefinition>http://the.name.space/fhlintstone/test/pkg0008/test-model</structureDefinition>
+			<className>TheFirstClass</className>
+			<instantiation>abstract</instantiation>
+		</structureDefinitionClass>
+		<structureDefinitionClass>
+			<structureDefinition>http://the.name.space/fhlintstone/test/pkg0008/test-model</structureDefinition>
+			<targetNamespace>boo.far</targetNamespace>
+			<className>TheSecondClass</className>
+			<instantiation>default</instantiation>
+		</structureDefinitionClass>
+		<structureDefinitionClass>
+			<structureDefinition>http://the.name.space/fhlintstone/test/pkg0008/test-model</structureDefinition>
+			<targetNamespace>bar.baz</targetNamespace>
+			<className>ThirdClass</className>
+			<instantiation>builder</instantiation>
+		</structureDefinitionClass>
+	</structureDefinitionClasses>
+</configuration>

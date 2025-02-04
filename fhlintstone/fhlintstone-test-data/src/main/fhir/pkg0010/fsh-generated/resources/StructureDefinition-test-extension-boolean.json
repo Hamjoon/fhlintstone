@@ -1,0 +1,52 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "test-extension-boolean",
+  "url": "http://the.name.space/fhlintstone/test/pkg0010/test-extension-boolean",
+  "version": "0.1.0",
+  "name": "TestExtensionBoolean",
+  "title": "Boolean Extension",
+  "status": "draft",
+  "description": "Mandatory Boolean Extension",
+  "fhirVersion": "4.0.1",
+  "kind": "complex-type",
+  "abstract": false,
+  "context": [
+    {
+      "expression": "Patient",
+      "type": "element"
+    }
+  ],
+  "type": "Extension",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Extension",
+        "path": "Extension",
+        "short": "Boolean Extension",
+        "definition": "Mandatory Boolean Extension"
+      },
+      {
+        "id": "Extension.extension",
+        "path": "Extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.url",
+        "path": "Extension.url",
+        "fixedUri": "http://the.name.space/fhlintstone/test/pkg0010/test-extension-boolean"
+      },
+      {
+        "id": "Extension.value[x]",
+        "path": "Extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "boolean"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "test-extension-multiple",
+  "url": "http://the.name.space/fhlintstone/test/pkg0011/test-extension-multiple",
+  "version": "0.1.0",
+  "name": "TestMultipleExtension",
+  "title": "Multiple Extension",
+  "status": "draft",
+  "description": "Complex Extension (used with multiplicity 0..*)",
+  "fhirVersion": "4.0.1",
+  "kind": "complex-type",
+  "abstract": false,
+  "context": [
+    {
+      "expression": "Patient",
+      "type": "element"
+    }
+  ],
+  "type": "Extension",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Extension",
+        "path": "Extension",
+        "short": "Multiple Extension",
+        "definition": "Complex Extension (used with multiplicity 0..*)"
+      },
+      {
+        "id": "Extension.extension",
+        "path": "Extension.extension",
+        "min": 2
+      },
+      {
+        "id": "Extension.extension:fieldFive",
+        "path": "Extension.extension",
+        "sliceName": "fieldFive",
+        "min": 0,
+        "max": "*"
+      },
+      {
+        "id": "Extension.extension:fieldFive.extension",
+        "path": "Extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:fieldFive.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "fieldFive"
+      },
+      {
+        "id": "Extension.extension:fieldFive.value[x]",
+        "path": "Extension.extension.value[x]",
+        "type": [
+          {
+            "code": "Period"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:fieldSix",
+        "path": "Extension.extension",
+        "sliceName": "fieldSix",
+        "min": 0,
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension:fieldSix.extension",
+        "path": "Extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:fieldSix.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "fieldSix"
+      },
+      {
+        "id": "Extension.extension:fieldSix.value[x]",
+        "path": "Extension.extension.value[x]",
+        "type": [
+          {
+            "code": "Coding"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:fieldSeven",
+        "path": "Extension.extension",
+        "sliceName": "fieldSeven",
+        "min": 1,
+        "max": "*"
+      },
+      {
+        "id": "Extension.extension:fieldSeven.extension",
+        "path": "Extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:fieldSeven.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "fieldSeven"
+      },
+      {
+        "id": "Extension.extension:fieldSeven.value[x]",
+        "path": "Extension.extension.value[x]",
+        "type": [
+          {
+            "code": "CodeableConcept"
+          }
+        ]
+      },
+      {
+        "id": "Extension.extension:fieldEight",
+        "path": "Extension.extension",
+        "sliceName": "fieldEight",
+        "min": 1,
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension:fieldEight.extension",
+        "path": "Extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:fieldEight.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "fieldEight"
+      },
+      {
+        "id": "Extension.extension:fieldEight.value[x]",
+        "path": "Extension.extension.value[x]",
+        "type": [
+          {
+            "code": "Quantity"
+          }
+        ]
+      },
+      {
+        "id": "Extension.url",
+        "path": "Extension.url",
+        "fixedUri": "http://the.name.space/fhlintstone/test/pkg0011/test-extension-multiple"
+      },
+      {
+        "id": "Extension.value[x]",
+        "path": "Extension.value[x]",
+        "max": "0"
+      }
+    ]
+  }
+}
