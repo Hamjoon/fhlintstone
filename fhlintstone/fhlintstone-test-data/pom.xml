@@ -21,15 +21,7 @@
 					<finalName>test-data</finalName>
 					<appendAssemblyId>true</appendAssemblyId>
 					<outputDirectory>${project.build.outputDirectory}</outputDirectory>
-					<descriptors>
-						<descriptor>src/main/fhir/pkg0001/assembly.xml</descriptor>
-						<descriptor>src/main/fhir/pkg0002/assembly.xml</descriptor>
-						<descriptor>src/main/fhir/pkg0003/assembly.xml</descriptor>
-						<descriptor>src/main/fhir/pkg0004/assembly.xml</descriptor>
-						<descriptor>src/main/fhir/pkg0005/assembly.xml</descriptor>
-						<descriptor>src/main/fhir/pkg0006/assembly.xml</descriptor>
-						<descriptor>src/main/fhir/pkg0007/assembly.xml</descriptor>
-					</descriptors>
+					<descriptorSourceDirectory>src/main/fhir/</descriptorSourceDirectory>
 				</configuration>
 				<executions>
 					<execution>
