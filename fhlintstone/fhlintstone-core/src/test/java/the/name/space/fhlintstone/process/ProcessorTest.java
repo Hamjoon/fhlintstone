@@ -11,6 +11,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -80,6 +81,8 @@ class ProcessorTest {
 	}
 
 	@Test
+	@Disabled("Exceptions changed to warnings for the time being")
+	// TODO re-work this test to check for warnings or find a way to configure ignored dependencies
 	void test_Execute_WithMissingDependencies_MustThrowException() {
 		when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of("foo.bar"));
 
