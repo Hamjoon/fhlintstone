@@ -359,19 +359,26 @@ public class PackageRegistry implements IPackageRegistry {
 	public ImmutableList<String> getUnmetPackageDependencies() {
 		this.logger.entry();
 
+		// NPM package.json allows for arbitrary whitespace around the version. No idea why anyone would
+		// consider that a sensible idea...
+
+		// also, according to FHIR, all package names should be lower case, but some people just can't bother...
+
+		// TODO add unit tests for these edge cases as well
+
 		final Multimap<String, String> versionsAvailable = MultimapBuilder.hashKeys().hashSetValues().build();
 		for(final var pkg: this.packages) {
-			versionsAvailable.put(pkg.getName(), pkg.getVersion());
+			versionsAvailable.put(pkg.getName().toLowerCase(), pkg.getVersion().trim());
 			// allow for n.n.X dependencies (ignoring patch level)
-			final var patchWildcardVersion = pkg.getVersion().replaceAll("\\.\\d+$", ".X");
+			final var patchWildcardVersion = pkg.getVersion().replaceAll("\\.\\d+$", ".x");
 			versionsAvailable.put(pkg.getName(), patchWildcardVersion);
 		}
 
 		final var result = new ArrayList<String>();
 		for(final var pkg: this.packages) {
 			for (final var dep: pkg.getDependencies().entrySet()) {
-				final var depName = dep.getKey();
-				final var depVersion = dep.getValue();
+				final var depName = dep.getKey().toLowerCase();
+				final var depVersion = dep.getValue().trim();
 				if (!versionsAvailable.get(depName).contains(depVersion)) {
 					result.add(depName + "#" + depVersion);
 				}

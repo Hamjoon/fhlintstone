@@ -30,6 +30,11 @@ public enum FhirResourceType {
 	CONCEPT_MAP,
 
 	/**
+	 * @see <a href="https://www.hl7.org/fhir/implementationguide.html">ImplementationGuide</a>
+	 */
+	IMPLEMENTATION_GUIDE,
+
+	/**
 	 * @see <a href="https://hl7.org/fhir/namingsystem.html">NamingSystem</a>
 	 */
 	NAMING_SYSTEM,
@@ -73,6 +78,8 @@ public enum FhirResourceType {
 			return COMPARTMENT_DEFINITION;
 		} else if (value.equals("ConceptMap")) {
 			return CONCEPT_MAP;
+		} else if (value.equals("ImplementationGuide")) {
+			return IMPLEMENTATION_GUIDE;
 		} else if (value.equals("NamingSystem")) {
 			return NAMING_SYSTEM;
 		} else if (value.equals("OperationDefinition")) {
@@ -115,6 +122,8 @@ public enum FhirResourceType {
 			return "CompartmentDefinition";
 		case CONCEPT_MAP:
 			return "ConceptMap";
+		case IMPLEMENTATION_GUIDE:
+			return "ImplementationGuide";
 		case NAMING_SYSTEM:
 			return "NamingSystem";
 		case OPERATION_DEFINITION:

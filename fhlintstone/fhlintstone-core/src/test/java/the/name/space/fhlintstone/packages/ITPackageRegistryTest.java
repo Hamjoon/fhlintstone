@@ -250,7 +250,7 @@ class ITPackageRegistryTest {
 	void test_GetUnmetPackageDependencies_SelectingLatestPatch() throws PackageFileException {
 		final var registry = new PackageRegistry(this.contextProvider, this.resourceUtilities);
 		registry.register(new File("target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz"));
-		/// pkg0007 declares a dependency to 4.0.X
+		/// pkg0007 declares a dependency to 4.0.x
 		registry.register(new File("target/maven-shared-archive-resources/test-data-pkg0007.tgz"));
 		final var unmetDependencies = registry.getUnmetPackageDependencies();
 		assertTrue(unmetDependencies.isEmpty());
