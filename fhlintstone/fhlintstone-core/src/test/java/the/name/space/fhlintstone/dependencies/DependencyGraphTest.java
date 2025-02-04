@@ -67,9 +67,10 @@ class DependencyGraphTest {
 	}
 
 	@Test
-	@Disabled
+	@Disabled("Test needs to be written")
 	void testGetOrderedNodeList() {
 		fail("Not yet implemented");
+		// TODO implement this test
 	}
 
 }

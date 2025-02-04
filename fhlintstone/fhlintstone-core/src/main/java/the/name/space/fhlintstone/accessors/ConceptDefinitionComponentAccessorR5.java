@@ -1,0 +1,41 @@
+package the.name.space.fhlintstone.accessors;
+
+import java.util.Optional;
+
+import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
+
+/**
+ * Implementation of {@link IConceptDefinitionComponentAccessor} for FHIR version R5.
+ * i.e. wrapping {@link ConceptDefinitionComponent}.
+ */
+public class ConceptDefinitionComponentAccessorR5 implements IConceptDefinitionComponentAccessor {
+
+	private final ConceptDefinitionComponent concept;
+
+	/**
+	 * Creates a new wrapper.
+	 * @param concept the concept to wrap
+	 */
+	public ConceptDefinitionComponentAccessorR5(ConceptDefinitionComponent concept) {
+		this.concept = concept;
+	}
+
+	@Override
+	public Optional<String> getDisplay() {
+		if (this.concept.hasDisplay()) {
+			return Optional.of(this.concept.getDisplay());
+		} else {
+			return Optional.empty();
+		}
+	}
+
+	@Override
+	public Optional<String> getCode() {
+		if (this.concept.hasCode()) {
+			return Optional.of(this.concept.getCode());
+		} else {
+			return Optional.empty();
+		}
+	}
+
+}
