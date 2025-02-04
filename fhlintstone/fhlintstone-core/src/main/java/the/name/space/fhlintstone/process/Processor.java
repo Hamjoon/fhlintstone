@@ -56,6 +56,7 @@ public class Processor implements IProcessor {
 		this.logger.entry(configuration);
 		final var fhirVersion = configuration.getFhirVersion();
 		this.logger.debug("Using FHIR version {}", fhirVersion);
+		// TODO ensure that FHIR version is supported before going any further
 		this.contextProvider.setFhirVersion(fhirVersion);
 		this.logger.exit();
 	}

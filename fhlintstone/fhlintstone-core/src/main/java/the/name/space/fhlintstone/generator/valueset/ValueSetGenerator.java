@@ -106,6 +106,7 @@ public class ValueSetGenerator implements IValueSetGenerator {
 				result = new ValueSetAccessorR5(this.packageRegistry, valueSetResource.get());
 				break;
 			default:
+				// TODO introduce new exception to make it easier to locate version switch statements
 				throw this.logger.throwing(
 						new GeneratorException(String.format("FHIR version %s is not yet supported", fhirVersion)));
 			}

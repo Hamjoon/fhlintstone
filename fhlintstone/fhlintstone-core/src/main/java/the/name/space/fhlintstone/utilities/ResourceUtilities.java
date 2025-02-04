@@ -99,6 +99,7 @@ public class ResourceUtilities implements IResourceUtilities {
 				}
 				break;
 			default:
+				// TODO introduce new exception to make it easier to locate version switch statements
 				throw this.logger.throwing(
 						new IllegalArgumentException(String.format("Unsupported FHIR version %s", fhirVersion)));
 			}
