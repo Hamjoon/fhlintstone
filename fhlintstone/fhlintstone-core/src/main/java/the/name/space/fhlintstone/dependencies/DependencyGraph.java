@@ -1,7 +1,10 @@
 package the.name.space.fhlintstone.dependencies;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.slf4j.ext.XLogger;
@@ -49,7 +52,6 @@ public class DependencyGraph implements IDependencyGraph {
 		return this.logger.exit(map);
 	});
 
-
 	@Override
 	public Optional<INode> getNode(IBaseResource resource) {
 		this.logger.entry(resource);
@@ -74,10 +76,38 @@ public class DependencyGraph implements IDependencyGraph {
 		return this.dependencies;
 	}
 
+	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
+	private final Supplier<ImmutableList<INode>> orderedListSupplier = Suppliers.memoize(() -> {
+		this.logger.entry();
+		final var result = new ArrayList<INode>();
+
+		final var remainingNodes = new ArrayList<INode>(this.nodes);
+		final var remainingDependencies = new ArrayList<IDependency>(this.dependencies);
+
+		while (!remainingNodes.isEmpty()) {
+			final var dependentNodes = remainingDependencies.stream().map(IDependency::getDependent).collect(Collectors.toSet());
+			final var processedNodes = new HashSet<INode>();
+			for (final var node: remainingNodes) {
+				if (!dependentNodes.contains(node)) {
+					remainingDependencies.removeIf(dep -> dep.getDependency() == node);
+					result.add(node);
+					processedNodes.add(node);
+				}
+			}
+			remainingNodes.removeAll(processedNodes);
+			if (processedNodes.isEmpty()) {
+				// no objects without dependencies were found in the last iteration
+				throw this.logger.throwing(new IllegalStateException(
+						"Unable to resolve any more dependencies - is the dependency graph acyclic?"));
+			}
+		}
+
+		return this.logger.exit(ImmutableList.copyOf(result));
+	});
+
 	@Override
 	public ImmutableList<INode> getOrderedNodeList() throws IllegalStateException {
-		// TODO Auto-generated method stub
-		return null;
+		return this.orderedListSupplier.get();
 	}
 
 }

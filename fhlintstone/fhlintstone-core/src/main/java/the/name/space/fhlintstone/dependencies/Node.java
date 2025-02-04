@@ -1,13 +1,10 @@
 package the.name.space.fhlintstone.dependencies;
 
 import java.net.URI;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 
 import org.hl7.fhir.instance.model.api.IBaseResource;
 
-import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
 
 import jakarta.annotation.Generated;
@@ -22,7 +19,6 @@ public class Node implements INode {
 	private final FhirResourceType resourceType;
 	private final URI resourceURI;
 	private final Optional<ClassName> frameworkClass;
-	private final List<IDependency> dependencies;
 
 	@Generated("SparkTools")
 	private Node(Builder builder) {
@@ -30,7 +26,6 @@ public class Node implements INode {
 		this.resourceType = builder.resourceType;
 		this.resourceURI = builder.resourceURI;
 		this.frameworkClass = builder.frameworkClass;
-		this.dependencies = builder.dependencies;
 	}
 
 	@Override
@@ -53,16 +48,6 @@ public class Node implements INode {
 		return this.frameworkClass;
 	}
 
-	@Override
-	public ImmutableList<IDependency> getDependencies() {
-		return ImmutableList.copyOf(this.dependencies);
-	}
-
-	@Override
-	public void addDependency(IDependency dependency) {
-		this.dependencies.add(dependency);
-	}
-
 	/**
 	 * Creates builder to build {@link Node}.
 	 * @return created builder
@@ -81,7 +66,6 @@ public class Node implements INode {
 		private FhirResourceType resourceType;
 		private URI resourceURI;
 		private Optional<ClassName> frameworkClass = Optional.empty();
-		private final List<IDependency> dependencies = new ArrayList<>();
 
 		private Builder() {
 		}
@@ -123,26 +107,6 @@ public class Node implements INode {
 		 */
 		public Builder withFrameworkClass(Optional<ClassName> frameworkClass) {
 			this.frameworkClass = frameworkClass;
-			return this;
-		}
-
-		/**
-		 * Builder method for dependencies parameter.
-		 * @param dependencies field to set
-		 * @return builder
-		 */
-		public Builder withDependencies(List<IDependency> dependencies) {
-			this.dependencies.addAll(dependencies);
-			return this;
-		}
-
-		/**
-		 * Builder method for dependencies parameter.
-		 * @param dependency field to set
-		 * @return builder
-		 */
-		public Builder withDependency(IDependency dependency) {
-			this.dependencies.add(dependency);
 			return this;
 		}
 

@@ -1,17 +1,16 @@
 package the.name.space.fhlintstone.dependencies;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.List;
 
 import org.hl7.fhir.instance.model.api.IBaseResource;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 class DependencyGraphTest {
@@ -66,11 +65,88 @@ class DependencyGraphTest {
 		assertThrows(IllegalStateException.class, () -> graph.getNode(resource));
 	}
 
+
 	@Test
-	@Disabled("Test needs to be written")
-	void testGetOrderedNodeList() {
-		fail("Not yet implemented");
-		// TODO implement this test
+	void test_GetOrderedNodeList_ForEmptyGraph() {
+		final var graph = new DependencyGraph(List.of(), List.of());
+		final var list = graph.getOrderedNodeList();
+		assertTrue(list.isEmpty());
 	}
+
+	@Test
+	void test_GetOrderedNodeList_WithoutDependencies() {
+		final var node1 = mockNodeWithResource("1");
+		final var node2 = mockNodeWithResource("2");
+		final var node3 = mockNodeWithResource("3");
+		final var graph = new DependencyGraph(List.of(node1, node2, node3), List.of());
+		final var list = graph.getOrderedNodeList();
+		// position does not matter for unrelated nodes, but all nodes must be present
+		assertTrue(list.contains(node1));
+		assertTrue(list.contains(node2));
+		assertTrue(list.contains(node3));
+	}
+
+	@Test
+	void test_GetOrderedNodeList_WithDependencyTree() {
+		final var node1 = mockNodeWithResource("1"); // unrelated
+		final var node2 = mockNodeWithResource("2"); // parent
+		final var node21 = mockNodeWithResource("2.1"); // sub w/o children
+		final var node22 = mockNodeWithResource("2.2"); // sub w/ children
+		final var node221 = mockNodeWithResource("2.2.1"); // sub sub child
+		final var node222 = mockNodeWithResource("2.2.2"); // sub sub child
+		final var node23 = mockNodeWithResource("2.2"); // sub w/o children
+		final var node3 = mockNodeWithResource("3"); // unrelated
+
+		final var dep21 = mockDependency(node21, node2);
+		final var dep22 = mockDependency(node22, node2);
+		final var dep23 = mockDependency(node23, node2);
+		final var dep221 = mockDependency(node221, node22);
+		final var dep222 = mockDependency(node222, node22);
+
+		final var graph = new DependencyGraph(
+				List.of(node1, node2, node3, node21, node22, node23, node221, node222),
+				List.of(dep21, dep22, dep23, dep221, dep222));
+		final var list = graph.getOrderedNodeList();
+
+		assertEquals(8, list.size());
+
+		// absolute positions do not matter, but some order has to be observed
+
+		assertTrue(list.indexOf(node221) > list.indexOf(node22));
+		assertTrue(list.indexOf(node222) > list.indexOf(node22));
+		assertTrue(list.indexOf(node21) > list.indexOf(node2));
+		assertTrue(list.indexOf(node22) > list.indexOf(node2));
+		assertTrue(list.indexOf(node23) > list.indexOf(node2));
+	}
+
+	@Test
+	void test_GetOrderedNodeList_MustThrowException_ForCyclicGraph() {
+		final var node1 = mockNodeWithResource("1");
+		final var node2 = mockNodeWithResource("2");
+		final var node3 = mockNodeWithResource("3");
+		final var dep1 = mockDependency(node1, node2);
+		final var dep2 = mockDependency(node2, node3);
+		final var dep3 = mockDependency(node3, node1);
+		final var graph = new DependencyGraph(
+				List.of(node1, node2, node3),
+				List.of(dep1, dep2, dep3));
+		assertThrows(IllegalStateException.class, graph::getOrderedNodeList);
+	}
+
+
+	private INode mockNodeWithResource(String name) {
+		final var resource = mock(IBaseResource.class, "resource " + name);
+		final var node = mock(INode.class, "node " + name);
+		when(node.getResource()).thenReturn(resource);
+		return node;
+	}
+
+	private IDependency mockDependency(INode dependentNode, INode dependencyNode) {
+		final var dep = mock(IDependency.class);
+		when(dep.getDependent()).thenReturn(dependentNode);
+		when(dep.getDependency()).thenReturn(dependencyNode);
+		return dep;
+	}
+
 
 }
