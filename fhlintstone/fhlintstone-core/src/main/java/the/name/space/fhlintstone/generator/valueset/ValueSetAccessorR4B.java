@@ -28,9 +28,9 @@ import the.name.space.fhlintstone.packages.IPackageRegistry;
  * Implementation of {@link IValueSetAccessor} for FHIR version R4v.
  * i.e. wrapping {@link ValueSet}.
  */
-public class ValueSetAccessorR4b implements IValueSetAccessor {
+public class ValueSetAccessorR4B implements IValueSetAccessor {
 
-	final XLogger logger = XLoggerFactory.getXLogger(ValueSetAccessorR4b.class);
+	final XLogger logger = XLoggerFactory.getXLogger(ValueSetAccessorR4B.class);
 
 	private final IPackageRegistry packageRegistry;
 	private ValueSet valueSet;
@@ -40,7 +40,7 @@ public class ValueSetAccessorR4b implements IValueSetAccessor {
 	 * @param packageRegistry the {@link IPackageRegistry} to use
 	 * @param resource the resource (assumed to be a {@link ValueSet}).
 	 */
-	public ValueSetAccessorR4b(IPackageRegistry packageRegistry, IBaseResource resource) {
+	public ValueSetAccessorR4B(IPackageRegistry packageRegistry, IBaseResource resource) {
 		this.packageRegistry = packageRegistry;
 		if (resource instanceof final ValueSet vs) {
 			this.valueSet = vs;

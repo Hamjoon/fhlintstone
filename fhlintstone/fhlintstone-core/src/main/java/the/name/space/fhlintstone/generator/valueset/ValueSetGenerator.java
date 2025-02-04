@@ -100,7 +100,7 @@ public class ValueSetGenerator implements IValueSetGenerator {
 				result = new ValueSetAccessorR4(this.packageRegistry, valueSetResource.get());
 				break;
 			case R4B:
-				result = new ValueSetAccessorR4b(this.packageRegistry, valueSetResource.get());
+				result = new ValueSetAccessorR4B(this.packageRegistry, valueSetResource.get());
 				break;
 			case R5:
 				result = new ValueSetAccessorR5(this.packageRegistry, valueSetResource.get());

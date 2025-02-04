@@ -33,7 +33,7 @@ import the.name.space.fhlintstone.packages.AmbiguousResourceURIException;
 import the.name.space.fhlintstone.packages.FhirResourceType;
 import the.name.space.fhlintstone.packages.IPackageRegistry;
 
-class ValueSetAccessorR4bTest {
+class ValueSetAccessorR4BTest {
 
 	@Mock
 	private IPackageRegistry packageRegistry;
@@ -59,14 +59,14 @@ class ValueSetAccessorR4bTest {
 	@Test
 	void test_GetValueSetName() {
 		when(this.valueSet.getName()).thenReturn("SomeValueSet");
-		final var accessor = new ValueSetAccessorR4b(this.packageRegistry, this.valueSet);
+		final var accessor = new ValueSetAccessorR4B(this.packageRegistry, this.valueSet);
 		assertEquals("SomeValueSet", accessor.getValueSetName());
 	}
 
 	@Test
 	void test_GetValueSetUrl() {
 		when(this.valueSet.getUrl()).thenReturn("http://foo.bar/baz");
-		final var accessor = new ValueSetAccessorR4b(this.packageRegistry, this.valueSet);
+		final var accessor = new ValueSetAccessorR4B(this.packageRegistry, this.valueSet);
 		assertEquals("http://foo.bar/baz", accessor.getValueSetUrl());
 	}
 
@@ -74,7 +74,7 @@ class ValueSetAccessorR4bTest {
 	void test_GetValueSetDescription_WithDescriptionPresent() {
 		when(this.valueSet.hasDescription()).thenReturn(true);
 		when(this.valueSet.getDescription()).thenReturn("Lorem ipsum dolor");
-		final var accessor = new ValueSetAccessorR4b(this.packageRegistry, this.valueSet);
+		final var accessor = new ValueSetAccessorR4B(this.packageRegistry, this.valueSet);
 		final var desc = accessor.getValueSetDescription();
 		assertTrue(desc.isPresent());
 		assertEquals("Lorem ipsum dolor", desc.get());
@@ -83,7 +83,7 @@ class ValueSetAccessorR4bTest {
 	@Test
 	void test_GetValueSetDescription_WithDescriptionAbsent() {
 		when(this.valueSet.hasDescription()).thenReturn(false);
-		final var accessor = new ValueSetAccessorR4b(this.packageRegistry, this.valueSet);
+		final var accessor = new ValueSetAccessorR4B(this.packageRegistry, this.valueSet);
 		final var desc = accessor.getValueSetDescription();
 		assertFalse(desc.isPresent());
 	}
@@ -122,7 +122,7 @@ class ValueSetAccessorR4bTest {
 		when(this.valueSet.hasCompose()).thenReturn(true);
 		when(this.valueSet.getCompose()).thenReturn(compose);
 
-		final var accessor = new ValueSetAccessorR4b(this.packageRegistry, this.valueSet);
+		final var accessor = new ValueSetAccessorR4B(this.packageRegistry, this.valueSet);
 		final var constants = accessor.getEnumConstants();
 		assertEquals(2, constants.size());
 		for (final var constant: constants) {
@@ -193,7 +193,7 @@ class ValueSetAccessorR4bTest {
 		when(this.valueSet.hasCompose()).thenReturn(true);
 		when(this.valueSet.getCompose()).thenReturn(compose);
 
-		final var accessor = new ValueSetAccessorR4b(this.packageRegistry, this.valueSet);
+		final var accessor = new ValueSetAccessorR4B(this.packageRegistry, this.valueSet);
 		final var constants = accessor.getEnumConstants();
 		assertEquals(2, constants.size());
 		for (final var constant: constants) {
@@ -237,7 +237,7 @@ class ValueSetAccessorR4bTest {
 
 	@Test
 	void test_GetCodingType() {
-		final var accessor = new ValueSetAccessorR4b(this.packageRegistry, this.valueSet);
+		final var accessor = new ValueSetAccessorR4B(this.packageRegistry, this.valueSet);
 		assertEquals(ClassName.get(Coding.class), accessor.getCodingType());
 	}
 
