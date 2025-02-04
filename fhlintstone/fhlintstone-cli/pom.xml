@@ -133,6 +133,28 @@
 				</executions>
 			</plugin>
 
+			<!-- resolve dependencies (required for Mockito registration below) -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<executions>
+					<execution>
+						<goals>
+							<goal>properties</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- register Mockito to prevent warning -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<argLine>-javaagent:${org.mockito:mockito-core:jar}</argLine>
+				</configuration>
+			</plugin>
+
 			<!-- DI index generation -->
 			<plugin>
 				<groupId>org.eclipse.sisu</groupId>
