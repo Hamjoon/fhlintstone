@@ -15,6 +15,7 @@ import jakarta.xml.bind.annotation.XmlRootElement;
 import the.name.space.fhlintstone.cli.GenerateCodeCommand;
 import the.name.space.fhlintstone.process.PackageSourceConfiguration;
 import the.name.space.fhlintstone.process.ProcessConfiguration;
+import the.name.space.fhlintstone.process.StructureDefinitionClassConfiguration;
 import the.name.space.fhlintstone.process.ValueSetEnumConfiguration;
 
 /**
@@ -31,6 +32,7 @@ public class GeneratorConfiguration {
 	private String defaultNamespace;
 	private List<PackageSource> packageSources = new ArrayList<>();
 	private List<ValueSetEnum> valueSetEnums = new ArrayList<>();
+	private List<StructureDefinitionClass> structureDefinitionClasses = new ArrayList<>();
 
 	/**
 	 * Returns the FHIR version to use.
@@ -102,8 +104,8 @@ public class GeneratorConfiguration {
 	}
 
 	/**
-	 * Returns the list of value set generation rules.
-	 * @return the list of value set generation rules
+	 * Returns the list of ValueSet generation rules.
+	 * @return the list of ValueSet generation rules
 	 */
 	@XmlElementWrapper(name = "valueSetEnums")
 	@XmlElement(name = "valueSetEnum")
@@ -112,11 +114,29 @@ public class GeneratorConfiguration {
 	}
 
 	/**
-	 * Changes the value set generation rules.
-	 * @param valueSetEnums the value set generation rules to set
+	 * Changes the ValueSet generation rules.
+	 * @param valueSetEnums the ValueSet generation rules to set
 	 */
 	public void setValueSetEnums(List<ValueSetEnum> valueSetEnums) {
 		this.valueSetEnums = valueSetEnums;
+	}
+
+	/**
+	 * Returns the list of StructureDefinition generation rules.
+	 * @return the list of StructureDefinition generation rules
+	 */
+	@XmlElementWrapper(name = "structureDefinitionClasses")
+	@XmlElement(name = "structureDefinitionClass")
+	public List<StructureDefinitionClass> getStructureDefinitionClasses() {
+		return this.structureDefinitionClasses;
+	}
+
+	/**
+	 * Changes the StructureDefinition generation rules.
+	 * @param structureDefinitionClasses the StructureDefinition generation rules to set
+	 */
+	public void setStructureDefinitionClasses(List<StructureDefinitionClass> structureDefinitionClasses) {
+		this.structureDefinitionClasses = structureDefinitionClasses;
 	}
 
 	/**
@@ -141,12 +161,22 @@ public class GeneratorConfiguration {
 					.withEnumName(valueSetEnum.getEnumName())
 					.build());
 		}
+		final var structureDefinitionClassConfigurations = new ArrayList<StructureDefinitionClassConfiguration>();
+		for (final var structureDefinitionClass: this.structureDefinitionClasses) {
+			structureDefinitionClassConfigurations.add(StructureDefinitionClassConfiguration.builder()
+					.withStructureDefinition(structureDefinitionClass.getStructureDefinition())
+					.withTargetNamespace(Optional.ofNullable(structureDefinitionClass.getTargetNamespace()))
+					.withClassName(structureDefinitionClass.getClassName())
+					.withInstantiation(structureDefinitionClass.getInstantiation())
+					.build());
+		}
 		final var result = ProcessConfiguration.builder()
 				.withFhirVersion(this.fhirVersion)
 				.withOutputPath(this.outputPath)
 				.withDefaultNamespace(Optional.ofNullable(this.defaultNamespace))
 				.withPackageSources(packageSourcesConfiguration)
 				.withValueSetEnums(valueSetEnumConfigurations)
+				.withStructureDefinitionClasses(structureDefinitionClassConfigurations)
 				.build();
 		return this.logger.exit(result);
 	}

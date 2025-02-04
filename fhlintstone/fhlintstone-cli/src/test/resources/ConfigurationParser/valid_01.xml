@@ -10,13 +10,32 @@
 	</packageSources>
 	<valueSetEnums>
 		<valueSetEnum>
-			<valueSet>http://foo.bar</valueSet>
-			<enumName>TheFirst</enumName>
+			<valueSet>http://foo.bar/vs</valueSet>
+			<enumName>TheFirstValueSet</enumName>
 		</valueSetEnum>
 		<valueSetEnum>
-			<valueSet>http://boo.far</valueSet>
+			<valueSet>http://boo.far/vs</valueSet>
 			<targetNamespace>boo.far</targetNamespace>
-			<enumName>TheSecond</enumName>
+			<enumName>TheSecondValueSet</enumName>
 		</valueSetEnum>
 	</valueSetEnums>
+	<structureDefinitionClasses>
+		<structureDefinitionClass>
+			<structureDefinition>http://foo.bar/sd</structureDefinition>
+			<className>TheFirstClass</className>
+			<instantiation>abstract</instantiation>
+		</structureDefinitionClass>
+		<structureDefinitionClass>
+			<structureDefinition>http://boo.far/sd</structureDefinition>
+			<targetNamespace>boo.far</targetNamespace>
+			<className>TheSecondClass</className>
+			<instantiation>default</instantiation>
+		</structureDefinitionClass>
+		<structureDefinitionClass>
+			<structureDefinition>http://bar.baz/sd</structureDefinition>
+			<targetNamespace>bar.baz</targetNamespace>
+			<className>ThirdClass</className>
+			<instantiation>builder</instantiation>
+		</structureDefinitionClass>
+	</structureDefinitionClasses>
 </configuration>

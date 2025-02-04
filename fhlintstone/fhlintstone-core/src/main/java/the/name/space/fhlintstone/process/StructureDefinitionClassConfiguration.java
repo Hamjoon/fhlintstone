@@ -1,0 +1,124 @@
+package the.name.space.fhlintstone.process;
+
+import java.net.URI;
+import java.util.Optional;
+
+import jakarta.annotation.Generated;
+
+/**
+ * This class describes the configuration used to generate an {@link Class} for a
+ * FHIR <a href="https://hl7.org/fhir/structuredefinition.html">StructureDefinition</a>.
+ */
+public class StructureDefinitionClassConfiguration {
+
+	private final URI structureDefinition;
+	private final Optional<String> targetNamespace;
+	private final String className;
+	private final StructureClassInstantiation instantiation;
+
+	@Generated("SparkTools")
+	private StructureDefinitionClassConfiguration(Builder builder) {
+		this.structureDefinition = builder.structureDefinition;
+		this.targetNamespace = builder.targetNamespace;
+		this.className = builder.className;
+		this.instantiation = builder.instantiation;
+	}
+
+	/**
+	 * @return the structureDefinition
+	 */
+	public URI getStructureDefinition() {
+		return this.structureDefinition;
+	}
+	/**
+	 * @return the targetNamespace
+	 */
+	public Optional<String> getTargetNamespace() {
+		return this.targetNamespace;
+	}
+	/**
+	 * @return the className
+	 */
+	public String getClassName() {
+		return this.className;
+	}
+	/**
+	 * @return the instantiation
+	 */
+	public StructureClassInstantiation getInstantiation() {
+		return this.instantiation;
+	}
+	/**
+	 * Creates builder to build {@link StructureDefinitionClassConfiguration}.
+	 * @return created builder
+	 */
+	@Generated("SparkTools")
+	public static Builder builder() {
+		return new Builder();
+	}
+	/**
+	 * Builder to build {@link StructureDefinitionClassConfiguration}.
+	 */
+	@Generated("SparkTools")
+	public static final class Builder {
+		private URI structureDefinition;
+		private Optional<String> targetNamespace = Optional.empty();
+		private String className;
+		private StructureClassInstantiation instantiation;
+
+		private Builder() {
+		}
+
+		/**
+		 * Builder method for structureDefinition parameter.
+		 * @param structureDefinition field to set
+		 * @return builder
+		 */
+		public Builder withStructureDefinition(URI structureDefinition) {
+			this.structureDefinition = structureDefinition;
+			return this;
+		}
+
+		/**
+		 * Builder method for targetNamespace parameter.
+		 * @param targetNamespace field to set
+		 * @return builder
+		 */
+		public Builder withTargetNamespace(Optional<String> targetNamespace) {
+			this.targetNamespace = targetNamespace;
+			return this;
+		}
+
+		/**
+		 * Builder method for className parameter.
+		 * @param className field to set
+		 * @return builder
+		 */
+		public Builder withClassName(String className) {
+			this.className = className;
+			return this;
+		}
+
+		/**
+		 * Builder method for instantiation parameter.
+		 * @param instantiation field to set
+		 * @return builder
+		 */
+		public Builder withInstantiation(StructureClassInstantiation instantiation) {
+			this.instantiation = instantiation;
+			return this;
+		}
+
+		/**
+		 * Builder method of the builder.
+		 * @return built class
+		 */
+		public StructureDefinitionClassConfiguration build() {
+			return new StructureDefinitionClassConfiguration(this);
+		}
+	}
+
+
+
+
+}

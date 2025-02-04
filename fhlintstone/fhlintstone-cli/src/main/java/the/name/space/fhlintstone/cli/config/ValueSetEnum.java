@@ -5,7 +5,8 @@ import java.net.URI;
 import jakarta.xml.bind.annotation.XmlElement;
 
 /**
- * The configuration used to generate an enum for a value set.
+ * This class describes the configuration used to generate an {@link Enum} for a
+ * FHIR <a href="https://hl7.org/fhir/valueset.html">ValueSet</a>.
  */
 public class ValueSetEnum {
 

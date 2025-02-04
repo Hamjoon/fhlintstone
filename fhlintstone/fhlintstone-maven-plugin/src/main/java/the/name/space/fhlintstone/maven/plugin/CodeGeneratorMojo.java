@@ -20,6 +20,7 @@ import the.name.space.fhlintstone.process.IProcessor;
 import the.name.space.fhlintstone.process.PackageSourceConfiguration;
 import the.name.space.fhlintstone.process.ProcessConfiguration;
 import the.name.space.fhlintstone.process.ProcessException;
+import the.name.space.fhlintstone.process.StructureDefinitionClassConfiguration;
 import the.name.space.fhlintstone.process.ValueSetEnumConfiguration;
 
 /**
@@ -64,6 +65,12 @@ public class CodeGeneratorMojo extends AbstractMojo {
 	private final List<ValueSetEnum> valueSetEnums = new ArrayList<>();
 
 	/**
+	 * The list of StructureDefinition class generator rules to use.
+	 */
+	@Parameter(name = "structureDefinitionClasses", required = false)
+	private final List<StructureDefinitionClass> structureDefinitionClasses = new ArrayList<>();
+
+	/**
 	 * Constructor for dependency injection.
 	 *
 	 * @param processor the {@link IProcessor} to use
@@ -94,13 +101,22 @@ public class CodeGeneratorMojo extends AbstractMojo {
 					.withEnumName(valueSetEnum.getEnumName())
 					.build());
 		}
-
+		final var structureDefinitionClassConfigurations = new ArrayList<StructureDefinitionClassConfiguration>();
+		for (final var structureDefinitionClass: this.structureDefinitionClasses) {
+			structureDefinitionClassConfigurations.add(StructureDefinitionClassConfiguration.builder()
+					.withStructureDefinition(structureDefinitionClass.getStructureDefinition())
+					.withTargetNamespace(Optional.ofNullable(structureDefinitionClass.getTargetNamespace()))
+					.withClassName(structureDefinitionClass.getClassName())
+					.withInstantiation(structureDefinitionClass.getInstantiation())
+					.build());
+		}
 		final var config = ProcessConfiguration.builder()
 				.withFhirVersion(this.fhirVersion)
 				.withOutputPath(this.outputPath)
 				.withDefaultNamespace(Optional.ofNullable(this.defaultNamespace))
 				.withPackageSources(packageSourceConfigurations)
 				.withValueSetEnums(valueSetEnumConfigurations)
+				.withStructureDefinitionClasses(structureDefinitionClassConfigurations)
 				.build();
 		try {
 			this.processor.execute(config);

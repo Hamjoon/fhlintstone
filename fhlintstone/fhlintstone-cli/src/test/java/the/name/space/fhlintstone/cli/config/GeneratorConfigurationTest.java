@@ -36,6 +36,9 @@ class GeneratorConfigurationTest {
 		assertEquals("the-source-file.tgz", packageSourceFileOut.get().getName());
 	}
 
+	// TODO add unit test for ValueSets
+	// TODO add unit test for StructureDefinitions
+
 	@Test
 	void test_DefaultNamespace_MustBeTransferred() {
 		final var configIn = new GeneratorConfiguration();

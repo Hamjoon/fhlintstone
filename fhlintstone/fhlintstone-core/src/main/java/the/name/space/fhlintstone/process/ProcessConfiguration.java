@@ -21,6 +21,7 @@ public class ProcessConfiguration {
 	private final Optional<String> defaultNamespace;
 	private final ImmutableList<PackageSourceConfiguration> packageSources;
 	private final ImmutableList<ValueSetEnumConfiguration> valueSetEnums;
+	private final ImmutableList<StructureDefinitionClassConfiguration> structureDefinitionClasses;
 
 	@Generated("SparkTools")
 	private ProcessConfiguration(Builder builder) {
@@ -29,6 +30,7 @@ public class ProcessConfiguration {
 		this.defaultNamespace = builder.defaultNamespace;
 		this.packageSources = ImmutableList.copyOf(builder.packageSources);
 		this.valueSetEnums = ImmutableList.copyOf(builder.valueSetEnums);
+		this.structureDefinitionClasses = ImmutableList.copyOf(builder.structureDefinitionClasses);
 	}
 
 	/**
@@ -64,11 +66,19 @@ public class ProcessConfiguration {
 	}
 
 	/**
-	 * Returns the configured enums to generate for value sets.
-	 * @return the configured enums to generate for value sets
+	 * Returns the configured enums to generate for ValueSets.
+	 * @return the configured enums to generate for ValueSets
 	 */
 	public ImmutableList<ValueSetEnumConfiguration> getValueSetEnums() {
 		return this.valueSetEnums;
+	}
+
+	/**
+	 * Returns the configured classes to generate for StructureDefinitions.
+	 * @return the configured classes to generate for StructureDefinitions
+	 */
+	public ImmutableList<StructureDefinitionClassConfiguration> getStructureDefinitionClasses() {
+		return this.structureDefinitionClasses;
 	}
 
 	/**
@@ -90,6 +100,7 @@ public class ProcessConfiguration {
 		private Optional<String> defaultNamespace = Optional.empty();
 		private final List<PackageSourceConfiguration> packageSources = new ArrayList<>();
 		private final List<ValueSetEnumConfiguration> valueSetEnums = new ArrayList<>();
+		private final List<StructureDefinitionClassConfiguration> structureDefinitionClasses = new ArrayList<>();
 
 		private Builder() {
 		}
@@ -141,6 +152,16 @@ public class ProcessConfiguration {
 		 */
 		public Builder withValueSetEnums(Collection<ValueSetEnumConfiguration> valueSetEnums) {
 			this.valueSetEnums.addAll(valueSetEnums);
+			return this;
+		}
+
+		/**
+		 * Builder method for structureDefinitionClasses parameter.
+		 * @param structureDefinitionClasses  field to set
+		 * @return  builder
+		 */
+		public Builder withStructureDefinitionClasses(Collection<StructureDefinitionClassConfiguration> structureDefinitionClasses) {
+			this.structureDefinitionClasses.addAll(structureDefinitionClasses);
 			return this;
 		}
 

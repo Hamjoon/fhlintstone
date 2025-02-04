@@ -5,17 +5,18 @@ import java.net.URI;
 import org.apache.maven.plugins.annotations.Parameter;
 
 /**
- * The configuration used to generate an enum for a value set.
+ * The configuration used to generate an {@link Enum} for a
+ * FHIR <a href="https://hl7.org/fhir/valueset.html">ValueSet</a>.
  */
 public class ValueSetEnum {
 
-	@Parameter(name = "valueSet")
+	@Parameter(name = "valueSet", required = true)
 	private URI valueSet = null;
 
 	@Parameter(name = "targetNamespace")
 	private String targetNamespace = null;
 
-	@Parameter(name = "enumName")
+	@Parameter(name = "enumName", required = true)
 	private String enumName = null;
 
 	/**

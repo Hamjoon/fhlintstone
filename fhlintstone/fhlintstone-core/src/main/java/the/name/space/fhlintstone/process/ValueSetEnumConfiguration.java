@@ -6,7 +6,8 @@ import java.util.Optional;
 import jakarta.annotation.Generated;
 
 /**
- * This class describes the configuration used to an enum for a value set.
+ * This class describes the configuration used to generate an {@link Enum} for a
+ * FHIR <a href="https://hl7.org/fhir/valueset.html">ValueSet</a>.
  */
 public class ValueSetEnumConfiguration {
 
