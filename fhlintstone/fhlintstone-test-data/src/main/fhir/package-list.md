@@ -8,6 +8,7 @@
 | pkg0004 | manual    | empty package, minimal manifest w/o canonical URL, depends on R4 core only, no index |
 | pkg0005 | manual    | INVALID package (no package folder) |
 | pkg0006 | manual    | INVALID package (syntax error in package.json) |
+| pkg0007 | manual    | empty package, minimal manifest, depends on R4 core with .X as patch dependency, no index |
 
 When using FSH/sushi, the generated package files are currently checked into the Git repository because the tooling is (not) yet integrated into the Maven build process.
 

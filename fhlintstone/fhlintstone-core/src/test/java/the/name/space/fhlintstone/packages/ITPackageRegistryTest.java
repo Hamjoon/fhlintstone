@@ -218,4 +218,50 @@ class ITPackageRegistryTest {
 		// TODO add tests for non-unique resources
 	}
 
+	@Test
+	void test_GetUnmetPackageDependencies_CoreOnly() throws PackageFileException {
+		final var registry = new PackageRegistry(this.contextProvider, this.resourceUtilities);
+		registry.register(new File("target/maven-shared-archive-resources/test-data-pkg0001.tgz"));
+		final var unmetDependencies = registry.getUnmetPackageDependencies();
+		assertEquals(1, unmetDependencies.size());
+		assertTrue(unmetDependencies.contains("hl7.fhir.r4.core#4.0.1"));
+	}
+
+	@Test
+	void test_GetUnmetPackageDependencies_CoreAndCustom() throws PackageFileException {
+		final var registry = new PackageRegistry(this.contextProvider, this.resourceUtilities);
+		registry.register(new File("target/maven-shared-archive-resources/test-data-pkg0002.tgz"));
+		final var unmetDependencies = registry.getUnmetPackageDependencies();
+		assertEquals(2, unmetDependencies.size());
+		assertTrue(unmetDependencies.contains("hl7.fhir.r4.core#4.0.1"));
+		assertTrue(unmetDependencies.contains("the.name.space.fhlintstone.test.pkg0001#0.1.0"));
+	}
+
+	@Test
+	void test_GetUnmetPackageDependencies_WithCorePresent() throws PackageFileException {
+		final var registry = new PackageRegistry(this.contextProvider, this.resourceUtilities);
+		registry.register(new File("target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz"));
+		registry.register(new File("target/maven-shared-archive-resources/test-data-pkg0001.tgz"));
+		final var unmetDependencies = registry.getUnmetPackageDependencies();
+		assertTrue(unmetDependencies.isEmpty());
+	}
+
+	@Test
+	void test_GetUnmetPackageDependencies_SelectingLatestPatch() throws PackageFileException {
+		final var registry = new PackageRegistry(this.contextProvider, this.resourceUtilities);
+		registry.register(new File("target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz"));
+		/// pkg0007 declares a dependency to 4.0.X
+		registry.register(new File("target/maven-shared-archive-resources/test-data-pkg0007.tgz"));
+		final var unmetDependencies = registry.getUnmetPackageDependencies();
+		assertTrue(unmetDependencies.isEmpty());
+	}
+
+
+	//		@CsvSource({
+	//			"test-data-pkg0002.tgz, hl7.fhir.r4.core, 4.0.1",
+	//			"test-data-pkg0002.tgz, the.name.space.fhlintstone.test.pkg0001, 0.1.0",
+	//			"test-data-pkg0003.tgz, hl7.fhir.r4.core, 4.0.1",
+	//		})
+
+
 }

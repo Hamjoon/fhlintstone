@@ -28,6 +28,7 @@
 						<descriptor>src/main/fhir/pkg0004/assembly.xml</descriptor>
 						<descriptor>src/main/fhir/pkg0005/assembly.xml</descriptor>
 						<descriptor>src/main/fhir/pkg0006/assembly.xml</descriptor>
+						<descriptor>src/main/fhir/pkg0007/assembly.xml</descriptor>
 					</descriptors>
 				</configuration>
 				<executions>
@@ -45,19 +46,20 @@
 			<plugin>
 				<artifactId>maven-remote-resources-plugin</artifactId>
 				<version>3.3.0</version>
-				<executions>
-					<execution>
-						<goals>
-							<goal>bundle</goal>
-						</goals>
-					</execution>
-				</executions>
 				<configuration>
 					<resourcesDirectory>${project.build.outputDirectory}</resourcesDirectory>
 					<includes>
 						<include>*.tgz</include>
 					</includes>
 				</configuration>
+				<executions>
+					<execution>
+						<phase>prepare-package</phase>
+						<goals>
+							<goal>bundle</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 
 		</plugins>

@@ -63,11 +63,10 @@ public class PackageRegistry implements IPackageRegistry {
 	Multimap<FhirResourceType, ResourceInformation> resourcesByType = MultimapBuilder.hashKeys().linkedListValues()
 			.build();
 
-
 	/**
 	 * Constructor for dependency injection
 	 *
-	 * @param contextProvider the {@link IContextProvider} to use
+	 * @param contextProvider   the {@link IContextProvider} to use
 	 * @param resourceUtilities the {@link IResourceUtilities} to use
 	 */
 	@Inject
@@ -260,8 +259,8 @@ public class PackageRegistry implements IPackageRegistry {
 						this.logger.warn("Unable to determine URI of resource contained in {}, file is ignored",
 								nextFile);
 					} else {
-						final var info = new ResourceInformation(resourceType.get(), uri.get(),
-								resourceURI.version(), fhirPackage, resource);
+						final var info = new ResourceInformation(resourceType.get(), uri.get(), resourceURI.version(),
+								fhirPackage, resource);
 						this.resourcesByPackage.put(fhirPackage, info);
 						this.resourcesByURI.put(info.uri, info);
 						this.resourcesByType.put(resourceType.get(), info);
@@ -354,6 +353,32 @@ public class PackageRegistry implements IPackageRegistry {
 		default:
 			throw new AmbiguousResourceURIException(resourceURI);
 		}
+	}
+
+	@Override
+	public ImmutableList<String> getUnmetPackageDependencies() {
+		this.logger.entry();
+
+		final Multimap<String, String> versionsAvailable = MultimapBuilder.hashKeys().hashSetValues().build();
+		for(final var pkg: this.packages) {
+			versionsAvailable.put(pkg.getName(), pkg.getVersion());
+			// allow for n.n.X dependencies (ignoring patch level)
+			final var patchWildcardVersion = pkg.getVersion().replaceAll("\\.\\d+$", ".X");
+			versionsAvailable.put(pkg.getName(), patchWildcardVersion);
+		}
+
+		final var result = new ArrayList<String>();
+		for(final var pkg: this.packages) {
+			for (final var dep: pkg.getDependencies().entrySet()) {
+				final var depName = dep.getKey();
+				final var depVersion = dep.getValue();
+				if (!versionsAvailable.get(depName).contains(depVersion)) {
+					result.add(depName + "#" + depVersion);
+				}
+			}
+		}
+
+		return this.logger.exit(ImmutableList.copyOf(result));
 	}
 
 }

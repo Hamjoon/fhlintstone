@@ -79,6 +79,12 @@ public class Processor implements IProcessor {
 				throw this.logger.throwing(new ProcessException("Unable to register a source package"));
 			}
 		}
+		final var unmetDependencies = this.packageRegistry.getUnmetPackageDependencies();
+		if (!unmetDependencies.isEmpty()) {
+			throw this.logger.throwing(new ProcessException(
+					String.format("The following package-level dependencies can not be resolved: %s",
+							String.join(", ", unmetDependencies))));
+		}
 		this.logger.exit();
 	}
 

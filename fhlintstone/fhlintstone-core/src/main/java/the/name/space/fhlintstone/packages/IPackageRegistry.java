@@ -69,4 +69,10 @@ public interface IPackageRegistry {
 	 */
 	Optional<IBaseResource> getUniqueResource(FhirResourceType resourceType, URI resourceURI) throws AmbiguousResourceURIException;
 
+	/**
+	 * Returns a list of all package dependencies that are not yet resolvable by the registry.
+	 * @return a list of all package dependencies that are not yet resolvable by the registry
+	 */
+	ImmutableList<String> getUnmetPackageDependencies();
+
 }

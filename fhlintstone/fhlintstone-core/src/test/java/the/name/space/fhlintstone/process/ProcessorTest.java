@@ -2,6 +2,7 @@ package the.name.space.fhlintstone.process;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import java.io.File;
 import java.net.URI;
@@ -15,6 +16,8 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoSession;
 import org.mockito.quality.Strictness;
+
+import com.google.common.collect.ImmutableList;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
 import the.name.space.fhlintstone.generator.GeneratorException;
@@ -50,6 +53,7 @@ class ProcessorTest {
 
 	@Test
 	void test_Execute_MustTransferFhirVersion() throws ProcessException {
+		when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
 		final var packageFile = new File("target/maven-shared-archive-resources/test-data-pkg0001.tgz");
 		final var packageSource = PackageSourceConfiguration.builder().withSourceFile(packageFile).build();
 
@@ -76,7 +80,27 @@ class ProcessorTest {
 	}
 
 	@Test
+	void test_Execute_WithMissingDependencies_MustThrowException() {
+		when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of("foo.bar"));
+
+		final var packageFile = new File("target/maven-shared-archive-resources/test-data-pkg0001.tgz");
+		final var packageSource = PackageSourceConfiguration.builder().withSourceFile(packageFile).build();
+
+		final var configuration = ProcessConfiguration.builder()
+				.withFhirVersion(FhirVersionEnum.R4)
+				.withPackageSources(List.of(packageSource))
+				.build();
+
+		final var processor = new Processor(this.contextProvider, this.packageRegistry, this.valueSetGenerator);
+		assertThrows(ProcessException.class, () -> {
+			processor.execute(configuration);
+		});
+	}
+
+	@Test
 	void test_Execute_MustTransferPackageSource() throws ProcessException, PackageFileException {
+		when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
+
 		final var packageFile = new File("target/maven-shared-archive-resources/test-data-pkg0001.tgz");
 		final var packageSource = PackageSourceConfiguration.builder().withSourceFile(packageFile).build();
 
@@ -92,6 +116,7 @@ class ProcessorTest {
 
 	@Test
 	void test_Execute_MustCallValueSetGenerator() throws URISyntaxException, ProcessException, GeneratorException {
+		when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
 		final var packageFile = new File("target/maven-shared-archive-resources/test-data-pkg0001.tgz");
 		final var packageSource = PackageSourceConfiguration.builder().withSourceFile(packageFile).build();
 
