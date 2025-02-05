@@ -23,15 +23,6 @@ public class ResourceUtilities implements IResourceUtilities {
 	final XLogger logger = XLoggerFactory.getXLogger(ResourceUtilities.class);
 
 	/**
-	 * Structure used to transfer the values extracted from the resource URI (may
-	 * also contain a version).
-	 * @param uri the URI specified by the resource, if any
-	 * @param version the version suffix contained in the URI, if any
-	 */
-	public record ResourceURIContents(Optional<URI> uri, Optional<String> version) {
-	}
-
-	/**
 	 * Reads the URI and version information of a resource.
 	 *
 	 * @param resource the {@link IBaseResource} to examine
@@ -41,30 +32,12 @@ public class ResourceUtilities implements IResourceUtilities {
 	@Override
 	public ResourceURIContents readResourceURI(IBaseResource resource) {
 		this.logger.entry(resource);
-		Optional<URI> resultURI = Optional.empty();
-		Optional<String> resultVersion = Optional.empty();
 		final var resourceURL = readResourceURL(resource);
 		if (resourceURL.isPresent()) {
-			var uriString = resourceURL.get();
-			// split version suffix if present
-			final var pipeIndex = uriString.indexOf("|");
-			if (pipeIndex >= 0) {
-				resultVersion = Optional.of(uriString.substring(pipeIndex + 1));
-				uriString = uriString.substring(0, pipeIndex);
-			}
-
-			// parse the remaining URI
-			if (!uriString.isEmpty()) {
-				try {
-					final var uri = new URI(uriString);
-					resultURI = Optional.of(uri);
-				} catch (final URISyntaxException e) {
-					throw this.logger.throwing(
-							new IllegalStateException(String.format("Malformed resource URI: %s", uriString), e));
-				}
-			}
+			return this.logger.exit(parseResourceURI(resourceURL.get()));
+		} else {
+			return this.logger.exit(new ResourceURIContents(Optional.empty(), Optional.empty()));
 		}
-		return this.logger.exit(new ResourceURIContents(resultURI, resultVersion));
 	}
 
 	/**
@@ -110,5 +83,30 @@ public class ResourceUtilities implements IResourceUtilities {
 			return this.logger.exit(Optional.of(uriString));
 		}
 	}
+
+	@Override
+	public ResourceURIContents parseResourceURI(String resourceURL) {
+		this.logger.entry(resourceURL);
+		Optional<URI> resultURI = Optional.empty();
+		Optional<String> resultVersion = Optional.empty();
+		var uriString = resourceURL;
+		// split version suffix if present
+		final var pipeIndex = uriString.indexOf("|");
+		if (pipeIndex >= 0) {
+			resultVersion = Optional.of(uriString.substring(pipeIndex + 1));
+			uriString = uriString.substring(0, pipeIndex);
+		}
+
+		// parse the remaining URI
+		if (!uriString.isEmpty()) {
+			try {
+				final var uri = new URI(uriString);
+				resultURI = Optional.of(uri);
+			} catch (final URISyntaxException e) {
+				throw this.logger.throwing(
+						new IllegalArgumentException(String.format("Malformed resource URI: %s", uriString), e));
+			}
+		}
+		return this.logger.exit(new ResourceURIContents(resultURI, resultVersion));	}
 
 }

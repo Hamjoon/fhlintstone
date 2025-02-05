@@ -111,4 +111,34 @@ class ResourceUtilitiesTest {
 		when(resource.getUrl()).thenReturn("T0tAlLy-$%&$%$%&-bR0kEn");
 		assertThrows(IllegalStateException.class, () -> this.resourceUtilities.readResourceURI(resource));
 	}
+
+	@Test
+	void test_ParseResourceURI_WithURL() {
+		final var uriContents = this.resourceUtilities.parseResourceURI(RESOURCE_URL);
+		assertTrue(uriContents.uri().isPresent());
+		assertEquals(RESOURCE_URL, uriContents.uri().get().toString());
+		assertFalse(uriContents.version().isPresent());
+	}
+
+	@Test
+	void test_ParseResourceURI_WithURLAndVersion() {
+		final var uriContents = this.resourceUtilities.parseResourceURI(RESOURCE_URL + "|" + RESOURCE_VERSION);
+		assertTrue(uriContents.uri().isPresent());
+		assertEquals(RESOURCE_URL, uriContents.uri().get().toString());
+		assertTrue(uriContents.version().isPresent());
+		assertEquals(RESOURCE_VERSION, uriContents.version().get());
+	}
+
+	@Test
+	void test_ParseResourceURI_WithEmptyString() {
+		final var uriContents = this.resourceUtilities.parseResourceURI("");
+		assertFalse(uriContents.uri().isPresent());
+		assertFalse(uriContents.version().isPresent());
+	}
+
+	@Test
+	void test_ParseResourceURI_MustThrowException_OnInvalidURL() {
+		assertThrows(IllegalStateException.class, () -> this.resourceUtilities.parseResourceURI("T0tAlLy-$%&$%$%&-bR0kEn"));
+	}
+
 }
