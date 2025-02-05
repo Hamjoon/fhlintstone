@@ -1,12 +1,12 @@
 package the.name.space.fhlintstone.dependencies;
 
+import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.slf4j.ext.XLogger;
 import org.slf4j.ext.XLoggerFactory;
 
@@ -43,21 +43,21 @@ public class DependencyGraph implements IDependencyGraph {
 	}
 
 	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
-	private final Supplier<Multimap<IBaseResource, INode>> indexByResourceSupplier = Suppliers.memoize(() -> {
+	private final Supplier<Multimap<URI, INode>> indexByResourceURISupplier = Suppliers.memoize(() -> {
 		this.logger.entry();
-		final Multimap<IBaseResource, INode> map = MultimapBuilder.hashKeys().arrayListValues().build();
+		final Multimap<URI, INode> map = MultimapBuilder.hashKeys().arrayListValues().build();
 		for (final var node: this.nodes) {
-			map.put(node.getResource(), node);
+			map.put(node.getResourceURI(), node);
 		}
 		return this.logger.exit(map);
 	});
 
 	@Override
-	public Optional<INode> getNode(IBaseResource resource) {
-		this.logger.entry(resource);
-		final var index = this.indexByResourceSupplier.get();
-		if (index.containsKey(resource)) {
-			final var entries = index.get(resource);
+	public Optional<INode> getNode(URI resourceURI) {
+		this.logger.entry(resourceURI);
+		final var index = this.indexByResourceURISupplier.get();
+		if (index.containsKey(resourceURI)) {
+			final var entries = index.get(resourceURI);
 			switch(entries.size()) {
 			case 0:
 				return this.logger.exit(Optional.empty());

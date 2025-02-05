@@ -8,61 +8,61 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import java.net.URI;
 import java.util.List;
 
-import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.junit.jupiter.api.Test;
 
 class DependencyGraphTest {
 
 	@Test
 	void test_GetNode_ForExistingResource() {
-		final var resource1 = mock(IBaseResource.class, "resource 1");
+		final var uri1 = mock(URI.class, "resource 1");
 		final var node1 = mock(INode.class, "node 1");
-		when(node1.getResource()).thenReturn(resource1);
+		when(node1.getResourceURI()).thenReturn(uri1);
 
-		final var resource2 = mock(IBaseResource.class, "resource 2");
+		final var uri2 = mock(URI.class, "resource 2");
 		final var node2 = mock(INode.class, "node 2");
-		when(node2.getResource()).thenReturn(resource2);
+		when(node2.getResourceURI()).thenReturn(uri2);
 
 		final var graph = new DependencyGraph(List.of(node1, node2), List.of());
 
-		final var result1 = graph.getNode(resource1);
+		final var result1 = graph.getNode(uri1);
 		assertTrue(result1.isPresent());
 		assertSame(node1, result1.get());
 
-		final var result2 = graph.getNode(resource2);
+		final var result2 = graph.getNode(uri2);
 		assertTrue(result2.isPresent());
 		assertSame(node2, result2.get());
 	}
 
 	@Test
 	void test_GetNode_ForNonexistentResource() {
-		final var resource1 = mock(IBaseResource.class, "resource 1");
+		final var uri1 = mock(URI.class, "resource 1");
 		final var node1 = mock(INode.class, "node 1");
-		when(node1.getResource()).thenReturn(resource1);
+		when(node1.getResourceURI()).thenReturn(uri1);
 
-		final var resource2 = mock(IBaseResource.class, "resource 2");
+		final var uri2 = mock(URI.class, "resource 2");
 
 		final var graph = new DependencyGraph(List.of(node1), List.of());
 
-		final var result2 = graph.getNode(resource2);
+		final var result2 = graph.getNode(uri2);
 		assertFalse(result2.isPresent());
 	}
 
 	@Test
 	void test_GetNode_MustThrowException_ForDuplicateNode() {
-		final var resource = mock(IBaseResource.class, "resource 1");
+		final var uri = mock(URI.class, "resource 1");
 
 		final var node1 = mock(INode.class, "node 1");
-		when(node1.getResource()).thenReturn(resource);
+		when(node1.getResourceURI()).thenReturn(uri);
 
 		final var node2 = mock(INode.class, "node 2");
-		when(node2.getResource()).thenReturn(resource);
+		when(node2.getResourceURI()).thenReturn(uri);
 
 		final var graph = new DependencyGraph(List.of(node1, node2), List.of());
 
-		assertThrows(IllegalStateException.class, () -> graph.getNode(resource));
+		assertThrows(IllegalStateException.class, () -> graph.getNode(uri));
 	}
 
 
@@ -135,9 +135,9 @@ class DependencyGraphTest {
 
 
 	private INode mockNodeWithResource(String name) {
-		final var resource = mock(IBaseResource.class, "resource " + name);
+		final var uri = mock(URI.class, "resource " + name);
 		final var node = mock(INode.class, "node " + name);
-		when(node.getResource()).thenReturn(resource);
+		when(node.getResourceURI()).thenReturn(uri);
 		return node;
 	}
 

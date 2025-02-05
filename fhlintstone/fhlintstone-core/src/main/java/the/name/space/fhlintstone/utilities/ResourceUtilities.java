@@ -26,7 +26,7 @@ public class ResourceUtilities implements IResourceUtilities {
 	 * Reads the URI and version information of a resource.
 	 *
 	 * @param resource the {@link IBaseResource} to examine
-	 * @return a {@link ResourceURIContents} object containing the URI and version
+	 * @return a {@link IResourceUtilities.ResourceURIContents} object containing the URI and version
 	 *         information, if present
 	 */
 	@Override

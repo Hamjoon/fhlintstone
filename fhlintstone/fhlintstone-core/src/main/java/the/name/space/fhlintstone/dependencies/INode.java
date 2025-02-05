@@ -7,8 +7,6 @@ import org.hl7.fhir.instance.model.api.IBaseResource;
 
 import com.palantir.javapoet.ClassName;
 
-import the.name.space.fhlintstone.packages.FhirResourceType;
-
 /**
  * A node in a dependency graph. A node is based on an {@link IBaseResource} and carries some additional information
  * required to process the dependency tree.
@@ -16,22 +14,16 @@ import the.name.space.fhlintstone.packages.FhirResourceType;
 public interface INode {
 
 	/**
-	 * Returns the FHIR resource represented by the node.
-	 * @return the FHIR resource represented by the node
-	 */
-	IBaseResource getResource();
-
-	/**
-	 * Returns the {@link FhirResourceType} of the resource.
-	 * @return the {@link FhirResourceType} of the resource
-	 */
-	FhirResourceType getResourceType();
-
-	/**
 	 * Returns the URI identifying the resource.
 	 * @return the URI identifying the resource
 	 */
 	URI getResourceURI();
+
+	/**
+	 * Returns the FHIR resource represented by the node, if it can be resolved.
+	 * @return the FHIR resource represented by the node
+	 */
+	Optional<IBaseResource> getResource();
 
 	/**
 	 * Returns the name of the HAPI FHIR class that implements the resource, if it exists.

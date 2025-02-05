@@ -1,8 +1,7 @@
 package the.name.space.fhlintstone.dependencies;
 
+import java.net.URI;
 import java.util.Optional;
-
-import org.hl7.fhir.instance.model.api.IBaseResource;
 
 import com.google.common.collect.ImmutableList;
 
@@ -18,11 +17,11 @@ public interface IDependencyGraph {
 	ImmutableList<INode> getNodes();
 
 	/**
-	 * Returns the node associated with a certain resource, if present
-	 * @param resource the resource to search for
+	 * Returns the node associated with a certain resource URI, if present
+	 * @param resourceURI the resource URI to search for
 	 * @return the node associated with the resource
 	 */
-	Optional<INode> getNode(IBaseResource resource);
+	Optional<INode> getNode(URI resourceURI);
 
 	/**
 	 * Returns the dependencies between the nodes of the graph.

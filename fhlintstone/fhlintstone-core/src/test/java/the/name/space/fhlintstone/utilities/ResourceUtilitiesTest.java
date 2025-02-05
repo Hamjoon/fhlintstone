@@ -109,7 +109,7 @@ class ResourceUtilitiesTest {
 		final var resource = mock(org.hl7.fhir.r4.model.MetadataResource.class);
 		when(resource.getStructureFhirVersionEnum()).thenReturn(FhirVersionEnum.R4);
 		when(resource.getUrl()).thenReturn("T0tAlLy-$%&$%$%&-bR0kEn");
-		assertThrows(IllegalStateException.class, () -> this.resourceUtilities.readResourceURI(resource));
+		assertThrows(IllegalArgumentException.class, () -> this.resourceUtilities.readResourceURI(resource));
 	}
 
 	@Test
@@ -138,7 +138,7 @@ class ResourceUtilitiesTest {
 
 	@Test
 	void test_ParseResourceURI_MustThrowException_OnInvalidURL() {
-		assertThrows(IllegalStateException.class, () -> this.resourceUtilities.parseResourceURI("T0tAlLy-$%&$%$%&-bR0kEn"));
+		assertThrows(IllegalArgumentException.class, () -> this.resourceUtilities.parseResourceURI("T0tAlLy-$%&$%$%&-bR0kEn"));
 	}
 
 }

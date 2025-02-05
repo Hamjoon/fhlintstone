@@ -8,34 +8,26 @@ import org.hl7.fhir.instance.model.api.IBaseResource;
 import com.palantir.javapoet.ClassName;
 
 import jakarta.annotation.Generated;
-import the.name.space.fhlintstone.packages.FhirResourceType;
 
 /**
  * Default implementation of {@link INode}.
  */
 public class Node implements INode {
 
-	private final IBaseResource resource;
-	private final FhirResourceType resourceType;
+	private final Optional<IBaseResource> resource;
 	private final URI resourceURI;
 	private final Optional<ClassName> frameworkClass;
 
 	@Generated("SparkTools")
 	private Node(Builder builder) {
 		this.resource = builder.resource;
-		this.resourceType = builder.resourceType;
 		this.resourceURI = builder.resourceURI;
 		this.frameworkClass = builder.frameworkClass;
 	}
 
 	@Override
-	public IBaseResource getResource() {
+	public Optional<IBaseResource> getResource() {
 		return this.resource;
-	}
-
-	@Override
-	public FhirResourceType getResourceType() {
-		return this.resourceType;
 	}
 
 	@Override
@@ -62,8 +54,7 @@ public class Node implements INode {
 	 */
 	@Generated("SparkTools")
 	public static final class Builder {
-		private IBaseResource resource;
-		private FhirResourceType resourceType;
+		private Optional<IBaseResource> resource = Optional.empty();
 		private URI resourceURI;
 		private Optional<ClassName> frameworkClass = Optional.empty();
 
@@ -75,18 +66,8 @@ public class Node implements INode {
 		 * @param resource field to set
 		 * @return builder
 		 */
-		public Builder withResource(IBaseResource resource) {
+		public Builder withResource(Optional<IBaseResource> resource) {
 			this.resource = resource;
-			return this;
-		}
-
-		/**
-		 * Builder method for resourceType parameter.
-		 * @param resourceType field to set
-		 * @return builder
-		 */
-		public Builder withResourceType(FhirResourceType resourceType) {
-			this.resourceType = resourceType;
 			return this;
 		}
 
