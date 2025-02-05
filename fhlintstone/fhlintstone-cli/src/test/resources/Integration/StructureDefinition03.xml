@@ -9,7 +9,7 @@
 			<sourceFile>target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz</sourceFile>
 		</packageSource>
 		<packageSource>
-			<sourceFile>target/maven-shared-archive-resources/test-data-pkg0008.tgz</sourceFile>
+			<sourceFile>target/maven-shared-archive-resources/test-data-pkg0010.tgz</sourceFile>
 		</packageSource>
 	</packageSources>
 	<structureDefinitionClasses>
