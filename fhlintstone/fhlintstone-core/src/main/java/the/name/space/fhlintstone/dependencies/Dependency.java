@@ -1,5 +1,6 @@
 package the.name.space.fhlintstone.dependencies;
 
+import java.util.Objects;
 import java.util.Optional;
 
 import jakarta.annotation.Generated;
@@ -123,6 +124,25 @@ public class Dependency implements IDependency {
 		}
 	}
 
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.dependency, this.dependent, this.fallback, this.origin);
+	}
 
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final Dependency other = (Dependency) obj;
+		return Objects.equals(this.dependency, other.dependency) && Objects.equals(this.dependent, other.dependent)
+				&& Objects.equals(this.fallback, other.fallback) && this.origin == other.origin;
+	}
 
 }

@@ -4,10 +4,12 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -93,7 +95,7 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 		private IDependencyResourceVisitor visitor;
 
 		private final Map<URI, INode> nodes = new HashMap<>();
-		private final List<IDependency> dependencies = new ArrayList<>();
+		private final Set<IDependency> dependencies = new HashSet<>();
 
 		private final Deque<INode> remainingNodes = new LinkedList<>();
 

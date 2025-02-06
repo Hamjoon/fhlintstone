@@ -2,6 +2,9 @@ package the.name.space.fhlintstone.process;
 
 import java.io.File;
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Optional;
 
 import javax.inject.Inject;
@@ -11,9 +14,13 @@ import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.slf4j.ext.XLogger;
 import org.slf4j.ext.XLoggerFactory;
 
+import com.google.common.collect.ImmutableSet;
+
 import the.name.space.fhlintstone.dependencies.DependencyException;
+import the.name.space.fhlintstone.dependencies.IDependency.Origin;
 import the.name.space.fhlintstone.dependencies.IDependencyGraph;
 import the.name.space.fhlintstone.dependencies.IDependencyGraphBuilder;
+import the.name.space.fhlintstone.dependencies.INode;
 import the.name.space.fhlintstone.generator.GeneratorException;
 import the.name.space.fhlintstone.generator.valueset.IValueSetGenerator;
 import the.name.space.fhlintstone.packages.AmbiguousResourceURIException;
@@ -55,7 +62,7 @@ public class Processor implements IProcessor {
 		this.logger.entry(configuration);
 		configureFhirVersion(configuration);
 		registerPackages(configuration);
-		final var dependencyGraph = buildDependencyGraph(configuration);
+		checkDependencies(configuration);
 		generateEnums(configuration);
 
 		// TODO continue implementation of this method
@@ -76,14 +83,15 @@ public class Processor implements IProcessor {
 			throw this.logger.throwing(new ProcessException("FHIR version is not configured"));
 		}
 		switch (fhirVersion) {
-		case R4, R4B, R5:
-			this.logger.debug("Using FHIR version {}", fhirVersion);
-		this.contextProvider.setFhirVersion(fhirVersion);
-		break;
-		default:
-			// TODO introduce new exception to make it easier to locate version switch
-			// statements
-			throw this.logger.throwing(new ProcessException(String.format("FHIR version %s is not yet supported", fhirVersion)));
+			case R4, R4B, R5:
+				this.logger.debug("Using FHIR version {}", fhirVersion);
+				this.contextProvider.setFhirVersion(fhirVersion);
+				break;
+			default:
+				// TODO introduce new exception to make it easier to locate version switch
+				// statements
+				throw this.logger.throwing(
+						new ProcessException(String.format("FHIR version %s is not yet supported", fhirVersion)));
 		}
 		this.logger.exit();
 	}
@@ -114,11 +122,72 @@ public class Processor implements IProcessor {
 		}
 		final var unmetDependencies = this.packageRegistry.getUnmetPackageDependencies();
 		if (!unmetDependencies.isEmpty()) {
-			// TODO introduce a configuration for ignored dependencies, then turn this from a warning into an exception
+			// TODO introduce a configuration for ignored dependencies, then turn this from
+			// a warning into an exception
 			this.logger.warn("The following package-level dependencies can not be resolved: {}",
 					String.join(", ", unmetDependencies));
 		}
 		this.logger.exit();
+	}
+
+	private void checkDependencies(ProcessConfiguration configuration) throws ProcessException {
+		this.logger.entry(configuration);
+
+		final var relevantOrigins = ImmutableSet.of(Origin.BASE_DEFINITION, Origin.BINDING_VALUE_SET, Origin.TYPE_CODE
+		// Origin.TYPE_PROFILE,
+		// Origin.TYPE_TARGET_PROFILE,
+		// Origin.COMPOSE_CODE_SYSTEM,
+		// Origin.COMPOSE_VALUE_SET,
+		// Origin.CODE_SYSTEM_SUPPLEMENTS,
+		// Origin.CODE_SYSTEM_VALUE_SET;
+		);
+
+		final var configuredResources = collectConfiguredResources(configuration);
+		final var dependencyGraph = buildDependencyGraph(configuration);
+		final var missingDependencies = new ArrayList<INode>();
+		for (final var node : dependencyGraph.getNodes()) {
+			final URI resourceURI = node.getResourceURI();
+			if (!configuredResources.contains(resourceURI)) {
+				final var origins = dependencyGraph.getDependentOrigins(node);
+				if (!Collections.disjoint(origins, relevantOrigins)) {
+					missingDependencies.add(node);
+				}
+			}
+		}
+		if (!missingDependencies.isEmpty()) {
+			missingDependencies.sort((o1, o2) -> o1.getResourceURI().toString().compareTo(o2.getResource().toString()));
+			this.logger.warn(
+					"The following {} resource(s) are a dependency of the configured resources, but not covered by the configuration or the HAPI base classes.",
+					missingDependencies.size());
+			for (final var node : missingDependencies) {
+				this.logger.warn("  {}", node.getResourceURI());
+				final var deps = new ArrayList<>(dependencyGraph.getDependents(node));
+				deps.sort((o1, o2) -> {
+					final var k1 = o1.getOrigin().toString() + "|" + o1.getDependent().getResourceURI();
+					final var k2 = o2.getOrigin().toString() + "|" + o2.getDependent().getResourceURI();
+					return k1.compareTo(k2);
+				});
+				for (final var dep : deps) {
+					this.logger.warn("    used as {} by {}", dep.getOrigin(), dep.getDependent().getResourceURI());
+				}
+			}
+		}
+		this.logger.exit();
+	}
+
+	/**
+	 * Determines the URIs of all configured resources.
+	 *
+	 * @param configuration
+	 * @return
+	 */
+	private ImmutableSet<URI> collectConfiguredResources(ProcessConfiguration configuration) {
+		this.logger.entry(configuration);
+		final var result = new HashSet<URI>();
+		configuration.getValueSetEnums().stream().map(c -> c.getValueSet()).forEach(result::add);
+		configuration.getStructureDefinitionClasses().stream().map(c -> c.getStructureDefinition())
+				.forEach(result::add);
+		return this.logger.exit(ImmutableSet.copyOf(result));
 	}
 
 	/**
@@ -158,7 +227,7 @@ public class Processor implements IProcessor {
 			resource = this.packageRegistry.getUniqueResource(resourceURI);
 		} catch (final AmbiguousResourceURIException e) {
 			throw this.logger
-			.throwing(new ProcessException(String.format("Unable to load Resource %s", resourceURI), e));
+					.throwing(new ProcessException(String.format("Unable to load Resource %s", resourceURI), e));
 		}
 		if (resource.isEmpty()) {
 			throw this.logger.throwing(new ProcessException(String.format("Unable to load Resource %s", resourceURI)));

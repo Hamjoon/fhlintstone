@@ -5,9 +5,9 @@ import java.net.URISyntaxException;
 import java.util.List;
 
 import org.hl7.fhir.instance.model.api.IBaseResource;
-import org.hl7.fhir.r5.model.Enumerations.BindingStrength;
 import org.hl7.fhir.r5.model.CodeSystem;
 import org.hl7.fhir.r5.model.ElementDefinition;
+import org.hl7.fhir.r5.model.Enumerations.BindingStrength;
 import org.hl7.fhir.r5.model.StructureDefinition;
 import org.hl7.fhir.r5.model.ValueSet;
 import org.hl7.fhir.r5.model.ValueSet.ConceptSetComponent;
@@ -31,11 +31,12 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
 	public void visit(IBaseResource resource, IDependencyCollector collector) throws DependencyException {
 		this.logger.entry(resource);
 		switch (resource) {
-		case final StructureDefinition structureDefinition -> visitStructureDefinition(structureDefinition, collector);
-		case final ValueSet valueSet -> visitValueSet(valueSet, collector);
-		case final CodeSystem codeSystem -> visitCodeSystem(codeSystem, collector);
-		default -> this.logger.warn("Unknown resource implementation {} is not checked for dependencies",
-				resource.getClass().getCanonicalName());
+			case final StructureDefinition structureDefinition ->
+				visitStructureDefinition(structureDefinition, collector);
+			case final ValueSet valueSet -> visitValueSet(valueSet, collector);
+			case final CodeSystem codeSystem -> visitCodeSystem(codeSystem, collector);
+			default -> this.logger.warn("Unknown resource implementation {} is not checked for dependencies",
+					resource.getClass().getCanonicalName());
 		}
 		this.logger.exit();
 	}
@@ -115,20 +116,23 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
 		if (elementDefinition.hasBinding()) {
 			final var binding = elementDefinition.getBinding();
 			final var strength = binding.hasStrength() ? binding.getStrength() : BindingStrength.NULL;
-			if (strength == BindingStrength.NULL) {
-				this.logger.warn("{}.binding.strength is not set, ignoring binding", location);
-			} else if (strength == BindingStrength.EXAMPLE) {
-				this.logger.debug("Ignoring example binding of {}.binding", location);
-			} else {
-				if (binding.hasValueSet()) {
-					final var valueSet = binding.getValueSet();
-					this.logger.debug("Found dependency: {}.binding ValueSet {}", location, valueSet);
-					// TODO determine the fallback type (i.e. Coding)
-					collector.collect(valueSet, Origin.BINDING_VALUE_SET);
-				} else {
-					this.logger.warn(
-							"Unchecked {}.binding with strength {} without ValueSet, dependency graph may be incomplete",
-							location, strength);
+			switch (strength) {
+				case BindingStrength.NULL ->
+					this.logger.warn("{}.binding.strength is not set, ignoring binding", location);
+
+				case BindingStrength.EXAMPLE -> this.logger.debug("Ignoring example binding of {}.binding", location);
+
+				default -> {
+					if (binding.hasValueSet()) {
+						final var valueSet = binding.getValueSet();
+						this.logger.debug("Found dependency: {}.binding ValueSet {}", location, valueSet);
+						// TODO determine the fallback type (i.e. Coding)
+						collector.collect(valueSet, Origin.BINDING_VALUE_SET);
+					} else {
+						this.logger.warn(
+								"Unchecked {}.binding with strength {} without ValueSet, dependency graph may be incomplete",
+								location, strength);
+					}
 				}
 			}
 		}
