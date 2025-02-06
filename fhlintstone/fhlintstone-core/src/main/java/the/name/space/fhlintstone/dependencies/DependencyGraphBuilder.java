@@ -19,6 +19,7 @@ import org.slf4j.ext.XLogger;
 import org.slf4j.ext.XLoggerFactory;
 
 import com.google.common.base.Strings;
+import com.palantir.javapoet.ClassName;
 
 import the.name.space.fhlintstone.dependencies.IDependency.Origin;
 import the.name.space.fhlintstone.packages.AmbiguousResourceURIException;
@@ -40,15 +41,16 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 
 	private final List<INode> resourceNodes = new ArrayList<>();
 
-
 	/**
 	 * Constructor for dependency injection.
-	 * @param contextProvider the {@link IContextProvider} to use
+	 *
+	 * @param contextProvider   the {@link IContextProvider} to use
 	 * @param resourceUtilities the {@link IResourceUtilities} instance to use
-	 * @param packageRegistry the {@link IPackageRegistry} to use
+	 * @param packageRegistry   the {@link IPackageRegistry} to use
 	 */
 	@Inject
-	public DependencyGraphBuilder(IContextProvider contextProvider, IResourceUtilities resourceUtilities, IPackageRegistry packageRegistry) {
+	public DependencyGraphBuilder(IContextProvider contextProvider, IResourceUtilities resourceUtilities,
+			IPackageRegistry packageRegistry) {
 		super();
 		this.contextProvider = contextProvider;
 		this.resourceUtilities = resourceUtilities;
@@ -66,26 +68,51 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 	}
 
 	private INode createNode(URI resourceURI) {
-		// TODO determine the framework (HAPI) type
-		return Node.builder()
-				.withResourceURI(resourceURI)
-				.build();
+		this.logger.entry(resourceURI);
+		final var frameworkClass = determineFrameworkClass(resourceURI);
+		return this.logger.exit(Node.builder().withResourceURI(resourceURI).withFrameworkClass(frameworkClass).build());
 	}
 
 	private INode createNode(IBaseResource resource) throws DependencyException {
+		this.logger.entry(resource);
 		try {
 			final var uriContents = DependencyGraphBuilder.this.resourceUtilities.readResourceURI(resource);
 			if (uriContents.uri().isEmpty()) {
 				throw this.logger.throwing(new DependencyException("Unable to determine URI for resource"));
 			}
-			// TODO determine the framework (HAPI) type
-			return Node.builder()
-					.withResource(Optional.of(resource))
-					.withResourceURI(uriContents.uri().orElseThrow())
-					.build();
+			final var frameworkClass = determineFrameworkClass(resource);
+			return this.logger.exit(Node.builder().withResource(Optional.of(resource))
+					.withResourceURI(uriContents.uri().orElseThrow()).withFrameworkClass(frameworkClass).build());
 		} catch (final IllegalArgumentException e) {
 			throw this.logger.throwing(new DependencyException("Unable to create node for resource", e));
 		}
+	}
+
+	private Optional<ClassName> determineFrameworkClass(URI resourceURI) {
+		this.logger.entry(resourceURI);
+		final var uriString = resourceURI.toString();
+		final var prefix = "http://hl7.org/fhir/StructureDefinition/";
+		if (uriString.startsWith(prefix)) {
+			final var name = uriString.substring(prefix.length());
+			final var elementDefinition = this.contextProvider.getElementDefinition(name);
+			if (elementDefinition.isPresent()) {
+				return this.logger.exit(Optional.of(ClassName.get(elementDefinition.get().getImplementingClass())));
+			}
+			final var resourceDefinition = this.contextProvider.getResourceDefinition(name);
+			if (resourceDefinition.isPresent()) {
+				return this.logger.exit(Optional.of(ClassName.get(resourceDefinition.get().getImplementingClass())));
+			}
+		}
+		return this.logger.exit(Optional.empty());
+	}
+
+	private Optional<ClassName> determineFrameworkClass(IBaseResource resource) {
+		this.logger.entry(resource);
+		final var uriContents = this.resourceUtilities.readResourceURI(resource);
+		if (uriContents.uri().isPresent()) {
+			return determineFrameworkClass(uriContents.uri().get());
+		}
+		return this.logger.exit(Optional.empty());
 	}
 
 	private class InternalDependencyGraphBuilder implements IDependencyCollector {
@@ -104,20 +131,21 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 		public InternalDependencyGraphBuilder() throws DependencyException {
 			final var fhirVersion = DependencyGraphBuilder.this.contextProvider.getFhirVersion()
 					.orElseThrow(() -> new DependencyException("FHIR version has not been set"));
-			switch(fhirVersion) {
-			case R4:
-				this.visitor = new DependencyResourceVisitorR4();
-				break;
-			case R4B:
-				this.visitor = new DependencyResourceVisitorR4B();
-				break;
-			case R5:
-				this.visitor = new DependencyResourceVisitorR5();
-				break;
-			default:
-				// TODO introduce new exception to make it easier to locate version switch statements
-				throw this.logger.throwing(
-						new DependencyException(String.format("FHIR version %s is not yet supported", fhirVersion)));
+			switch (fhirVersion) {
+				case R4:
+					this.visitor = new DependencyResourceVisitorR4();
+					break;
+				case R4B:
+					this.visitor = new DependencyResourceVisitorR4B();
+					break;
+				case R5:
+					this.visitor = new DependencyResourceVisitorR5();
+					break;
+				default:
+					// TODO introduce new exception to make it easier to locate version switch
+					// statements
+					throw this.logger.throwing(new DependencyException(
+							String.format("FHIR version %s is not yet supported", fhirVersion)));
 			}
 		}
 
@@ -125,7 +153,7 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 			this.logger.entry();
 			this.remainingNodes.addAll(initialNodes);
 			while (!this.remainingNodes.isEmpty()) {
-				this.currentNode  = this.remainingNodes.removeFirst();
+				this.currentNode = this.remainingNodes.removeFirst();
 				this.nodes.put(this.currentNode.getResourceURI(), this.currentNode);
 				final Optional<IBaseResource> resource = this.currentNode.getResource();
 				if (resource.isPresent()) {
@@ -148,20 +176,17 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 				throw new IllegalStateException("Current node not set (implementation error)");
 			}
 			final INode dependencyNode = findOrCreateNode(dependency);
-			final Optional<INode> fallbackNode = Strings.isNullOrEmpty(fallback) ? Optional.empty() :
-				Optional.of(findOrCreateNode(fallback));
-			this.dependencies.add(Dependency.builder()
-					.withDependent(this.currentNode)
-					.withDependency(dependencyNode)
-					.withOrigin(origin)
-					.withFallback(fallbackNode)
-					.build());
+			final Optional<INode> fallbackNode = Strings.isNullOrEmpty(fallback) ? Optional.empty()
+					: Optional.of(findOrCreateNode(fallback));
+			this.dependencies.add(Dependency.builder().withDependent(this.currentNode).withDependency(dependencyNode)
+					.withOrigin(origin).withFallback(fallbackNode).build());
 			this.logger.exit();
 		}
 
 		/**
-		 * Attempts to find an existing node for the resource URI. Will create a new node if necessary and enqueue it
-		 * for later visitation.
+		 * Attempts to find an existing node for the resource URI. Will create a new
+		 * node if necessary and enqueue it for later visitation.
+		 *
 		 * @param resourceURI
 		 * @return
 		 * @throws DependencyException
@@ -191,13 +216,17 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 					this.logger.warn("Unable to resolve resource {} unambiguously", resourceURI, e);
 					node = createNode(uri);
 				}
-				this.remainingNodes.addLast(node);
 				this.nodes.put(uri, node);
+
+				// do not descend the dependency path any further once we've found a HAPI
+				// implementation for the type
+				if (node.getFrameworkClass().isEmpty()) {
+					this.remainingNodes.addLast(node);
+				}
 			}
 			return node;
 		}
 
 	}
-
 
 }

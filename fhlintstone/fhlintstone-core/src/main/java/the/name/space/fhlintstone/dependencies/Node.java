@@ -42,6 +42,7 @@ public class Node implements INode {
 
 	/**
 	 * Creates builder to build {@link Node}.
+	 *
 	 * @return created builder
 	 */
 	@Generated("SparkTools")
@@ -63,6 +64,7 @@ public class Node implements INode {
 
 		/**
 		 * Builder method for resource parameter.
+		 *
 		 * @param resource field to set
 		 * @return builder
 		 */
@@ -73,6 +75,7 @@ public class Node implements INode {
 
 		/**
 		 * Builder method for resourceURI parameter.
+		 *
 		 * @param resourceURI field to set
 		 * @return builder
 		 */
@@ -83,6 +86,7 @@ public class Node implements INode {
 
 		/**
 		 * Builder method for frameworkClass parameter.
+		 *
 		 * @param frameworkClass field to set
 		 * @return builder
 		 */
@@ -93,6 +97,7 @@ public class Node implements INode {
 
 		/**
 		 * Builder method of the builder.
+		 *
 		 * @return built class
 		 */
 		public Node build() {
@@ -100,5 +105,13 @@ public class Node implements INode {
 		}
 	}
 
+	@Override
+	public String toString() {
+		if (this.frameworkClass.isPresent()) {
+			return "Node [resourceURI=" + this.resourceURI + ", frameworkClass=" + this.frameworkClass.get() + "]";
+		} else {
+			return "Node [resourceURI=" + this.resourceURI + "]";
+		}
+	}
 
 }

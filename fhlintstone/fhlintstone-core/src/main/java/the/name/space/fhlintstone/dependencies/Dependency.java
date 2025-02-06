@@ -45,6 +45,7 @@ public class Dependency implements IDependency {
 
 	/**
 	 * Creates builder to build {@link Dependency}.
+	 *
 	 * @return created builder
 	 */
 	@Generated("SparkTools")
@@ -67,6 +68,7 @@ public class Dependency implements IDependency {
 
 		/**
 		 * Builder method for dependent parameter.
+		 *
 		 * @param dependent field to set
 		 * @return builder
 		 */
@@ -77,6 +79,7 @@ public class Dependency implements IDependency {
 
 		/**
 		 * Builder method for dependency parameter.
+		 *
 		 * @param dependency field to set
 		 * @return builder
 		 */
@@ -87,6 +90,7 @@ public class Dependency implements IDependency {
 
 		/**
 		 * Builder method for origin parameter.
+		 *
 		 * @param origin field to set
 		 * @return builder
 		 */
@@ -97,6 +101,7 @@ public class Dependency implements IDependency {
 
 		/**
 		 * Builder method for fallback parameter.
+		 *
 		 * @param fallback field to set
 		 * @return builder
 		 */
@@ -107,6 +112,7 @@ public class Dependency implements IDependency {
 
 		/**
 		 * Builder method for fallback parameter.
+		 *
 		 * @param fallback field to set
 		 * @return builder
 		 */
@@ -117,6 +123,7 @@ public class Dependency implements IDependency {
 
 		/**
 		 * Builder method of the builder.
+		 *
 		 * @return built class
 		 */
 		public Dependency build() {
@@ -143,6 +150,12 @@ public class Dependency implements IDependency {
 		final Dependency other = (Dependency) obj;
 		return Objects.equals(this.dependency, other.dependency) && Objects.equals(this.dependent, other.dependent)
 				&& Objects.equals(this.fallback, other.fallback) && this.origin == other.origin;
+	}
+
+	@Override
+	public String toString() {
+		return "Dependency [dependent=" + this.dependent.getResourceURI() + ", dependency="
+				+ this.dependency.getResourceURI() + ", origin=" + this.origin + "]";
 	}
 
 }

@@ -178,22 +178,22 @@ public class PackageRegistry implements IPackageRegistry {
 		this.logger.entry(manifest);
 		final var entries = manifest.getStrings("canonical");
 		switch (entries.size()) {
-		case 0:
-			this.logger.warn("Manifest of package file {} does not contain a canonical URL", packageFileName);
-			return this.logger.exit(Optional.empty());
-		case 1:
-			final var canonical = entries.getFirst();
-			try {
-				final var canonicalURL = new URI(canonical).toURL();
-				return this.logger.exit(Optional.of(canonicalURL));
-			} catch (final MalformedURLException | URISyntaxException e) {
-				throw new PackageFileException(
-						String.format("Manifest of package file %s contains an invalid canonical URL %s",
-								packageFileName, canonical));
-			}
-		default:
-			throw new PackageFileException(
-					String.format("Manifest of package file %s contains an invalid canonical URL", packageFileName));
+			case 0:
+				this.logger.warn("Manifest of package file {} does not contain a canonical URL", packageFileName);
+				return this.logger.exit(Optional.empty());
+			case 1:
+				final var canonical = entries.getFirst();
+				try {
+					final var canonicalURL = new URI(canonical).toURL();
+					return this.logger.exit(Optional.of(canonicalURL));
+				} catch (final MalformedURLException | URISyntaxException e) {
+					throw new PackageFileException(
+							String.format("Manifest of package file %s contains an invalid canonical URL %s",
+									packageFileName, canonical));
+				}
+			default:
+				throw new PackageFileException(String
+						.format("Manifest of package file %s contains an invalid canonical URL", packageFileName));
 		}
 	}
 
@@ -247,7 +247,7 @@ public class PackageRegistry implements IPackageRegistry {
 		for (final String nextFile : packageFolder.listFiles()) {
 			if (nextFile.toLowerCase(Locale.US).endsWith(".json")) {
 				final String input = new String(packageFolder.getContent().get(nextFile), StandardCharsets.UTF_8);
-				final IParser parser = this.contextProvider.get().newJsonParser();
+				final IParser parser = this.contextProvider.newJsonParser();
 				parser.setParserErrorHandler(new LenientErrorHandler(false));
 				final IBaseResource resource = parser.parseResource(input);
 
@@ -330,12 +330,12 @@ public class PackageRegistry implements IPackageRegistry {
 		this.logger.entry(resourceURI);
 		final var result = this.resourcesByURI.get(resourceURI).stream().map(info -> info.resource).toList();
 		switch (result.size()) {
-		case 0:
-			return this.logger.exit(Optional.empty());
-		case 1:
-			return this.logger.exit(Optional.of(result.getFirst()));
-		default:
-			throw new AmbiguousResourceURIException(resourceURI);
+			case 0:
+				return this.logger.exit(Optional.empty());
+			case 1:
+				return this.logger.exit(Optional.of(result.getFirst()));
+			default:
+				throw new AmbiguousResourceURIException(resourceURI);
 		}
 	}
 
@@ -346,12 +346,12 @@ public class PackageRegistry implements IPackageRegistry {
 		final var result = this.resourcesByURI.get(resourceURI).stream()
 				.filter(info -> info.resourceType.equals(resourceType)).map(info -> info.resource).toList();
 		switch (result.size()) {
-		case 0:
-			return this.logger.exit(Optional.empty());
-		case 1:
-			return this.logger.exit(Optional.of(result.getFirst()));
-		default:
-			throw new AmbiguousResourceURIException(resourceURI);
+			case 0:
+				return this.logger.exit(Optional.empty());
+			case 1:
+				return this.logger.exit(Optional.of(result.getFirst()));
+			default:
+				throw new AmbiguousResourceURIException(resourceURI);
 		}
 	}
 
@@ -359,15 +359,17 @@ public class PackageRegistry implements IPackageRegistry {
 	public ImmutableList<String> getUnmetPackageDependencies() {
 		this.logger.entry();
 
-		// NPM package.json allows for arbitrary whitespace around the version. No idea why anyone would
+		// NPM package.json allows for arbitrary whitespace around the version. No idea
+		// why anyone would
 		// consider that a sensible idea...
 
-		// also, according to FHIR, all package names should be lower case, but some people just can't bother...
+		// also, according to FHIR, all package names should be lower case, but some
+		// people just can't bother...
 
 		// TODO add unit tests for these edge cases as well
 
 		final Multimap<String, String> versionsAvailable = MultimapBuilder.hashKeys().hashSetValues().build();
-		for(final var pkg: this.packages) {
+		for (final var pkg : this.packages) {
 			versionsAvailable.put(pkg.getName().toLowerCase(), pkg.getVersion().trim());
 			// allow for n.n.X dependencies (ignoring patch level)
 			final var patchWildcardVersion = pkg.getVersion().replaceAll("\\.\\d+$", ".x");
@@ -375,8 +377,8 @@ public class PackageRegistry implements IPackageRegistry {
 		}
 
 		final var result = new ArrayList<String>();
-		for(final var pkg: this.packages) {
-			for (final var dep: pkg.getDependencies().entrySet()) {
+		for (final var pkg : this.packages) {
+			for (final var dep : pkg.getDependencies().entrySet()) {
 				final var depName = dep.getKey().toLowerCase();
 				final var depVersion = dep.getValue().trim();
 				if (!versionsAvailable.get(depName).contains(depVersion)) {

@@ -145,7 +145,9 @@ public class Processor implements IProcessor {
 		final var configuredResources = collectConfiguredResources(configuration);
 		final var dependencyGraph = buildDependencyGraph(configuration);
 		final var missingDependencies = new ArrayList<INode>();
-		for (final var node : dependencyGraph.getNodes()) {
+		final var nodesWithoutFrameworkImplementation = dependencyGraph.getNodes().stream()
+				.filter(n -> n.getFrameworkClass().isEmpty()).toList();
+		for (final var node : nodesWithoutFrameworkImplementation) {
 			final URI resourceURI = node.getResourceURI();
 			if (!configuredResources.contains(resourceURI)) {
 				final var origins = dependencyGraph.getDependentOrigins(node);
