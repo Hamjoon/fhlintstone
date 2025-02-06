@@ -190,6 +190,7 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 					node = createNode(uri);
 				}
 				this.remainingNodes.addLast(node);
+				this.nodes.put(uri, node);
 			}
 			return node;
 		}

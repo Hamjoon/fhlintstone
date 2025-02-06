@@ -5,6 +5,7 @@ import java.net.URISyntaxException;
 import java.util.List;
 
 import org.hl7.fhir.instance.model.api.IBaseResource;
+import org.hl7.fhir.r5.model.Enumerations.BindingStrength;
 import org.hl7.fhir.r5.model.CodeSystem;
 import org.hl7.fhir.r5.model.ElementDefinition;
 import org.hl7.fhir.r5.model.StructureDefinition;
@@ -31,9 +32,10 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
 		this.logger.entry(resource);
 		switch (resource) {
 		case final StructureDefinition structureDefinition -> visitStructureDefinition(structureDefinition, collector);
-		case final ValueSet valueSet                       -> visitValueSet(valueSet, collector);
-		case final CodeSystem codeSystem                   -> visitCodeSystem(codeSystem, collector);
-		default -> this.logger.warn("Unknown resource implementation {} is not checked for dependencies", resource.getClass().getCanonicalName());
+		case final ValueSet valueSet -> visitValueSet(valueSet, collector);
+		case final CodeSystem codeSystem -> visitCodeSystem(codeSystem, collector);
+		default -> this.logger.warn("Unknown resource implementation {} is not checked for dependencies",
+				resource.getClass().getCanonicalName());
 		}
 		this.logger.exit();
 	}
@@ -112,13 +114,22 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
 		// not relevant: Base
 		if (elementDefinition.hasBinding()) {
 			final var binding = elementDefinition.getBinding();
-			if (binding.hasValueSet()) {
-				final var valueSet = binding.getValueSet();
-				this.logger.debug("Found dependency: {}.binding ValueSet {}", location, valueSet);
-				// TODO determine the fallback type (i.e. Coding)
-				collector.collect(valueSet, Origin.BINDING_VALUE_SET);
+			final var strength = binding.hasStrength() ? binding.getStrength() : BindingStrength.NULL;
+			if (strength == BindingStrength.NULL) {
+				this.logger.warn("{}.binding.strength is not set, ignoring binding", location);
+			} else if (strength == BindingStrength.EXAMPLE) {
+				this.logger.debug("Ignoring example binding of {}.binding", location);
 			} else {
-				this.logger.warn("Unchecked {}.binding without ValueSet, dependency graph may be incomplete", location);
+				if (binding.hasValueSet()) {
+					final var valueSet = binding.getValueSet();
+					this.logger.debug("Found dependency: {}.binding ValueSet {}", location, valueSet);
+					// TODO determine the fallback type (i.e. Coding)
+					collector.collect(valueSet, Origin.BINDING_VALUE_SET);
+				} else {
+					this.logger.warn(
+							"Unchecked {}.binding with strength {} without ValueSet, dependency graph may be incomplete",
+							location, strength);
+				}
 			}
 		}
 		if (elementDefinition.hasCode()) {
@@ -210,8 +221,8 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
 				if (!typeRefComponent.hasCode()) {
 					this.logger.warn("ElementDefinition {} does not have a type.code set.", elementDefinition.getId());
 				} else {
-					visitElementDefinitionType(typeRefComponent.getCode(), location, "type.code",
-							Origin.TYPE_CODE, collector);
+					visitElementDefinitionType(typeRefComponent.getCode(), location, "type.code", Origin.TYPE_CODE,
+							collector);
 				}
 
 				// profile[0..*]: Identifies a profile structure or implementation Guide that
@@ -225,8 +236,8 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
 				// is specified, the type SHALL conform to at least one profile defined in the
 				// implementation guide.
 				for (final var profile : typeRefComponent.getProfile()) {
-					visitElementDefinitionType(profile.getValue(), location, "type.profile",
-							Origin.TYPE_PROFILE, collector);
+					visitElementDefinitionType(profile.getValue(), location, "type.profile", Origin.TYPE_PROFILE,
+							collector);
 				}
 
 				// targetProfile[0..*]: Used when the type is "Reference" or "canonical", and
@@ -312,8 +323,8 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
 		this.logger.exit();
 	}
 
-	private void visitValueSetComponents(IDependencyCollector collector, final List<ConceptSetComponent> components, String mode)
-			throws DependencyException {
+	private void visitValueSetComponents(IDependencyCollector collector, final List<ConceptSetComponent> components,
+			String mode) throws DependencyException {
 		for (final var component : components) {
 			if (component.hasSystem()) {
 				this.logger.debug("Found dependency: ValueSet.compose.{}.system {}", mode, component.getSystem());
@@ -390,7 +401,6 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
 		this.logger.exit();
 	}
 
-
 	private String makeAbsoluteTypeReference(final String typeReference) throws URISyntaxException {
 		this.logger.entry(typeReference);
 		var typeCodeURI = new URI(typeReference);
@@ -401,8 +411,7 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
 	}
 
 	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
-	private final Supplier<ImmutableSet<String>> ignoredTypesSupplier = Suppliers.memoize(() ->
-	ImmutableSet.of(
+	private final Supplier<ImmutableSet<String>> ignoredTypesSupplier = Suppliers.memoize(() -> ImmutableSet.of(
 			// HL4 FHIR primitive types
 			// see https://hl7.org/fhir/R4/datatypes.html#primitive
 			"boolean", "integer", "string", "decimal", "uri", "url", "canonical", "base64Binary", "instant", "date",
@@ -412,7 +421,6 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
 			"http://hl7.org/fhirpath/System.Boolean", "http://hl7.org/fhirpath/System.String",
 			"http://hl7.org/fhirpath/System.Integer", "http://hl7.org/fhirpath/System.Long",
 			"http://hl7.org/fhirpath/System.Decimal", "http://hl7.org/fhirpath/System.DateTime",
-			"http://hl7.org/fhirpath/System.Time")
-			);
+			"http://hl7.org/fhirpath/System.Time"));
 
 }
