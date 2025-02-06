@@ -14,19 +14,24 @@ import org.apache.maven.plugins.annotations.Parameter;
 import org.slf4j.ext.XLogger;
 import org.slf4j.ext.XLoggerFactory;
 
+import com.google.common.base.Strings;
+
 import ca.uhn.fhir.context.FhirContext;
 import ca.uhn.fhir.context.FhirVersionEnum;
 import the.name.space.fhlintstone.process.IProcessor;
 import the.name.space.fhlintstone.process.PackageSourceConfiguration;
 import the.name.space.fhlintstone.process.ProcessConfiguration;
 import the.name.space.fhlintstone.process.ProcessException;
+import the.name.space.fhlintstone.process.StructureClassInstantiation;
 import the.name.space.fhlintstone.process.StructureDefinitionClassConfiguration;
 import the.name.space.fhlintstone.process.ValueSetEnumConfiguration;
 
 /**
  * Goal to generate the source code according to the configuration.
  */
-@Mojo(name = "generate-code", defaultPhase = LifecyclePhase.GENERATE_SOURCES)
+@Mojo(
+		name = "generate-code",
+		defaultPhase = LifecyclePhase.GENERATE_SOURCES)
 public class CodeGeneratorMojo extends AbstractMojo {
 
 	final XLogger logger = XLoggerFactory.getXLogger(CodeGeneratorMojo.class);
@@ -103,11 +108,14 @@ public class CodeGeneratorMojo extends AbstractMojo {
 		}
 		final var structureDefinitionClassConfigurations = new ArrayList<StructureDefinitionClassConfiguration>();
 		for (final var structureDefinitionClass: this.structureDefinitionClasses) {
+			final var instantiationString = structureDefinitionClass.getInstantiation();
+			final var instantiationEnum = Strings.isNullOrEmpty(instantiationString) ?
+					StructureClassInstantiation.DEFAULT : StructureClassInstantiation.fromString(instantiationString);
 			structureDefinitionClassConfigurations.add(StructureDefinitionClassConfiguration.builder()
 					.withStructureDefinition(structureDefinitionClass.getStructureDefinition())
 					.withTargetNamespace(Optional.ofNullable(structureDefinitionClass.getTargetNamespace()))
 					.withClassName(structureDefinitionClass.getClassName())
-					.withInstantiation(structureDefinitionClass.getInstantiation())
+					.withInstantiation(instantiationEnum)
 					.build());
 		}
 		final var config = ProcessConfiguration.builder()

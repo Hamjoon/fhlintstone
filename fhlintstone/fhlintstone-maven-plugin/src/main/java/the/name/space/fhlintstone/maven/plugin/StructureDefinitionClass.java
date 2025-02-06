@@ -4,8 +4,6 @@ import java.net.URI;
 
 import org.apache.maven.plugins.annotations.Parameter;
 
-import the.name.space.fhlintstone.process.StructureClassInstantiation;
-
 /**
  * The configuration used to generate an {@link Class} for a
  * FHIR <a href="https://hl7.org/fhir/structuredefinition.html">StructureDefinition</a>.
@@ -22,7 +20,7 @@ public class StructureDefinitionClass {
 	private String className = null;
 
 	@Parameter(name = "instantiation")
-	private StructureClassInstantiation instantiation = StructureClassInstantiation.DEFAULT;
+	private String instantiation;
 
 	/**
 	 * @return the URI of the StructureDefinition
@@ -69,17 +67,15 @@ public class StructureDefinitionClass {
 	/**
 	 * @return the instantiation mode
 	 */
-	public StructureClassInstantiation getInstantiation() {
+	public String getInstantiation() {
 		return this.instantiation;
 	}
 
 	/**
 	 * @param instantiation the instantiation mode to set
 	 */
-	public void setInstantiation(StructureClassInstantiation instantiation) {
+	public void setInstantiation(String instantiation) {
 		this.instantiation = instantiation;
 	}
-
-
 
 }
