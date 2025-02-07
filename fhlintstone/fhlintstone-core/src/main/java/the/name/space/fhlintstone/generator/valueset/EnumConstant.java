@@ -7,7 +7,7 @@ import jakarta.annotation.Generated;
 /**
  * An enum constant representing a ValueSet value.
  */
-public class ValueSetEnumConstant {
+public class EnumConstant {
 
 	private final String constantName;
 	private final String code;
@@ -15,7 +15,7 @@ public class ValueSetEnumConstant {
 	private final Optional<String> display;
 
 	@Generated("SparkTools")
-	private ValueSetEnumConstant(Builder builder) {
+	private EnumConstant(Builder builder) {
 		this.constantName = builder.constantName;
 		this.code = builder.code;
 		this.system = builder.system;
@@ -51,7 +51,7 @@ public class ValueSetEnumConstant {
 	}
 
 	/**
-	 * Creates builder to build {@link ValueSetEnumConstant}.
+	 * Creates builder to build {@link EnumConstant}.
 	 * @return created builder
 	 */
 	@Generated("SparkTools")
@@ -60,7 +60,7 @@ public class ValueSetEnumConstant {
 	}
 
 	/**
-	 * Builder to build {@link ValueSetEnumConstant}.
+	 * Builder to build {@link EnumConstant}.
 	 */
 	@Generated("SparkTools")
 	public static final class Builder {
@@ -116,8 +116,8 @@ public class ValueSetEnumConstant {
 		 * Builder method of the builder.
 		 * @return built class
 		 */
-		public ValueSetEnumConstant build() {
-			return new ValueSetEnumConstant(this);
+		public EnumConstant build() {
+			return new EnumConstant(this);
 		}
 	}
 

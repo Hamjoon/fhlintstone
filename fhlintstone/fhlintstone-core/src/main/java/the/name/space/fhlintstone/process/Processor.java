@@ -130,6 +130,12 @@ public class Processor implements IProcessor {
 		this.logger.exit();
 	}
 
+	/**
+	 * Checks whether all dependencies are included in the configuration.
+	 *
+	 * @param configuration
+	 * @throws ProcessException
+	 */
 	private void checkDependencies(ProcessConfiguration configuration) throws ProcessException {
 		this.logger.entry(configuration);
 

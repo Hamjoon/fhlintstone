@@ -1,0 +1,57 @@
+package the.name.space.fhlintstone.accessors;
+
+import javax.inject.Named;
+
+import org.hl7.fhir.instance.model.api.IBaseResource;
+import org.slf4j.ext.XLogger;
+import org.slf4j.ext.XLoggerFactory;
+
+import ca.uhn.fhir.context.FhirVersionEnum;
+import the.name.space.fhlintstone.process.IContextProvider;
+
+/**
+ * Default implementation of {@link IAccessorProvider}.
+ */
+@Named
+public class AccessorProvider implements IAccessorProvider {
+
+	final XLogger logger = XLoggerFactory.getXLogger(AccessorProvider.class);
+
+	private final IContextProvider contextProvider;
+
+	/**
+	 * Constructor for dependency injection.
+	 *
+	 * @param contextProvider the {@link IContextProvider} to use
+	 */
+	public AccessorProvider(IContextProvider contextProvider) {
+		super();
+		this.contextProvider = contextProvider;
+	}
+
+	@Override
+	public IValueSetAccessor provideValueSetAccessor(IBaseResource resource) {
+		this.logger.entry(resource);
+		IValueSetAccessor result;
+		final FhirVersionEnum fhirVersion = this.contextProvider.getFhirVersion().orElseThrow();
+		switch (fhirVersion) {
+			case R4:
+				result = new ValueSetAccessorR4(resource);
+				break;
+			case R4B:
+				result = new ValueSetAccessorR4B(resource);
+				break;
+			case R5:
+				result = new ValueSetAccessorR5(resource);
+				break;
+			default:
+				// TODO introduce new exception to make it easier to locate version switch
+				// statements
+				throw this.logger
+					.throwing(new IllegalArgumentException(
+							String.format("FHIR version %s is not yet supported", fhirVersion)));
+		}
+		return this.logger.exit(result);
+	}
+
+}
