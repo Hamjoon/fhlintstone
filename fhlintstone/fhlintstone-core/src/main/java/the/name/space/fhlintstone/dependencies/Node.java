@@ -5,7 +5,7 @@ import java.util.Optional;
 
 import org.hl7.fhir.instance.model.api.IBaseResource;
 
-import com.palantir.javapoet.ClassName;
+import com.palantir.javapoet.TypeName;
 
 import jakarta.annotation.Generated;
 
@@ -16,13 +16,13 @@ public class Node implements INode {
 
 	private final Optional<IBaseResource> resource;
 	private final URI resourceURI;
-	private final Optional<ClassName> frameworkClass;
+	private final Optional<TypeName> frameworkType;
 
 	@Generated("SparkTools")
 	private Node(Builder builder) {
 		this.resource = builder.resource;
 		this.resourceURI = builder.resourceURI;
-		this.frameworkClass = builder.frameworkClass;
+		this.frameworkType = builder.frameworkType;
 	}
 
 	@Override
@@ -36,8 +36,8 @@ public class Node implements INode {
 	}
 
 	@Override
-	public Optional<ClassName> getFrameworkClass() {
-		return this.frameworkClass;
+	public Optional<TypeName> getFrameworkType() {
+		return this.frameworkType;
 	}
 
 	/**
@@ -57,7 +57,7 @@ public class Node implements INode {
 	public static final class Builder {
 		private Optional<IBaseResource> resource = Optional.empty();
 		private URI resourceURI;
-		private Optional<ClassName> frameworkClass = Optional.empty();
+		private Optional<TypeName> frameworkType = Optional.empty();
 
 		private Builder() {
 		}
@@ -85,13 +85,13 @@ public class Node implements INode {
 		}
 
 		/**
-		 * Builder method for frameworkClass parameter.
+		 * Builder method for frameworkType parameter.
 		 *
-		 * @param frameworkClass field to set
+		 * @param frameworkType field to set
 		 * @return builder
 		 */
-		public Builder withFrameworkClass(Optional<ClassName> frameworkClass) {
-			this.frameworkClass = frameworkClass;
+		public Builder withFrameworkType(Optional<TypeName> frameworkType) {
+			this.frameworkType = frameworkType;
 			return this;
 		}
 
@@ -107,8 +107,8 @@ public class Node implements INode {
 
 	@Override
 	public String toString() {
-		if (this.frameworkClass.isPresent()) {
-			return "Node [resourceURI=" + this.resourceURI + ", frameworkClass=" + this.frameworkClass.get() + "]";
+		if (this.frameworkType.isPresent()) {
+			return "Node [resourceURI=" + this.resourceURI + ", frameworkType" + this.frameworkType.get() + "]";
 		} else {
 			return "Node [resourceURI=" + this.resourceURI + "]";
 		}

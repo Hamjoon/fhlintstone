@@ -73,9 +73,9 @@ class ITDependencyGraphTest {
 		final var node = nodes.stream().filter(n -> n.getResourceURI().toString().equals(resourceURI)).findAny();
 		assertTrue(node.isPresent());
 		if (frameworkClass.equals("-")) {
-			assertTrue(node.get().getFrameworkClass().isEmpty());
+			assertTrue(node.get().getFrameworkType().isEmpty());
 		} else {
-			assertEquals(frameworkClass, node.get().getFrameworkClass().get().canonicalName());
+			assertEquals(frameworkClass, node.get().getFrameworkType().get().toString());
 		}
 	}
 
@@ -116,9 +116,9 @@ class ITDependencyGraphTest {
 		final var node = nodes.stream().filter(n -> n.getResourceURI().toString().equals(resourceURI)).findAny();
 		assertTrue(node.isPresent());
 		if (frameworkClass.equals("-")) {
-			assertTrue(node.get().getFrameworkClass().isEmpty());
+			assertTrue(node.get().getFrameworkType().isEmpty());
 		} else {
-			assertEquals(frameworkClass, node.get().getFrameworkClass().get().canonicalName());
+			assertEquals(frameworkClass, node.get().getFrameworkType().get().toString());
 		}
 	}
 

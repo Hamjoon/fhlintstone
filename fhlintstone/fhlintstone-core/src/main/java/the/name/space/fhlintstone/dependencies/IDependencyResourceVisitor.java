@@ -9,7 +9,8 @@ public interface IDependencyResourceVisitor {
 
 	/**
 	 * Visit a resource and determine its dependencies.
-	 * @param resource the {@link IBaseResource} to visit
+	 *
+	 * @param resource  the {@link IBaseResource} to visit
 	 * @param collector the {@link IDependencyCollector} to send any dependencies to
 	 * @throws DependencyException
 	 */
