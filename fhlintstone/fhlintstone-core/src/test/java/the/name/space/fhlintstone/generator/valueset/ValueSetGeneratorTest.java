@@ -1,167 +1,364 @@
 package the.name.space.fhlintstone.generator.valueset;
 
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
-import org.junit.jupiter.api.Disabled;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.Optional;
+
+import org.hl7.fhir.instance.model.api.IBaseResource;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoSession;
+import org.mockito.quality.Strictness;
+
+import com.google.common.collect.ImmutableList;
+import com.palantir.javapoet.ClassName;
+
+import ca.uhn.fhir.context.FhirVersionEnum;
+import the.name.space.fhlintstone.accessors.IAccessorProvider;
+import the.name.space.fhlintstone.accessors.IValueSetAccessor;
+import the.name.space.fhlintstone.generator.GeneratorException;
+import the.name.space.fhlintstone.packages.AmbiguousResourceURIException;
+import the.name.space.fhlintstone.packages.FhirResourceType;
+import the.name.space.fhlintstone.packages.IPackageRegistry;
+import the.name.space.fhlintstone.process.ProcessConfiguration;
+import the.name.space.fhlintstone.process.ValueSetEnumConfiguration;
 
 class ValueSetGeneratorTest {
 
+	@Mock
+	IPackageRegistry packageRegistry;
+
+	@Mock
+	IAccessorProvider accessorProvider;
+
+	@Mock
+	IConstantGenerator constantGenerator;
+
+	@Mock
+	ICodeEmitter codeEmitter;
+
+	MockitoSession mockito;
+
+	@BeforeEach
+	public void setup() {
+		this.mockito = Mockito.mockitoSession().initMocks(this).strictness(Strictness.LENIENT).startMocking();
+	}
+
+	@AfterEach
+	public void tearDown() {
+		this.mockito.finishMocking();
+	}
+
 	@Test
-	@Disabled("Test needs to be written")
-	void test() {
-		fail("Not yet implemented");
+	void test_Generate_WithDefaultNamespace()
+			throws GeneratorException, URISyntaxException, AmbiguousResourceURIException {
 
-		// TODO incorporate some of the following tests
+		final var valueSetURI = new URI("http://the.value.set");
 
+		final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
+		when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
+		when(valueSetConfig.getTargetNamespace()).thenReturn(Optional.empty());
+		when(valueSetConfig.getEnumName()).thenReturn("TheEnumName");
 
-		//		// TODO Test include from valueset only (1..n)
-		//		// valueSet(s) only: Codes are 'selected' for inclusion if they are in all the referenced value sets
-		//
-		//		@Test
-		//		void test_GetEnumConstants_FromCodeSystem_WithoutSelection() throws URISyntaxException, AmbiguousResourceURIException {
-		//			final var concept1 = mock(ConceptDefinitionComponent.class);
-		//			when(concept1.hasCode()).thenReturn(true);
-		//			when(concept1.getCode()).thenReturn("c1");
-		//			when(concept1.hasDisplay()).thenReturn(true);
-		//			when(concept1.getDisplay()).thenReturn("Disp 1");
-		//
-		//			final var concept2 = mock(ConceptDefinitionComponent.class);
-		//			when(concept2.hasCode()).thenReturn(true);
-		//			when(concept2.getCode()).thenReturn("c2");
-		//			when(concept2.hasDisplay()).thenReturn(false);
-		//
-		//			final String codeSystemURL = "http://the.code.system";
-		//			final var codeSystem = mock(CodeSystem.class);
-		//			when(codeSystem.getConcept()).thenReturn(List.of(concept1, concept2));
-		//			when(codeSystem.getUrl()).thenReturn(codeSystemURL);
-		//
-		//			when(this.packageRegistry.getUniqueResource(FhirResourceType.CODE_SYSTEM, new URI(codeSystemURL))).thenReturn(Optional.of(codeSystem));
-		//
-		//			final var include = mock(ConceptSetComponent.class);
-		//			when(include.hasSystem()).thenReturn(true);
-		//			when(include.getSystem()).thenReturn(codeSystemURL);
-		//
-		//			final var compose = mock(ValueSetComposeComponent.class);
-		//			when(compose.hasInclude()).thenReturn(true);
-		//			when(compose.getInclude()).thenReturn(List.of(include));
-		//
-		//			when(this.valueSet.hasCompose()).thenReturn(true);
-		//			when(this.valueSet.getCompose()).thenReturn(compose);
-		//
-		//			final var accessor = new ValueSetAccessorR4B(this.packageRegistry, this.valueSet);
-		//			final var constants = accessor.getEnumConstants();
-		//			assertEquals(2, constants.size());
-		//			for (final var constant: constants) {
-		//				if (constant.getCode().equals("c1")) {
-		//					assertEquals("C1", constant.getConstantName());
-		//					assertEquals(codeSystemURL, constant.getSystem());
-		//					final var display = constant.getDisplay();
-		//					assertTrue(display.isPresent());
-		//					assertEquals("Disp 1", display.get());
-		//				} else if (constant.getCode().equals("c2")) {
-		//					assertEquals("C2", constant.getConstantName());
-		//					assertEquals(codeSystemURL, constant.getSystem());
-		//					final var display = constant.getDisplay();
-		//					assertFalse(display.isPresent());
-		//				} else {
-		//					fail(String.format("Unexpected constant code %s", constant.getCode()));
-		//				}
-		//			}
-		//		}
-		//
-		//		@Test
-		//		void test_GetEnumConstants_FromCodeSystem_WithConceptSelection() throws URISyntaxException, AmbiguousResourceURIException {
-		//			final var concept1 = mock(ConceptDefinitionComponent.class);
-		//			when(concept1.hasCode()).thenReturn(true);
-		//			when(concept1.getCode()).thenReturn("c1");
-		//			when(concept1.hasDisplay()).thenReturn(true);
-		//			when(concept1.getDisplay()).thenReturn("Disp 1");
-		//
-		//			final var concept2 = mock(ConceptDefinitionComponent.class);
-		//			when(concept2.hasCode()).thenReturn(true);
-		//			when(concept2.getCode()).thenReturn("c2");
-		//			when(concept2.hasDisplay()).thenReturn(false);
-		//
-		//			final var concept3 = mock(ConceptDefinitionComponent.class);
-		//			when(concept3.hasCode()).thenReturn(true);
-		//			when(concept3.getCode()).thenReturn("c3");
-		//			when(concept3.hasDisplay()).thenReturn(true);
-		//			when(concept3.getDisplay()).thenReturn("Disp 3");
-		//
-		//			final String codeSystemURL = "http://the.code.system";
-		//			final var codeSystem = mock(CodeSystem.class);
-		//			when(codeSystem.getConcept()).thenReturn(List.of(concept1, concept2, concept3));
-		//			when(codeSystem.getUrl()).thenReturn(codeSystemURL);
-		//
-		//			when(this.packageRegistry.getUniqueResource(FhirResourceType.CODE_SYSTEM, new URI(codeSystemURL))).thenReturn(Optional.of(codeSystem));
-		//
-		//			final var conceptRef1 = mock(ConceptReferenceComponent.class);
-		//			when(conceptRef1.hasCode()).thenReturn(true);
-		//			when(conceptRef1.getCode()).thenReturn("c1");
-		//			when(conceptRef1.hasDisplay()).thenReturn(true);
-		//			when(conceptRef1.getDisplay()).thenReturn("Disp 1");
-		//
-		//			final var conceptRef2 = mock(ConceptReferenceComponent.class);
-		//			when(conceptRef2.hasCode()).thenReturn(true);
-		//			when(conceptRef2.getCode()).thenReturn("c2");
-		//			when(conceptRef2.hasDisplay()).thenReturn(false);
-		//
-		//			final var include = mock(ConceptSetComponent.class);
-		//			when(include.hasSystem()).thenReturn(true);
-		//			when(include.getSystem()).thenReturn(codeSystemURL);
-		//			when(include.hasConcept()).thenReturn(true);
-		//			when(include.getConcept()).thenReturn(List.of(conceptRef1, conceptRef2));
-		//
-		//			final var compose = mock(ValueSetComposeComponent.class);
-		//			when(compose.hasInclude()).thenReturn(true);
-		//			when(compose.getInclude()).thenReturn(List.of(include));
-		//
-		//			when(this.valueSet.hasCompose()).thenReturn(true);
-		//			when(this.valueSet.getCompose()).thenReturn(compose);
-		//
-		//			final var accessor = new ValueSetAccessorR4B(this.packageRegistry, this.valueSet);
-		//			final var constants = accessor.getEnumConstants();
-		//			assertEquals(2, constants.size());
-		//			for (final var constant: constants) {
-		//				if (constant.getCode().equals("c1")) {
-		//					assertEquals("C1", constant.getConstantName());
-		//					assertEquals(codeSystemURL, constant.getSystem());
-		//					final var display = constant.getDisplay();
-		//					assertTrue(display.isPresent());
-		//					assertEquals("Disp 1", display.get());
-		//				} else if (constant.getCode().equals("c2")) {
-		//					assertEquals("C2", constant.getConstantName());
-		//					assertEquals(codeSystemURL, constant.getSystem());
-		//					final var display = constant.getDisplay();
-		//					assertFalse(display.isPresent());
-		//				} else {
-		//					fail(String.format("Unexpected constant code %s", constant.getCode()));
-		//				}
-		//			}
-		//		}
-		//
-		//		// include from single code system only
-		//		// - filter: Any codes meeting the filter criteria are selected
-		//
-		//		// include from both (single or multiple) valueset and (single) system
-		//		// Codes are 'selected' for inclusion if they are selected by the code system selection
-		//		// (after checking for concept and filter) and if they are in all the referenced value sets
-		//		// - no concept or filter: All codes as above
-		//		// - concept: Only the enumerated codes are selected
-		//		// - filter: Any codes meeting the filter criteria are selected
-		//
-		//		// multiple includes - cumulative
-		//
-		//		// In addition to include rules, codes may be excluded. Rules for interpretation of exclude statements match
-		//		// those for includes, but codes in the exclude statements are never in the value set
-		//
-		//		// Any compose.exclude SHALL be processed such that excluded codes are not found in the expansion
-		//
-		//		// Value sets may include abstract codes - that is, codes designated by the underlying code system as not for use
-		//		// as a selectable concept in a particular context. These abstract codes are typically used as a grouping/searching
-		//		// mechanism, and can be included either by enumerating them, or by using a filter.
+		final var globalConfig = mock(ProcessConfiguration.class);
+		when(globalConfig.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
+		when(globalConfig.getOutputPath()).thenReturn("the/output/path");
+		when(globalConfig.getDefaultNamespace()).thenReturn(Optional.of("default.package"));
+		when(globalConfig.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
 
+		final var valueSetResource = mock(IBaseResource.class);
+		when(this.packageRegistry.getUniqueResource(valueSetURI)).thenReturn(Optional.of(valueSetResource));
+		when(this.packageRegistry.getUniqueResource(FhirResourceType.VALUE_SET, valueSetURI))
+			.thenReturn(Optional.of(valueSetResource));
+		when(valueSetResource.getStructureFhirVersionEnum()).thenReturn(FhirVersionEnum.R4);
+
+		final var codingType = mock(ClassName.class);
+
+		final var valueSetAccessor = mock(IValueSetAccessor.class);
+		when(this.accessorProvider.provideValueSetAccessor(valueSetResource)).thenReturn(valueSetAccessor);
+		when(valueSetAccessor.getName()).thenReturn(Optional.of("TheValueSet"));
+		when(valueSetAccessor.getUrl()).thenReturn(Optional.of(valueSetURI.toString()));
+		when(valueSetAccessor.getDescription()).thenReturn(Optional.of("The ValueSet Description"));
+		when(valueSetAccessor.getCodingType()).thenReturn(codingType);
+
+		final var enumConstant = mock(EnumConstant.class);
+		final var enumConstants = ImmutableList.of(enumConstant);
+		when(this.constantGenerator.generateEnumConstants(valueSetAccessor)).thenReturn(enumConstants);
+
+		final var generator = new ValueSetGenerator(this.packageRegistry, this.accessorProvider, this.constantGenerator,
+				this.codeEmitter);
+		generator.generate(globalConfig, valueSetConfig);
+
+		final ArgumentCaptor<EnumData> enumDataCaptor = ArgumentCaptor.forClass(EnumData.class);
+		verify(this.codeEmitter).generate(enumDataCaptor.capture());
+
+		final EnumData enumData = enumDataCaptor.getValue();
+
+		assertEquals(ClassName.get("default.package", "TheEnumName"), enumData.getClassName());
+		assertEquals("TheValueSet", enumData.getValueSetName());
+		assertEquals(valueSetURI.toString(), enumData.getValueSetURL());
+		assertTrue(enumData.getDescription().isPresent());
+		assertEquals("The ValueSet Description", enumData.getDescription().get());
+		assertEquals(codingType, enumData.getCodingType());
+		assertEquals("the/output/path", enumData.getOutputPath());
+		assertSame(enumData.getEnumConstants(), enumConstants);
+	}
+
+	@Test
+	void test_Generate_WithDifferentNamespace()
+			throws GeneratorException, URISyntaxException, AmbiguousResourceURIException {
+
+		final var valueSetURI = new URI("http://the.value.set");
+
+		final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
+		when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
+		when(valueSetConfig.getTargetNamespace()).thenReturn(Optional.of("different.package"));
+		when(valueSetConfig.getEnumName()).thenReturn("TheEnumName");
+
+		final var globalConfig = mock(ProcessConfiguration.class);
+		when(globalConfig.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
+		when(globalConfig.getOutputPath()).thenReturn("the/output/path");
+		when(globalConfig.getDefaultNamespace()).thenReturn(Optional.of("default.package"));
+		when(globalConfig.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
+
+		final var valueSetResource = mock(IBaseResource.class);
+		when(this.packageRegistry.getUniqueResource(valueSetURI)).thenReturn(Optional.of(valueSetResource));
+		when(this.packageRegistry.getUniqueResource(FhirResourceType.VALUE_SET, valueSetURI))
+			.thenReturn(Optional.of(valueSetResource));
+		when(valueSetResource.getStructureFhirVersionEnum()).thenReturn(FhirVersionEnum.R4);
+
+		final var codingType = mock(ClassName.class);
+
+		final var valueSetAccessor = mock(IValueSetAccessor.class);
+		when(this.accessorProvider.provideValueSetAccessor(valueSetResource)).thenReturn(valueSetAccessor);
+		when(valueSetAccessor.getName()).thenReturn(Optional.of("TheValueSet"));
+		when(valueSetAccessor.getUrl()).thenReturn(Optional.of(valueSetURI.toString()));
+		when(valueSetAccessor.getDescription()).thenReturn(Optional.of("The ValueSet Description"));
+		when(valueSetAccessor.getCodingType()).thenReturn(codingType);
+
+		final var enumConstant = mock(EnumConstant.class);
+		final var enumConstants = ImmutableList.of(enumConstant);
+		when(this.constantGenerator.generateEnumConstants(valueSetAccessor)).thenReturn(enumConstants);
+
+		final var generator = new ValueSetGenerator(this.packageRegistry, this.accessorProvider, this.constantGenerator,
+				this.codeEmitter);
+		generator.generate(globalConfig, valueSetConfig);
+
+		final ArgumentCaptor<EnumData> enumDataCaptor = ArgumentCaptor.forClass(EnumData.class);
+		verify(this.codeEmitter).generate(enumDataCaptor.capture());
+
+		final EnumData enumData = enumDataCaptor.getValue();
+
+		assertEquals(ClassName.get("different.package", "TheEnumName"), enumData.getClassName());
+		assertEquals("TheValueSet", enumData.getValueSetName());
+		assertEquals(valueSetURI.toString(), enumData.getValueSetURL());
+		assertTrue(enumData.getDescription().isPresent());
+		assertEquals("The ValueSet Description", enumData.getDescription().get());
+		assertEquals(codingType, enumData.getCodingType());
+		assertEquals("the/output/path", enumData.getOutputPath());
+		assertSame(enumData.getEnumConstants(), enumConstants);
+	}
+
+	@Test
+	void test_Generate_MustThrowException_ForUnavailableResource()
+			throws URISyntaxException, AmbiguousResourceURIException {
+
+		final var valueSetURI = new URI("http://the.value.set");
+
+		final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
+		when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
+
+		final var globalConfig = mock(ProcessConfiguration.class);
+		when(globalConfig.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
+
+		when(this.packageRegistry.getUniqueResource(valueSetURI)).thenReturn(Optional.empty());
+		when(this.packageRegistry.getUniqueResource(FhirResourceType.VALUE_SET, valueSetURI))
+			.thenReturn(Optional.empty());
+
+		final var generator = new ValueSetGenerator(this.packageRegistry, this.accessorProvider, this.constantGenerator,
+				this.codeEmitter);
+		assertThrows(GeneratorException.class, () -> generator.generate(globalConfig, valueSetConfig));
+	}
+
+	@Test
+	void test_Generate_MustThrowException_ForFhirVersionMismatch()
+			throws URISyntaxException, AmbiguousResourceURIException {
+
+		final var valueSetURI = new URI("http://the.value.set");
+
+		final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
+		when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
+
+		final var globalConfig = mock(ProcessConfiguration.class);
+		when(globalConfig.getFhirVersion()).thenReturn(FhirVersionEnum.R5);
+		when(globalConfig.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
+
+		final var valueSetResource = mock(IBaseResource.class);
+		when(this.packageRegistry.getUniqueResource(valueSetURI)).thenReturn(Optional.of(valueSetResource));
+		when(this.packageRegistry.getUniqueResource(FhirResourceType.VALUE_SET, valueSetURI))
+			.thenReturn(Optional.of(valueSetResource));
+		when(valueSetResource.getStructureFhirVersionEnum()).thenReturn(FhirVersionEnum.R4);
+
+		final var generator = new ValueSetGenerator(this.packageRegistry, this.accessorProvider, this.constantGenerator,
+				this.codeEmitter);
+		assertThrows(GeneratorException.class, () -> generator.generate(globalConfig, valueSetConfig));
+	}
+
+	@Test
+	void test_Generate_MustThrowException_ForAmbiguousResource()
+			throws URISyntaxException, AmbiguousResourceURIException {
+
+		final var valueSetURI = new URI("http://the.value.set");
+
+		final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
+		when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
+
+		final var globalConfig = mock(ProcessConfiguration.class);
+		when(globalConfig.getFhirVersion()).thenReturn(FhirVersionEnum.R5);
+		when(globalConfig.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
+
+		when(this.packageRegistry.getUniqueResource(valueSetURI)).thenThrow(AmbiguousResourceURIException.class);
+		when(this.packageRegistry.getUniqueResource(FhirResourceType.VALUE_SET, valueSetURI))
+			.thenThrow(AmbiguousResourceURIException.class);
+
+		final var generator = new ValueSetGenerator(this.packageRegistry, this.accessorProvider, this.constantGenerator,
+				this.codeEmitter);
+		assertThrows(GeneratorException.class, () -> generator.generate(globalConfig, valueSetConfig));
+	}
+
+	@Test
+	void test_Generate_MustThrowException_ForMissingNamespace()
+			throws GeneratorException, URISyntaxException, AmbiguousResourceURIException {
+
+		final var valueSetURI = new URI("http://the.value.set");
+
+		final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
+		when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
+		when(valueSetConfig.getTargetNamespace()).thenReturn(Optional.empty());
+		when(valueSetConfig.getEnumName()).thenReturn("TheEnumName");
+
+		final var globalConfig = mock(ProcessConfiguration.class);
+		when(globalConfig.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
+		when(globalConfig.getOutputPath()).thenReturn("the/output/path");
+		when(globalConfig.getDefaultNamespace()).thenReturn(Optional.empty());
+		when(globalConfig.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
+
+		final var valueSetResource = mock(IBaseResource.class);
+		when(this.packageRegistry.getUniqueResource(valueSetURI)).thenReturn(Optional.of(valueSetResource));
+		when(this.packageRegistry.getUniqueResource(FhirResourceType.VALUE_SET, valueSetURI))
+			.thenReturn(Optional.of(valueSetResource));
+		when(valueSetResource.getStructureFhirVersionEnum()).thenReturn(FhirVersionEnum.R4);
+
+		final var codingType = mock(ClassName.class);
+
+		final var valueSetAccessor = mock(IValueSetAccessor.class);
+		when(this.accessorProvider.provideValueSetAccessor(valueSetResource)).thenReturn(valueSetAccessor);
+		when(valueSetAccessor.getName()).thenReturn(Optional.of("TheValueSet"));
+		when(valueSetAccessor.getUrl()).thenReturn(Optional.of(valueSetURI.toString()));
+		when(valueSetAccessor.getDescription()).thenReturn(Optional.of("The ValueSet Description"));
+		when(valueSetAccessor.getCodingType()).thenReturn(codingType);
+
+		final var enumConstant = mock(EnumConstant.class);
+		final var enumConstants = ImmutableList.of(enumConstant);
+		when(this.constantGenerator.generateEnumConstants(valueSetAccessor)).thenReturn(enumConstants);
+
+		final var generator = new ValueSetGenerator(this.packageRegistry, this.accessorProvider, this.constantGenerator,
+				this.codeEmitter);
+		assertThrows(GeneratorException.class, () -> generator.generate(globalConfig, valueSetConfig));
+	}
+
+	@Test
+	void test_Generate_MustThrowException_ForEmptyEnumName()
+			throws GeneratorException, URISyntaxException, AmbiguousResourceURIException {
+
+		final var valueSetURI = new URI("http://the.value.set");
+
+		final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
+		when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
+		when(valueSetConfig.getTargetNamespace()).thenReturn(Optional.of("default.package"));
+		when(valueSetConfig.getEnumName()).thenReturn("");
+
+		final var globalConfig = mock(ProcessConfiguration.class);
+		when(globalConfig.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
+		when(globalConfig.getOutputPath()).thenReturn("the/output/path");
+		when(globalConfig.getDefaultNamespace()).thenReturn(Optional.empty());
+		when(globalConfig.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
+
+		final var valueSetResource = mock(IBaseResource.class);
+		when(this.packageRegistry.getUniqueResource(valueSetURI)).thenReturn(Optional.of(valueSetResource));
+		when(this.packageRegistry.getUniqueResource(FhirResourceType.VALUE_SET, valueSetURI))
+			.thenReturn(Optional.of(valueSetResource));
+		when(valueSetResource.getStructureFhirVersionEnum()).thenReturn(FhirVersionEnum.R4);
+
+		final var codingType = mock(ClassName.class);
+
+		final var valueSetAccessor = mock(IValueSetAccessor.class);
+		when(this.accessorProvider.provideValueSetAccessor(valueSetResource)).thenReturn(valueSetAccessor);
+		when(valueSetAccessor.getName()).thenReturn(Optional.of("TheValueSet"));
+		when(valueSetAccessor.getUrl()).thenReturn(Optional.of(valueSetURI.toString()));
+		when(valueSetAccessor.getDescription()).thenReturn(Optional.of("The ValueSet Description"));
+		when(valueSetAccessor.getCodingType()).thenReturn(codingType);
+
+		final var enumConstant = mock(EnumConstant.class);
+		final var enumConstants = ImmutableList.of(enumConstant);
+		when(this.constantGenerator.generateEnumConstants(valueSetAccessor)).thenReturn(enumConstants);
+
+		final var generator = new ValueSetGenerator(this.packageRegistry, this.accessorProvider, this.constantGenerator,
+				this.codeEmitter);
+		assertThrows(GeneratorException.class, () -> generator.generate(globalConfig, valueSetConfig));
+	}
+
+	@Test
+	void test_Generate_MustThrowException_ForInvalidEnumName()
+			throws GeneratorException, URISyntaxException, AmbiguousResourceURIException {
+
+		final var valueSetURI = new URI("http://the.value.set");
+
+		final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
+		when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
+		when(valueSetConfig.getTargetNamespace()).thenReturn(Optional.of("default.package"));
+		when(valueSetConfig.getEnumName()).thenReturn("Ju$t G%rb#ge!");
+
+		final var globalConfig = mock(ProcessConfiguration.class);
+		when(globalConfig.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
+		when(globalConfig.getOutputPath()).thenReturn("the/output/path");
+		when(globalConfig.getDefaultNamespace()).thenReturn(Optional.empty());
+		when(globalConfig.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
+
+		final var valueSetResource = mock(IBaseResource.class);
+		when(this.packageRegistry.getUniqueResource(valueSetURI)).thenReturn(Optional.of(valueSetResource));
+		when(this.packageRegistry.getUniqueResource(FhirResourceType.VALUE_SET, valueSetURI))
+			.thenReturn(Optional.of(valueSetResource));
+		when(valueSetResource.getStructureFhirVersionEnum()).thenReturn(FhirVersionEnum.R4);
+
+		final var codingType = mock(ClassName.class);
+
+		final var valueSetAccessor = mock(IValueSetAccessor.class);
+		when(this.accessorProvider.provideValueSetAccessor(valueSetResource)).thenReturn(valueSetAccessor);
+		when(valueSetAccessor.getName()).thenReturn(Optional.of("TheValueSet"));
+		when(valueSetAccessor.getUrl()).thenReturn(Optional.of(valueSetURI.toString()));
+		when(valueSetAccessor.getDescription()).thenReturn(Optional.of("The ValueSet Description"));
+		when(valueSetAccessor.getCodingType()).thenReturn(codingType);
+
+		final var enumConstant = mock(EnumConstant.class);
+		final var enumConstants = ImmutableList.of(enumConstant);
+		when(this.constantGenerator.generateEnumConstants(valueSetAccessor)).thenReturn(enumConstants);
+
+		final var generator = new ValueSetGenerator(this.packageRegistry, this.accessorProvider, this.constantGenerator,
+				this.codeEmitter);
+		assertThrows(GeneratorException.class, () -> generator.generate(globalConfig, valueSetConfig));
 	}
 
 }
