@@ -1,5 +1,6 @@
 package the.name.space.fhlintstone.accessors;
 
+import javax.inject.Inject;
 import javax.inject.Named;
 
 import org.hl7.fhir.instance.model.api.IBaseResource;
@@ -24,6 +25,7 @@ public class AccessorProvider implements IAccessorProvider {
 	 *
 	 * @param contextProvider the {@link IContextProvider} to use
 	 */
+	@Inject
 	public AccessorProvider(IContextProvider contextProvider) {
 		super();
 		this.contextProvider = contextProvider;
