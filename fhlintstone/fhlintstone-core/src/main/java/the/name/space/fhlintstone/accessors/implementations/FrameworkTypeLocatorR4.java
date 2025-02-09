@@ -1,4 +1,4 @@
-package the.name.space.fhlintstone.dependencies;
+package the.name.space.fhlintstone.accessors.implementations;
 
 import java.util.Optional;
 
@@ -38,7 +38,12 @@ public class FrameworkTypeLocatorR4 extends FrameworkTypeLocatorBase {
 
 	private final XLogger logger = XLoggerFactory.getXLogger(FrameworkTypeLocatorR4.class);
 
-	FrameworkTypeLocatorR4(IContextProvider contextProvider) {
+	/**
+	 * Default constructor
+	 *
+	 * @param contextProvider the {@link IContextProvider} to use
+	 */
+	public FrameworkTypeLocatorR4(IContextProvider contextProvider) {
 		super(contextProvider);
 	}
 

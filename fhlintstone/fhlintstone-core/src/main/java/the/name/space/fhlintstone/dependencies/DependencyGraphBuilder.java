@@ -24,10 +24,10 @@ import com.google.common.base.Suppliers;
 import com.palantir.javapoet.TypeName;
 
 import the.name.space.fhlintstone.accessors.IAccessorProvider;
+import the.name.space.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import the.name.space.fhlintstone.dependencies.IDependency.Origin;
 import the.name.space.fhlintstone.packages.AmbiguousResourceURIException;
 import the.name.space.fhlintstone.packages.IPackageRegistry;
-import the.name.space.fhlintstone.process.IContextProvider;
 import the.name.space.fhlintstone.utilities.IResourceUtilities;
 
 /**
@@ -38,26 +38,23 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 
 	final XLogger logger = XLoggerFactory.getXLogger(DependencyGraphBuilder.class);
 
-	private IContextProvider contextProvider = null;
-	private final IPackageRegistry packageRegistry;
-	private final IAccessorProvider accessorProvider;
-	private final IResourceUtilities resourceUtilities;
+	private IPackageRegistry packageRegistry = null;
+	private IAccessorProvider accessorProvider = null;
+	private IResourceUtilities resourceUtilities = null;
 
 	private final List<INode> resourceNodes = new ArrayList<>();
 
 	/**
 	 * Constructor for dependency injection.
 	 *
-	 * @param contextProvider   the {@link IContextProvider} to use
 	 * @param packageRegistry   the {@link IPackageRegistry} to use
 	 * @param accessorProvider  the {@link IAccessorProvider} to use
 	 * @param resourceUtilities the {@link IResourceUtilities} instance to use
 	 */
 	@Inject
-	public DependencyGraphBuilder(IContextProvider contextProvider, IPackageRegistry packageRegistry,
-			IAccessorProvider accessorProvider, IResourceUtilities resourceUtilities) {
+	public DependencyGraphBuilder(IPackageRegistry packageRegistry, IAccessorProvider accessorProvider,
+			IResourceUtilities resourceUtilities) {
 		super();
-		this.contextProvider = contextProvider;
 		this.packageRegistry = packageRegistry;
 		this.accessorProvider = accessorProvider;
 		this.resourceUtilities = resourceUtilities;
@@ -102,32 +99,16 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 	private Optional<TypeName> determineFrameworkType(IBaseResource resource) {
 		this.logger.entry(resource);
 		final var uriContents = this.resourceUtilities.readResourceURI(resource);
-		if (uriContents.uri().isPresent()) {
-			return this.locatorSupplier.get().determineFrameworkType(uriContents.uri().get());
+		final Optional<URI> uri = uriContents.uri();
+		if (uri.isPresent()) {
+			return this.locatorSupplier.get().determineFrameworkType(uri.get());
 		}
 		return this.logger.exit(Optional.empty());
 	}
 
 	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
-	private final Supplier<IFrameworkTypeLocator> locatorSupplier = Suppliers.memoize(() -> {
-		this.logger.entry();
-		final var fhirVersion = this.contextProvider
-			.getFhirVersion()
-			.orElseThrow(() -> new RuntimeException("FHIR version has not been set"));
-		switch (fhirVersion) {
-			case R4:
-				return this.logger.exit(new FrameworkTypeLocatorR4(this.contextProvider));
-//			case R4B:
-//				return this.logger.exit(new FrameworkTypeLocatorR4B(this.contextProvider));
-//			case R5:
-//				return this.logger.exit(new FrameworkTypeLocatorR5(this.contextProvider));
-			default:
-				// TODO introduce new exception to make it easier to locate version switch
-				// statements
-				throw this.logger
-					.throwing(new RuntimeException(String.format("FHIR version %s is not yet supported", fhirVersion)));
-		}
-	});
+	private final Supplier<IFrameworkTypeLocator> locatorSupplier = Suppliers
+		.memoize(() -> this.accessorProvider.provideFrameworkTypeLocator());
 
 	private class InternalDependencyGraphBuilder implements IDependencyCollector {
 

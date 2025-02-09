@@ -1,4 +1,4 @@
-package the.name.space.fhlintstone.dependencies;
+package the.name.space.fhlintstone.accessors.implementations;
 
 import java.net.URI;
 import java.util.Optional;

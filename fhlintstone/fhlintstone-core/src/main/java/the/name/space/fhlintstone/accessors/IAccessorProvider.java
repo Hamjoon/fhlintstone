@@ -4,6 +4,7 @@ import org.hl7.fhir.instance.model.api.IBaseResource;
 
 import the.name.space.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
 import the.name.space.fhlintstone.accessors.dependencies.IDependencyResourceVisitor;
+import the.name.space.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import the.name.space.fhlintstone.accessors.valueset.IValueSetAccessor;
 
 /**
@@ -34,4 +35,12 @@ public interface IAccessorProvider {
 	 * @return the {@link IDependencyResourceVisitor} for the current FHIR version
 	 */
 	IDependencyResourceVisitor provideDependencyResourceVisitor();
+
+	/**
+	 * Provides an {@link IFrameworkTypeLocator} to determine HAPI framework
+	 * implementations of FHIR resources.
+	 *
+	 * @return the {@link IFrameworkTypeLocator} for the current FHIR version
+	 */
+	IFrameworkTypeLocator provideFrameworkTypeLocator();
 }

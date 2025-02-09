@@ -38,8 +38,8 @@ class ITDependencyGraphTest {
 		this.resourceUtilities = new ResourceUtilities();
 		this.packageRegistry = new PackageRegistry(this.contextProvider, this.resourceUtilities);
 		this.accessorProvider = new AccessorProvider(this.contextProvider);
-		this.dependencyGraphBuilder = new DependencyGraphBuilder(this.contextProvider, this.packageRegistry,
-				this.accessorProvider, this.resourceUtilities);
+		this.dependencyGraphBuilder = new DependencyGraphBuilder(this.packageRegistry, this.accessorProvider,
+				this.resourceUtilities);
 	}
 
 	@Test

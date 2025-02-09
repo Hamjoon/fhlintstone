@@ -16,6 +16,8 @@ import the.name.space.fhlintstone.accessors.dependencies.DependencyResourceVisit
 import the.name.space.fhlintstone.accessors.dependencies.DependencyResourceVisitorR4B;
 import the.name.space.fhlintstone.accessors.dependencies.DependencyResourceVisitorR5;
 import the.name.space.fhlintstone.accessors.dependencies.IDependencyResourceVisitor;
+import the.name.space.fhlintstone.accessors.implementations.FrameworkTypeLocatorR4;
+import the.name.space.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import the.name.space.fhlintstone.accessors.valueset.IValueSetAccessor;
 import the.name.space.fhlintstone.accessors.valueset.ValueSetAccessorR4;
 import the.name.space.fhlintstone.accessors.valueset.ValueSetAccessorR4B;
@@ -108,6 +110,27 @@ public class AccessorProvider implements IAccessorProvider {
 			case R5:
 				result = new DependencyResourceVisitorR5();
 				break;
+			default:
+				// TODO introduce new exception to make it easier to locate version switch
+				// statements
+				throw this.logger
+					.throwing(new IllegalArgumentException(
+							String.format("FHIR version %s is not yet supported", fhirVersion)));
+		}
+		return this.logger.exit(result);
+	}
+
+	@Override
+	public IFrameworkTypeLocator provideFrameworkTypeLocator() {
+		this.logger.entry();
+		IFrameworkTypeLocator result;
+		final FhirVersionEnum fhirVersion = this.contextProvider.getFhirVersion().orElseThrow();
+		switch (fhirVersion) {
+			case R4:
+				result = new FrameworkTypeLocatorR4(this.contextProvider);
+				break;
+			// TODO provide type locator for release R4B
+			// TODO provide type locator for release R5
 			default:
 				// TODO introduce new exception to make it easier to locate version switch
 				// statements
