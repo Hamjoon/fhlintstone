@@ -1,16 +1,16 @@
-package the.name.space.fhlintstone.dependencies;
+package the.name.space.fhlintstone.accessors.dependencies;
 
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
 
 import org.hl7.fhir.instance.model.api.IBaseResource;
-import org.hl7.fhir.r4b.model.CodeSystem;
-import org.hl7.fhir.r4b.model.ElementDefinition;
-import org.hl7.fhir.r4b.model.Enumerations.BindingStrength;
-import org.hl7.fhir.r4b.model.StructureDefinition;
-import org.hl7.fhir.r4b.model.ValueSet;
-import org.hl7.fhir.r4b.model.ValueSet.ConceptSetComponent;
+import org.hl7.fhir.r4.model.CodeSystem;
+import org.hl7.fhir.r4.model.ElementDefinition;
+import org.hl7.fhir.r4.model.Enumerations.BindingStrength;
+import org.hl7.fhir.r4.model.StructureDefinition;
+import org.hl7.fhir.r4.model.ValueSet;
+import org.hl7.fhir.r4.model.ValueSet.ConceptSetComponent;
 import org.slf4j.ext.XLogger;
 import org.slf4j.ext.XLoggerFactory;
 
@@ -18,14 +18,16 @@ import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableSet;
 
+import the.name.space.fhlintstone.dependencies.DependencyException;
 import the.name.space.fhlintstone.dependencies.IDependency.Origin;
+import the.name.space.fhlintstone.dependencies.IDependencyCollector;
 
 /**
  * Implementation of {@link IDependencyResourceVisitor} for FHIR Release R4.
  */
-public class DependencyResourceVisitorR4B implements IDependencyResourceVisitor {
+public class DependencyResourceVisitorR4 implements IDependencyResourceVisitor {
 
-	final XLogger logger = XLoggerFactory.getXLogger(DependencyResourceVisitorR4B.class);
+	final XLogger logger = XLoggerFactory.getXLogger(DependencyResourceVisitorR4.class);
 
 	@Override
 	public void visit(IBaseResource resource, IDependencyCollector collector) throws DependencyException {
@@ -35,8 +37,9 @@ public class DependencyResourceVisitorR4B implements IDependencyResourceVisitor 
 				visitStructureDefinition(structureDefinition, collector);
 			case final ValueSet valueSet -> visitValueSet(valueSet, collector);
 			case final CodeSystem codeSystem -> visitCodeSystem(codeSystem, collector);
-			default -> this.logger.warn("Unknown resource implementation {} is not checked for dependencies",
-					resource.getClass().getCanonicalName());
+			default -> this.logger
+				.warn("Unknown resource implementation {} is not checked for dependencies",
+						resource.getClass().getCanonicalName());
 		}
 		this.logger.exit();
 	}
@@ -54,8 +57,9 @@ public class DependencyResourceVisitorR4B implements IDependencyResourceVisitor 
 		// not relevant: Contact
 		// not relevant: Context
 		if (structureDefinition.hasContextInvariant()) {
-			this.logger.warn("Unchecked structure property ContextInvariant = {}, dependency graph may be incomplete",
-					structureDefinition.getContextInvariant());
+			this.logger
+				.warn("Unchecked structure property ContextInvariant = {}, dependency graph may be incomplete",
+						structureDefinition.getContextInvariant());
 		}
 		// not relevant: Copyright
 		// not relevant: CopyrightElement
@@ -129,16 +133,17 @@ public class DependencyResourceVisitorR4B implements IDependencyResourceVisitor 
 						// TODO determine the fallback type (i.e. Coding)
 						collector.collect(valueSet, Origin.BINDING_VALUE_SET);
 					} else {
-						this.logger.warn(
-								"Unchecked {}.binding with strength {} without ValueSet, dependency graph may be incomplete",
-								location, strength);
+						this.logger
+							.warn("Unchecked {}.binding with strength {} without ValueSet, dependency graph may be incomplete",
+									location, strength);
 					}
 				}
 			}
 		}
 		if (elementDefinition.hasCode()) {
-			this.logger.warn("Unchecked {}.Code = {}, dependency graph may be incomplete", location,
-					elementDefinition.getCode());
+			this.logger
+				.warn("Unchecked {}.Code = {}, dependency graph may be incomplete", location,
+						elementDefinition.getCode());
 		}
 		// not relevant: Comment
 		// not relevant: CommentElement
@@ -277,8 +282,9 @@ public class DependencyResourceVisitorR4B implements IDependencyResourceVisitor 
 				this.logger.debug("Found dependency: {}.{} = {}", location, subAttribute, typeURI);
 				collector.collect(typeURI, origin);
 			} catch (final URISyntaxException e) {
-				throw this.logger.throwing(new DependencyException(
-						String.format("Invalid URI %s in %s.%s", type, location, subAttribute), e));
+				throw this.logger
+					.throwing(new DependencyException(
+							String.format("Invalid URI %s in %s.%s", type, location, subAttribute), e));
 			}
 		}
 		this.logger.exit();
@@ -415,16 +421,18 @@ public class DependencyResourceVisitorR4B implements IDependencyResourceVisitor 
 	}
 
 	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
-	private final Supplier<ImmutableSet<String>> ignoredTypesSupplier = Suppliers.memoize(() -> ImmutableSet.of(
-			// HL4 FHIR primitive types
-			// see https://hl7.org/fhir/R4/datatypes.html#primitive
-			"boolean", "integer", "string", "decimal", "uri", "url", "canonical", "base64Binary", "instant", "date",
-			"dateTime", "time", "code", "oid", "id", "markdown", "unsignedInt", "positiveInt", "uuid",
-			// FHIRPath types
-			// see https://build.fhir.org/fhirpath.html#types
-			"http://hl7.org/fhirpath/System.Boolean", "http://hl7.org/fhirpath/System.String",
-			"http://hl7.org/fhirpath/System.Integer", "http://hl7.org/fhirpath/System.Long",
-			"http://hl7.org/fhirpath/System.Decimal", "http://hl7.org/fhirpath/System.DateTime",
-			"http://hl7.org/fhirpath/System.Time"));
+	private final Supplier<ImmutableSet<String>> ignoredTypesSupplier = Suppliers
+		.memoize(() -> ImmutableSet
+			.of(
+					// HL4 FHIR primitive types
+					// see https://hl7.org/fhir/R4/datatypes.html#primitive
+					"boolean", "integer", "string", "decimal", "uri", "url", "canonical", "base64Binary", "instant",
+					"date", "dateTime", "time", "code", "oid", "id", "markdown", "unsignedInt", "positiveInt", "uuid",
+					// FHIRPath types
+					// see https://build.fhir.org/fhirpath.html#types
+					"http://hl7.org/fhirpath/System.Boolean", "http://hl7.org/fhirpath/System.String",
+					"http://hl7.org/fhirpath/System.Integer", "http://hl7.org/fhirpath/System.Long",
+					"http://hl7.org/fhirpath/System.Decimal", "http://hl7.org/fhirpath/System.DateTime",
+					"http://hl7.org/fhirpath/System.Time"));
 
 }

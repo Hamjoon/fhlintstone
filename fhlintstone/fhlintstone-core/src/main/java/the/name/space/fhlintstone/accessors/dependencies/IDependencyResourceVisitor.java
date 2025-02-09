@@ -1,6 +1,9 @@
-package the.name.space.fhlintstone.dependencies;
+package the.name.space.fhlintstone.accessors.dependencies;
 
 import org.hl7.fhir.instance.model.api.IBaseResource;
+
+import the.name.space.fhlintstone.dependencies.DependencyException;
+import the.name.space.fhlintstone.dependencies.IDependencyCollector;
 
 /**
  * Worker to visit a resource and determine its dependencies.

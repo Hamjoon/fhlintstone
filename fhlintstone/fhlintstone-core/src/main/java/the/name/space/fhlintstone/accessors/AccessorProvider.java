@@ -12,6 +12,10 @@ import the.name.space.fhlintstone.accessors.codesystem.CodeSystemAccessorR4;
 import the.name.space.fhlintstone.accessors.codesystem.CodeSystemAccessorR4B;
 import the.name.space.fhlintstone.accessors.codesystem.CodeSystemAccessorR5;
 import the.name.space.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
+import the.name.space.fhlintstone.accessors.dependencies.DependencyResourceVisitorR4;
+import the.name.space.fhlintstone.accessors.dependencies.DependencyResourceVisitorR4B;
+import the.name.space.fhlintstone.accessors.dependencies.DependencyResourceVisitorR5;
+import the.name.space.fhlintstone.accessors.dependencies.IDependencyResourceVisitor;
 import the.name.space.fhlintstone.accessors.valueset.IValueSetAccessor;
 import the.name.space.fhlintstone.accessors.valueset.ValueSetAccessorR4;
 import the.name.space.fhlintstone.accessors.valueset.ValueSetAccessorR4B;
@@ -78,6 +82,31 @@ public class AccessorProvider implements IAccessorProvider {
 				break;
 			case R5:
 				result = new CodeSystemAccessorR5(resource);
+				break;
+			default:
+				// TODO introduce new exception to make it easier to locate version switch
+				// statements
+				throw this.logger
+					.throwing(new IllegalArgumentException(
+							String.format("FHIR version %s is not yet supported", fhirVersion)));
+		}
+		return this.logger.exit(result);
+	}
+
+	@Override
+	public IDependencyResourceVisitor provideDependencyResourceVisitor() {
+		this.logger.entry();
+		IDependencyResourceVisitor result;
+		final FhirVersionEnum fhirVersion = this.contextProvider.getFhirVersion().orElseThrow();
+		switch (fhirVersion) {
+			case R4:
+				result = new DependencyResourceVisitorR4();
+				break;
+			case R4B:
+				result = new DependencyResourceVisitorR4B();
+				break;
+			case R5:
+				result = new DependencyResourceVisitorR5();
 				break;
 			default:
 				// TODO introduce new exception to make it easier to locate version switch

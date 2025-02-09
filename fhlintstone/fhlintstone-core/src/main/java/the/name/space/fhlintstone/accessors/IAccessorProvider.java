@@ -3,6 +3,7 @@ package the.name.space.fhlintstone.accessors;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 
 import the.name.space.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
+import the.name.space.fhlintstone.accessors.dependencies.IDependencyResourceVisitor;
 import the.name.space.fhlintstone.accessors.valueset.IValueSetAccessor;
 
 /**
@@ -25,4 +26,12 @@ public interface IAccessorProvider {
 	 * @return the {@link ICodeSystemAccessor} wrapping the CodeSystem
 	 */
 	ICodeSystemAccessor provideCodeSystemAccessor(IBaseResource resource);
+
+	/**
+	 * Provides an {@link IDependencyResourceVisitor} to determine the dependencies
+	 * of a number of resources.
+	 *
+	 * @return the {@link IDependencyResourceVisitor} for the current FHIR version
+	 */
+	IDependencyResourceVisitor provideDependencyResourceVisitor();
 }

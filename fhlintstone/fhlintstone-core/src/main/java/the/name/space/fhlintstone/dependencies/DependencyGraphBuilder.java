@@ -23,6 +23,7 @@ import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import com.palantir.javapoet.TypeName;
 
+import the.name.space.fhlintstone.accessors.IAccessorProvider;
 import the.name.space.fhlintstone.dependencies.IDependency.Origin;
 import the.name.space.fhlintstone.packages.AmbiguousResourceURIException;
 import the.name.space.fhlintstone.packages.IPackageRegistry;
@@ -38,8 +39,9 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 	final XLogger logger = XLoggerFactory.getXLogger(DependencyGraphBuilder.class);
 
 	private IContextProvider contextProvider = null;
-	private final IResourceUtilities resourceUtilities;
 	private final IPackageRegistry packageRegistry;
+	private final IAccessorProvider accessorProvider;
+	private final IResourceUtilities resourceUtilities;
 
 	private final List<INode> resourceNodes = new ArrayList<>();
 
@@ -47,16 +49,18 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 	 * Constructor for dependency injection.
 	 *
 	 * @param contextProvider   the {@link IContextProvider} to use
-	 * @param resourceUtilities the {@link IResourceUtilities} instance to use
 	 * @param packageRegistry   the {@link IPackageRegistry} to use
+	 * @param accessorProvider  the {@link IAccessorProvider} to use
+	 * @param resourceUtilities the {@link IResourceUtilities} instance to use
 	 */
 	@Inject
-	public DependencyGraphBuilder(IContextProvider contextProvider, IResourceUtilities resourceUtilities,
-			IPackageRegistry packageRegistry) {
+	public DependencyGraphBuilder(IContextProvider contextProvider, IPackageRegistry packageRegistry,
+			IAccessorProvider accessorProvider, IResourceUtilities resourceUtilities) {
 		super();
 		this.contextProvider = contextProvider;
-		this.resourceUtilities = resourceUtilities;
 		this.packageRegistry = packageRegistry;
+		this.accessorProvider = accessorProvider;
+		this.resourceUtilities = resourceUtilities;
 	}
 
 	@Override
@@ -83,8 +87,13 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 				throw this.logger.throwing(new DependencyException("Unable to determine URI for resource"));
 			}
 			final var frameworkType = determineFrameworkType(resource);
-			return this.logger.exit(Node.builder().withResource(Optional.of(resource))
-					.withResourceURI(uriContents.uri().orElseThrow()).withFrameworkType(frameworkType).build());
+			return this.logger
+				.exit(Node
+					.builder()
+					.withResource(Optional.of(resource))
+					.withResourceURI(uriContents.uri().orElseThrow())
+					.withFrameworkType(frameworkType)
+					.build());
 		} catch (final IllegalArgumentException e) {
 			throw this.logger.throwing(new DependencyException("Unable to create node for resource", e));
 		}
@@ -100,30 +109,11 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 	}
 
 	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
-	private final Supplier<IDependencyResourceVisitor> visitorSupplier = Suppliers.memoize(() -> {
-		this.logger.entry();
-		final var fhirVersion = this.contextProvider.getFhirVersion()
-				.orElseThrow(() -> new RuntimeException("FHIR version has not been set"));
-		switch (fhirVersion) {
-			case R4:
-				return this.logger.exit(new DependencyResourceVisitorR4());
-			case R4B:
-				return this.logger.exit(new DependencyResourceVisitorR4B());
-			case R5:
-				return this.logger.exit(new DependencyResourceVisitorR5());
-			default:
-				// TODO introduce new exception to make it easier to locate version switch
-				// statements
-				throw this.logger.throwing(
-						new RuntimeException(String.format("FHIR version %s is not yet supported", fhirVersion)));
-		}
-	});
-
-	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
 	private final Supplier<IFrameworkTypeLocator> locatorSupplier = Suppliers.memoize(() -> {
 		this.logger.entry();
-		final var fhirVersion = this.contextProvider.getFhirVersion()
-				.orElseThrow(() -> new RuntimeException("FHIR version has not been set"));
+		final var fhirVersion = this.contextProvider
+			.getFhirVersion()
+			.orElseThrow(() -> new RuntimeException("FHIR version has not been set"));
 		switch (fhirVersion) {
 			case R4:
 				return this.logger.exit(new FrameworkTypeLocatorR4(this.contextProvider));
@@ -134,8 +124,8 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 			default:
 				// TODO introduce new exception to make it easier to locate version switch
 				// statements
-				throw this.logger.throwing(
-						new RuntimeException(String.format("FHIR version %s is not yet supported", fhirVersion)));
+				throw this.logger
+					.throwing(new RuntimeException(String.format("FHIR version %s is not yet supported", fhirVersion)));
 		}
 	});
 
@@ -153,7 +143,7 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 		public IDependencyGraph build(List<INode> initialNodes) throws DependencyException {
 			this.logger.entry();
 			this.remainingNodes.addAll(initialNodes);
-			final var visitor = DependencyGraphBuilder.this.visitorSupplier.get();
+			final var visitor = DependencyGraphBuilder.this.accessorProvider.provideDependencyResourceVisitor();
 			while (!this.remainingNodes.isEmpty()) {
 				this.currentNode = this.remainingNodes.removeFirst();
 				this.nodes.put(this.currentNode.getResourceURI(), this.currentNode);
@@ -179,8 +169,14 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 			final INode dependencyNode = findOrCreateNode(dependency);
 			final Optional<INode> fallbackNode = Strings.isNullOrEmpty(fallback) ? Optional.empty()
 					: Optional.of(findOrCreateNode(fallback));
-			this.dependencies.add(Dependency.builder().withDependent(this.currentNode).withDependency(dependencyNode)
-					.withOrigin(origin).withFallback(fallbackNode).build());
+			this.dependencies
+				.add(Dependency
+					.builder()
+					.withDependent(this.currentNode)
+					.withDependency(dependencyNode)
+					.withOrigin(origin)
+					.withFallback(fallbackNode)
+					.build());
 			this.logger.exit();
 		}
 
@@ -197,8 +193,8 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 
 			final var uriContents = DependencyGraphBuilder.this.resourceUtilities.parseResourceURI(resourceURI);
 			if (uriContents.uri().isEmpty()) {
-				throw this.logger.throwing(
-						new DependencyException(String.format("Resource URI %s cannot be parsed", resourceURI)));
+				throw this.logger
+					.throwing(new DependencyException(String.format("Resource URI %s cannot be parsed", resourceURI)));
 			}
 			final var uri = uriContents.uri().orElseThrow();
 			INode node;
