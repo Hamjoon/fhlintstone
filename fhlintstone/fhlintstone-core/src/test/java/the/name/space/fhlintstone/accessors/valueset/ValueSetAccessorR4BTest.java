@@ -1,0 +1,82 @@
+package the.name.space.fhlintstone.accessors.valueset;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.when;
+
+import org.hl7.fhir.r4b.model.Coding;
+import org.hl7.fhir.r4b.model.ValueSet;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoSession;
+import org.mockito.quality.Strictness;
+
+import com.palantir.javapoet.ClassName;
+
+import the.name.space.fhlintstone.accessors.valueset.ValueSetAccessorR4B;
+
+class ValueSetAccessorR4BTest {
+
+	@Mock
+	private ValueSet valueSet;
+
+	MockitoSession mockito;
+
+	@BeforeEach
+	public void setup() {
+		this.mockito = Mockito.mockitoSession()
+				.initMocks(this)
+				.strictness(Strictness.STRICT_STUBS)
+				.startMocking();
+	}
+
+	@AfterEach
+	public void tearDown() {
+		this.mockito.finishMocking();
+	}
+
+	@Test
+	void test_GetValueSetName() {
+		when(this.valueSet.hasName()).thenReturn(true);
+		when(this.valueSet.getName()).thenReturn("SomeValueSet");
+		final var accessor = new ValueSetAccessorR4B(this.valueSet);
+		assertEquals("SomeValueSet", accessor.getName().orElseThrow());
+	}
+
+	@Test
+	void test_GetValueSetUrl() {
+		when(this.valueSet.hasUrl()).thenReturn(true);
+		when(this.valueSet.getUrl()).thenReturn("http://foo.bar/baz");
+		final var accessor = new ValueSetAccessorR4B(this.valueSet);
+		assertEquals("http://foo.bar/baz", accessor.getUrl().orElseThrow());
+	}
+
+	@Test
+	void test_GetValueSetDescription_WithDescriptionPresent() {
+		when(this.valueSet.hasDescription()).thenReturn(true);
+		when(this.valueSet.getDescription()).thenReturn("Lorem ipsum dolor");
+		final var accessor = new ValueSetAccessorR4B(this.valueSet);
+		final var desc = accessor.getDescription();
+		assertTrue(desc.isPresent());
+		assertEquals("Lorem ipsum dolor", desc.get());
+	}
+
+	@Test
+	void test_GetValueSetDescription_WithDescriptionAbsent() {
+		when(this.valueSet.hasDescription()).thenReturn(false);
+		final var accessor = new ValueSetAccessorR4B(this.valueSet);
+		final var desc = accessor.getDescription();
+		assertFalse(desc.isPresent());
+	}
+
+	@Test
+	void test_GetCodingType() {
+		final var accessor = new ValueSetAccessorR4B(this.valueSet);
+		assertEquals(ClassName.get(Coding.class), accessor.getCodingType());
+	}
+
+}

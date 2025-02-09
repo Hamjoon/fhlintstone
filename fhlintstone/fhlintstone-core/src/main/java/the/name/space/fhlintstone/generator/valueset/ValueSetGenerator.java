@@ -14,7 +14,7 @@ import com.palantir.javapoet.ClassName;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
 import the.name.space.fhlintstone.accessors.IAccessorProvider;
-import the.name.space.fhlintstone.accessors.IValueSetAccessor;
+import the.name.space.fhlintstone.accessors.valueset.IValueSetAccessor;
 import the.name.space.fhlintstone.generator.GeneratorException;
 import the.name.space.fhlintstone.packages.AmbiguousResourceURIException;
 import the.name.space.fhlintstone.packages.FhirResourceType;

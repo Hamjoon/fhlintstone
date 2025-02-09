@@ -2,6 +2,8 @@ package the.name.space.fhlintstone.accessors;
 
 import org.hl7.fhir.instance.model.api.IBaseResource;
 
+import the.name.space.fhlintstone.accessors.valueset.IValueSetAccessor;
+
 /**
  * Factory to provide accessor implementations.
  */

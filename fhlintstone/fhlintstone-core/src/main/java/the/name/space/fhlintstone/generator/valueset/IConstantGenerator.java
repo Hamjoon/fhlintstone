@@ -2,7 +2,7 @@ package the.name.space.fhlintstone.generator.valueset;
 
 import com.google.common.collect.ImmutableList;
 
-import the.name.space.fhlintstone.accessors.IValueSetAccessor;
+import the.name.space.fhlintstone.accessors.valueset.IValueSetAccessor;
 import the.name.space.fhlintstone.generator.GeneratorException;
 
 /**

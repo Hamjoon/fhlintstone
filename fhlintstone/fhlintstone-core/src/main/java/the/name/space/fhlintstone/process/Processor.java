@@ -90,8 +90,8 @@ public class Processor implements IProcessor {
 			default:
 				// TODO introduce new exception to make it easier to locate version switch
 				// statements
-				throw this.logger.throwing(
-						new ProcessException(String.format("FHIR version %s is not yet supported", fhirVersion)));
+				throw this.logger
+					.throwing(new ProcessException(String.format("FHIR version %s is not yet supported", fhirVersion)));
 		}
 		this.logger.exit();
 	}
@@ -124,8 +124,9 @@ public class Processor implements IProcessor {
 		if (!unmetDependencies.isEmpty()) {
 			// TODO introduce a configuration for ignored dependencies, then turn this from
 			// a warning into an exception
-			this.logger.warn("The following package-level dependencies can not be resolved: {}",
-					String.join(", ", unmetDependencies));
+			this.logger
+				.warn("The following package-level dependencies can not be resolved: {}",
+						String.join(", ", unmetDependencies));
 		}
 		this.logger.exit();
 	}
@@ -139,20 +140,23 @@ public class Processor implements IProcessor {
 	private void checkDependencies(ProcessConfiguration configuration) throws ProcessException {
 		this.logger.entry(configuration);
 
-		final var relevantOrigins = ImmutableSet.of(Origin.BASE_DEFINITION, Origin.BINDING_VALUE_SET, Origin.TYPE_CODE
-		// Origin.TYPE_PROFILE,
-		// Origin.TYPE_TARGET_PROFILE,
-		// Origin.COMPOSE_CODE_SYSTEM,
-		// Origin.COMPOSE_VALUE_SET,
-		// Origin.CODE_SYSTEM_SUPPLEMENTS,
-		// Origin.CODE_SYSTEM_VALUE_SET;
-		);
+		final var relevantOrigins = ImmutableSet
+			.of(Origin.BASE_DEFINITION, Origin.BINDING_VALUE_SET, Origin.TYPE_CODE, Origin.TYPE_PROFILE
+			// Origin.TYPE_TARGET_PROFILE,
+			// Origin.COMPOSE_CODE_SYSTEM,
+			// Origin.COMPOSE_VALUE_SET,
+			// Origin.CODE_SYSTEM_SUPPLEMENTS,
+			// Origin.CODE_SYSTEM_VALUE_SET;
+			);
 
 		final var configuredResources = collectConfiguredResources(configuration);
 		final var dependencyGraph = buildDependencyGraph(configuration);
 		final var missingDependencies = new ArrayList<INode>();
-		final var nodesWithoutFrameworkImplementation = dependencyGraph.getNodes().stream()
-				.filter(n -> n.getFrameworkType().isEmpty()).toList();
+		final var nodesWithoutFrameworkImplementation = dependencyGraph
+			.getNodes()
+			.stream()
+			.filter(n -> n.getFrameworkType().isEmpty())
+			.toList();
 		for (final var node : nodesWithoutFrameworkImplementation) {
 			final URI resourceURI = node.getResourceURI();
 			if (!configuredResources.contains(resourceURI)) {
@@ -164,9 +168,9 @@ public class Processor implements IProcessor {
 		}
 		if (!missingDependencies.isEmpty()) {
 			missingDependencies.sort((o1, o2) -> o1.getResourceURI().toString().compareTo(o2.getResource().toString()));
-			this.logger.warn(
-					"The following {} resource(s) are a dependency of the configured resources, but not covered by the configuration or the HAPI base classes.",
-					missingDependencies.size());
+			this.logger
+				.warn("The following {} resource(s) are a dependency of the configured resources, but not covered by the configuration or the HAPI base classes.",
+						missingDependencies.size());
 			for (final var node : missingDependencies) {
 				this.logger.warn("  {}", node.getResourceURI());
 				final var deps = new ArrayList<>(dependencyGraph.getDependents(node));
@@ -193,8 +197,11 @@ public class Processor implements IProcessor {
 		this.logger.entry(configuration);
 		final var result = new HashSet<URI>();
 		configuration.getValueSetEnums().stream().map(c -> c.getValueSet()).forEach(result::add);
-		configuration.getStructureDefinitionClasses().stream().map(c -> c.getStructureDefinition())
-				.forEach(result::add);
+		configuration
+			.getStructureDefinitionClasses()
+			.stream()
+			.map(c -> c.getStructureDefinition())
+			.forEach(result::add);
 		return this.logger.exit(ImmutableSet.copyOf(result));
 	}
 
@@ -235,7 +242,7 @@ public class Processor implements IProcessor {
 			resource = this.packageRegistry.getUniqueResource(resourceURI);
 		} catch (final AmbiguousResourceURIException e) {
 			throw this.logger
-					.throwing(new ProcessException(String.format("Unable to load Resource %s", resourceURI), e));
+				.throwing(new ProcessException(String.format("Unable to load Resource %s", resourceURI), e));
 		}
 		if (resource.isEmpty()) {
 			throw this.logger.throwing(new ProcessException(String.format("Unable to load Resource %s", resourceURI)));
@@ -243,8 +250,9 @@ public class Processor implements IProcessor {
 		try {
 			this.dependencyGraphBuilder.addResource(resource.get());
 		} catch (final DependencyException e) {
-			throw this.logger.throwing(new ProcessException(
-					String.format("Unable to add Resource %s to the dependency graph builder", resourceURI), e));
+			throw this.logger
+				.throwing(new ProcessException(
+						String.format("Unable to add Resource %s to the dependency graph builder", resourceURI), e));
 		}
 		this.logger.exit();
 	}
@@ -265,10 +273,11 @@ public class Processor implements IProcessor {
 				try {
 					this.valueSetGenerator.generate(configuration, valueSetEnumConfiguration);
 				} catch (final GeneratorException e) {
-					throw this.logger.throwing(new ProcessException(
-							String.format("Unable to generate an enum to represent the value set %s",
+					throw this.logger
+						.throwing(new ProcessException(String
+							.format("Unable to generate an enum to represent the value set %s",
 									valueSetEnumConfiguration.getValueSet()),
-							e));
+								e));
 				}
 			}
 		}

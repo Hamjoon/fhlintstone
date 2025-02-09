@@ -21,12 +21,12 @@ import org.mockito.quality.Strictness;
 import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
 
-import the.name.space.fhlintstone.accessors.ICodeSystemAccessor;
-import the.name.space.fhlintstone.accessors.IConceptDefinitionComponentAccessor;
-import the.name.space.fhlintstone.accessors.IConceptReferenceComponentAccessor;
-import the.name.space.fhlintstone.accessors.IConceptSetComponentAccessor;
-import the.name.space.fhlintstone.accessors.IValueSetAccessor;
-import the.name.space.fhlintstone.accessors.IValueSetComposeComponentAccessor;
+import the.name.space.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
+import the.name.space.fhlintstone.accessors.codesystem.IConceptDefinitionComponentAccessor;
+import the.name.space.fhlintstone.accessors.valueset.IConceptReferenceComponentAccessor;
+import the.name.space.fhlintstone.accessors.valueset.IConceptSetComponentAccessor;
+import the.name.space.fhlintstone.accessors.valueset.IValueSetAccessor;
+import the.name.space.fhlintstone.accessors.valueset.IValueSetComposeComponentAccessor;
 import the.name.space.fhlintstone.generator.GeneratorException;
 import the.name.space.fhlintstone.packages.AmbiguousResourceURIException;
 import the.name.space.fhlintstone.packages.FhirResourceType;

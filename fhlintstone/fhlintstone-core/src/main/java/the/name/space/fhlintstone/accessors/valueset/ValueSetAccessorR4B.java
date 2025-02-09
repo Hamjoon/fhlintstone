@@ -1,0 +1,93 @@
+package the.name.space.fhlintstone.accessors.valueset;
+
+import java.util.Optional;
+
+import org.hl7.fhir.instance.model.api.IBaseResource;
+import org.hl7.fhir.r4b.model.Coding;
+import org.hl7.fhir.r4b.model.ValueSet;
+import org.slf4j.ext.XLogger;
+import org.slf4j.ext.XLoggerFactory;
+
+import com.google.common.base.Supplier;
+import com.google.common.base.Suppliers;
+import com.palantir.javapoet.ClassName;
+
+import the.name.space.fhlintstone.accessors.codesystem.CodeSystemAccessorR4B;
+import the.name.space.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
+
+/**
+ * Implementation of {@link IValueSetAccessor} for FHIR version R4v.
+ * i.e. wrapping {@link ValueSet}.
+ */
+public class ValueSetAccessorR4B implements IValueSetAccessor {
+
+	final XLogger logger = XLoggerFactory.getXLogger(ValueSetAccessorR4B.class);
+
+	private ValueSet valueSet;
+
+	/**
+	 * Casting constructor.
+	 * @param resource the resource (assumed to be a {@link ValueSet}).
+	 */
+	public ValueSetAccessorR4B(IBaseResource resource) {
+		if (resource instanceof final ValueSet vs) {
+			this.valueSet = vs;
+		} else {
+			throw new IllegalArgumentException(String.format("Expected type org.hl7.fhir.r4b.model.ValueSet, actual type %s",
+					resource.getClass().getCanonicalName()));
+		}
+	}
+
+
+	@Override
+	public Optional<String> getName() {
+		if (this.valueSet.hasName()) {
+			return Optional.of(this.valueSet.getName());
+		} else {
+			return Optional.empty();
+		}
+	}
+
+	@Override
+	public Optional<String> getUrl() {
+		if (this.valueSet.hasUrl()) {
+			return Optional.of(this.valueSet.getUrl());
+		} else {
+			return Optional.empty();
+		}
+	}
+
+	@Override
+	public Optional<String> getDescription() {
+		if (this.valueSet.hasDescription()) {
+			return Optional.of(this.valueSet.getDescription());
+		} else {
+			return Optional.empty();
+		}
+	}
+
+	@Override
+	public ClassName getCodingType() {
+		return ClassName.get(Coding.class);
+	}
+
+	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
+	private final Supplier<Optional<IValueSetComposeComponentAccessor>> composeSupplier = Suppliers.memoize(() -> {
+		if (this.valueSet.hasCompose()) {
+			return Optional.of(new ValueSetComposeComponentAccessorR4B(this.valueSet.getCompose()));
+		} else {
+			return Optional.empty();
+		}
+	});
+
+	@Override
+	public Optional<IValueSetComposeComponentAccessor> getCompose() {
+		return this.composeSupplier.get();
+	}
+
+	@Override
+	public ICodeSystemAccessor loadCodeSystem(IBaseResource resource) {
+		return new CodeSystemAccessorR4B(resource);
+	}
+
+}

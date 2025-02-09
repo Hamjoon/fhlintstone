@@ -14,9 +14,9 @@ import org.slf4j.ext.XLoggerFactory;
 
 import com.google.common.collect.ImmutableList;
 
-import the.name.space.fhlintstone.accessors.ICodeSystemAccessor;
-import the.name.space.fhlintstone.accessors.IConceptSetComponentAccessor;
-import the.name.space.fhlintstone.accessors.IValueSetAccessor;
+import the.name.space.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
+import the.name.space.fhlintstone.accessors.valueset.IConceptSetComponentAccessor;
+import the.name.space.fhlintstone.accessors.valueset.IValueSetAccessor;
 import the.name.space.fhlintstone.generator.GeneratorException;
 import the.name.space.fhlintstone.packages.AmbiguousResourceURIException;
 import the.name.space.fhlintstone.packages.FhirResourceType;
