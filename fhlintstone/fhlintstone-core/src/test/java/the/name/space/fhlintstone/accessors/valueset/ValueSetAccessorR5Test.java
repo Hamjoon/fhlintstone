@@ -17,8 +17,6 @@ import org.mockito.quality.Strictness;
 
 import com.palantir.javapoet.ClassName;
 
-import the.name.space.fhlintstone.accessors.valueset.ValueSetAccessorR5;
-
 class ValueSetAccessorR5Test {
 
 	@Mock
@@ -28,10 +26,7 @@ class ValueSetAccessorR5Test {
 
 	@BeforeEach
 	public void setup() {
-		this.mockito = Mockito.mockitoSession()
-				.initMocks(this)
-				.strictness(Strictness.STRICT_STUBS)
-				.startMocking();
+		this.mockito = Mockito.mockitoSession().initMocks(this).strictness(Strictness.STRICT_STUBS).startMocking();
 	}
 
 	@AfterEach

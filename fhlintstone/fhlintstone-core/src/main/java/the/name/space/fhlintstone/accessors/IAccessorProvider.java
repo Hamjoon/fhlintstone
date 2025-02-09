@@ -2,6 +2,7 @@ package the.name.space.fhlintstone.accessors;
 
 import org.hl7.fhir.instance.model.api.IBaseResource;
 
+import the.name.space.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
 import the.name.space.fhlintstone.accessors.valueset.IValueSetAccessor;
 
 /**
@@ -10,11 +11,18 @@ import the.name.space.fhlintstone.accessors.valueset.IValueSetAccessor;
 public interface IAccessorProvider {
 
 	/**
-	 * Creates an {@link IValueSetAccessor} for a ValueSet resource.
+	 * Provides an {@link IValueSetAccessor} for a ValueSet resource.
 	 *
-	 * @param resource
-	 * @return the {@link IValueSetAccessor}
+	 * @param resource the {@link IBaseResource} that contains the ValueSet
+	 * @return the {@link IValueSetAccessor} wrapping the ValueSet
 	 */
 	IValueSetAccessor provideValueSetAccessor(IBaseResource resource);
 
+	/**
+	 * Provides an {@link ICodeSystemAccessor} for a CodeSystem resource.
+	 *
+	 * @param resource the {@link IBaseResource} that contains the CodeSystem
+	 * @return the {@link ICodeSystemAccessor} wrapping the CodeSystem
+	 */
+	ICodeSystemAccessor provideCodeSystemAccessor(IBaseResource resource);
 }

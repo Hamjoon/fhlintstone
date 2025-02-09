@@ -12,30 +12,28 @@ import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import com.palantir.javapoet.ClassName;
 
-import the.name.space.fhlintstone.accessors.codesystem.CodeSystemAccessorR4;
-import the.name.space.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
-
 /**
- * Implementation of {@link IValueSetAccessor} for FHIR version R4.
- * i.e. wrapping {@link ValueSet}.
+ * Implementation of {@link IValueSetAccessor} for FHIR version R4. i.e.
+ * wrapping {@link ValueSet}.
  */
 public class ValueSetAccessorR4 implements IValueSetAccessor {
 
 	final XLogger logger = XLoggerFactory.getXLogger(ValueSetAccessorR4.class);
 
-
 	private ValueSet valueSet;
 
 	/**
 	 * Casting constructor.
+	 *
 	 * @param resource the resource (assumed to be a {@link ValueSet})
 	 */
 	public ValueSetAccessorR4(IBaseResource resource) {
 		if (resource instanceof final ValueSet vs) {
 			this.valueSet = vs;
 		} else {
-			throw new IllegalArgumentException(String.format("Expected type org.hl7.fhir.r4.model.ValueSet, actual type %s",
-					resource.getClass().getCanonicalName()));
+			throw new IllegalArgumentException(String
+				.format("Expected type org.hl7.fhir.r4.model.ValueSet, actual type %s",
+						resource.getClass().getCanonicalName()));
 		}
 	}
 
@@ -83,11 +81,6 @@ public class ValueSetAccessorR4 implements IValueSetAccessor {
 	@Override
 	public Optional<IValueSetComposeComponentAccessor> getCompose() {
 		return this.composeSupplier.get();
-	}
-
-	@Override
-	public ICodeSystemAccessor loadCodeSystem(IBaseResource resource) {
-		return new CodeSystemAccessorR4(resource);
 	}
 
 }

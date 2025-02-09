@@ -14,6 +14,7 @@ import org.slf4j.ext.XLoggerFactory;
 
 import com.google.common.collect.ImmutableList;
 
+import the.name.space.fhlintstone.accessors.IAccessorProvider;
 import the.name.space.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
 import the.name.space.fhlintstone.accessors.valueset.IConceptSetComponentAccessor;
 import the.name.space.fhlintstone.accessors.valueset.IValueSetAccessor;
@@ -31,16 +32,19 @@ public class ConstantGenerator implements IConstantGenerator {
 	final XLogger logger = XLoggerFactory.getXLogger(ConstantGenerator.class);
 
 	private final IPackageRegistry packageRegistry;
+	private final IAccessorProvider accessorProvider;
 
 	/**
 	 * Constructor for dependency injection.
 	 *
-	 * @param packageRegistry the {@link IPackageRegistry} to use
+	 * @param packageRegistry  the {@link IPackageRegistry} to use
+	 * @param accessorProvider the {@link IAccessorProvider} to use
 	 */
 	@Inject
-	public ConstantGenerator(IPackageRegistry packageRegistry) {
+	public ConstantGenerator(IPackageRegistry packageRegistry, IAccessorProvider accessorProvider) {
 		super();
 		this.packageRegistry = packageRegistry;
+		this.accessorProvider = accessorProvider;
 	}
 
 	@Override
@@ -63,7 +67,8 @@ public class ConstantGenerator implements IConstantGenerator {
 			final var excludes = compose.get().getExclude();
 			if (!excludes.isEmpty()) {
 				// TODO support exclude statements for value sets
-				this.logger.throwing(new GeneratorException(String
+				this.logger
+					.throwing(new GeneratorException(String
 						.format("The ValueSet %s uses exclusions, which are currently not supported", valueSetUrl)));
 			}
 		}
@@ -87,15 +92,17 @@ public class ConstantGenerator implements IConstantGenerator {
 			final var valueSets = include.getValueSet();
 			if (!valueSets.isEmpty()) {
 				// TODO support includes with value sets
-				throw this.logger.throwing(new GeneratorException(String.format(
-						"The ValueSet %s includes values from other value sets, which is currently not supported",
-						valueSetUrl)));
+				throw this.logger
+					.throwing(new GeneratorException(String
+						.format("The ValueSet %s includes values from other value sets, which is currently not supported",
+								valueSetUrl)));
 			}
 			final var filters = include.getFilter();
 			if (!filters.isEmpty()) {
 				// TODO support includes with filters
-				throw this.logger.throwing(new GeneratorException(
-						String.format("The ValueSet %s uses filters, which are currently not supported", valueSetUrl)));
+				throw this.logger
+					.throwing(new GeneratorException(String
+						.format("The ValueSet %s uses filters, which are currently not supported", valueSetUrl)));
 			}
 			final var system = include.getSystem();
 			if (system.isPresent()) {
@@ -104,24 +111,30 @@ public class ConstantGenerator implements IConstantGenerator {
 				if (!valueSetConcepts.isEmpty()) {
 					// concept: Only the enumerated codes are selected
 					for (final var concept : valueSetConcepts) {
-						constants.add(EnumConstant.builder()
+						constants
+							.add(EnumConstant
+								.builder()
 								.withConstantName(convertCodeToConstantName(concept.getCode().orElseThrow()))
 								.withCode(concept.getCode().orElseThrow())
 								.withDisplay(
 										Optional.ofNullable(concept.getDisplay().orElse("(no description available)")))
-								.withSystem(codeSystem.getUrl().orElseThrow()).build());
+								.withSystem(codeSystem.getUrl().orElseThrow())
+								.build());
 					}
 				} else {
 					// no concept or filter: All codes defined by the code system, independent of
 					// code status, are included
 					final var codeSystemConcepts = codeSystem.getConcept();
 					for (final var concept : codeSystemConcepts) {
-						constants.add(EnumConstant.builder()
+						constants
+							.add(EnumConstant
+								.builder()
 								.withConstantName(convertCodeToConstantName(concept.getCode().orElseThrow()))
 								.withCode(concept.getCode().orElseThrow())
 								.withDisplay(
 										Optional.ofNullable(concept.getDisplay().orElse("(no description available)")))
-								.withSystem(codeSystem.getUrl().orElseThrow()).build());
+								.withSystem(codeSystem.getUrl().orElseThrow())
+								.build());
 					}
 				}
 			}
@@ -144,18 +157,22 @@ public class ConstantGenerator implements IConstantGenerator {
 		try {
 			system = this.packageRegistry.getUniqueResource(FhirResourceType.CODE_SYSTEM, new URI(systemURL));
 			if (system.isEmpty()) {
-				this.logger.throwing(new GeneratorException(
-						String.format("The ValueSet %s references the CodeSystem %s which is not available",
-								valueSetUrl, systemURL)));
+				this.logger
+					.throwing(new GeneratorException(String
+						.format("The ValueSet %s references the CodeSystem %s which is not available", valueSetUrl,
+								systemURL)));
 			}
 		} catch (final AmbiguousResourceURIException e) {
-			throw this.logger.throwing(new GeneratorException(String.format(
-					"The ValueSet %s references the CodeSystem %s which is ambiguous", valueSetUrl, systemURL), e));
+			throw this.logger
+				.throwing(new GeneratorException(String
+					.format("The ValueSet %s references the CodeSystem %s which is ambiguous", valueSetUrl, systemURL),
+						e));
 		} catch (final URISyntaxException e) {
-			throw this.logger.throwing(new GeneratorException(
-					String.format("The ValueSet %s uses the invalid CodeSystem reference %s", valueSetUrl, systemURL)));
+			throw this.logger
+				.throwing(new GeneratorException(String
+					.format("The ValueSet %s uses the invalid CodeSystem reference %s", valueSetUrl, systemURL)));
 		}
-		return this.logger.exit(accessor.loadCodeSystem(system.orElseThrow()));
+		return this.logger.exit(this.accessorProvider.provideCodeSystemAccessor(system.orElseThrow()));
 	}
 
 	/**

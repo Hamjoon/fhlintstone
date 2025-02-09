@@ -2,11 +2,7 @@ package the.name.space.fhlintstone.accessors.valueset;
 
 import java.util.Optional;
 
-import org.hl7.fhir.instance.model.api.IBaseResource;
-
 import com.palantir.javapoet.ClassName;
-
-import the.name.space.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
 
 /**
  * Release-independent wrapper for a FHIR ValueSet. This interface and the
@@ -50,14 +46,5 @@ public interface IValueSetAccessor {
 	 * @see org.hl7.fhir.r4.model.ValueSet#getCompose()
 	 */
 	Optional<IValueSetComposeComponentAccessor> getCompose();
-
-	/**
-	 * Provides an accessor for a CodeSystem of the matching FHIR version.
-	 *
-	 * @param resource the resource that contains the CodeSystem
-	 * @return the accessor wrapping the CodeSystem
-	 */
-	// FIXME move to AccessorProvider
-	ICodeSystemAccessor loadCodeSystem(IBaseResource resource);
 
 }

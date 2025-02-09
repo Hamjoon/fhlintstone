@@ -8,6 +8,10 @@ import org.slf4j.ext.XLogger;
 import org.slf4j.ext.XLoggerFactory;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
+import the.name.space.fhlintstone.accessors.codesystem.CodeSystemAccessorR4;
+import the.name.space.fhlintstone.accessors.codesystem.CodeSystemAccessorR4B;
+import the.name.space.fhlintstone.accessors.codesystem.CodeSystemAccessorR5;
+import the.name.space.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
 import the.name.space.fhlintstone.accessors.valueset.IValueSetAccessor;
 import the.name.space.fhlintstone.accessors.valueset.ValueSetAccessorR4;
 import the.name.space.fhlintstone.accessors.valueset.ValueSetAccessorR4B;
@@ -49,6 +53,31 @@ public class AccessorProvider implements IAccessorProvider {
 				break;
 			case R5:
 				result = new ValueSetAccessorR5(resource);
+				break;
+			default:
+				// TODO introduce new exception to make it easier to locate version switch
+				// statements
+				throw this.logger
+					.throwing(new IllegalArgumentException(
+							String.format("FHIR version %s is not yet supported", fhirVersion)));
+		}
+		return this.logger.exit(result);
+	}
+
+	@Override
+	public ICodeSystemAccessor provideCodeSystemAccessor(IBaseResource resource) {
+		this.logger.entry(resource);
+		ICodeSystemAccessor result;
+		final FhirVersionEnum fhirVersion = this.contextProvider.getFhirVersion().orElseThrow();
+		switch (fhirVersion) {
+			case R4:
+				result = new CodeSystemAccessorR4(resource);
+				break;
+			case R4B:
+				result = new CodeSystemAccessorR4B(resource);
+				break;
+			case R5:
+				result = new CodeSystemAccessorR5(resource);
 				break;
 			default:
 				// TODO introduce new exception to make it easier to locate version switch

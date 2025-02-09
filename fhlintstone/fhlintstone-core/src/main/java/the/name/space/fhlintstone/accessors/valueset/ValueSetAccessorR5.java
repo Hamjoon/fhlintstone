@@ -12,12 +12,9 @@ import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import com.palantir.javapoet.ClassName;
 
-import the.name.space.fhlintstone.accessors.codesystem.CodeSystemAccessorR5;
-import the.name.space.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
-
 /**
- * Implementation of {@link IValueSetAccessor} for FHIR version R5.
- * i.e. wrapping {@link ValueSet}.
+ * Implementation of {@link IValueSetAccessor} for FHIR version R5. i.e.
+ * wrapping {@link ValueSet}.
  */
 public class ValueSetAccessorR5 implements IValueSetAccessor {
 
@@ -27,17 +24,18 @@ public class ValueSetAccessorR5 implements IValueSetAccessor {
 
 	/**
 	 * Casting constructor.
+	 *
 	 * @param resource the resource (assumed to be a {@link ValueSet}).
 	 */
 	public ValueSetAccessorR5(IBaseResource resource) {
 		if (resource instanceof final ValueSet vs) {
 			this.valueSet = vs;
 		} else {
-			throw new IllegalArgumentException(String.format("Expected type org.hl7.fhir.r.model.ValueSet, actual type %s",
-					resource.getClass().getCanonicalName()));
+			throw new IllegalArgumentException(String
+				.format("Expected type org.hl7.fhir.r.model.ValueSet, actual type %s",
+						resource.getClass().getCanonicalName()));
 		}
 	}
-
 
 	@Override
 	public Optional<String> getName() {
@@ -83,11 +81,6 @@ public class ValueSetAccessorR5 implements IValueSetAccessor {
 	@Override
 	public Optional<IValueSetComposeComponentAccessor> getCompose() {
 		return this.composeSupplier.get();
-	}
-
-	@Override
-	public ICodeSystemAccessor loadCodeSystem(IBaseResource resource) {
-		return new CodeSystemAccessorR5(resource);
 	}
 
 }

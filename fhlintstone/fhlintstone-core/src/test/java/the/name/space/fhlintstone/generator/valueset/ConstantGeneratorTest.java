@@ -21,6 +21,7 @@ import org.mockito.quality.Strictness;
 import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
 
+import the.name.space.fhlintstone.accessors.IAccessorProvider;
 import the.name.space.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
 import the.name.space.fhlintstone.accessors.codesystem.IConceptDefinitionComponentAccessor;
 import the.name.space.fhlintstone.accessors.valueset.IConceptReferenceComponentAccessor;
@@ -35,7 +36,10 @@ import the.name.space.fhlintstone.packages.IPackageRegistry;
 class ConstantGeneratorTest {
 
 	@Mock
-	private IPackageRegistry packageRegistry;
+	IPackageRegistry packageRegistry;
+
+	@Mock
+	IAccessorProvider accessorProvider;
 
 	MockitoSession mockito;
 
@@ -59,25 +63,11 @@ class ConstantGeneratorTest {
 		when(this.packageRegistry.getUniqueResource(FhirResourceType.CODE_SYSTEM, codeSystemURI))
 			.thenReturn(Optional.of(codeSystemResource));
 
-		final var conceptDefinitionComponent1 = mock(IConceptDefinitionComponentAccessor.class);
-		when(conceptDefinitionComponent1.getCode()).thenReturn(Optional.of("one"));
-		when(conceptDefinitionComponent1.getDisplay()).thenReturn(Optional.of("The Number One"));
-
-		final var conceptDefinitionComponent2 = mock(IConceptDefinitionComponentAccessor.class);
-		when(conceptDefinitionComponent2.getCode()).thenReturn(Optional.of("two"));
-		when(conceptDefinitionComponent2.getDisplay()).thenReturn(Optional.of("The Number Two"));
-
-		final var conceptDefinitionComponent3 = mock(IConceptDefinitionComponentAccessor.class);
-		when(conceptDefinitionComponent3.getCode()).thenReturn(Optional.of("three"));
-		when(conceptDefinitionComponent3.getDisplay()).thenReturn(Optional.of("The Number Three"));
-
-		final var conceptDefinitionComponent4 = mock(IConceptDefinitionComponentAccessor.class);
-		when(conceptDefinitionComponent4.getCode()).thenReturn(Optional.of("four"));
-		when(conceptDefinitionComponent4.getDisplay()).thenReturn(Optional.of("The Number Four"));
-
-		final var conceptDefinitionComponent5 = mock(IConceptDefinitionComponentAccessor.class);
-		when(conceptDefinitionComponent5.getCode()).thenReturn(Optional.of("five"));
-		when(conceptDefinitionComponent5.getDisplay()).thenReturn(Optional.of("The Number Five"));
+		final var conceptDefinitionComponent1 = mockConceptDefinitionComponentAccessor("one", "The Number One");
+		final var conceptDefinitionComponent2 = mockConceptDefinitionComponentAccessor("two", "The Number Two");
+		final var conceptDefinitionComponent3 = mockConceptDefinitionComponentAccessor("three", "The Number Three");
+		final var conceptDefinitionComponent4 = mockConceptDefinitionComponentAccessor("four", "The Number Four");
+		final var conceptDefinitionComponent5 = mockConceptDefinitionComponentAccessor("five", "The Number Five");
 
 		final var codeSystemAccessor = mock(ICodeSystemAccessor.class);
 		when(codeSystemAccessor.getName()).thenReturn(Optional.of("TheCodeSystem"));
@@ -87,24 +77,19 @@ class ConstantGeneratorTest {
 			.thenReturn(ImmutableList
 				.of(conceptDefinitionComponent1, conceptDefinitionComponent2, conceptDefinitionComponent3,
 						conceptDefinitionComponent4, conceptDefinitionComponent5));
+		when(this.accessorProvider.provideCodeSystemAccessor(codeSystemResource)).thenReturn(codeSystemAccessor);
 
-		final var concept1 = mock(IConceptReferenceComponentAccessor.class);
-		when(concept1.getCode()).thenReturn(Optional.of("one"));
-		when(concept1.getDisplay()).thenReturn(Optional.of("The Number One"));
-
-		final var concept2 = mock(IConceptReferenceComponentAccessor.class);
-		when(concept2.getCode()).thenReturn(Optional.of("two"));
-		when(concept2.getDisplay()).thenReturn(Optional.of("The Number Two"));
-
-		final var concept3 = mock(IConceptReferenceComponentAccessor.class);
-		when(concept3.getCode()).thenReturn(Optional.of("three"));
-		when(concept3.getDisplay()).thenReturn(Optional.of("The Number Three"));
+		final var conceptReferenceComponent1 = mockConceptReferenceComponent("one", "The Number One");
+		final var conceptReferenceComponent2 = mockConceptReferenceComponent("two", "The Number Two");
+		final var conceptReferenceComponent3 = mockConceptReferenceComponent("three", "The Number Three");
 
 		final var includeConceptSetComponent1 = mock(IConceptSetComponentAccessor.class);
 		when(includeConceptSetComponent1.getSystem()).thenReturn(Optional.of("http://the.code.system"));
 		when(includeConceptSetComponent1.getValueSet()).thenReturn(ImmutableList.of());
 		when(includeConceptSetComponent1.getFilter()).thenReturn(ImmutableList.of());
-		when(includeConceptSetComponent1.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3));
+		when(includeConceptSetComponent1.getConcept())
+			.thenReturn(ImmutableList
+				.of(conceptReferenceComponent1, conceptReferenceComponent2, conceptReferenceComponent3));
 
 		final var composeComponent = mock(IValueSetComposeComponentAccessor.class);
 		when(composeComponent.hasInclude()).thenReturn(true);
@@ -112,16 +97,15 @@ class ConstantGeneratorTest {
 		when(composeComponent.hasExclude()).thenReturn(false);
 		when(composeComponent.getExclude()).thenReturn(ImmutableList.of());
 
-		final var accessor = mock(IValueSetAccessor.class);
-		when(accessor.getName()).thenReturn(Optional.of("TheValueSet"));
-		when(accessor.getUrl()).thenReturn(Optional.of("http://the.value.set"));
-		when(accessor.getDescription()).thenReturn(Optional.of("The ValueSet Description"));
-		when(accessor.getCodingType()).thenReturn(ClassName.get(Coding.class));
-		when(accessor.getCompose()).thenReturn(Optional.of(composeComponent));
-		when(accessor.loadCodeSystem(codeSystemResource)).thenReturn(codeSystemAccessor);
+		final var valueSetAccessor = mock(IValueSetAccessor.class);
+		when(valueSetAccessor.getName()).thenReturn(Optional.of("TheValueSet"));
+		when(valueSetAccessor.getUrl()).thenReturn(Optional.of("http://the.value.set"));
+		when(valueSetAccessor.getDescription()).thenReturn(Optional.of("The ValueSet Description"));
+		when(valueSetAccessor.getCodingType()).thenReturn(ClassName.get(Coding.class));
+		when(valueSetAccessor.getCompose()).thenReturn(Optional.of(composeComponent));
 
-		final var generator = new ConstantGenerator(this.packageRegistry);
-		final var constants = generator.generateEnumConstants(accessor);
+		final var generator = new ConstantGenerator(this.packageRegistry, this.accessorProvider);
+		final var constants = generator.generateEnumConstants(valueSetAccessor);
 
 		assertEquals(3, constants.size());
 
@@ -158,25 +142,11 @@ class ConstantGeneratorTest {
 		when(this.packageRegistry.getUniqueResource(FhirResourceType.CODE_SYSTEM, codeSystemURI))
 			.thenReturn(Optional.of(codeSystemResource));
 
-		final var conceptDefinitionComponent1 = mock(IConceptDefinitionComponentAccessor.class);
-		when(conceptDefinitionComponent1.getCode()).thenReturn(Optional.of("one"));
-		when(conceptDefinitionComponent1.getDisplay()).thenReturn(Optional.of("The Number One"));
-
-		final var conceptDefinitionComponent2 = mock(IConceptDefinitionComponentAccessor.class);
-		when(conceptDefinitionComponent2.getCode()).thenReturn(Optional.of("two"));
-		when(conceptDefinitionComponent2.getDisplay()).thenReturn(Optional.of("The Number Two"));
-
-		final var conceptDefinitionComponent3 = mock(IConceptDefinitionComponentAccessor.class);
-		when(conceptDefinitionComponent3.getCode()).thenReturn(Optional.of("three"));
-		when(conceptDefinitionComponent3.getDisplay()).thenReturn(Optional.of("The Number Three"));
-
-		final var conceptDefinitionComponent4 = mock(IConceptDefinitionComponentAccessor.class);
-		when(conceptDefinitionComponent4.getCode()).thenReturn(Optional.of("four"));
-		when(conceptDefinitionComponent4.getDisplay()).thenReturn(Optional.of("The Number Four"));
-
-		final var conceptDefinitionComponent5 = mock(IConceptDefinitionComponentAccessor.class);
-		when(conceptDefinitionComponent5.getCode()).thenReturn(Optional.of("five"));
-		when(conceptDefinitionComponent5.getDisplay()).thenReturn(Optional.of("The Number Five"));
+		final var conceptDefinitionComponent1 = mockConceptDefinitionComponentAccessor("one", "The Number One");
+		final var conceptDefinitionComponent2 = mockConceptDefinitionComponentAccessor("two", "The Number Two");
+		final var conceptDefinitionComponent3 = mockConceptDefinitionComponentAccessor("three", "The Number Three");
+		final var conceptDefinitionComponent4 = mockConceptDefinitionComponentAccessor("four", "The Number Four");
+		final var conceptDefinitionComponent5 = mockConceptDefinitionComponentAccessor("five", "The Number Five");
 
 		final var codeSystemAccessor = mock(ICodeSystemAccessor.class);
 		when(codeSystemAccessor.getName()).thenReturn(Optional.of("TheCodeSystem"));
@@ -186,6 +156,7 @@ class ConstantGeneratorTest {
 			.thenReturn(ImmutableList
 				.of(conceptDefinitionComponent1, conceptDefinitionComponent2, conceptDefinitionComponent3,
 						conceptDefinitionComponent4, conceptDefinitionComponent5));
+		when(this.accessorProvider.provideCodeSystemAccessor(codeSystemResource)).thenReturn(codeSystemAccessor);
 
 		final var includeConceptSetComponent1 = mock(IConceptSetComponentAccessor.class);
 		when(includeConceptSetComponent1.getSystem()).thenReturn(Optional.of("http://the.code.system"));
@@ -205,9 +176,8 @@ class ConstantGeneratorTest {
 		when(accessor.getDescription()).thenReturn(Optional.of("The ValueSet Description"));
 		when(accessor.getCodingType()).thenReturn(ClassName.get(Coding.class));
 		when(accessor.getCompose()).thenReturn(Optional.of(composeComponent));
-		when(accessor.loadCodeSystem(codeSystemResource)).thenReturn(codeSystemAccessor);
 
-		final var generator = new ConstantGenerator(this.packageRegistry);
+		final var generator = new ConstantGenerator(this.packageRegistry, this.accessorProvider);
 		final var constants = generator.generateEnumConstants(accessor);
 
 		assertEquals(5, constants.size());
@@ -249,4 +219,17 @@ class ConstantGeneratorTest {
 
 	}
 
+	private IConceptDefinitionComponentAccessor mockConceptDefinitionComponentAccessor(String code, String display) {
+		final var conceptDefinitionComponent1 = mock(IConceptDefinitionComponentAccessor.class);
+		when(conceptDefinitionComponent1.getCode()).thenReturn(Optional.of(code));
+		when(conceptDefinitionComponent1.getDisplay()).thenReturn(Optional.of(display));
+		return conceptDefinitionComponent1;
+	}
+
+	private IConceptReferenceComponentAccessor mockConceptReferenceComponent(String code, String display) {
+		final var conceptReferenceComponent1 = mock(IConceptReferenceComponentAccessor.class);
+		when(conceptReferenceComponent1.getCode()).thenReturn(Optional.of(code));
+		when(conceptReferenceComponent1.getDisplay()).thenReturn(Optional.of(display));
+		return conceptReferenceComponent1;
+	}
 }
