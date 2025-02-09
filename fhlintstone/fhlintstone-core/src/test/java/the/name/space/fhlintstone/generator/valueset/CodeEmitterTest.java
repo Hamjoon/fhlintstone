@@ -1,5 +1,6 @@
 package the.name.space.fhlintstone.generator.valueset;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.mock;
@@ -7,6 +8,9 @@ import static org.mockito.Mockito.when;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.net.URLClassLoader;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -30,6 +34,8 @@ import the.name.space.fhlintstone.generator.GeneratorException;
 
 class CodeEmitterTest {
 
+	private static final String PACKAGE_NAME = "unit.test.valueset";
+	private static final String OUTPUT_PATH = "target/generator-test";
 	private JavaCompiler compiler;
 	private StandardJavaFileManager fileManager;
 
@@ -67,21 +73,43 @@ class CodeEmitterTest {
 		when(enumConstant3.getDisplay()).thenReturn(Optional.of("The Number Three"));
 
 		final var enumData = mock(EnumData.class);
-		when(enumData.getClassName()).thenReturn(ClassName.get("unit.test", "TestEnum"));
+		final ClassName className = ClassName.get(PACKAGE_NAME, "TestEnum_WithDescriptions");
+		when(enumData.getClassName()).thenReturn(className);
 		when(enumData.getValueSetName()).thenReturn("TheValueSet");
 		when(enumData.getValueSetURL()).thenReturn("http://the.value.set");
 		when(enumData.getDescription()).thenReturn(Optional.of("The Description"));
 		when(enumData.getCodingType()).thenReturn(ClassName.get(Coding.class));
-		when(enumData.getOutputPath()).thenReturn("target/generator-test");
+		when(enumData.getOutputPath()).thenReturn(OUTPUT_PATH);
 		when(enumData.getEnumConstants()).thenReturn(ImmutableList.of(enumConstant1, enumConstant2, enumConstant3));
 
 		final var emitter = new CodeEmitter();
 		emitter.generate(enumData);
 
-		final var generatedFile = new File("target/generator-test/unit/test/TestEnum.java");
-		assertTrue(generatedFile.canRead());
-
-		compileSourceFile(generatedFile);
+		final var generatedClass = compileSourceFile(className);
+		assertTrue(generatedClass.isEnum());
+		try {
+			generatedClass.getDeclaredField("ONE");
+			generatedClass.getDeclaredField("TWO");
+			generatedClass.getDeclaredField("THREE");
+		} catch (NoSuchFieldException | SecurityException e) {
+			fail(e.getMessage(), e);
+		}
+		try {
+			assertEquals(className.canonicalName(),
+					generatedClass.getMethod("fromCode", String.class).getReturnType().getCanonicalName());
+			assertEquals(String.class.getCanonicalName(),
+					generatedClass.getMethod("toCode").getReturnType().getCanonicalName());
+			assertEquals(className.canonicalName(),
+					generatedClass.getMethod("fromCoding", Coding.class).getReturnType().getCanonicalName());
+			assertEquals(Coding.class.getCanonicalName(),
+					generatedClass.getMethod("toCoding").getReturnType().getCanonicalName());
+			assertEquals(String.class.getCanonicalName(),
+					generatedClass.getMethod("getSystem").getReturnType().getCanonicalName());
+			assertEquals(String.class.getCanonicalName(),
+					generatedClass.getMethod("getDisplay").getReturnType().getCanonicalName());
+		} catch (NoSuchMethodException | SecurityException e) {
+			fail(e.getMessage(), e);
+		}
 	}
 
 	@Test
@@ -106,32 +134,70 @@ class CodeEmitterTest {
 		when(enumConstant3.getDisplay()).thenReturn(Optional.empty());
 
 		final var enumData = mock(EnumData.class);
-		when(enumData.getClassName()).thenReturn(ClassName.get("unit.test", "TestEnum"));
+		final ClassName className = ClassName.get(PACKAGE_NAME, "TestEnum_WithoutDescriptions");
+		when(enumData.getClassName()).thenReturn(className);
 		when(enumData.getValueSetName()).thenReturn("TheValueSet");
 		when(enumData.getValueSetURL()).thenReturn("http://the.value.set");
 		when(enumData.getDescription()).thenReturn(Optional.empty());
 		when(enumData.getCodingType()).thenReturn(ClassName.get(Coding.class));
-		when(enumData.getOutputPath()).thenReturn("target/generator-test");
+		when(enumData.getOutputPath()).thenReturn(OUTPUT_PATH);
 		when(enumData.getEnumConstants()).thenReturn(ImmutableList.of(enumConstant1, enumConstant2, enumConstant3));
 
 		final var emitter = new CodeEmitter();
 		emitter.generate(enumData);
 
-		final var generatedFile = new File("target/generator-test/unit/test/TestEnum.java");
-		assertTrue(generatedFile.canRead());
-
-		compileSourceFile(generatedFile);
+		final var generatedClass = compileSourceFile(className);
+		assertTrue(generatedClass.isEnum());
+		try {
+			generatedClass.getDeclaredField("ONE");
+			generatedClass.getDeclaredField("TWO");
+			generatedClass.getDeclaredField("THREE");
+		} catch (NoSuchFieldException | SecurityException e) {
+			fail(e.getMessage(), e);
+		}
+		try {
+			assertEquals(className.canonicalName(),
+					generatedClass.getMethod("fromCode", String.class).getReturnType().getCanonicalName());
+			assertEquals(String.class.getCanonicalName(),
+					generatedClass.getMethod("toCode").getReturnType().getCanonicalName());
+			assertEquals(className.canonicalName(),
+					generatedClass.getMethod("fromCoding", Coding.class).getReturnType().getCanonicalName());
+			assertEquals(Coding.class.getCanonicalName(),
+					generatedClass.getMethod("toCoding").getReturnType().getCanonicalName());
+			assertEquals(String.class.getCanonicalName(),
+					generatedClass.getMethod("getSystem").getReturnType().getCanonicalName());
+			assertEquals(String.class.getCanonicalName(),
+					generatedClass.getMethod("getDisplay").getReturnType().getCanonicalName());
+		} catch (NoSuchMethodException | SecurityException e) {
+			fail(e.getMessage(), e);
+		}
 	}
 
-	private void compileSourceFile(final File generatedFile) {
+	private Class<?> compileSourceFile(ClassName className) {
+		final var generatedFile = new File(
+				OUTPUT_PATH + "/" + className.canonicalName().replaceAll("\\.", "/") + ".java");
+		assertTrue(generatedFile.canRead());
 		final DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<JavaFileObject>();
 		final List<String> optionList = new ArrayList<String>();
 		final JavaCompiler.CompilationTask task = this.compiler
 			.getTask(null, this.fileManager, diagnostics, optionList, null,
 					this.fileManager.getJavaFileObjectsFromFiles(Arrays.asList(generatedFile)));
 		if (!task.call()) {
-			fail("Compilation Error");
+			fail("Compilation Error: " + diagnostics.getDiagnostics());
 		}
+		try {
+			Class<?> generatedClass;
+			final URLClassLoader classLoader = URLClassLoader
+				.newInstance(new URL[] {
+						new File(OUTPUT_PATH).toURI().toURL() });
+			generatedClass = Class.forName(className.canonicalName(), true, classLoader);
+			return generatedClass;
+		} catch (final MalformedURLException e) {
+			fail(e.getMessage(), e);
+		} catch (final ClassNotFoundException e) {
+			fail(e.getMessage(), e);
+		}
+		return null;
 	}
 
 }

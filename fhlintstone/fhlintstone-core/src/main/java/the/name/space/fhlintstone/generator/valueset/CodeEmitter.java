@@ -23,7 +23,7 @@ import jakarta.annotation.Generated;
 import the.name.space.fhlintstone.generator.GeneratorException;
 
 /**
- * Default implementation of {@link IValueSetGenerator}.
+ * Default implementation of {@link ICodeEmitter}.
  */
 @Named
 public class CodeEmitter implements ICodeEmitter {

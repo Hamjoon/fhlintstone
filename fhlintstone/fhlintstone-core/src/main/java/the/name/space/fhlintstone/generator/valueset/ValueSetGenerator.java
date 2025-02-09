@@ -11,6 +11,7 @@ import org.slf4j.ext.XLoggerFactory;
 
 import com.google.common.base.Strings;
 import com.palantir.javapoet.ClassName;
+import com.palantir.javapoet.TypeName;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
 import the.name.space.fhlintstone.accessors.IAccessorProvider;
@@ -54,7 +55,7 @@ public class ValueSetGenerator implements IValueSetGenerator {
 	}
 
 	@Override
-	public void generate(ProcessConfiguration globalConfiguration, ValueSetEnumConfiguration vsConfiguration)
+	public TypeName generate(ProcessConfiguration globalConfiguration, ValueSetEnumConfiguration vsConfiguration)
 			throws GeneratorException {
 		this.logger.entry(vsConfiguration);
 		final var accessor = createValueSetAccessor(globalConfiguration.getFhirVersion(),
@@ -73,7 +74,7 @@ public class ValueSetGenerator implements IValueSetGenerator {
 			.withEnumConstants(this.constantGenerator.generateEnumConstants(accessor))
 			.build();
 		this.codeEmitter.generate(enumData);
-		this.logger.exit();
+		return this.logger.exit(qualifiedName);
 	}
 
 	/**

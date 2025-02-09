@@ -99,7 +99,9 @@ class ValueSetGeneratorTest {
 
 		final var generator = new ValueSetGenerator(this.packageRegistry, this.accessorProvider, this.constantGenerator,
 				this.codeEmitter);
-		generator.generate(globalConfig, valueSetConfig);
+		final var generatedValueSetName = generator.generate(globalConfig, valueSetConfig);
+
+		assertEquals("default.package.TheEnumName", generatedValueSetName.toString());
 
 		final ArgumentCaptor<EnumData> enumDataCaptor = ArgumentCaptor.forClass(EnumData.class);
 		verify(this.codeEmitter).generate(enumDataCaptor.capture());
@@ -160,6 +162,10 @@ class ValueSetGeneratorTest {
 		verify(this.codeEmitter).generate(enumDataCaptor.capture());
 
 		final EnumData enumData = enumDataCaptor.getValue();
+
+		final var generatedValueSetName = generator.generate(globalConfig, valueSetConfig);
+
+		assertEquals("different.package.TheEnumName", generatedValueSetName.toString());
 
 		assertEquals(ClassName.get("different.package", "TheEnumName"), enumData.getClassName());
 		assertEquals("TheValueSet", enumData.getValueSetName());
