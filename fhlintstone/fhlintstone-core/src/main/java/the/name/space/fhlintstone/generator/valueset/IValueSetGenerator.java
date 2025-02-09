@@ -1,8 +1,8 @@
 package the.name.space.fhlintstone.generator.valueset;
 
 import the.name.space.fhlintstone.generator.GeneratorException;
-import the.name.space.fhlintstone.process.ProcessConfiguration;
-import the.name.space.fhlintstone.process.ValueSetEnumConfiguration;
+import the.name.space.fhlintstone.process.config.ProcessConfiguration;
+import the.name.space.fhlintstone.process.config.ValueSetEnumConfiguration;
 
 /**
  * Interface of the generator that creates a Java enum to represent a FHIR ValueSet.

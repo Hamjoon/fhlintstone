@@ -32,8 +32,8 @@ import the.name.space.fhlintstone.generator.GeneratorException;
 import the.name.space.fhlintstone.packages.AmbiguousResourceURIException;
 import the.name.space.fhlintstone.packages.FhirResourceType;
 import the.name.space.fhlintstone.packages.IPackageRegistry;
-import the.name.space.fhlintstone.process.ProcessConfiguration;
-import the.name.space.fhlintstone.process.ValueSetEnumConfiguration;
+import the.name.space.fhlintstone.process.config.ProcessConfiguration;
+import the.name.space.fhlintstone.process.config.ValueSetEnumConfiguration;
 
 class ValueSetGeneratorTest {
 

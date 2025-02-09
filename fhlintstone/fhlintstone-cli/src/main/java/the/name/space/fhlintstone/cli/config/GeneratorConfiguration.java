@@ -13,10 +13,10 @@ import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlElementWrapper;
 import jakarta.xml.bind.annotation.XmlRootElement;
 import the.name.space.fhlintstone.cli.GenerateCodeCommand;
-import the.name.space.fhlintstone.process.PackageSourceConfiguration;
-import the.name.space.fhlintstone.process.ProcessConfiguration;
-import the.name.space.fhlintstone.process.StructureDefinitionClassConfiguration;
-import the.name.space.fhlintstone.process.ValueSetEnumConfiguration;
+import the.name.space.fhlintstone.process.config.PackageSourceConfiguration;
+import the.name.space.fhlintstone.process.config.ProcessConfiguration;
+import the.name.space.fhlintstone.process.config.StructureDefinitionClassConfiguration;
+import the.name.space.fhlintstone.process.config.ValueSetEnumConfiguration;
 
 /**
  * The root element of the configuration file used by

@@ -32,6 +32,10 @@ import the.name.space.fhlintstone.generator.valueset.IValueSetGenerator;
 import the.name.space.fhlintstone.packages.AmbiguousResourceURIException;
 import the.name.space.fhlintstone.packages.IPackageRegistry;
 import the.name.space.fhlintstone.packages.PackageFileException;
+import the.name.space.fhlintstone.process.config.PackageSourceConfiguration;
+import the.name.space.fhlintstone.process.config.ProcessConfiguration;
+import the.name.space.fhlintstone.process.config.StructureDefinitionClassConfiguration;
+import the.name.space.fhlintstone.process.config.ValueSetEnumConfiguration;
 
 class ProcessorTest {
 

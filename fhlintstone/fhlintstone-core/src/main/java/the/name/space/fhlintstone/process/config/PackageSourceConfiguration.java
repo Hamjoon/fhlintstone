@@ -1,4 +1,4 @@
-package the.name.space.fhlintstone.process;
+package the.name.space.fhlintstone.process.config;
 
 import java.io.File;
 import java.util.Optional;

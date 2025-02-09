@@ -3,7 +3,7 @@ package the.name.space.fhlintstone.cli.config;
 import java.net.URI;
 
 import jakarta.xml.bind.annotation.XmlElement;
-import the.name.space.fhlintstone.process.StructureClassInstantiation;
+import the.name.space.fhlintstone.process.config.StructureClassInstantiation;
 
 /**
  * This class describes the configuration used to generate an {@link Class} for a

@@ -19,12 +19,12 @@ import com.google.common.base.Strings;
 import ca.uhn.fhir.context.FhirContext;
 import ca.uhn.fhir.context.FhirVersionEnum;
 import the.name.space.fhlintstone.process.IProcessor;
-import the.name.space.fhlintstone.process.PackageSourceConfiguration;
-import the.name.space.fhlintstone.process.ProcessConfiguration;
 import the.name.space.fhlintstone.process.ProcessException;
-import the.name.space.fhlintstone.process.StructureClassInstantiation;
-import the.name.space.fhlintstone.process.StructureDefinitionClassConfiguration;
-import the.name.space.fhlintstone.process.ValueSetEnumConfiguration;
+import the.name.space.fhlintstone.process.config.PackageSourceConfiguration;
+import the.name.space.fhlintstone.process.config.ProcessConfiguration;
+import the.name.space.fhlintstone.process.config.StructureClassInstantiation;
+import the.name.space.fhlintstone.process.config.StructureDefinitionClassConfiguration;
+import the.name.space.fhlintstone.process.config.ValueSetEnumConfiguration;
 
 /**
  * Goal to generate the source code according to the configuration.
