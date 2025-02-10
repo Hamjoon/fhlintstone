@@ -18,6 +18,10 @@ import the.name.space.fhlintstone.accessors.dependencies.DependencyResourceVisit
 import the.name.space.fhlintstone.accessors.dependencies.IDependencyResourceVisitor;
 import the.name.space.fhlintstone.accessors.implementations.FrameworkTypeLocatorR4;
 import the.name.space.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
+import the.name.space.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
+import the.name.space.fhlintstone.accessors.structuredefinition.StructureDefinitionAccessorR4;
+import the.name.space.fhlintstone.accessors.structuredefinition.StructureDefinitionAccessorR4B;
+import the.name.space.fhlintstone.accessors.structuredefinition.StructureDefinitionAccessorR5;
 import the.name.space.fhlintstone.accessors.valueset.IValueSetAccessor;
 import the.name.space.fhlintstone.accessors.valueset.ValueSetAccessorR4;
 import the.name.space.fhlintstone.accessors.valueset.ValueSetAccessorR4B;
@@ -43,6 +47,31 @@ public class AccessorProvider implements IAccessorProvider {
 	public AccessorProvider(IContextProvider contextProvider) {
 		super();
 		this.contextProvider = contextProvider;
+	}
+
+	@Override
+	public IStructureDefinitionAccessor provideStructureDefinitionAccessor(IBaseResource resource) {
+		this.logger.entry(resource);
+		IStructureDefinitionAccessor result;
+		final FhirVersionEnum fhirVersion = this.contextProvider.getFhirVersion().orElseThrow();
+		switch (fhirVersion) {
+			case R4:
+				result = new StructureDefinitionAccessorR4(resource);
+				break;
+			case R4B:
+				result = new StructureDefinitionAccessorR4B(resource);
+				break;
+			case R5:
+				result = new StructureDefinitionAccessorR5(resource);
+				break;
+			default:
+				// TODO introduce new exception to make it easier to locate version switch
+				// statements
+				throw this.logger
+					.throwing(new IllegalArgumentException(
+							String.format("FHIR version %s is not yet supported", fhirVersion)));
+		}
+		return this.logger.exit(result);
 	}
 
 	@Override

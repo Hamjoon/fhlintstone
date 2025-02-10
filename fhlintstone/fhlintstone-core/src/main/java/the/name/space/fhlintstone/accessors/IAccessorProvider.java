@@ -5,12 +5,24 @@ import org.hl7.fhir.instance.model.api.IBaseResource;
 import the.name.space.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
 import the.name.space.fhlintstone.accessors.dependencies.IDependencyResourceVisitor;
 import the.name.space.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
+import the.name.space.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
 import the.name.space.fhlintstone.accessors.valueset.IValueSetAccessor;
 
 /**
  * Factory to provide accessor implementations.
  */
 public interface IAccessorProvider {
+
+	/**
+	 * Provides an {@link IStructureDefinitionAccessor} for a StructureDefinition
+	 * resource.
+	 *
+	 * @param resource the {@link IBaseResource} that contains the
+	 *                 StructureDefinition
+	 * @return the {@link IStructureDefinitionAccessor} wrapping the
+	 *         StructureDefinition
+	 */
+	IStructureDefinitionAccessor provideStructureDefinitionAccessor(IBaseResource resource);
 
 	/**
 	 * Provides an {@link IValueSetAccessor} for a ValueSet resource.
