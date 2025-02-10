@@ -1,0 +1,209 @@
+package the.name.space.fhlintstone.generator.structuredefinition;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.io.File;
+import java.io.IOException;
+import java.lang.reflect.Modifier;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+
+import javax.tools.DiagnosticCollector;
+import javax.tools.JavaCompiler;
+import javax.tools.JavaFileObject;
+import javax.tools.StandardJavaFileManager;
+import javax.tools.ToolProvider;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import com.palantir.javapoet.ClassName;
+
+import ca.uhn.fhir.model.api.annotation.Block;
+import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import ca.uhn.fhir.model.api.annotation.ResourceDef;
+import the.name.space.fhlintstone.generator.GeneratorException;
+import the.name.space.fhlintstone.generator.structuredefinition.ClassData.ClassAnnotation;
+
+class CodeEmitterTest {
+
+	private static final String PACKAGE_NAME = "unit.test.structuredefinition";
+	private static final String OUTPUT_PATH = "target/generator-test";
+	private JavaCompiler compiler;
+	private StandardJavaFileManager fileManager;
+
+	@BeforeEach
+	public void setup() {
+		this.compiler = ToolProvider.getSystemJavaCompiler();
+		this.fileManager = this.compiler.getStandardFileManager(null, null, null);
+
+	}
+
+	@AfterEach
+	public void tearDown() throws IOException {
+		this.fileManager.close();
+	}
+
+	@Test
+	void test_Generate_Baseline() throws GeneratorException {
+		final var classData = mock(ClassData.class);
+		final ClassName className = ClassName.get(PACKAGE_NAME, "TestClass_Baseline");
+		when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+		when(classData.getClassName()).thenReturn(className);
+		when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
+		when(classData.isAbstractClasss()).thenReturn(false);
+		when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+		when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+		when(classData.getDescription()).thenReturn(Optional.empty());
+
+		final var emitter = new CodeEmitter();
+		emitter.generate(classData);
+		final var generatedClass = compileSourceFile(className);
+		assertEquals(className.canonicalName(), generatedClass.getCanonicalName());
+		assertEquals("org.hl7.fhir.r4.model.Extension", generatedClass.getSuperclass().getCanonicalName());
+		assertFalse(Modifier.isAbstract(generatedClass.getModifiers()));
+	}
+
+	@Test
+	void test_Generate_Abstract() throws GeneratorException {
+		final var classData = mock(ClassData.class);
+		final ClassName className = ClassName.get(PACKAGE_NAME, "TestClass_Abstract");
+		when(classData.getClassName()).thenReturn(className);
+		when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
+		when(classData.isAbstractClasss()).thenReturn(true);
+		when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+		when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+		when(classData.getDescription()).thenReturn(Optional.empty());
+		when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+		final var emitter = new CodeEmitter();
+		emitter.generate(classData);
+		final var generatedClass = compileSourceFile(className);
+		assertEquals(className.canonicalName(), generatedClass.getCanonicalName());
+		assertEquals("org.hl7.fhir.r4.model.Extension", generatedClass.getSuperclass().getCanonicalName());
+		assertTrue(Modifier.isAbstract(generatedClass.getModifiers()));
+	}
+
+	@Test
+	void test_Generate_ConcreteWithDescription() throws GeneratorException {
+		final var classData = mock(ClassData.class);
+		final ClassName className = ClassName.get(PACKAGE_NAME, "TestClass_WithDescription");
+		when(classData.getClassName()).thenReturn(className);
+		when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
+		when(classData.isAbstractClasss()).thenReturn(false);
+		when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+		when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+		when(classData.getDescription()).thenReturn(Optional.of("The Description Of The StructureDefinition"));
+		when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+		final var emitter = new CodeEmitter();
+		emitter.generate(classData);
+		compileSourceFile(className);
+		// only check for successful compilation because the description only influences
+		// the comments
+	}
+
+	@Test
+	void test_Generate_WithAnnotationResource() throws GeneratorException {
+		final var classData = mock(ClassData.class);
+		final ClassName className = ClassName.get(PACKAGE_NAME, "TestClass_WithAnnotationResource");
+		when(classData.getClassName()).thenReturn(className);
+		when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
+		when(classData.isAbstractClasss()).thenReturn(false);
+		when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+		when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+		when(classData.getDescription()).thenReturn(Optional.empty());
+		when(classData.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.RESOURCE));
+		when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+		final var emitter = new CodeEmitter();
+		emitter.generate(classData);
+		final var generatedClass = compileSourceFile(className);
+		final var annotation = generatedClass.getAnnotation(ResourceDef.class);
+		assertNotNull(annotation);
+		assertEquals("", annotation.name());
+		assertEquals("", annotation.id());
+		assertEquals("http://the.structure.definition", annotation.profile());
+	}
+
+	@Test
+	void test_Generate_WithAnnotationDatatype() throws GeneratorException, ClassNotFoundException, IOException {
+		final var classData = mock(ClassData.class);
+		final ClassName className = ClassName.get(PACKAGE_NAME, "TestClass_WithAnnotationDatatype");
+		when(classData.getClassName()).thenReturn(className);
+		when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
+		when(classData.isAbstractClasss()).thenReturn(false);
+		when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+		when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+		when(classData.getDescription()).thenReturn(Optional.empty());
+		when(classData.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.DATATYPE));
+		when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+		final var emitter = new CodeEmitter();
+		emitter.generate(classData);
+		final var generatedClass = compileSourceFile(className);
+		final var annotation = generatedClass.getAnnotation(DatatypeDef.class);
+		assertNotNull(annotation);
+		assertEquals("TheStructureDefinition", annotation.name());
+		// TODO determine whether and how to set isSpecialization and profileOf
+	}
+
+	@Test
+	void test_Generate_WithAnnotationBlock() throws GeneratorException {
+		final var classData = mock(ClassData.class);
+		final ClassName className = ClassName.get(PACKAGE_NAME, "TestClass_WithAnnotationBlock");
+		when(classData.getClassName()).thenReturn(className);
+		when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
+		when(classData.isAbstractClasss()).thenReturn(false);
+		when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+		when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+		when(classData.getDescription()).thenReturn(Optional.empty());
+		when(classData.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.BLOCK));
+		when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+		final var emitter = new CodeEmitter();
+		emitter.generate(classData);
+		final var generatedClass = compileSourceFile(className);
+		final var annotation = generatedClass.getAnnotation(Block.class);
+		assertNotNull(annotation);
+	}
+
+	private Class<?> compileSourceFile(ClassName className) {
+		final var generatedFile = new File(
+				OUTPUT_PATH + "/" + className.canonicalName().replaceAll("\\.", "/") + ".java");
+		assertTrue(generatedFile.canRead());
+		final DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<JavaFileObject>();
+		final List<String> optionList = new ArrayList<String>();
+		final JavaCompiler.CompilationTask task = this.compiler
+			.getTask(null, this.fileManager, diagnostics, optionList, null,
+					this.fileManager.getJavaFileObjectsFromFiles(Arrays.asList(generatedFile)));
+		if (!task.call()) {
+			fail("Compilation Error: " + diagnostics.getDiagnostics());
+		}
+		try {
+			Class<?> generatedClass;
+			final URLClassLoader classLoader = URLClassLoader
+				.newInstance(new URL[] {
+						new File(OUTPUT_PATH).toURI().toURL() });
+			generatedClass = Class.forName(className.canonicalName(), true, classLoader);
+			return generatedClass;
+		} catch (final MalformedURLException e) {
+			fail(e.getMessage(), e);
+		} catch (final ClassNotFoundException e) {
+			fail(e.getMessage(), e);
+		}
+		return null;
+	}
+}
