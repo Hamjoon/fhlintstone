@@ -139,7 +139,7 @@ class CodeEmitterTest {
 	}
 
 	@Test
-	void test_Generate_WithAnnotationDatatype() throws GeneratorException, ClassNotFoundException, IOException {
+	void test_Generate_WithAnnotationDatatype() throws GeneratorException {
 		final var classData = mock(ClassData.class);
 		final ClassName className = ClassName.get(PACKAGE_NAME, "TestClass_WithAnnotationDatatype");
 		when(classData.getClassName()).thenReturn(className);
@@ -199,9 +199,7 @@ class CodeEmitterTest {
 						new File(OUTPUT_PATH).toURI().toURL() });
 			generatedClass = Class.forName(className.canonicalName(), true, classLoader);
 			return generatedClass;
-		} catch (final MalformedURLException e) {
-			fail(e.getMessage(), e);
-		} catch (final ClassNotFoundException e) {
+		} catch (MalformedURLException | ClassNotFoundException e) {
 			fail(e.getMessage(), e);
 		}
 		return null;
