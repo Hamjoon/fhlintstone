@@ -17,10 +17,5 @@
 			<valueSet>http://the.name.space/fhlintstone/test/pkg0003/letters</valueSet>
 			<enumName>LettersInDefaultNamespace</enumName>
 		</valueSetEnum>
-		<valueSetEnum>
-			<valueSet>http://the.name.space/fhlintstone/test/pkg0003/letters</valueSet>
-			<targetNamespace>boo.far</targetNamespace>
-			<enumName>LettersInDifferentNamespace</enumName>
-		</valueSetEnum>
 	</valueSetEnums>
 </configuration>

@@ -2,104 +2,103 @@ package the.name.space.fhlintstone.cli;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.File;
 import java.io.PrintWriter;
 import java.io.StringWriter;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
-import org.junit.jupiter.api.Test;
+import javax.tools.DiagnosticCollector;
+import javax.tools.JavaCompiler;
+import javax.tools.JavaFileObject;
+import javax.tools.StandardJavaFileManager;
+import javax.tools.ToolProvider;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 import picocli.CommandLine;
 
 class ITGenerator {
 
-	@Test
-	void test_GenerateCode_ForValueSets() {
-		final var app = new CommandLineProcessor();
-		final var cmd = new CommandLine(app, new CommandLineFactory());
+	private JavaCompiler compiler;
+	private StandardJavaFileManager fileManager;
 
-		final StringWriter sw = new StringWriter();
-		cmd.setOut(new PrintWriter(sw));
-
-		final int exitCode = cmd.execute("generate-code", "src/test/resources/Integration/ValueSets01.xml");
-		assertEquals(0, exitCode);
-
-		final var valueSetFile1 = new File("target/src-gen/ValueSets01/foo/bar/LettersInDefaultNamespace.java");
-		assertTrue(valueSetFile1.canRead());
-		final var valueSetFile2 = new File("target/src-gen/ValueSets01/boo/far/LettersInDifferentNamespace.java");
-		assertTrue(valueSetFile2.canRead());
+	@BeforeEach
+	public void setUp() throws Exception {
+		this.compiler = ToolProvider.getSystemJavaCompiler();
+		this.fileManager = this.compiler.getStandardFileManager(null, null, null);
 	}
 
-	@Test
-	void test_GenerateCode_ForLogicalModel() {
-		final var app = new CommandLineProcessor();
-		final var cmd = new CommandLine(app, new CommandLineFactory());
-
-		final StringWriter sw = new StringWriter();
-		cmd.setOut(new PrintWriter(sw));
-
-		final int exitCode = cmd.execute("generate-code", "src/test/resources/Integration/StructureDefinition01.xml");
-		assertEquals(0, exitCode);
-
-		// TODO re-enable this once the generator is working
-		//		final var valueSetFile1 = new File("target/src-gen/foo/bar/LettersInDefaultNamespace.java");
-		//		assertTrue(valueSetFile1.canRead());
-		//		final var valueSetFile2 = new File("target/src-gen/boo/far/LettersInDifferentNamespace.java");
-		//		assertTrue(valueSetFile2.canRead());
+	@AfterEach
+	protected void tearDown() throws Exception {
+		this.fileManager.close();
 	}
 
-	@Test
-	void test_GenerateCode_ForPatientProfile() {
+	@ParameterizedTest
+	@CsvSource({
+			"ValueSets01, foo.bar.LettersInDefaultNamespace",
+			"ValueSets02, boo.far.LettersInDifferentNamespace",
+//			"StructureDefinition01, foo.bar.TheFirstClass", // TODO re-enable once class generation is complete (missing copy method)
+//			"StructureDefinition02, boo.far.TheSecondClass", // TODO re-enable once class generation is complete (missing copy method)
+//			"StructureDefinition03, bar.baz.ThirdClass", // TODO re-enable once class generation is complete (missing copy method)
+			"StructureDefinition04, foo.bar.TheFirstClass",
+			"StructureDefinition05, boo.far.TheSecondClass",
+			"StructureDefinition06, bar.baz.ThirdClass",
+			"StructureDefinition07, foo.bar.TestPatient",
+			"StructureDefinition08, foo.bar.TestPatientWithBuilder",
+			"StructureDefinition09, foo.bar.SingleExtension",
+			"StructureDefinition09, foo.bar.MultipleExtension",
+			"StructureDefinition09, foo.bar.TestPatient",
+			"StructureDefinition10, foo.bar.SingleExtension",
+			"StructureDefinition10, foo.bar.MultipleExtension",
+			"StructureDefinition10, foo.bar.TestPatientWithBuilder" })
+	void test_GenerateCode(String configName, String className) throws Exception {
 		final var app = new CommandLineProcessor();
 		final var cmd = new CommandLine(app, new CommandLineFactory());
 
 		final StringWriter sw = new StringWriter();
 		cmd.setOut(new PrintWriter(sw));
 
-		final int exitCode = cmd.execute("generate-code", "src/test/resources/Integration/StructureDefinition02.xml");
+		final int exitCode = cmd.execute("generate-code", "src/test/resources/Integration/" + configName + ".xml");
 		assertEquals(0, exitCode);
 
-		// TODO re-enable this once the generator is working
-		//		final var valueSetFile1 = new File("target/src-gen/foo/bar/LettersInDefaultNamespace.java");
-		//		assertTrue(valueSetFile1.canRead());
-		//		final var valueSetFile2 = new File("target/src-gen/boo/far/LettersInDifferentNamespace.java");
-		//		assertTrue(valueSetFile2.canRead());
+		compileSourceFile("target/src-gen/" + configName, className);
+
 	}
 
-	@Test
-	void test_GenerateCode_ForSimpleExtensions() {
-		final var app = new CommandLineProcessor();
-		final var cmd = new CommandLine(app, new CommandLineFactory());
-
-		final StringWriter sw = new StringWriter();
-		cmd.setOut(new PrintWriter(sw));
-
-		final int exitCode = cmd.execute("generate-code", "src/test/resources/Integration/StructureDefinition03.xml");
-		assertEquals(0, exitCode);
-
-		// TODO re-enable this once the generator is working
-		//		final var valueSetFile1 = new File("target/src-gen/foo/bar/LettersInDefaultNamespace.java");
-		//		assertTrue(valueSetFile1.canRead());
-		//		final var valueSetFile2 = new File("target/src-gen/boo/far/LettersInDifferentNamespace.java");
-		//		assertTrue(valueSetFile2.canRead());
-	}
-
-	@Test
-	void test_GenerateCode_ForComplexExtensions() {
-		final var app = new CommandLineProcessor();
-		final var cmd = new CommandLine(app, new CommandLineFactory());
-
-		final StringWriter sw = new StringWriter();
-		cmd.setOut(new PrintWriter(sw));
-
-		final int exitCode = cmd.execute("generate-code", "src/test/resources/Integration/StructureDefinition04.xml");
-		assertEquals(0, exitCode);
-
-		// TODO re-enable this once the generator is working
-		//		final var valueSetFile1 = new File("target/src-gen/foo/bar/LettersInDefaultNamespace.java");
-		//		assertTrue(valueSetFile1.canRead());
-		//		final var valueSetFile2 = new File("target/src-gen/boo/far/LettersInDifferentNamespace.java");
-		//		assertTrue(valueSetFile2.canRead());
+	private Class<?> compileSourceFile(String outputPath, String className) {
+		final var generatedFile = new File(outputPath + "/" + className.replaceAll("\\.", "/") + ".java");
+		assertTrue(generatedFile.canRead(),
+				String.format("Generated source file %s is not readable", generatedFile.toString()));
+		final DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<JavaFileObject>();
+		final List<String> optionList = new ArrayList<String>();
+		final JavaCompiler.CompilationTask task = this.compiler
+			.getTask(null, this.fileManager, diagnostics, optionList, null,
+					this.fileManager.getJavaFileObjectsFromFiles(Arrays.asList(generatedFile)));
+		if (!task.call()) {
+			fail("Compilation Error: " + diagnostics.getDiagnostics());
+		}
+		try {
+			Class<?> generatedClass;
+			final URLClassLoader classLoader = URLClassLoader
+				.newInstance(new URL[] {
+						new File(outputPath).toURI().toURL() });
+			generatedClass = Class.forName(className, true, classLoader);
+			return generatedClass;
+		} catch (MalformedURLException | ClassNotFoundException e) {
+			Assertions.fail(e.getMessage(), e);
+		}
+		return null;
 	}
 
 }

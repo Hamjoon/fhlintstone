@@ -9,17 +9,14 @@
 			<sourceFile>target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz</sourceFile>
 		</packageSource>
 		<packageSource>
-			<sourceFile>target/maven-shared-archive-resources/test-data-pkg0010.tgz</sourceFile>
+			<sourceFile>target/maven-shared-archive-resources/test-data-pkg0008.tgz</sourceFile>
 		</packageSource>
 	</packageSources>
 	<structureDefinitionClasses>
 		<structureDefinitionClass>
-			<structureDefinition>http://the.name.space/fhlintstone/test/pkg0010/test-patient</structureDefinition>
-			<className>TestPatient</className>
-		</structureDefinitionClass>
-		<structureDefinitionClass>
-			<structureDefinition>http://the.name.space/fhlintstone/test/pkg0010/test-patient</structureDefinition>
-			<className>TestPatientWithBuilder</className>
+			<structureDefinition>http://the.name.space/fhlintstone/test/pkg0008/test-model</structureDefinition>
+			<targetNamespace>bar.baz</targetNamespace>
+			<className>ThirdClass</className>
 			<instantiation>builder</instantiation>
 		</structureDefinitionClass>
 	</structureDefinitionClasses>

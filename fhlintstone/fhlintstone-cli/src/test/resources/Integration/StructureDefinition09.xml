@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+	<fhirVersion>R4</fhirVersion>
+	<outputPath>target/src-gen/StructureDefinition09</outputPath>
+	<defaultNamespace>foo.bar</defaultNamespace>
+	<packageSources>
+		<!-- the integration test is executed in .../fhlintstone-cli/ -->
+		<packageSource>
+			<sourceFile>target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz</sourceFile>
+		</packageSource>
+		<packageSource>
+			<sourceFile>target/maven-shared-archive-resources/test-data-pkg0011.tgz</sourceFile>
+		</packageSource>
+	</packageSources>
+	<structureDefinitionClasses>
+		<structureDefinitionClass>
+			<structureDefinition>http://the.name.space/fhlintstone/test/pkg0011/test-extension-single</structureDefinition>
+			<className>SingleExtension</className>
+			<instantiation>builder</instantiation>
+		</structureDefinitionClass>
+		<structureDefinitionClass>
+			<structureDefinition>http://the.name.space/fhlintstone/test/pkg0011/test-extension-multiple</structureDefinition>
+			<className>MultipleExtension</className>
+			<instantiation>Builder</instantiation>
+		</structureDefinitionClass>
+		<structureDefinitionClass>
+			<structureDefinition>http://the.name.space/fhlintstone/test/pkg0011/test-patient</structureDefinition>
+			<className>TestPatient</className>
+		</structureDefinitionClass>
+	</structureDefinitionClasses>
+</configuration>
