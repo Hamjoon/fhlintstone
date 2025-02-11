@@ -34,18 +34,6 @@
 							<className>TheFirstClass</className>
 							<instantiation>abstract</instantiation>
 						</structureDefinitionClass>
-						<structureDefinitionClass>
-							<structureDefinition>http://the.name.space/fhlintstone/test/pkg0008/test-model</structureDefinition>
-							<targetNamespace>boo.far</targetNamespace>
-							<className>TheSecondClass</className>
-							<instantiation>default</instantiation>
-						</structureDefinitionClass>
-						<structureDefinitionClass>
-							<structureDefinition>http://the.name.space/fhlintstone/test/pkg0008/test-model</structureDefinition>
-							<targetNamespace>bar.baz</targetNamespace>
-							<className>ThirdClass</className>
-							<instantiation>builder</instantiation>
-						</structureDefinitionClass>
 					</structureDefinitionClasses>
 				</configuration>
 			</plugin>

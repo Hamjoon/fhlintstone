@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<groupId>the.name.space.fhlintstone</groupId>
+	<artifactId>project-to-test</artifactId>
+	<version>0.0.1-SNAPSHOT</version>
+	<packaging>jar</packaging>
+	<name>Test MyMojo</name>
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>the.name.space.fhlintstone</groupId>
+				<artifactId>fhlintstone-maven-plugin</artifactId>
+				<configuration>
+					<fhirVersion>R4</fhirVersion>
+					<outputPath>target/src-gen/StructureDefinition05</outputPath>
+					<defaultNamespace>foo.bar</defaultNamespace>
+					<packageSources>
+						<!-- the integration test is executed in .../fhlintstone-maven-plugin/ -->
+						<packageSource>
+							<sourceFile>target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz</sourceFile>
+						</packageSource>
+						<packageSource>
+							<sourceFile>target/maven-shared-archive-resources/test-data-pkg0009.tgz</sourceFile>
+					</packageSource>
+				</packageSources>
+				<structureDefinitionClasses>
+					<structureDefinitionClass>
+						<structureDefinition>http://the.name.space/fhlintstone/test/pkg0009/test-patient</structureDefinition>
+						<targetNamespace>boo.far</targetNamespace>
+						<className>TheSecondClass</className>
+						<instantiation>default</instantiation>
+					</structureDefinitionClass>
+				</structureDefinitionClasses>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+</project>

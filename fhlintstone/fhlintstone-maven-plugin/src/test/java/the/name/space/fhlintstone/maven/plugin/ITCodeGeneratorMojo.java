@@ -1,98 +1,96 @@
 package the.name.space.fhlintstone.maven.plugin;
 
 import java.io.File;
+import java.net.MalformedURLException;
+import java.net.URL;
+import java.net.URLClassLoader;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import javax.tools.DiagnosticCollector;
+import javax.tools.JavaCompiler;
+import javax.tools.JavaFileObject;
+import javax.tools.StandardJavaFileManager;
+import javax.tools.ToolProvider;
 
 import org.apache.maven.plugin.testing.AbstractMojoTestCase;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class ITCodeGeneratorMojo extends AbstractMojoTestCase {
+
+	private JavaCompiler compiler;
+	private StandardJavaFileManager fileManager;
 
 	@Override
 	@BeforeEach
 	public void setUp() throws Exception {
 		super.setUp();
+		this.compiler = ToolProvider.getSystemJavaCompiler();
+		this.fileManager = this.compiler.getStandardFileManager(null, null, null);
 	}
 
 	@Override
 	@AfterEach
 	protected void tearDown() throws Exception {
+		this.fileManager.close();
 		super.tearDown();
 	}
 
-	@Test
-	void test_GenerateCode_ForValueSets() throws Exception {
-		final File pom = new File("src/test/resources/ValueSets01/pom.xml");
+	@ParameterizedTest
+	@CsvSource({
+			"ValueSets01, foo.bar.LettersInDefaultNamespace",
+			"ValueSets02, boo.far.LettersInDifferentNamespace",
+			"StructureDefinition01, foo.bar.TheFirstClass",
+//			"StructureDefinition02, boo.far.TheSecondClass", // TODO re-enable once class generation is complete (missing copy method)
+//			"StructureDefinition03, bar.baz.ThirdClass", // TODO re-enable once class generation is complete (missing copy method)
+//			"StructureDefinition04, foo.bar.TheFirstClass", // TODO re-enable once class generation is complete (missing copy method)
+			"StructureDefinition05, boo.far.TheSecondClass",
+			"StructureDefinition06, bar.baz.ThirdClass",
+			"StructureDefinition07, foo.bar.TestPatient",
+			"StructureDefinition08, foo.bar.TestPatientWithBuilder",
+			"StructureDefinition09, foo.bar.SingleExtension",
+			"StructureDefinition09, foo.bar.MultipleExtension",
+			"StructureDefinition09, foo.bar.TestPatient",
+			"StructureDefinition10, foo.bar.SingleExtension",
+			"StructureDefinition10, foo.bar.MultipleExtension",
+			"StructureDefinition10, foo.bar.TestPatientWithBuilder" })
+	void test_GenerateCode(String folderName, String className) throws Exception {
+		final File pom = new File("src/test/resources/" + folderName + "/pom.xml");
 		assertNotNull(pom);
 		assertTrue(pom.exists());
 		final var generatorMojo = (CodeGeneratorMojo) lookupMojo("generate-code", pom);
 		assertNotNull(generatorMojo);
 		generatorMojo.execute();
-		final var valueSetFile1 = new File("target/src-gen/ValueSets01/foo/bar/LettersInDefaultNamespace.java");
-		assertTrue(valueSetFile1.canRead());
-		final var valueSetFile2 = new File("target/src-gen/ValueSets01/boo/far/LettersInDifferentNamespace.java");
-		assertTrue(valueSetFile2.canRead());
+		compileSourceFile("target/src-gen/" + folderName, className);
 	}
 
-	@Test
-	void test_GenerateCode_ForLogicalModel() throws Exception {
-		final File pom = new File("src/test/resources/StructureDefinition01/pom.xml");
-		assertNotNull(pom);
-		assertTrue(pom.exists());
-		final var generatorMojo = (CodeGeneratorMojo) lookupMojo("generate-code", pom);
-		assertNotNull(generatorMojo);
-		generatorMojo.execute();
-		// TODO re-enable this once the generator is working
-		//		final var valueSetFile1 = new File("target/src-gen/foo/bar/LettersInDefaultNamespace.java");
-		//		assertTrue(valueSetFile1.canRead());
-		//		final var valueSetFile2 = new File("target/src-gen/boo/far/LettersInDifferentNamespace.java");
-		//		assertTrue(valueSetFile2.canRead());
+	private Class<?> compileSourceFile(String outputPath, String className) {
+		final var generatedFile = new File(outputPath + "/" + className.replaceAll("\\.", "/") + ".java");
+		assertTrue(String.format("Generated source file %s is not readable", generatedFile.toString()),
+				generatedFile.canRead());
+		final DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<JavaFileObject>();
+		final List<String> optionList = new ArrayList<String>();
+		final JavaCompiler.CompilationTask task = this.compiler
+			.getTask(null, this.fileManager, diagnostics, optionList, null,
+					this.fileManager.getJavaFileObjectsFromFiles(Arrays.asList(generatedFile)));
+		if (!task.call()) {
+			fail("Compilation Error: " + diagnostics.getDiagnostics());
+		}
+		try {
+			Class<?> generatedClass;
+			final URLClassLoader classLoader = URLClassLoader
+				.newInstance(new URL[] {
+						new File(outputPath).toURI().toURL() });
+			generatedClass = Class.forName(className, true, classLoader);
+			return generatedClass;
+		} catch (MalformedURLException | ClassNotFoundException e) {
+			Assertions.fail(e.getMessage(), e);
+		}
+		return null;
 	}
-
-	@Test
-	void test_GenerateCode_ForPatientProfile() throws Exception {
-		final File pom = new File("src/test/resources/StructureDefinition02/pom.xml");
-		assertNotNull(pom);
-		assertTrue(pom.exists());
-		final var generatorMojo = (CodeGeneratorMojo) lookupMojo("generate-code", pom);
-		assertNotNull(generatorMojo);
-		generatorMojo.execute();
-		// TODO re-enable this once the generator is working
-		//		final var valueSetFile1 = new File("target/src-gen/foo/bar/LettersInDefaultNamespace.java");
-		//		assertTrue(valueSetFile1.canRead());
-		//		final var valueSetFile2 = new File("target/src-gen/boo/far/LettersInDifferentNamespace.java");
-		//		assertTrue(valueSetFile2.canRead());
-	}
-
-	@Test
-	void test_GenerateCode_ForSimpleExtensions() throws Exception {
-		final File pom = new File("src/test/resources/StructureDefinition03/pom.xml");
-		assertNotNull(pom);
-		assertTrue(pom.exists());
-		final var generatorMojo = (CodeGeneratorMojo) lookupMojo("generate-code", pom);
-		assertNotNull(generatorMojo);
-		generatorMojo.execute();
-		// TODO re-enable this once the generator is working
-		//		final var valueSetFile1 = new File("target/src-gen/foo/bar/LettersInDefaultNamespace.java");
-		//		assertTrue(valueSetFile1.canRead());
-		//		final var valueSetFile2 = new File("target/src-gen/boo/far/LettersInDifferentNamespace.java");
-		//		assertTrue(valueSetFile2.canRead());
-	}
-
-	@Test
-	void test_GenerateCode_ForComplexExtensions() throws Exception {
-		final File pom = new File("src/test/resources/StructureDefinition04/pom.xml");
-		assertNotNull(pom);
-		assertTrue(pom.exists());
-		final var generatorMojo = (CodeGeneratorMojo) lookupMojo("generate-code", pom);
-		assertNotNull(generatorMojo);
-		generatorMojo.execute();
-		// TODO re-enable this once the generator is working
-		//		final var valueSetFile1 = new File("target/src-gen/foo/bar/LettersInDefaultNamespace.java");
-		//		assertTrue(valueSetFile1.canRead());
-		//		final var valueSetFile2 = new File("target/src-gen/boo/far/LettersInDifferentNamespace.java");
-		//		assertTrue(valueSetFile2.canRead());
-	}
-
 }
