@@ -34,7 +34,7 @@ class ITGenerator {
 	private StandardJavaFileManager fileManager;
 
 	@BeforeEach
-	public void setUp() throws Exception {
+	public void setUp() {
 		this.compiler = ToolProvider.getSystemJavaCompiler();
 		this.fileManager = this.compiler.getStandardFileManager(null, null, null);
 	}
@@ -62,7 +62,7 @@ class ITGenerator {
 			"StructureDefinition10, foo.bar.SingleExtension",
 			"StructureDefinition10, foo.bar.MultipleExtension",
 			"StructureDefinition10, foo.bar.TestPatientWithBuilder" })
-	void test_GenerateCode(String configName, String className) throws Exception {
+	void test_GenerateCode(String configName, String className) {
 		final var app = new CommandLineProcessor();
 		final var cmd = new CommandLine(app, new CommandLineFactory());
 

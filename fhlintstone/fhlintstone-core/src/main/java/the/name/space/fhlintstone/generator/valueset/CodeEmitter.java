@@ -34,7 +34,8 @@ public class CodeEmitter implements ICodeEmitter {
 	public void generate(EnumData enumData) throws GeneratorException {
 		final var qualifiedName = enumData.getClassName();
 		this.logger
-			.info("Generating enum {} for ValueSet {}", qualifiedName.canonicalName(), enumData.getValueSetName());
+			.debug("Generating code of enum {} for ValueSet {}", qualifiedName.canonicalName(),
+					enumData.getValueSetName());
 		final var enumBuilder = initializeBuilder(enumData);
 		addConstants(enumBuilder, enumData);
 		generateMethodFromCode(enumBuilder, enumData);
