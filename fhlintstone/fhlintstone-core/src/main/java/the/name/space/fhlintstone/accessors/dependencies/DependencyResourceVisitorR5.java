@@ -399,11 +399,7 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
 		// not relevant: UrlElement
 		// not relevant: UseContext
 		// not relevant: UseContextFirstRep
-		if (codeSystem.hasValueSet()) {
-			final var valueSet = codeSystem.getValueSet();
-			this.logger.debug("Found dependency: CodeSystem.valueSet = {}", valueSet);
-			collector.collect(valueSet, Origin.CODE_SYSTEM_VALUE_SET);
-		}
+		// inverse reference, not used: ValueSet
 		// not relevant: Version
 		// not relevant: VersionElement
 		// not relevant: VersionNeeded
