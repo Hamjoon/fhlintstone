@@ -44,6 +44,7 @@ public class DependencyGraph implements IDependencyGraph {
 		super();
 		this.nodes = ImmutableList.copyOf(nodes);
 		this.dependencies = ImmutableList.copyOf(dependencies);
+		checkConsistency();
 	}
 
 	@Override
@@ -68,13 +69,13 @@ public class DependencyGraph implements IDependencyGraph {
 		if (index.containsKey(resourceURI)) {
 			final var entries = index.get(resourceURI);
 			switch (entries.size()) {
-			case 0:
-				return this.logger.exit(Optional.empty());
-			case 1:
-				return this.logger.exit(entries.stream().findAny());
-			default:
-				throw new IllegalStateException(
-						"Multiple nodes found for a single resource - something went wrong during the construction of the dependency graph");
+				case 0:
+					return this.logger.exit(Optional.empty());
+				case 1:
+					return this.logger.exit(entries.stream().findAny());
+				default:
+					throw new IllegalStateException(
+							"Multiple nodes found for a single resource - something went wrong during the construction of the dependency graph");
 			}
 		} else {
 			return this.logger.exit(Optional.empty());
@@ -95,8 +96,10 @@ public class DependencyGraph implements IDependencyGraph {
 		final var remainingDependencies = new ArrayList<IDependency>(this.dependencies);
 
 		while (!remainingNodes.isEmpty()) {
-			final var dependentNodes = remainingDependencies.stream().map(IDependency::getDependent)
-					.collect(Collectors.toSet());
+			final var dependentNodes = remainingDependencies
+				.stream()
+				.map(IDependency::getDependent)
+				.collect(Collectors.toSet());
 			final var processedNodes = new HashSet<INode>();
 			for (final var node : remainingNodes) {
 				if (!dependentNodes.contains(node)) {
@@ -108,27 +111,77 @@ public class DependencyGraph implements IDependencyGraph {
 			remainingNodes.removeAll(processedNodes);
 			if (processedNodes.isEmpty()) {
 				// no objects without dependencies were found in the last iteration
-				throw this.logger.throwing(new IllegalStateException(
-						"Unable to resolve any more dependencies - is the dependency graph acyclic?"));
+				logUnresolvedDependencies(remainingNodes, remainingDependencies);
+				throw this.logger
+					.throwing(new IllegalStateException(
+							"Unable to resolve any more dependencies - is the dependency graph acyclic?"));
 			}
 		}
 
 		return this.logger.exit(ImmutableList.copyOf(result));
 	});
 
+	private void checkConsistency() {
+		// sanity check: all nodes referred to by dependencies must be part of the graph
+		for (final var dep : this.dependencies) {
+			if (!this.nodes.contains(dep.getDependency())) {
+				throw new IllegalStateException(
+						String.format("%s contains dependency node that is not in the node list", dep));
+			}
+			if (!this.nodes.contains(dep.getDependent())) {
+				throw new IllegalStateException(
+						String.format("%s contains dependent node that is not in the node list", dep));
+			}
+			final Optional<INode> fallback = dep.getFallback();
+			if (fallback.isPresent() && !this.nodes.contains(fallback.get())) {
+				throw new IllegalStateException(
+						String.format("%s contains fallback node that is not in the node list", dep));
+			}
+
+		}
+	}
+
+	private void logUnresolvedDependencies(final ArrayList<INode> remainingNodes,
+			final ArrayList<IDependency> remainingDependencies) {
+		this.logger.entry();
+		this.logger.error("Unable to resolve any more dependencies - is the dependency graph acyclic?");
+		this.logger.info("Remaining nodes:");
+		var maxURILength = 0;
+		for (final var node : remainingNodes) {
+			this.logger.info("  {}", node.getResourceURI());
+			maxURILength = Math.max(maxURILength, node.getResourceURI().toString().length());
+		}
+		this.logger.info("Remaining dependencies:");
+		remainingDependencies.sort((o1, o2) -> {
+			final var c1 = o1.getDependent().getResourceURI().compareTo(o2.getDependent().getResourceURI());
+			if (c1 == 0) {
+				return o1.getDependency().getResourceURI().compareTo(o2.getDependency().getResourceURI());
+			} else {
+				return c1;
+			}
+		});
+		for (final var dependency : remainingDependencies) {
+			this.logger
+				.info("  {} --> {}", padString(dependency.getDependent().getResourceURI().toString(), maxURILength),
+						dependency.getDependency().getResourceURI().toString());
+		}
+		this.logger.exit();
+	}
+
 	@Override
 	public ImmutableList<INode> getOrderedNodeList() throws IllegalStateException {
 		return this.orderedListSupplier.get();
 	}
 
-	private final LoadingCache<INode, ImmutableList<IDependency>> nodeDependenciesCache = CacheBuilder.newBuilder()
-			.build(new CacheLoader<>() {
-				@Override
-				public ImmutableList<IDependency> load(INode node) throws Exception {
-					return ImmutableList.copyOf(
-							DependencyGraph.this.dependencies.stream().filter(d -> d.getDependent() == node).toList());
-				}
-			});
+	private final LoadingCache<INode, ImmutableList<IDependency>> nodeDependenciesCache = CacheBuilder
+		.newBuilder()
+		.build(new CacheLoader<>() {
+			@Override
+			public ImmutableList<IDependency> load(INode node) throws Exception {
+				return ImmutableList
+					.copyOf(DependencyGraph.this.dependencies.stream().filter(d -> d.getDependent() == node).toList());
+			}
+		});
 
 	@Override
 	public ImmutableList<IDependency> getDependencies(INode node) {
@@ -140,14 +193,15 @@ public class DependencyGraph implements IDependencyGraph {
 		}
 	}
 
-	private final LoadingCache<INode, ImmutableList<IDependency>> nodeDependentsCache = CacheBuilder.newBuilder()
-			.build(new CacheLoader<>() {
-				@Override
-				public ImmutableList<IDependency> load(INode node) throws Exception {
-					return ImmutableList.copyOf(
-							DependencyGraph.this.dependencies.stream().filter(d -> d.getDependency() == node).toList());
-				}
-			});
+	private final LoadingCache<INode, ImmutableList<IDependency>> nodeDependentsCache = CacheBuilder
+		.newBuilder()
+		.build(new CacheLoader<>() {
+			@Override
+			public ImmutableList<IDependency> load(INode node) throws Exception {
+				return ImmutableList
+					.copyOf(DependencyGraph.this.dependencies.stream().filter(d -> d.getDependency() == node).toList());
+			}
+		});
 
 	@Override
 	public ImmutableList<IDependency> getDependents(INode node) {
@@ -159,14 +213,19 @@ public class DependencyGraph implements IDependencyGraph {
 		}
 	}
 
-	private final LoadingCache<INode, ImmutableSet<Origin>> nodeDependentsOriginsCache = CacheBuilder.newBuilder()
-			.build(new CacheLoader<>() {
-				@Override
-				public ImmutableSet<Origin> load(INode node) throws Exception {
-					return ImmutableSet.copyOf(DependencyGraph.this.nodeDependentsCache.get(node).stream()
-							.map(d -> d.getOrigin()).collect(Collectors.toSet()));
-				}
-			});
+	private final LoadingCache<INode, ImmutableSet<Origin>> nodeDependentsOriginsCache = CacheBuilder
+		.newBuilder()
+		.build(new CacheLoader<>() {
+			@Override
+			public ImmutableSet<Origin> load(INode node) throws Exception {
+				return ImmutableSet
+					.copyOf(DependencyGraph.this.nodeDependentsCache
+						.get(node)
+						.stream()
+						.map(d -> d.getOrigin())
+						.collect(Collectors.toSet()));
+			}
+		});
 
 	@Override
 	public ImmutableSet<Origin> getDependentOrigins(INode node) {
@@ -176,6 +235,16 @@ public class DependencyGraph implements IDependencyGraph {
 			this.logger.error("Error determining origins of {}", node.getResourceURI(), e);
 			return ImmutableSet.of();
 		}
+	}
+
+	private String padString(String input, int length) {
+		final StringBuilder stringBuilder = new StringBuilder();
+		stringBuilder.append("%");
+		stringBuilder.append(length);
+		stringBuilder.append(".");
+		stringBuilder.append(length);
+		stringBuilder.append("s");
+		return String.format(stringBuilder.toString(), input);
 	}
 
 }

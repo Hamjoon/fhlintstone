@@ -124,20 +124,15 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
 			final var extensionsElement = elements
 				.stream()
 				.filter(e -> e.getId().orElseThrow().equals("Extension.extension"))
-				.findFirst()
-				.orElseThrow(() -> this.logger
-					.throwing(new IllegalArgumentException(
-							String.format("Extension.extension is missing in StructureDefinition %s", url))));
+				.findFirst();
+			final var maxExtensions = extensionsElement.isPresent() ? extensionsElement.get().getMax().orElse("*")
+					: "*";
+
 			final var valueElement = elements
 				.stream()
 				.filter(e -> e.getId().orElseThrow().equals("Extension.value[x]"))
-				.findFirst()
-				.orElseThrow(() -> this.logger
-					.throwing(new IllegalArgumentException(
-							String.format("Extension.value[x] is missing in StructureDefinition %s", url))));
-
-			final var maxExtensions = extensionsElement.getMax().orElse("*");
-			final var maxValues = valueElement.getMax().orElse("1");
+				.findFirst();
+			final var maxValues = valueElement.isPresent() ? valueElement.get().getMax().orElse("1") : "1";
 
 			return mapMaxValuesToExtensionType(url, maxExtensions, maxValues);
 		}

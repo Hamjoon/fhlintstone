@@ -62,7 +62,15 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 
 	@Override
 	public void addResource(IBaseResource resource) throws DependencyException {
+		this.logger.entry(resource);
+		if (this.resourceNodes
+			.stream()
+			.anyMatch(n -> n.getResource().isPresent() && n.getResource().get().equals(resource))) {
+			throw new DependencyException(
+					String.format("Resource %s has already been added to the dependency graph", resource));
+		}
 		this.resourceNodes.add(createNode(resource));
+		this.logger.exit();
 	}
 
 	@Override
@@ -123,14 +131,21 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 
 		public IDependencyGraph build(List<INode> initialNodes) throws DependencyException {
 			this.logger.entry();
-			this.remainingNodes.addAll(initialNodes);
+			this.logger.debug("Starting dependency resolution with {} initial nodes", initialNodes.size());
+			for (final var initialNode : initialNodes) {
+				this.remainingNodes.add(initialNode);
+				this.nodes.put(initialNode.getResourceURI(), initialNode);
+			}
 			final var visitor = DependencyGraphBuilder.this.accessorProvider.provideDependencyResourceVisitor();
 			while (!this.remainingNodes.isEmpty()) {
 				this.currentNode = this.remainingNodes.removeFirst();
-				this.nodes.put(this.currentNode.getResourceURI(), this.currentNode);
+				final URI resourceURI = this.currentNode.getResourceURI();
+				this.logger.debug("Visiting resource {} to determine dependencies", resourceURI);
 				final Optional<IBaseResource> resource = this.currentNode.getResource();
 				if (resource.isPresent()) {
 					visitor.visit(resource.get(), this);
+				} else {
+					this.logger.warn("Unable to retrieve resource for URI {}, no dependencies determined", resourceURI);
 				}
 			}
 			return this.logger.exit(new DependencyGraph(this.nodes.values(), this.dependencies));
@@ -147,6 +162,8 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 			if (this.currentNode == null) {
 				throw new IllegalStateException("Current node not set (implementation error)");
 			}
+			this.logger
+				.debug("Adding dependency {} --> {} ({})", this.currentNode.getResourceURI(), dependency, origin);
 			final INode dependencyNode = findOrCreateNode(dependency);
 			final Optional<INode> fallbackNode = Strings.isNullOrEmpty(fallback) ? Optional.empty()
 					: Optional.of(findOrCreateNode(fallback));
@@ -194,6 +211,7 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 					this.logger.warn("Unable to resolve resource {} unambiguously", resourceURI, e);
 					node = createNode(uri);
 				}
+				this.logger.debug("Created node for resource {}", uri);
 				this.nodes.put(uri, node);
 
 				// do not descend the dependency path any further once we've found a HAPI

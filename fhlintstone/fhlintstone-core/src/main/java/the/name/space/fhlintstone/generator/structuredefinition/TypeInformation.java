@@ -1,12 +1,15 @@
 package the.name.space.fhlintstone.generator.structuredefinition;
 
 import java.net.URI;
+import java.util.Optional;
 
 import org.hl7.fhir.instance.model.api.IBaseResource;
 
 import com.palantir.javapoet.TypeName;
 
 import jakarta.annotation.Generated;
+import the.name.space.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
+import the.name.space.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 
 /**
  * An {@link ITypeInformationBuilder} for a type that is provided by the HAPI
@@ -16,15 +19,21 @@ public class TypeInformation implements ITypeInformation {
 
 	private final URI resourceURI;
 	private final IBaseResource resource;
+	private final IStructureDefinitionAccessor accessor;
 	private final boolean generated;
 	private final TypeName typeName;
+	private final Optional<StructureDefinitionClassConfiguration> configuration;
+	private final Optional<ITypeInformation> parentType;
 
 	@Generated("SparkTools")
 	private TypeInformation(Builder builder) {
 		this.resourceURI = builder.resourceURI;
 		this.resource = builder.resource;
+		this.accessor = builder.accessor;
 		this.generated = builder.generated;
 		this.typeName = builder.typeName;
+		this.configuration = builder.configuration;
+		this.parentType = builder.parentType;
 	}
 
 	@Override
@@ -38,6 +47,11 @@ public class TypeInformation implements ITypeInformation {
 	}
 
 	@Override
+	public IStructureDefinitionAccessor getAccessor() {
+		return this.accessor;
+	}
+
+	@Override
 	public boolean isGenerated() {
 		return this.generated;
 	}
@@ -45,6 +59,16 @@ public class TypeInformation implements ITypeInformation {
 	@Override
 	public TypeName getTypeName() {
 		return this.typeName;
+	}
+
+	@Override
+	public Optional<StructureDefinitionClassConfiguration> getConfiguration() {
+		return this.configuration;
+	}
+
+	@Override
+	public Optional<ITypeInformation> getParentType() {
+		return this.parentType;
 	}
 
 	/**
@@ -64,8 +88,11 @@ public class TypeInformation implements ITypeInformation {
 	public static final class Builder {
 		private URI resourceURI;
 		private IBaseResource resource;
+		private IStructureDefinitionAccessor accessor;
 		private boolean generated;
 		private TypeName typeName;
+		private Optional<StructureDefinitionClassConfiguration> configuration = Optional.empty();
+		private Optional<ITypeInformation> parentType = Optional.empty();
 
 		private Builder() {
 		}
@@ -93,6 +120,17 @@ public class TypeInformation implements ITypeInformation {
 		}
 
 		/**
+		 * Builder method for accessor parameter.
+		 *
+		 * @param accessor field to set
+		 * @return builder
+		 */
+		public Builder withAccessor(IStructureDefinitionAccessor accessor) {
+			this.accessor = accessor;
+			return this;
+		}
+
+		/**
 		 * Builder method for generated parameter.
 		 *
 		 * @param generated field to set
@@ -111,6 +149,28 @@ public class TypeInformation implements ITypeInformation {
 		 */
 		public Builder withTypeName(TypeName typeName) {
 			this.typeName = typeName;
+			return this;
+		}
+
+		/**
+		 * Builder method for configuration parameter.
+		 *
+		 * @param configuration field to set
+		 * @return builder
+		 */
+		public Builder withConfiguration(Optional<StructureDefinitionClassConfiguration> configuration) {
+			this.configuration = configuration;
+			return this;
+		}
+
+		/**
+		 * Builder method for parentType parameter.
+		 *
+		 * @param parentType field to set
+		 * @return builder
+		 */
+		public Builder withParentType(Optional<ITypeInformation> parentType) {
+			this.parentType = parentType;
 			return this;
 		}
 

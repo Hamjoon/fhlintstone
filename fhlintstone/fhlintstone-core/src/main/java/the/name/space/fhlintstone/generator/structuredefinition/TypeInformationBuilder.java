@@ -20,6 +20,7 @@ import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
 
 import the.name.space.fhlintstone.accessors.IAccessorProvider;
+import the.name.space.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
 import the.name.space.fhlintstone.dependencies.IDependencyGraph;
 import the.name.space.fhlintstone.dependencies.INode;
 import the.name.space.fhlintstone.generator.GeneratorException;
@@ -28,6 +29,7 @@ import the.name.space.fhlintstone.packages.AmbiguousResourceURIException;
 import the.name.space.fhlintstone.packages.FhirResourceType;
 import the.name.space.fhlintstone.packages.IPackageRegistry;
 import the.name.space.fhlintstone.process.config.ProcessConfiguration;
+import the.name.space.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 
 /**
  * Default implementation of {@link ITypeInformationBuilder}.
@@ -90,7 +92,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 			this.dependencyGraph = dependencyGraph;
 		}
 
-		public ImmutableList<ITypeInformation> buildTypeInformation() {
+		public ImmutableList<ITypeInformation> buildTypeInformation() throws GeneratorException {
 			this.logger.entry();
 			for (final var node : this.dependencyGraph.getOrderedNodeList()) {
 				final var resource = resolveResource(node);
@@ -100,6 +102,9 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 					switch (resourceType) {
 						case VALUE_SET:
 							// already handled by IValueSetGenerator
+							break;
+						case CODE_SYSTEM:
+							// not required
 							break;
 						case STRUCTURE_DEFINITION:
 							typeInformation = buildTypeInformationForStructureDefinition(node, resource.get());
@@ -135,28 +140,31 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 		}
 
 		private Optional<ITypeInformation> buildTypeInformationForStructureDefinition(INode node,
-				IBaseResource resource) {
+				IBaseResource resource) throws GeneratorException {
 			this.logger.entry(node, resource);
-			Optional<ITypeInformation> result = Optional.empty();
+			Optional<ITypeInformation> newType = Optional.empty();
 			final var uri = node.getResourceURI();
+			final var accessor = TypeInformationBuilder.this.accessorProvider
+				.provideStructureDefinitionAccessor(resource);
 
 			// First check for framework types (which do not have to be generated) and wrap
 			// them accordingly.
 			final var frameworkType = node.getFrameworkType();
 			if (frameworkType.isPresent()) {
-				result = Optional
+				this.logger
+					.info("StructureDefinition {} is a framework type that does not require a generated class", uri);
+				newType = Optional
 					.of(TypeInformation
 						.builder()
-						.withResource(resource)
 						.withResourceURI(uri)
-						.withTypeName(node.getFrameworkType().get())
+						.withResource(resource)
+						.withAccessor(accessor)
 						.withGenerated(false)
+						.withTypeName(frameworkType.get())
 						.build());
 			} else {
 				// Not a framework type - check for extensions (because we need to distinguish
 				// between simple and complex extensions)
-				final var accessor = TypeInformationBuilder.this.accessorProvider
-					.provideStructureDefinitionAccessor(resource);
 				var extensionType = ExtensionType.NONE;
 				try {
 					extensionType = TypeInformationBuilder.this.structureDefinitionIntrospector
@@ -168,38 +176,42 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 				}
 				if (extensionType == ExtensionType.SIMPLE) {
 					this.logger
-						.info("StructureDefinition {} is a simple extension that does not require a generated class");
-					result = Optional
+						.info("StructureDefinition {} is a simple extension that does not require a generated class",
+								uri);
+					newType = Optional
 						.of(TypeInformation
 							.builder()
-							.withResource(resource)
 							.withResourceURI(uri)
+							.withResource(resource)
+							.withAccessor(accessor)
+							.withGenerated(false)
 							// TODO add type info
 							// .withTypeName(node.getFrameworkType().get())
-							.withGenerated(false)
 							.build());
 				} else {
 					// either COMPLEX or NONE - check whether a configuration entry exists.
-
 					final var classConfiguration = this.configuration
 						.getStructureDefinitionClasses()
 						.stream()
 						.filter(c -> c.getStructureDefinition().equals(uri))
 						.findAny();
 					if (classConfiguration.isPresent()) {
-						final var classTargetNamespace = classConfiguration.get().getTargetNamespace();
-						final var namespace = classTargetNamespace.isPresent() ? classTargetNamespace.get()
-								: this.configuration
-									.getDefaultNamespace()
-									.orElseThrow(() -> new IllegalStateException(
-											"Either default namespace or per-class namespace has to be configured"));
-						result = Optional
+						final var typeName = determineTargetClassName(classConfiguration.get());
+						final var parentType = determineParentType(uri, accessor);
+
+						this.logger
+							.info("Generating class {} for StructureDefinition {}", typeName.canonicalName(), uri);
+
+						newType = Optional
 							.of(TypeInformation
 								.builder()
-								.withResource(resource)
 								.withResourceURI(uri)
-								.withTypeName(ClassName.get(namespace, classConfiguration.get().getClassName()))
+								.withResource(resource)
+								.withAccessor(accessor)
 								.withGenerated(true)
+								.withTypeName(typeName)
+								.withConfiguration(classConfiguration)
+								.withParentType(Optional.of(parentType))
 								.build());
 					} else {
 						this.logger
@@ -209,7 +221,40 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 
 				}
 			}
-			return this.logger.exit(result);
+			return this.logger.exit(newType);
+		}
+
+		private ClassName determineTargetClassName(final StructureDefinitionClassConfiguration classConfiguration) {
+			this.logger.entry(classConfiguration);
+			final var classTargetNamespace = classConfiguration.getTargetNamespace();
+			final var namespace = classTargetNamespace.isPresent() ? classTargetNamespace.get()
+					: this.configuration
+						.getDefaultNamespace()
+						.orElseThrow(() -> new IllegalStateException(
+								"Either default namespace or per-class namespace has to be configured"));
+			final var typeName = ClassName.get(namespace, classConfiguration.getClassName());
+			return this.logger.exit(typeName);
+		}
+
+		private ITypeInformation determineParentType(final URI uri, final IStructureDefinitionAccessor accessor)
+				throws GeneratorException {
+			this.logger.entry(uri);
+			final var baseDefinition = accessor.getBaseDefinition();
+			if (baseDefinition.isPresent()) {
+				final var baseDefinitionURI = URI.create(baseDefinition.get()); // TODO add prefix? check!
+				if (this.resultByURI.containsKey(baseDefinitionURI)) {
+					return this.logger.exit(this.resultByURI.get(baseDefinitionURI));
+				} else {
+					throw this.logger
+						.throwing(new GeneratorException(String
+							.format("BaseDefinition %s of StructureDefinition %s is neither a framework type nor configured for class generation",
+									baseDefinitionURI, uri)));
+				}
+			} else {
+				throw this.logger
+					.throwing(new GeneratorException(String
+						.format("StructureDefinition %s has no baseDefinition, unable to determine parent type", uri)));
+			}
 		}
 
 	}

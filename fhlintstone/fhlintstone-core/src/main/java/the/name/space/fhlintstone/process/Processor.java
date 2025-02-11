@@ -4,6 +4,7 @@ import java.io.File;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Optional;
 
@@ -14,7 +15,10 @@ import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.slf4j.ext.XLogger;
 import org.slf4j.ext.XLoggerFactory;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
+import com.palantir.javapoet.TypeName;
 
 import the.name.space.fhlintstone.dependencies.DependencyException;
 import the.name.space.fhlintstone.dependencies.IDependency.Origin;
@@ -22,6 +26,9 @@ import the.name.space.fhlintstone.dependencies.IDependencyGraph;
 import the.name.space.fhlintstone.dependencies.IDependencyGraphBuilder;
 import the.name.space.fhlintstone.dependencies.INode;
 import the.name.space.fhlintstone.generator.GeneratorException;
+import the.name.space.fhlintstone.generator.structuredefinition.IStructureDefinitionGenerator;
+import the.name.space.fhlintstone.generator.structuredefinition.ITypeInformation;
+import the.name.space.fhlintstone.generator.structuredefinition.ITypeInformationBuilder;
 import the.name.space.fhlintstone.generator.valueset.IValueSetGenerator;
 import the.name.space.fhlintstone.packages.AmbiguousResourceURIException;
 import the.name.space.fhlintstone.packages.IPackageRegistry;
@@ -40,22 +47,33 @@ public class Processor implements IProcessor {
 	private final IPackageRegistry packageRegistry;
 	private final IDependencyGraphBuilder dependencyGraphBuilder;
 	private final IValueSetGenerator valueSetGenerator;
+	private final ITypeInformationBuilder typeInformationBuilder;
+	private final IStructureDefinitionGenerator structureDefinitionGenerator;
 
 	/**
 	 * Constructor for dependency injection.
 	 *
-	 * @param contextProvider        the {@link IContextProvider} to use
-	 * @param packageRegistry        the {@link IPackageRegistry} to use
-	 * @param dependencyGraphBuilder the {@link IDependencyGraphBuilder} to use
-	 * @param valueSetGenerator      the {@link IValueSetGenerator} to use
+	 * @param contextProvider              the {@link IContextProvider} to use
+	 * @param packageRegistry              the {@link IPackageRegistry} to use
+	 * @param dependencyGraphBuilder       the {@link IDependencyGraphBuilder} to
+	 *                                     use
+	 * @param valueSetGenerator            the {@link IValueSetGenerator} to use
+	 * @param typeInformationBuilder       the {@link ITypeInformationBuilder} to
+	 *                                     use
+	 * @param structureDefinitionGenerator the {@link IStructureDefinitionGenerator}
+	 *                                     to use
 	 */
 	@Inject
 	public Processor(IContextProvider contextProvider, IPackageRegistry packageRegistry,
-			IDependencyGraphBuilder dependencyGraphBuilder, IValueSetGenerator valueSetGenerator) {
+			IDependencyGraphBuilder dependencyGraphBuilder, IValueSetGenerator valueSetGenerator,
+			ITypeInformationBuilder typeInformationBuilder,
+			IStructureDefinitionGenerator structureDefinitionGenerator) {
 		this.contextProvider = contextProvider;
 		this.packageRegistry = packageRegistry;
 		this.dependencyGraphBuilder = dependencyGraphBuilder;
 		this.valueSetGenerator = valueSetGenerator;
+		this.typeInformationBuilder = typeInformationBuilder;
+		this.structureDefinitionGenerator = structureDefinitionGenerator;
 	}
 
 	@Override
@@ -63,11 +81,9 @@ public class Processor implements IProcessor {
 		this.logger.entry(configuration);
 		configureFhirVersion(configuration);
 		registerPackages(configuration);
-		checkDependencies(configuration);
-		generateEnums(configuration);
-
-		// TODO continue implementation of this method
-
+		final var dependencyGraph = checkDependencies(configuration);
+		final var enumNames = generateEnums(configuration);
+		generateClasses(configuration, dependencyGraph, enumNames);
 		this.logger.exit();
 	}
 
@@ -138,7 +154,7 @@ public class Processor implements IProcessor {
 	 * @param configuration
 	 * @throws ProcessException
 	 */
-	private void checkDependencies(ProcessConfiguration configuration) throws ProcessException {
+	private IDependencyGraph checkDependencies(ProcessConfiguration configuration) throws ProcessException {
 		this.logger.entry(configuration);
 
 		final var relevantOrigins = ImmutableSet
@@ -185,7 +201,7 @@ public class Processor implements IProcessor {
 				}
 			}
 		}
-		this.logger.exit();
+		return this.logger.exit(dependencyGraph);
 	}
 
 	/**
@@ -259,25 +275,65 @@ public class Processor implements IProcessor {
 	}
 
 	/**
-	 * Generates the Enums for ValueSets as configured.
+	 * Generates the Enums for ValueSets as configured. For the Enums, the order of
+	 * generation is irrelevant.
 	 *
 	 * @param configuration
 	 * @throws ProcessException
 	 */
-	private void generateEnums(ProcessConfiguration configuration) throws ProcessException {
+	private ImmutableMap<URI, TypeName> generateEnums(ProcessConfiguration configuration) throws ProcessException {
 		this.logger.entry(configuration);
+		final var nameMap = new HashMap<URI, TypeName>();
 		final var valueSetEnumConfigurations = configuration.getValueSetEnums();
 		if (valueSetEnumConfigurations.isEmpty()) {
 			this.logger.info("No ValueSet / enum generation rules configured.");
 		} else {
 			for (final var valueSetEnumConfiguration : valueSetEnumConfigurations) {
 				try {
-					this.valueSetGenerator.generate(configuration, valueSetEnumConfiguration);
+					final var typeName = this.valueSetGenerator.generate(configuration, valueSetEnumConfiguration);
+					nameMap.put(valueSetEnumConfiguration.getValueSet(), typeName);
 				} catch (final GeneratorException e) {
 					throw this.logger
 						.throwing(new ProcessException(String
 							.format("Unable to generate an enum to represent the value set %s",
 									valueSetEnumConfiguration.getValueSet()),
+								e));
+				}
+			}
+		}
+		return this.logger.exit(ImmutableMap.copyOf(nameMap));
+	}
+
+	/**
+	 * Generates the classes for the StructureDefinitions as configured. The order
+	 * of generation is irrelevant, as long as the type information is built
+	 * according to the dependency graph.
+	 *
+	 * @param configuration
+	 * @param dependencyGraph
+	 * @param enumNames
+	 * @throws ProcessException
+	 * @throws GeneratorException
+	 */
+	private void generateClasses(ProcessConfiguration configuration, IDependencyGraph dependencyGraph,
+			ImmutableMap<URI, TypeName> enumNames) throws ProcessException {
+		this.logger.entry();
+		ImmutableList<ITypeInformation> typeInformations;
+		try {
+			typeInformations = this.typeInformationBuilder
+				.buildTypeInformation(configuration, dependencyGraph, enumNames);
+		} catch (final GeneratorException e) {
+			throw this.logger
+				.throwing(new ProcessException("Unable to generate StructureDefinition type information", e));
+		}
+		for (final var typeInformation : typeInformations) {
+			if (typeInformation.isGenerated()) {
+				try {
+					this.structureDefinitionGenerator.generate(configuration, typeInformation);
+				} catch (final GeneratorException e) {
+					throw this.logger
+						.throwing(new ProcessException(String
+							.format("Unable to generate StructureDefinition class %s", typeInformation.getTypeName()),
 								e));
 				}
 			}

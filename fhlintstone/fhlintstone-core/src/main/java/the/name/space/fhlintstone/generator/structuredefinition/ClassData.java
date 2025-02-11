@@ -3,6 +3,7 @@ package the.name.space.fhlintstone.generator.structuredefinition;
 import java.util.Optional;
 
 import com.palantir.javapoet.ClassName;
+import com.palantir.javapoet.TypeName;
 
 import ca.uhn.fhir.model.api.annotation.Block;
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
@@ -44,7 +45,7 @@ public class ClassData {
 
 	private final String outputPath;
 	private final ClassName className;
-	private final ClassName superclassName;
+	private final TypeName superclassName;
 	private final boolean abstractClasss;
 	private final String structureDefinitionName;
 	private final String structureDefinitionURL;
@@ -80,7 +81,7 @@ public class ClassData {
 	/**
 	 * @return the superclassName
 	 */
-	public ClassName getSuperclassName() {
+	public TypeName getSuperclassName() {
 		return this.superclassName;
 	}
 
@@ -138,7 +139,7 @@ public class ClassData {
 	public static final class Builder {
 		private String outputPath;
 		private ClassName className;
-		private ClassName superclassName;
+		private TypeName superclassName;
 		private boolean abstractClasss;
 		private String structureDefinitionName;
 		private String structureDefinitionURL;
@@ -176,7 +177,7 @@ public class ClassData {
 		 * @param superclassName field to set
 		 * @return builder
 		 */
-		public Builder withSuperclassName(ClassName superclassName) {
+		public Builder withSuperclassName(TypeName superclassName) {
 			this.superclassName = superclassName;
 			return this;
 		}

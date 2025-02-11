@@ -1,12 +1,15 @@
 package the.name.space.fhlintstone.generator.structuredefinition;
 
 import java.net.URI;
+import java.util.Optional;
 
 import org.hl7.fhir.instance.model.api.IBaseResource;
 
 import com.palantir.javapoet.TypeName;
 
+import the.name.space.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
 import the.name.space.fhlintstone.dependencies.IDependencyGraph;
+import the.name.space.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 
 /**
  * A representation of a FHIR type that is used to generated Java code. This is
@@ -31,6 +34,13 @@ public interface ITypeInformation {
 	IBaseResource getResource();
 
 	/**
+	 * Returns a wrapper to access the StructureDefinition contents.
+	 *
+	 * @return a wrapper to access the StructureDefinition contents
+	 */
+	IStructureDefinitionAccessor getAccessor();
+
+	/**
 	 * Returns <code>true</code> if the generator is supposed to produce code for
 	 * this type, <code>false</code> for an existing framework type.
 	 *
@@ -46,5 +56,19 @@ public interface ITypeInformation {
 	 * @return the type name
 	 */
 	TypeName getTypeName();
+
+	/**
+	 * Returns the configuration entry for the type, if present.
+	 *
+	 * @return the configuration entry for the type, if present
+	 */
+	Optional<StructureDefinitionClassConfiguration> getConfiguration();
+
+	/**
+	 * Returns the parent type this type is derived from.
+	 *
+	 * @return the parent type this type is derived from
+	 */
+	Optional<ITypeInformation> getParentType();
 
 }
