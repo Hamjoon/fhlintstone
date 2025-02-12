@@ -1,0 +1,50 @@
+{
+  "resourceType": "ValueSet",
+  "status": "draft",
+  "name": "BasicColorsVS",
+  "id": "vs-basic-colors",
+  "title": "Basic colors available in a variety of UI frameworks",
+  "version": "0.1.0",
+  "url": "http://the.name.space/fhlintstone/demo/ValueSet/BasicColors",
+  "compose": {
+    "include": [
+      {
+        "system": "http://the.name.space/fhlintstone/demo/CodeSystem/NamedColors",
+        "concept": [
+          {
+            "code": "Black",
+            "display": "Black"
+          },
+          {
+            "code": "Blue",
+            "display": "Blue"
+          },
+          {
+            "code": "Lime",
+            "display": "Lime"
+          },
+          {
+            "code": "Cyan",
+            "display": "Cyan"
+          },
+          {
+            "code": "Red",
+            "display": "Red"
+          },
+          {
+            "code": "Magenta",
+            "display": "Magenta"
+          },
+          {
+            "code": "Yellow",
+            "display": "Yellow"
+          },
+          {
+            "code": "White",
+            "display": "White"
+          }
+        ]
+      }
+    ]
+  }
+}

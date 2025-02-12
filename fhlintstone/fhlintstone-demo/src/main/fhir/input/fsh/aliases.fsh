@@ -1,0 +1,1 @@
+Alias: $DataAbsentReason = http://terminology.hl7.org/CodeSystem/data-absent-reason

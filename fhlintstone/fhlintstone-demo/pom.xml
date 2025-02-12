@@ -10,7 +10,6 @@
 	</parent>
 
 	<artifactId>fhlintstone-demo</artifactId>
-
 	<name>Fhlintstone Demonstration Project</name>
 
 	<dependencies>
@@ -20,5 +19,148 @@
 			<version>0.0.1-SNAPSHOT</version>
 		</dependency>
 	</dependencies>
+
+	<build>
+		<plugins>
+		
+			<!-- include the generated source folder in the compilation -->
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>build-helper-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>add-source</id>
+						<phase>initialize</phase>
+						<goals>
+							<goal>add-source</goal>
+						</goals>
+						<configuration>
+							<sources>
+								<source>src/gen/java</source>
+							</sources>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+		
+			<!--  fetch the HL7 Core package -->
+			<plugin>
+				<artifactId>maven-remote-resources-plugin</artifactId>
+				<configuration>
+					<resourcesDirectory>${project.build.directory}</resourcesDirectory>
+					<resourceBundles>
+						<resourceBundle>
+							the.name.space.fhlintstone:fhlintstone-test-data:${project.version}</resourceBundle>
+					</resourceBundles>
+				</configuration>
+				<!-- TODO exclude the test-data-pkg*.tgz files -->
+				<executions>
+					<execution>
+						<goals>
+							<goal>process</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!--  generate the package file (see https://hl7.org/fhir/packages.html) -->
+			<plugin>
+				<artifactId>maven-assembly-plugin</artifactId>
+				<configuration>
+					<finalName>demo-data</finalName>
+					<appendAssemblyId>false</appendAssemblyId>
+					<outputDirectory>${project.build.outputDirectory}</outputDirectory>
+					<descriptors>
+						<descriptor>src/main/fhir/assembly.xml</descriptor>
+					</descriptors>
+				</configuration>
+				<executions>
+					<execution>
+						<id>make-assembly</id>
+						<phase>generate-resources</phase>
+						<goals>
+							<goal>single</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- generate the Java implementations -->
+			<plugin>
+				<groupId>the.name.space.fhlintstone</groupId>
+				<artifactId>fhlintstone-maven-plugin</artifactId>
+				<version>0.0.1-SNAPSHOT</version>
+				<configuration>
+					<fhirVersion>R4</fhirVersion>
+					<outputPath>src/gen/java</outputPath>
+					<defaultNamespace>the.name.space.fhlintstone.demo</defaultNamespace>
+					<packageSources>
+						<packageSource>
+							<!-- TODO support variables here - ${project.build}
+							does not seem to work -->
+							<sourceFile>
+								target/classes/hl7.fhir.r4.core-4.0.1.tgz</sourceFile>
+						</packageSource>
+						<packageSource>
+							<sourceFile>target/classes/demo-data.tgz</sourceFile>
+						</packageSource>
+					</packageSources>
+					<valueSetEnums>
+						<valueSetEnum>
+							<valueSet>
+								http://the.name.space/fhlintstone/demo/ValueSet/PhoneticAlphabet</valueSet>
+							<enumName>PhoneticAlphabet</enumName>
+						</valueSetEnum>
+						<valueSetEnum>
+							<valueSet>
+								http://the.name.space/fhlintstone/demo/ValueSet/NamedColors</valueSet>
+							<enumName>NamedColors</enumName>
+						</valueSetEnum>
+						<valueSetEnum>
+							<valueSet>
+								http://the.name.space/fhlintstone/demo/ValueSet/BasicColors</valueSet>
+							<enumName>BasicColors</enumName>
+						</valueSetEnum>
+						<valueSetEnum>
+							<valueSet>
+								http://the.name.space/fhlintstone/demo/ValueSet/ColorAbsentReason</valueSet>
+							<enumName>ColorAbsentReason</enumName>
+						</valueSetEnum>
+					</valueSetEnums>
+					<structureDefinitionClasses>
+						<structureDefinitionClass>
+							<structureDefinition>http://the.name.space/fhlintstone/StructureDefinition/ColorExtension</structureDefinition>
+							<className>ColorExtension</className>
+							<instantiation>builder</instantiation>
+						</structureDefinitionClass>
+						<structureDefinitionClass>
+							<structureDefinition>http://the.name.space/fhlintstone/demo/StructureDefinition/GeneralPatient</structureDefinition>
+							<className>GeneralPatient</className>
+							<instantiation>abstract</instantiation>
+						</structureDefinitionClass>
+						<structureDefinitionClass>
+							<structureDefinition>http://the.name.space/fhlintstone/demo/StructureDefinition/SpecializedPatient</structureDefinition>
+							<className>SpecializedPatient</className>
+							<instantiation>builder</instantiation>
+						</structureDefinitionClass>
+					</structureDefinitionClasses>
+				</configuration>
+				<executions>
+					<execution>
+						<!-- defaults to generate-sources, but that would run
+						BEFORE generate-resources, 
+					     so that the packages assembled above would not be available -->
+						<phase>process-resources</phase>
+						<goals>
+							<goal>generate-code</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+		</plugins>
+	</build>
+
 
 </project>

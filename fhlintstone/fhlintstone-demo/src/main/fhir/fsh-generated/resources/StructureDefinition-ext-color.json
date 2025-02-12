@@ -1,0 +1,163 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "ext-color",
+  "url": "http://the.name.space/fhlintstone/StructureDefinition/ColorExtension",
+  "version": "0.1.0",
+  "name": "ColorExtension",
+  "title": "Color Information",
+  "status": "draft",
+  "description": "Color values assigned to a Patient",
+  "fhirVersion": "4.0.1",
+  "kind": "complex-type",
+  "abstract": false,
+  "context": [
+    {
+      "expression": "http://the.name.space/fhlintstone/demo/StructureDefinition/SpecializedPatient#Patient",
+      "type": "element"
+    }
+  ],
+  "type": "Extension",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Extension",
+        "path": "Extension",
+        "short": "Color Information",
+        "definition": "Color values assigned to a Patient"
+      },
+      {
+        "id": "Extension.extension",
+        "path": "Extension.extension",
+        "min": 1
+      },
+      {
+        "id": "Extension.extension:basicColor",
+        "path": "Extension.extension",
+        "sliceName": "basicColor",
+        "min": 0,
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension:basicColor.extension",
+        "path": "Extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:basicColor.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "basicColor"
+      },
+      {
+        "id": "Extension.extension:basicColor.value[x]",
+        "path": "Extension.extension.value[x]",
+        "type": [
+          {
+            "code": "Coding"
+          }
+        ],
+        "binding": {
+          "strength": "required",
+          "valueSet": "http://the.name.space/fhlintstone/demo/ValueSet/BasicColors"
+        }
+      },
+      {
+        "id": "Extension.extension:fullColor",
+        "path": "Extension.extension",
+        "sliceName": "fullColor",
+        "min": 0,
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension:fullColor.extension",
+        "path": "Extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:fullColor.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "fullColor"
+      },
+      {
+        "id": "Extension.extension:fullColor.value[x]",
+        "path": "Extension.extension.value[x]",
+        "type": [
+          {
+            "code": "Coding"
+          }
+        ],
+        "binding": {
+          "strength": "required",
+          "valueSet": "http://the.name.space/fhlintstone/demo/ValueSet/NamedColors"
+        }
+      },
+      {
+        "id": "Extension.extension:colorMissingReason",
+        "path": "Extension.extension",
+        "sliceName": "colorMissingReason",
+        "min": 0,
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension:colorMissingReason.extension",
+        "path": "Extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:colorMissingReason.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "colorMissingReason"
+      },
+      {
+        "id": "Extension.extension:colorMissingReason.value[x]",
+        "path": "Extension.extension.value[x]",
+        "type": [
+          {
+            "code": "Coding"
+          }
+        ],
+        "binding": {
+          "strength": "required",
+          "valueSet": "http://the.name.space/fhlintstone/demo/ValueSet/ColorAbsentReason"
+        }
+      },
+      {
+        "id": "Extension.extension:validity",
+        "path": "Extension.extension",
+        "sliceName": "validity",
+        "min": 1,
+        "max": "1"
+      },
+      {
+        "id": "Extension.extension:validity.extension",
+        "path": "Extension.extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.extension:validity.url",
+        "path": "Extension.extension.url",
+        "fixedUri": "validity"
+      },
+      {
+        "id": "Extension.extension:validity.value[x]",
+        "path": "Extension.extension.value[x]",
+        "type": [
+          {
+            "code": "Period"
+          }
+        ]
+      },
+      {
+        "id": "Extension.url",
+        "path": "Extension.url",
+        "fixedUri": "http://the.name.space/fhlintstone/StructureDefinition/ColorExtension"
+      },
+      {
+        "id": "Extension.value[x]",
+        "path": "Extension.value[x]",
+        "max": "0"
+      }
+    ]
+  }
+}

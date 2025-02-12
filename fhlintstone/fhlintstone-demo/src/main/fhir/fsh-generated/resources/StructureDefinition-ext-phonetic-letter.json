@@ -1,0 +1,56 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "ext-phonetic-letter",
+  "url": "http://the.name.space/fhlintstone/StructureDefinition/PhoneticLetterExtension",
+  "version": "0.1.0",
+  "name": "PhoneticLetterExtension",
+  "title": "Phonetic Letters",
+  "status": "draft",
+  "description": "Phonetic letters assigned to a Patient",
+  "fhirVersion": "4.0.1",
+  "kind": "complex-type",
+  "abstract": false,
+  "context": [
+    {
+      "expression": "Patient",
+      "type": "element"
+    }
+  ],
+  "type": "Extension",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Extension",
+        "path": "Extension",
+        "short": "Phonetic Letters",
+        "definition": "Phonetic letters assigned to a Patient"
+      },
+      {
+        "id": "Extension.extension",
+        "path": "Extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.url",
+        "path": "Extension.url",
+        "fixedUri": "http://the.name.space/fhlintstone/StructureDefinition/PhoneticLetterExtension"
+      },
+      {
+        "id": "Extension.value[x]",
+        "path": "Extension.value[x]",
+        "min": 1,
+        "type": [
+          {
+            "code": "string"
+          }
+        ],
+        "binding": {
+          "strength": "required",
+          "valueSet": "http://the.name.space/fhlintstone/demo/ValueSet/PhoneticAlphabet"
+        }
+      }
+    ]
+  }
+}

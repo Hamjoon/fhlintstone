@@ -1,0 +1,578 @@
+{
+  "resourceType": "CodeSystem",
+  "status": "draft",
+  "content": "complete",
+  "name": "NamedColorsCS",
+  "id": "cs-named-colors",
+  "title": "Named colors available in a variety of UI frameworks",
+  "version": "0.1.0",
+  "url": "http://the.name.space/fhlintstone/demo/CodeSystem/NamedColors",
+  "concept": [
+    {
+      "code": "Alice_Blue",
+      "display": "AliceBlue (#F0F8FFFF)"
+    },
+    {
+      "code": "Antique_White",
+      "display": "AntiqueWhite (#FAEBD7FF)"
+    },
+    {
+      "code": "Aqua",
+      "display": "Aqua (#00FFFFFF)"
+    },
+    {
+      "code": "Aquamarine",
+      "display": "Aquamarine (#7FFFD4FF)"
+    },
+    {
+      "code": "Azure",
+      "display": "Azure (#F0FFFFFF)"
+    },
+    {
+      "code": "Beige",
+      "display": "Beige (#F5F5DCFF)"
+    },
+    {
+      "code": "Bisque",
+      "display": "Bisque (#FFE4C4FF)"
+    },
+    {
+      "code": "Black",
+      "display": "Black (#000000FF)"
+    },
+    {
+      "code": "Blanched_Almond",
+      "display": "BlanchedAlmond (#FFEBCDFF)"
+    },
+    {
+      "code": "Blue",
+      "display": "Blue (#0000FFFF)"
+    },
+    {
+      "code": "Blue_Violet",
+      "display": "BlueViolet (#8A2BE2FF)"
+    },
+    {
+      "code": "Brown",
+      "display": "Brown (#A52A2AFF)"
+    },
+    {
+      "code": "Burly_Wood",
+      "display": "BurlyWood (#DEB887FF)"
+    },
+    {
+      "code": "Cadet_Blue",
+      "display": "CadetBlue (#5F9EA0FF)"
+    },
+    {
+      "code": "Chartreuse",
+      "display": "Chartreuse (#7FFF00FF)"
+    },
+    {
+      "code": "Chocolate",
+      "display": "Chocolate (#D2691EFF)"
+    },
+    {
+      "code": "Coral",
+      "display": "Coral (#FF7F50FF)"
+    },
+    {
+      "code": "Cornflower_Blue",
+      "display": "CornflowerBlue (#6495EDFF)"
+    },
+    {
+      "code": "Cornsilk",
+      "display": "Cornsilk (#FFF8DCFF)"
+    },
+    {
+      "code": "Crimson",
+      "display": "Crimson (#DC143CFF)"
+    },
+    {
+      "code": "Cyan",
+      "display": "Cyan (#00FFFFFF)"
+    },
+    {
+      "code": "Dark_Blue",
+      "display": "DarkBlue (#00008BFF)"
+    },
+    {
+      "code": "Dark_Cyan",
+      "display": "DarkCyan (#008B8BFF)"
+    },
+    {
+      "code": "Dark_Goldenrod",
+      "display": "DarkGoldenrod (#B8860BFF)"
+    },
+    {
+      "code": "Dark_Gray",
+      "display": "DarkGray (#A9A9A9FF)"
+    },
+    {
+      "code": "Dark_Green",
+      "display": "DarkGreen (#006400FF)"
+    },
+    {
+      "code": "Dark_Khaki",
+      "display": "DarkKhaki (#BDB76BFF)"
+    },
+    {
+      "code": "Dark_Magenta",
+      "display": "DarkMagenta (#8B008BFF)"
+    },
+    {
+      "code": "Dark_Olive_Green",
+      "display": "DarkOliveGreen (#556B2FFF)"
+    },
+    {
+      "code": "Dark_Orange",
+      "display": "DarkOrange (#FF8C00FF)"
+    },
+    {
+      "code": "Dark_Orchid",
+      "display": "DarkOrchid (#9932CCFF)"
+    },
+    {
+      "code": "Dark_Red",
+      "display": "DarkRed (#8B0000FF)"
+    },
+    {
+      "code": "Dark_Salmon",
+      "display": "DarkSalmon (#E9967AFF)"
+    },
+    {
+      "code": "Dark_Sea_Green",
+      "display": "DarkSeaGreen (#8FBC8FFF)"
+    },
+    {
+      "code": "Dark_Slate_Blue",
+      "display": "DarkSlateBlue (#483D8BFF)"
+    },
+    {
+      "code": "Dark_Slate_Gray",
+      "display": "DarkSlateGray (#2F4F4FFF)"
+    },
+    {
+      "code": "Dark_Turquoise",
+      "display": "DarkTurquoise (#00CED1FF)"
+    },
+    {
+      "code": "Dark_Violet",
+      "display": "DarkViolet (#9400D3FF)"
+    },
+    {
+      "code": "Deep_Pink",
+      "display": "DeepPink (#FF1493FF)"
+    },
+    {
+      "code": "Deep_Sky_Blue",
+      "display": "DeepSkyBlue (#00BFFFFF)"
+    },
+    {
+      "code": "Dim_Gray",
+      "display": "DimGray (#696969FF)"
+    },
+    {
+      "code": "Dodger_Blue",
+      "display": "DodgerBlue (#1E90FFFF)"
+    },
+    {
+      "code": "Firebrick",
+      "display": "Firebrick (#B22222FF)"
+    },
+    {
+      "code": "Floral_White",
+      "display": "FloralWhite (#FFFAF0FF)"
+    },
+    {
+      "code": "Forest_Green",
+      "display": "ForestGreen (#228B22FF)"
+    },
+    {
+      "code": "Fuchsia",
+      "display": "Fuchsia (#FF00FFFF)"
+    },
+    {
+      "code": "Gainsboro",
+      "display": "Gainsboro (#DCDCDCFF)"
+    },
+    {
+      "code": "Ghost_White",
+      "display": "GhostWhite (#F8F8FFFF)"
+    },
+    {
+      "code": "Gold",
+      "display": "Gold (#FFD700FF)"
+    },
+    {
+      "code": "Goldenrod",
+      "display": "Goldenrod (#DAA520FF)"
+    },
+    {
+      "code": "Gray",
+      "display": "Gray (#808080FF)"
+    },
+    {
+      "code": "Green",
+      "display": "Green (#008000FF)"
+    },
+    {
+      "code": "Green_Yellow",
+      "display": "GreenYellow (#ADFF2FFF)"
+    },
+    {
+      "code": "Honeydew",
+      "display": "Honeydew (#F0FFF0FF)"
+    },
+    {
+      "code": "Hot_Pink",
+      "display": "HotPink (#FF69B4FF)"
+    },
+    {
+      "code": "Indian_Red",
+      "display": "IndianRed (#CD5C5CFF)"
+    },
+    {
+      "code": "Indigo",
+      "display": "Indigo (#4B0082FF)"
+    },
+    {
+      "code": "Ivory",
+      "display": "Ivory (#FFFFF0FF)"
+    },
+    {
+      "code": "Khaki",
+      "display": "Khaki (#F0E68CFF)"
+    },
+    {
+      "code": "Lavender",
+      "display": "Lavender (#E6E6FAFF)"
+    },
+    {
+      "code": "Lavender_Blush",
+      "display": "LavenderBlush (#FFF0F5FF)"
+    },
+    {
+      "code": "Lawn_Green",
+      "display": "LawnGreen (#7CFC00FF)"
+    },
+    {
+      "code": "Lemon_Chiffon",
+      "display": "LemonChiffon (#FFFACDFF)"
+    },
+    {
+      "code": "Light_Blue",
+      "display": "LightBlue (#ADD8E6FF)"
+    },
+    {
+      "code": "Light_Coral",
+      "display": "LightCoral (#F08080FF)"
+    },
+    {
+      "code": "Light_Cyan",
+      "display": "LightCyan (#E0FFFFFF)"
+    },
+    {
+      "code": "Light_Goldenrod_Yellow",
+      "display": "LightGoldenrodYellow (#FAFAD2FF)"
+    },
+    {
+      "code": "Light_Gray",
+      "display": "LightGray (#D3D3D3FF)"
+    },
+    {
+      "code": "Light_Green",
+      "display": "LightGreen (#90EE90FF)"
+    },
+    {
+      "code": "Light_Pink",
+      "display": "LightPink (#FFB6C1FF)"
+    },
+    {
+      "code": "Light_Salmon",
+      "display": "LightSalmon (#FFA07AFF)"
+    },
+    {
+      "code": "Light_Sea_Green",
+      "display": "LightSeaGreen (#20B2AAFF)"
+    },
+    {
+      "code": "Light_Sky_Blue",
+      "display": "LightSkyBlue (#87CEFAFF)"
+    },
+    {
+      "code": "Light_Slate_Gray",
+      "display": "LightSlateGray (#778899FF)"
+    },
+    {
+      "code": "Light_Steel_Blue",
+      "display": "LightSteelBlue (#B0C4DEFF)"
+    },
+    {
+      "code": "Light_Yellow",
+      "display": "LightYellow (#FFFFE0FF)"
+    },
+    {
+      "code": "Lime",
+      "display": "Lime (#00FF00FF)"
+    },
+    {
+      "code": "Lime_Green",
+      "display": "LimeGreen (#32CD32FF)"
+    },
+    {
+      "code": "Linen",
+      "display": "Linen (#FAF0E6FF)"
+    },
+    {
+      "code": "Magenta",
+      "display": "Magenta (#FF00FFFF)"
+    },
+    {
+      "code": "Maroon",
+      "display": "Maroon (#800000FF)"
+    },
+    {
+      "code": "Medium_Aquamarine",
+      "display": "MediumAquamarine (#66CDAAFF)"
+    },
+    {
+      "code": "Medium_Blue",
+      "display": "MediumBlue (#0000CDFF)"
+    },
+    {
+      "code": "Medium_Orchid",
+      "display": "MediumOrchid (#BA55D3FF)"
+    },
+    {
+      "code": "Medium_Purple",
+      "display": "MediumPurple (#9370DBFF)"
+    },
+    {
+      "code": "Medium_Sea_Green",
+      "display": "MediumSeaGreen (#3CB371FF)"
+    },
+    {
+      "code": "Medium_Slate_Blue",
+      "display": "MediumSlateBlue (#7B68EEFF)"
+    },
+    {
+      "code": "Medium_Spring_Green",
+      "display": "MediumSpringGreen (#00FA9AFF)"
+    },
+    {
+      "code": "Medium_Turquoise",
+      "display": "MediumTurquoise (#48D1CCFF)"
+    },
+    {
+      "code": "Medium_Violet_Red",
+      "display": "MediumVioletRed (#C71585FF)"
+    },
+    {
+      "code": "Midnight_Blue",
+      "display": "MidnightBlue (#191970FF)"
+    },
+    {
+      "code": "Mint_Cream",
+      "display": "MintCream (#F5FFFAFF)"
+    },
+    {
+      "code": "Misty_Rose",
+      "display": "MistyRose (#FFE4E1FF)"
+    },
+    {
+      "code": "Moccasin",
+      "display": "Moccasin (#FFE4B5FF)"
+    },
+    {
+      "code": "Navajo_White",
+      "display": "NavajoWhite (#FFDEADFF)"
+    },
+    {
+      "code": "Navy",
+      "display": "Navy (#000080FF)"
+    },
+    {
+      "code": "Old_Lace",
+      "display": "OldLace (#FDF5E6FF)"
+    },
+    {
+      "code": "Olive",
+      "display": "Olive (#808000FF)"
+    },
+    {
+      "code": "Olive_Drab",
+      "display": "OliveDrab (#6B8E23FF)"
+    },
+    {
+      "code": "Orange",
+      "display": "Orange (#FFA500FF)"
+    },
+    {
+      "code": "Orange_Red",
+      "display": "OrangeRed (#FF4500FF)"
+    },
+    {
+      "code": "Orchid",
+      "display": "Orchid (#DA70D6FF)"
+    },
+    {
+      "code": "Pale_Goldenrod",
+      "display": "PaleGoldenrod (#EEE8AAFF)"
+    },
+    {
+      "code": "Pale_Green",
+      "display": "PaleGreen (#98FB98FF)"
+    },
+    {
+      "code": "Pale_Turquoise",
+      "display": "PaleTurquoise (#AFEEEEFF)"
+    },
+    {
+      "code": "Pale_Violet_Red",
+      "display": "PaleVioletRed (#DB7093FF)"
+    },
+    {
+      "code": "Papaya_Whip",
+      "display": "PapayaWhip (#FFEFD5FF)"
+    },
+    {
+      "code": "Peach_Puff",
+      "display": "PeachPuff (#FFDAB9FF)"
+    },
+    {
+      "code": "Peru",
+      "display": "Peru (#CD853FFF)"
+    },
+    {
+      "code": "Pink",
+      "display": "Pink (#FFC0CBFF)"
+    },
+    {
+      "code": "Plum",
+      "display": "Plum (#DDA0DDFF)"
+    },
+    {
+      "code": "Powder_Blue",
+      "display": "PowderBlue (#B0E0E6FF)"
+    },
+    {
+      "code": "Purple",
+      "display": "Purple (#800080FF)"
+    },
+    {
+      "code": "Red",
+      "display": "Red (#FF0000FF)"
+    },
+    {
+      "code": "Rosy_Brown",
+      "display": "RosyBrown (#BC8F8FFF)"
+    },
+    {
+      "code": "Royal_Blue",
+      "display": "RoyalBlue (#4169E1FF)"
+    },
+    {
+      "code": "Saddle_Brown",
+      "display": "SaddleBrown (#8B4513FF)"
+    },
+    {
+      "code": "Salmon",
+      "display": "Salmon (#FA8072FF)"
+    },
+    {
+      "code": "Sandy_Brown",
+      "display": "SandyBrown (#F4A460FF)"
+    },
+    {
+      "code": "Sea_Green",
+      "display": "SeaGreen (#2E8B57FF)"
+    },
+    {
+      "code": "Sea_Shell",
+      "display": "SeaShell (#FFF5EEFF)"
+    },
+    {
+      "code": "Sienna",
+      "display": "Sienna (#A0522DFF)"
+    },
+    {
+      "code": "Silver",
+      "display": "Silver (#C0C0C0FF)"
+    },
+    {
+      "code": "Sky_Blue",
+      "display": "SkyBlue (#87CEEBFF)"
+    },
+    {
+      "code": "Slate_Blue",
+      "display": "SlateBlue (#6A5ACDFF)"
+    },
+    {
+      "code": "Slate_Gray",
+      "display": "SlateGray (#708090FF)"
+    },
+    {
+      "code": "Snow",
+      "display": "Snow (#FFFAFAFF)"
+    },
+    {
+      "code": "Spring_Green",
+      "display": "SpringGreen (#00FF7FFF)"
+    },
+    {
+      "code": "Steel_Blue",
+      "display": "SteelBlue (#4682B4FF)"
+    },
+    {
+      "code": "Tan",
+      "display": "Tan (#D2B48CFF)"
+    },
+    {
+      "code": "Teal",
+      "display": "Teal (#008080FF)"
+    },
+    {
+      "code": "Thistle",
+      "display": "Thistle (#D8BFD8FF)"
+    },
+    {
+      "code": "Tomato",
+      "display": "Tomato (#FF6347FF)"
+    },
+    {
+      "code": "Transparent",
+      "display": "Transparent (#FFFFFF00)"
+    },
+    {
+      "code": "Turquoise",
+      "display": "Turquoise (#40E0D0FF)"
+    },
+    {
+      "code": "Violet",
+      "display": "Violet (#EE82EEFF)"
+    },
+    {
+      "code": "Wheat",
+      "display": "Wheat (#F5DEB3FF)"
+    },
+    {
+      "code": "White",
+      "display": "White (#FFFFFFFF)"
+    },
+    {
+      "code": "White_Smoke",
+      "display": "WhiteSmoke (#F5F5F5FF)"
+    },
+    {
+      "code": "Yellow",
+      "display": "Yellow (#FFFF00FF)"
+    },
+    {
+      "code": "Yellow_Green",
+      "display": "YellowGreen (#9ACD32FF)"
+    }
+  ],
+  "caseSensitive": false,
+  "count": 141
+}

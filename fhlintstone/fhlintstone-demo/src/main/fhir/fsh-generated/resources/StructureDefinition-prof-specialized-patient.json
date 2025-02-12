@@ -1,0 +1,57 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "prof-specialized-patient",
+  "url": "http://the.name.space/fhlintstone/demo/StructureDefinition/SpecializedPatient",
+  "version": "0.1.0",
+  "name": "SpecializedPatient",
+  "title": "Specilaized Profile of Patient",
+  "status": "draft",
+  "description": "Profile of the General Patient to demonstrate some more capabilities.",
+  "fhirVersion": "4.0.1",
+  "kind": "resource",
+  "abstract": false,
+  "type": "Patient",
+  "baseDefinition": "http://the.name.space/fhlintstone/demo/StructureDefinition/GeneralPatient",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Patient.meta",
+        "path": "Patient.meta",
+        "min": 1
+      },
+      {
+        "id": "Patient.meta.profile",
+        "path": "Patient.meta.profile",
+        "min": 1,
+        "max": "1",
+        "fixedCanonical": "http://the.name.space/fhlintstone/demo/StructureDefinition/SpecializedPatient"
+      },
+      {
+        "id": "Patient.extension:color",
+        "path": "Patient.extension",
+        "sliceName": "color",
+        "min": 0,
+        "max": "1",
+        "type": [
+          {
+            "code": "Extension",
+            "profile": [
+              "http://the.name.space/fhlintstone/StructureDefinition/ColorExtension"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Patient.address",
+        "path": "Patient.address",
+        "max": "1"
+      },
+      {
+        "id": "Patient.photo",
+        "path": "Patient.photo",
+        "max": "0"
+      }
+    ]
+  }
+}

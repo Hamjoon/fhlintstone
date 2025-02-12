@@ -1,0 +1,46 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "prof-general-patient",
+  "url": "http://the.name.space/fhlintstone/demo/StructureDefinition/GeneralPatient",
+  "version": "0.1.0",
+  "name": "GeneralPatient",
+  "title": "General Profile of Patient",
+  "status": "draft",
+  "description": "Profile of the standard Patient to demonstrate some capabilities.",
+  "fhirVersion": "4.0.1",
+  "kind": "resource",
+  "abstract": false,
+  "type": "Patient",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Patient",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Patient.extension:phonetic",
+        "path": "Patient.extension",
+        "sliceName": "phonetic",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension",
+            "profile": [
+              "http://the.name.space/fhlintstone/StructureDefinition/PhoneticLetterExtension"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Patient.identifier",
+        "path": "Patient.identifier",
+        "min": 1
+      },
+      {
+        "id": "Patient.name",
+        "path": "Patient.name",
+        "min": 1,
+        "max": "1"
+      }
+    ]
+  }
+}
