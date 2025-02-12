@@ -216,6 +216,10 @@
 					<version>3.7.0</version>
 				</plugin>
 				<plugin>
+					<artifactId>maven-remote-resources-plugin</artifactId>
+					<version>3.3.0</version>
+				</plugin>
+				<plugin>
 					<groupId>org.codehaus.mojo</groupId>
 					<artifactId>appassembler-maven-plugin</artifactId>
 					<version>1.10</version>

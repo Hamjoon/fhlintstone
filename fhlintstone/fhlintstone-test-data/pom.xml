@@ -37,7 +37,6 @@
 			<!-- provision files to dependent packages -->
 			<plugin>
 				<artifactId>maven-remote-resources-plugin</artifactId>
-				<version>3.3.0</version>
 				<configuration>
 					<resourcesDirectory>${project.build.outputDirectory}</resourcesDirectory>
 					<includes>

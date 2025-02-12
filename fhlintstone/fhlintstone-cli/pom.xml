@@ -121,7 +121,6 @@
 			<!--  fetch generated test resources  -->
 			<plugin>
 				<artifactId>maven-remote-resources-plugin</artifactId>
-				<version>3.3.0</version>
 				<configuration>
 					<resourcesDirectory>${project.build.directory}</resourcesDirectory>
 					<resourceBundles>
@@ -140,7 +139,6 @@
 
 			<!-- resolve dependencies (required for Mockito registration below) -->
 			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-dependency-plugin</artifactId>
 				<executions>
 					<execution>
@@ -153,7 +151,6 @@
 
 			<!-- register Mockito to prevent warning -->
 			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-surefire-plugin</artifactId>
 				<configuration>
 					<argLine>-javaagent:${org.mockito:mockito-core:jar}</argLine>
@@ -213,7 +210,6 @@
 			<!-- package the application -->
 			<!--
 			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-assembly-plugin</artifactId>
 				<executions>
 					<execution>
@@ -233,7 +229,6 @@
 
 			<!-- integration tests -->
 			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-failsafe-plugin</artifactId>
 				<executions>
 					<execution>
