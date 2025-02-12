@@ -64,7 +64,7 @@ public class CodeEmitter implements ICodeEmitter {
 				.addMember("date", "$S", ZonedDateTime.now().format(DateTimeFormatter.ISO_INSTANT))
 				.build())
 			.addJavadoc("Representation of the HL7 FHIR StructureDefinition $L.\n($L)\n",
-					classData.getStructureDefinitionName(), classData.getStructureDefinitionName());
+					classData.getStructureDefinitionName(), classData.getStructureDefinitionURL());
 		final Optional<String> structureDefinitionDescription = classData.getDescription();
 		if (structureDefinitionDescription.isPresent()) {
 			classBuilder.addJavadoc(structureDefinitionDescription.get());
