@@ -14,6 +14,7 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -57,11 +58,15 @@ public class PackageRegistry implements IPackageRegistry {
 
 	final Collection<IFhirPackage> packages = new ArrayList<>();
 
-	Multimap<IFhirPackage, ResourceInformation> resourcesByPackage = MultimapBuilder.hashKeys().linkedListValues()
-			.build();
+	Multimap<IFhirPackage, ResourceInformation> resourcesByPackage = MultimapBuilder
+		.hashKeys()
+		.linkedListValues()
+		.build();
 	Multimap<URI, ResourceInformation> resourcesByURI = MultimapBuilder.hashKeys().linkedListValues().build();
-	Multimap<FhirResourceType, ResourceInformation> resourcesByType = MultimapBuilder.hashKeys().linkedListValues()
-			.build();
+	Multimap<FhirResourceType, ResourceInformation> resourcesByType = MultimapBuilder
+		.hashKeys()
+		.linkedListValues()
+		.build();
 
 	/**
 	 * Constructor for dependency injection
@@ -103,14 +108,16 @@ public class PackageRegistry implements IPackageRegistry {
 			// check folder structure and read contents
 			readPackageContents(fhirPackage, folders.get("package"));
 
-			this.logger.info("Loaded package {} version {} from file {}", fhirPackage.getName(),
-					fhirPackage.getVersion(), packageFileName);
+			this.logger
+				.info("Loaded package {} version {} from file {}", fhirPackage.getName(), fhirPackage.getVersion(),
+						packageFileName);
 			return this.logger.exit(fhirPackage);
 		} catch (final IOException e) {
-			throw this.logger.throwing(new PackageFileException(
-					String.format("Package file %s is not a valid .tar.gz archive or contains an invalid manifest",
+			throw this.logger
+				.throwing(new PackageFileException(String
+					.format("Package file %s is not a valid .tar.gz archive or contains an invalid manifest",
 							packageFileName),
-					e));
+						e));
 		}
 	}
 
@@ -122,9 +129,15 @@ public class PackageRegistry implements IPackageRegistry {
 		final var version = readVersion(packageFileName, manifest);
 		final var canonicalURL = readCanonicalURL(packageFileName, manifest);
 		final var dependencies = readDependencies(packageFileName, manifest);
-		final var fhirPackage = FhirPackage.builder().withSourceFile(packageFile).withNpmPackage(npmPackage)
-				.withName(name).withVersion(version).withCanonicalURL(canonicalURL).withDependencies(dependencies)
-				.build();
+		final var fhirPackage = FhirPackage
+			.builder()
+			.withSourceFile(packageFile)
+			.withNpmPackage(npmPackage)
+			.withName(name)
+			.withVersion(version)
+			.withCanonicalURL(canonicalURL)
+			.withDependencies(dependencies)
+			.build();
 		this.packages.add(fhirPackage);
 		return this.logger.exit(fhirPackage);
 	}
@@ -141,8 +154,9 @@ public class PackageRegistry implements IPackageRegistry {
 		this.logger.entry(manifest);
 		final var entries = manifest.getStrings("name");
 		if (entries.size() != 1) {
-			throw this.logger.throwing(new PackageFileException(
-					String.format("Manifest of package file %s contains an invalid name", packageFileName)));
+			throw this.logger
+				.throwing(new PackageFileException(
+						String.format("Manifest of package file %s contains an invalid name", packageFileName)));
 		}
 		return this.logger.exit(entries.getFirst());
 	}
@@ -187,13 +201,13 @@ public class PackageRegistry implements IPackageRegistry {
 					final var canonicalURL = new URI(canonical).toURL();
 					return this.logger.exit(Optional.of(canonicalURL));
 				} catch (final MalformedURLException | URISyntaxException e) {
-					throw new PackageFileException(
-							String.format("Manifest of package file %s contains an invalid canonical URL %s",
-									packageFileName, canonical));
+					throw new PackageFileException(String
+						.format("Manifest of package file %s contains an invalid canonical URL %s", packageFileName,
+								canonical));
 				}
 			default:
 				throw new PackageFileException(String
-						.format("Manifest of package file %s contains an invalid canonical URL", packageFileName));
+					.format("Manifest of package file %s contains an invalid canonical URL", packageFileName));
 		}
 	}
 
@@ -226,10 +240,11 @@ public class PackageRegistry implements IPackageRegistry {
 				final var dependencyName = property.getName();
 				final var dependencyVersion = property.getValue();
 				if (!dependencyVersion.isJsonString()) {
-					this.logger.error("Version of dependency {} in package {} is not a string", dependencyName,
-							packageFileName);
-					throw new PackageFileException(String.format(
-							"Manifest file of package file %s contains an invalid dependency.", packageFileName));
+					this.logger
+						.error("Version of dependency {} in package {} is not a string", dependencyName,
+								packageFileName);
+					throw new PackageFileException(String
+						.format("Manifest file of package file %s contains an invalid dependency.", packageFileName));
 				}
 				result.put(dependencyName, dependencyVersion.asJsonString().getValue());
 			}
@@ -256,8 +271,8 @@ public class PackageRegistry implements IPackageRegistry {
 					final var resourceURI = this.resourceUtilities.readResourceURI(resource);
 					final Optional<URI> uri = resourceURI.uri();
 					if (uri.isEmpty()) {
-						this.logger.warn("Unable to determine URI of resource contained in {}, file is ignored",
-								nextFile);
+						this.logger
+							.warn("Unable to determine URI of resource contained in {}, file is ignored", nextFile);
 					} else {
 						final var info = new ResourceInformation(resourceType.get(), uri.get(), resourceURI.version(),
 								fhirPackage, resource);
@@ -291,8 +306,9 @@ public class PackageRegistry implements IPackageRegistry {
 	public ImmutableList<IBaseResource> getResources(IFhirPackage fhirPackage) {
 		this.logger.entry(fhirPackage);
 		if (!this.resourcesByPackage.containsKey(fhirPackage)) {
-			throw this.logger.throwing(new IllegalArgumentException(
-					String.format("Package %s has not been registered", fhirPackage.getName())));
+			throw this.logger
+				.throwing(new IllegalArgumentException(
+						String.format("Package %s has not been registered", fhirPackage.getName())));
 		}
 		final var result = this.resourcesByPackage.get(fhirPackage).stream().map(info -> info.resource).toList();
 		return this.logger.exit(ImmutableList.copyOf(result));
@@ -302,11 +318,16 @@ public class PackageRegistry implements IPackageRegistry {
 	public ImmutableList<IBaseResource> getResources(FhirResourceType resourceType, IFhirPackage fhirPackage) {
 		this.logger.entry(resourceType, fhirPackage);
 		if (!this.resourcesByPackage.containsKey(fhirPackage)) {
-			throw this.logger.throwing(new IllegalArgumentException(
-					String.format("Package %s has not been registered", fhirPackage.getName())));
+			throw this.logger
+				.throwing(new IllegalArgumentException(
+						String.format("Package %s has not been registered", fhirPackage.getName())));
 		}
-		final var result = this.resourcesByPackage.get(fhirPackage).stream()
-				.filter(info -> info.resourceType.equals(resourceType)).map(info -> info.resource).toList();
+		final var result = this.resourcesByPackage
+			.get(fhirPackage)
+			.stream()
+			.filter(info -> info.resourceType.equals(resourceType))
+			.map(info -> info.resource)
+			.toList();
 		return this.logger.exit(ImmutableList.copyOf(result));
 	}
 
@@ -320,8 +341,12 @@ public class PackageRegistry implements IPackageRegistry {
 	@Override
 	public ImmutableList<IBaseResource> getResources(FhirResourceType resourceType, URI resourceURI) {
 		this.logger.entry(resourceType, resourceURI);
-		final var result = this.resourcesByURI.get(resourceURI).stream()
-				.filter(info -> info.resourceType.equals(resourceType)).map(info -> info.resource).toList();
+		final var result = this.resourcesByURI
+			.get(resourceURI)
+			.stream()
+			.filter(info -> info.resourceType.equals(resourceType))
+			.map(info -> info.resource)
+			.toList();
 		return this.logger.exit(ImmutableList.copyOf(result));
 	}
 
@@ -335,7 +360,7 @@ public class PackageRegistry implements IPackageRegistry {
 			case 1:
 				return this.logger.exit(Optional.of(result.getFirst()));
 			default:
-				throw new AmbiguousResourceURIException(resourceURI);
+				throw this.logger.throwing(new AmbiguousResourceURIException(resourceURI));
 		}
 	}
 
@@ -343,15 +368,19 @@ public class PackageRegistry implements IPackageRegistry {
 	public Optional<IBaseResource> getUniqueResource(FhirResourceType resourceType, URI resourceURI)
 			throws AmbiguousResourceURIException {
 		this.logger.entry(resourceURI);
-		final var result = this.resourcesByURI.get(resourceURI).stream()
-				.filter(info -> info.resourceType.equals(resourceType)).map(info -> info.resource).toList();
+		final var result = this.resourcesByURI
+			.get(resourceURI)
+			.stream()
+			.filter(info -> info.resourceType.equals(resourceType))
+			.map(info -> info.resource)
+			.toList();
 		switch (result.size()) {
 			case 0:
 				return this.logger.exit(Optional.empty());
 			case 1:
 				return this.logger.exit(Optional.of(result.getFirst()));
 			default:
-				throw new AmbiguousResourceURIException(resourceURI);
+				throw this.logger.throwing(new AmbiguousResourceURIException(resourceURI));
 		}
 	}
 
@@ -388,6 +417,23 @@ public class PackageRegistry implements IPackageRegistry {
 		}
 
 		return this.logger.exit(ImmutableList.copyOf(result));
+	}
+
+	@Override
+	public Optional<IFhirPackage> getPackageOfResource(URI resourceURI) throws AmbiguousResourceURIException {
+		this.logger.entry(resourceURI);
+		Optional<IFhirPackage> result = Optional.empty();
+		final var info = this.resourcesByURI
+			.get(resourceURI)
+			.stream()
+			.map(entry -> entry.fhirPackage)
+			.collect(Collectors.toSet());
+		if (info.size() > 1) {
+			throw this.logger.throwing(new AmbiguousResourceURIException(resourceURI));
+		} else if (info.size() == 1) {
+			result = info.stream().findFirst();
+		}
+		return this.logger.exit(result);
 	}
 
 }

@@ -127,7 +127,7 @@ class ITPackageRegistryTest {
 	void test_GetResources_ForEntireRegisteredPackage() throws PackageFileException {
 		final var registry = new PackageRegistry(this.contextProvider, this.resourceUtilities);
 		final var fhirPackage = registry
-				.register(new File("target/maven-shared-archive-resources/test-data-pkg0003.tgz"));
+			.register(new File("target/maven-shared-archive-resources/test-data-pkg0003.tgz"));
 		final var resources = registry.getResources(fhirPackage);
 		assertEquals(2, resources.size());
 	}
@@ -145,7 +145,7 @@ class ITPackageRegistryTest {
 	void test_GetResources_WithTypeFilter_ForRegisteredPackage() throws PackageFileException {
 		final var registry = new PackageRegistry(this.contextProvider, this.resourceUtilities);
 		final var fhirPackage = registry
-				.register(new File("target/maven-shared-archive-resources/test-data-pkg0003.tgz"));
+			.register(new File("target/maven-shared-archive-resources/test-data-pkg0003.tgz"));
 		final var codeSystems = registry.getResources(FhirResourceType.CODE_SYSTEM, fhirPackage);
 		assertEquals(1, codeSystems.size());
 		final var valueSets = registry.getResources(FhirResourceType.VALUE_SET, fhirPackage);
@@ -168,12 +168,12 @@ class ITPackageRegistryTest {
 		final var registry = new PackageRegistry(this.contextProvider, this.resourceUtilities);
 		registry.register(new File("target/maven-shared-archive-resources/test-data-pkg0003.tgz"));
 		final var codeSystems = registry
-				.getResources(new URI("http://the.name.space/fhlintstone/test/pkg0003/cs/letters"));
+			.getResources(new URI("http://the.name.space/fhlintstone/test/pkg0003/cs/letters"));
 		assertEquals(1, codeSystems.size());
 		final var valueSets = registry.getResources(new URI("http://the.name.space/fhlintstone/test/pkg0003/letters"));
 		assertEquals(1, valueSets.size());
 		final var structureDefinitions = registry
-				.getResources(new URI("http://the.name.space/fhlintstone/test/pkg0003/does_not_exist"));
+			.getResources(new URI("http://the.name.space/fhlintstone/test/pkg0003/does_not_exist"));
 		assertEquals(0, structureDefinitions.size());
 	}
 
@@ -181,17 +181,21 @@ class ITPackageRegistryTest {
 	void test_GetResources_ByURI_WithTypeFilter() throws PackageFileException, URISyntaxException {
 		final var registry = new PackageRegistry(this.contextProvider, this.resourceUtilities);
 		registry.register(new File("target/maven-shared-archive-resources/test-data-pkg0003.tgz"));
-		var codeSystems = registry.getResources(FhirResourceType.CODE_SYSTEM,
-				new URI("http://the.name.space/fhlintstone/test/pkg0003/cs/letters"));
+		var codeSystems = registry
+			.getResources(FhirResourceType.CODE_SYSTEM,
+					new URI("http://the.name.space/fhlintstone/test/pkg0003/cs/letters"));
 		assertEquals(1, codeSystems.size());
-		codeSystems = registry.getResources(FhirResourceType.VALUE_SET,
-				new URI("http://the.name.space/fhlintstone/test/pkg0003/cs/letters"));
+		codeSystems = registry
+			.getResources(FhirResourceType.VALUE_SET,
+					new URI("http://the.name.space/fhlintstone/test/pkg0003/cs/letters"));
 		assertEquals(0, codeSystems.size());
-		var valueSets = registry.getResources(FhirResourceType.VALUE_SET,
-				new URI("http://the.name.space/fhlintstone/test/pkg0003/letters"));
+		var valueSets = registry
+			.getResources(FhirResourceType.VALUE_SET,
+					new URI("http://the.name.space/fhlintstone/test/pkg0003/letters"));
 		assertEquals(1, valueSets.size());
-		valueSets = registry.getResources(FhirResourceType.CODE_SYSTEM,
-				new URI("http://the.name.space/fhlintstone/test/pkg0003/letters"));
+		valueSets = registry
+			.getResources(FhirResourceType.CODE_SYSTEM,
+					new URI("http://the.name.space/fhlintstone/test/pkg0003/letters"));
 		assertEquals(0, valueSets.size());
 	}
 
@@ -200,13 +204,13 @@ class ITPackageRegistryTest {
 		final var registry = new PackageRegistry(this.contextProvider, this.resourceUtilities);
 		registry.register(new File("target/maven-shared-archive-resources/test-data-pkg0003.tgz"));
 		final var codeSystems = registry
-				.getUniqueResource(new URI("http://the.name.space/fhlintstone/test/pkg0003/cs/letters"));
+			.getUniqueResource(new URI("http://the.name.space/fhlintstone/test/pkg0003/cs/letters"));
 		assertTrue(codeSystems.isPresent());
 		final var valueSets = registry
-				.getUniqueResource(new URI("http://the.name.space/fhlintstone/test/pkg0003/letters"));
+			.getUniqueResource(new URI("http://the.name.space/fhlintstone/test/pkg0003/letters"));
 		assertTrue(valueSets.isPresent());
 		final var structureDefinitions = registry
-				.getUniqueResource(new URI("http://the.name.space/fhlintstone/test/pkg0003/does_not_exist"));
+			.getUniqueResource(new URI("http://the.name.space/fhlintstone/test/pkg0003/does_not_exist"));
 		assertFalse(structureDefinitions.isPresent());
 		// TODO add tests for non-unique resources
 	}
@@ -216,17 +220,21 @@ class ITPackageRegistryTest {
 			throws PackageFileException, URISyntaxException, AmbiguousResourceURIException {
 		final var registry = new PackageRegistry(this.contextProvider, this.resourceUtilities);
 		registry.register(new File("target/maven-shared-archive-resources/test-data-pkg0003.tgz"));
-		var codeSystems = registry.getUniqueResource(FhirResourceType.CODE_SYSTEM,
-				new URI("http://the.name.space/fhlintstone/test/pkg0003/cs/letters"));
+		var codeSystems = registry
+			.getUniqueResource(FhirResourceType.CODE_SYSTEM,
+					new URI("http://the.name.space/fhlintstone/test/pkg0003/cs/letters"));
 		assertTrue(codeSystems.isPresent());
-		codeSystems = registry.getUniqueResource(FhirResourceType.VALUE_SET,
-				new URI("http://the.name.space/fhlintstone/test/pkg0003/cs/letters"));
+		codeSystems = registry
+			.getUniqueResource(FhirResourceType.VALUE_SET,
+					new URI("http://the.name.space/fhlintstone/test/pkg0003/cs/letters"));
 		assertFalse(codeSystems.isPresent());
-		var valueSets = registry.getUniqueResource(FhirResourceType.VALUE_SET,
-				new URI("http://the.name.space/fhlintstone/test/pkg0003/letters"));
+		var valueSets = registry
+			.getUniqueResource(FhirResourceType.VALUE_SET,
+					new URI("http://the.name.space/fhlintstone/test/pkg0003/letters"));
 		assertTrue(valueSets.isPresent());
-		valueSets = registry.getUniqueResource(FhirResourceType.CODE_SYSTEM,
-				new URI("http://the.name.space/fhlintstone/test/pkg0003/letters"));
+		valueSets = registry
+			.getUniqueResource(FhirResourceType.CODE_SYSTEM,
+					new URI("http://the.name.space/fhlintstone/test/pkg0003/letters"));
 		assertFalse(valueSets.isPresent());
 		// TODO add tests for non-unique resources
 	}
@@ -269,10 +277,18 @@ class ITPackageRegistryTest {
 		assertTrue(unmetDependencies.isEmpty());
 	}
 
-	// @CsvSource({
-	// "test-data-pkg0002.tgz, hl7.fhir.r4.core, 4.0.1",
-	// "test-data-pkg0002.tgz, the.name.space.fhlintstone.test.pkg0001, 0.1.0",
-	// "test-data-pkg0003.tgz, hl7.fhir.r4.core, 4.0.1",
-	// })
+	@ParameterizedTest
+	@CsvSource({
+			"http://the.name.space/fhlintstone/test/pkg0003/cs/letters, http://the.name.space/fhlintstone/test/pkg0003",
+			"http://the.name.space/fhlintstone/test/pkg0003/letters, http://the.name.space/fhlintstone/test/pkg0003",
+			"http://hl7.org/fhir/StructureDefinition/Patient, http://hl7.org/fhir", })
+	void test_GetPackage(String resourceURI, String packageCanonicalURL)
+			throws PackageFileException, URISyntaxException, AmbiguousResourceURIException {
+		final var registry = new PackageRegistry(this.contextProvider, this.resourceUtilities);
+		registry.register(new File("target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz"));
+		registry.register(new File("target/maven-shared-archive-resources/test-data-pkg0003.tgz"));
+		final var pkg = registry.getPackageOfResource(new URI(resourceURI));
+		assertEquals(packageCanonicalURL, pkg.orElseThrow().getCanonicalURL().orElseThrow().toString());
+	}
 
 }
