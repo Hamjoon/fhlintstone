@@ -35,7 +35,6 @@ import ca.uhn.fhir.model.api.annotation.Block;
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import ca.uhn.fhir.model.api.annotation.ResourceDef;
 import the.name.space.fhlintstone.generator.GeneratorException;
-import the.name.space.fhlintstone.generator.structuredefinition.ClassData.ClassAnnotation;
 
 class CodeEmitterTest {
 

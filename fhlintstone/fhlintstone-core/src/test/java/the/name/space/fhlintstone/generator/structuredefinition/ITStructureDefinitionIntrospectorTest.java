@@ -17,7 +17,6 @@ import ca.uhn.fhir.context.FhirVersionEnum;
 import the.name.space.fhlintstone.accessors.AccessorProvider;
 import the.name.space.fhlintstone.accessors.IAccessorProvider;
 import the.name.space.fhlintstone.generator.GeneratorException;
-import the.name.space.fhlintstone.generator.structuredefinition.IStructureDefinitionIntrospector.ExtensionType;
 import the.name.space.fhlintstone.packages.AmbiguousResourceURIException;
 import the.name.space.fhlintstone.packages.IPackageRegistry;
 import the.name.space.fhlintstone.packages.PackageFileException;

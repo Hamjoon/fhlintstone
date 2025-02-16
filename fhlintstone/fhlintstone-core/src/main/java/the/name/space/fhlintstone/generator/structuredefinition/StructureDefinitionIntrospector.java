@@ -1,5 +1,6 @@
 package the.name.space.fhlintstone.generator.structuredefinition;
 
+import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 
 import javax.inject.Named;
@@ -10,7 +11,12 @@ import org.slf4j.ext.XLoggerFactory;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
+import com.palantir.javapoet.ClassName;
+import com.palantir.javapoet.TypeName;
 
+import ca.uhn.fhir.model.api.annotation.Block;
+import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import ca.uhn.fhir.model.api.annotation.ResourceDef;
 import the.name.space.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
 import the.name.space.fhlintstone.generator.GeneratorException;
 
@@ -155,6 +161,32 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
 		throw this.logger
 			.throwing(new IllegalStateException(
 					String.format("Unable to determine whether extension %s is simple or complex", url)));
+	}
+
+	@Override
+	public Optional<ClassAnnotation> getClassAnnotationForFrameworkType(final TypeName frameworkType) {
+		this.logger.entry(frameworkType);
+		Optional<ClassAnnotation> classAnnotation = Optional.empty();
+		if (frameworkType instanceof final ClassName frameworkClass) {
+			final String frameworkClassName = frameworkClass.reflectionName();
+			try {
+				final var theClass = Class.forName(frameworkClassName);
+				if (theClass.getAnnotation(ResourceDef.class) != null) {
+					classAnnotation = Optional.of(ClassAnnotation.RESOURCE);
+				} else if (theClass.getAnnotation(DatatypeDef.class) != null) {
+					classAnnotation = Optional.of(ClassAnnotation.DATATYPE);
+				} else if (theClass.getAnnotation(Block.class) != null) {
+					classAnnotation = Optional.of(ClassAnnotation.BLOCK);
+				}
+			} catch (final ClassNotFoundException e) {
+				this.logger
+					.warn("Unable to load framework class {}, assuming no annotation present", frameworkClassName, e);
+			}
+		} else {
+			this.logger.warn("Unable to handle framework type {}, assuming no annotation present", frameworkType);
+
+		}
+		return this.logger.exit(classAnnotation);
 	}
 
 }

@@ -1,6 +1,7 @@
 package the.name.space.fhlintstone.generator.structuredefinition;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -33,7 +34,6 @@ import the.name.space.fhlintstone.accessors.structuredefinition.IStructureDefini
 import the.name.space.fhlintstone.dependencies.IDependencyGraph;
 import the.name.space.fhlintstone.dependencies.INode;
 import the.name.space.fhlintstone.generator.GeneratorException;
-import the.name.space.fhlintstone.generator.structuredefinition.IStructureDefinitionIntrospector.ExtensionType;
 import the.name.space.fhlintstone.packages.AmbiguousResourceURIException;
 import the.name.space.fhlintstone.packages.FhirResourceType;
 import the.name.space.fhlintstone.packages.IPackageRegistry;
@@ -199,6 +199,7 @@ class TypeInformationBuilderTest {
 		assertEquals(uri1, typeInformation1.getResourceURI());
 		assertEquals(resource1, typeInformation1.getResource());
 		assertEquals(false, typeInformation1.isGenerated());
+		assertFalse(typeInformation1.getClassAnnotation().isPresent());
 		// TODO check type name once decided
 	}
 
@@ -210,6 +211,8 @@ class TypeInformationBuilderTest {
 		final var node1 = mockNode(uri1, resource1);
 		final var frameworkType1 = mock(TypeName.class);
 		when(node1.getFrameworkType()).thenReturn(Optional.of(frameworkType1));
+		when(this.structureDefinitionIntrospector.getClassAnnotationForFrameworkType(frameworkType1))
+			.thenReturn(Optional.of(ClassAnnotation.RESOURCE));
 
 		final var uri2 = mock(URI.class);
 		final var resource2 = mockBaseResource(uri2, "StructureDefinition");
@@ -236,6 +239,7 @@ class TypeInformationBuilderTest {
 		assertEquals(resource2, typeInformation2.getResource());
 		assertEquals(true, typeInformation2.isGenerated());
 		assertEquals(ClassName.get("default.package", "ClassName"), typeInformation2.getTypeName());
+		assertEquals(ClassAnnotation.BLOCK, typeInformation2.getClassAnnotation().orElseThrow());
 	}
 
 	@Test
@@ -246,6 +250,8 @@ class TypeInformationBuilderTest {
 		final var node1 = mockNode(uri1, resource1);
 		final var frameworkType1 = mock(TypeName.class);
 		when(node1.getFrameworkType()).thenReturn(Optional.of(frameworkType1));
+		when(this.structureDefinitionIntrospector.getClassAnnotationForFrameworkType(frameworkType1))
+			.thenReturn(Optional.of(ClassAnnotation.RESOURCE));
 
 		final var uri2 = mock(URI.class);
 		final var resource2 = mockBaseResource(uri2, "StructureDefinition");
@@ -273,6 +279,7 @@ class TypeInformationBuilderTest {
 		assertEquals(resource2, typeInformation2.getResource());
 		assertEquals(true, typeInformation2.isGenerated());
 		assertEquals(ClassName.get("other.package", "ClassName"), typeInformation2.getTypeName());
+		assertEquals(ClassAnnotation.BLOCK, typeInformation2.getClassAnnotation().orElseThrow());
 	}
 
 	@Test
@@ -283,6 +290,8 @@ class TypeInformationBuilderTest {
 		final var node1 = mockNode(uri1, resource1);
 		final var frameworkType1 = mock(TypeName.class);
 		when(node1.getFrameworkType()).thenReturn(Optional.of(frameworkType1));
+		when(this.structureDefinitionIntrospector.getClassAnnotationForFrameworkType(frameworkType1))
+			.thenReturn(Optional.of(ClassAnnotation.RESOURCE));
 
 		final var uri2 = mock(URI.class);
 		final var resource2 = mockBaseResource(uri2, "StructureDefinition");
@@ -309,6 +318,7 @@ class TypeInformationBuilderTest {
 		assertEquals(resource2, typeInformation2.getResource());
 		assertEquals(true, typeInformation2.isGenerated());
 		assertEquals(ClassName.get("default.package", "ClassName"), typeInformation2.getTypeName());
+		assertEquals(ClassAnnotation.RESOURCE, typeInformation2.getClassAnnotation().orElseThrow());
 	}
 
 	@Test
@@ -319,6 +329,8 @@ class TypeInformationBuilderTest {
 		final var node1 = mockNode(uri1, resource1);
 		final var frameworkType1 = mock(TypeName.class);
 		when(node1.getFrameworkType()).thenReturn(Optional.of(frameworkType1));
+		when(this.structureDefinitionIntrospector.getClassAnnotationForFrameworkType(frameworkType1))
+			.thenReturn(Optional.of(ClassAnnotation.RESOURCE));
 
 		final var uri2 = mock(URI.class);
 		final var resource2 = mockBaseResource(uri2, "StructureDefinition");
@@ -346,6 +358,7 @@ class TypeInformationBuilderTest {
 		assertEquals(resource2, typeInformation2.getResource());
 		assertEquals(true, typeInformation2.isGenerated());
 		assertEquals(ClassName.get("other.package", "ClassName"), typeInformation2.getTypeName());
+		assertEquals(ClassAnnotation.RESOURCE, typeInformation2.getClassAnnotation().orElseThrow());
 	}
 
 	private IBaseResource mockBaseResource(URI uri, String fhirType) throws AmbiguousResourceURIException {

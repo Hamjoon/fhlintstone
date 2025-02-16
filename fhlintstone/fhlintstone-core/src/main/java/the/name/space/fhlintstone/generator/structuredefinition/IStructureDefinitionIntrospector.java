@@ -1,5 +1,9 @@
 package the.name.space.fhlintstone.generator.structuredefinition;
 
+import java.util.Optional;
+
+import com.palantir.javapoet.TypeName;
+
 import the.name.space.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
 import the.name.space.fhlintstone.generator.GeneratorException;
 
@@ -10,29 +14,6 @@ import the.name.space.fhlintstone.generator.GeneratorException;
 public interface IStructureDefinitionIntrospector {
 
 	/**
-	 * Describes whether a StructureDefinition is an Extension and if it is, whether
-	 * it is a simple or a complex Extension.
-	 */
-	public enum ExtensionType {
-		/**
-		 * The StructureDefinition is not an Extension.
-		 */
-		NONE,
-
-		/**
-		 * The StructureDefinition is a simple extension. Simple extensions have only a
-		 * value and no nested extensions.
-		 */
-		SIMPLE,
-
-		/**
-		 * The StructureDefinition is a complex extension. Complex extensions contain
-		 * one or more nested extensions and no value.
-		 */
-		COMPLEX;
-	}
-
-	/**
 	 * Determines the {@link ExtensionType} of a StructureDefinition.
 	 *
 	 * @param accessor
@@ -40,5 +21,13 @@ public interface IStructureDefinitionIntrospector {
 	 * @throws GeneratorException
 	 */
 	ExtensionType getExtensionType(IStructureDefinitionAccessor accessor) throws GeneratorException;
+
+	/**
+	 * Determines the {@link ClassAnnotation} from an existing framework type.
+	 *
+	 * @param frameworkType the type to examine
+	 * @return the {@link ClassAnnotation}, if any
+	 */
+	Optional<ClassAnnotation> getClassAnnotationForFrameworkType(TypeName frameworkType);
 
 }

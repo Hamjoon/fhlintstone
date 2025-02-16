@@ -24,7 +24,6 @@ import the.name.space.fhlintstone.accessors.structuredefinition.IStructureDefini
 import the.name.space.fhlintstone.dependencies.IDependencyGraph;
 import the.name.space.fhlintstone.dependencies.INode;
 import the.name.space.fhlintstone.generator.GeneratorException;
-import the.name.space.fhlintstone.generator.structuredefinition.IStructureDefinitionIntrospector.ExtensionType;
 import the.name.space.fhlintstone.packages.AmbiguousResourceURIException;
 import the.name.space.fhlintstone.packages.FhirResourceType;
 import the.name.space.fhlintstone.packages.IPackageRegistry;
@@ -153,6 +152,10 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 			if (frameworkType.isPresent()) {
 				this.logger
 					.info("StructureDefinition {} is a framework type that does not require a generated class", uri);
+
+				final Optional<ClassAnnotation> classAnnotation = TypeInformationBuilder.this.structureDefinitionIntrospector
+					.getClassAnnotationForFrameworkType(frameworkType.get());
+
 				newType = Optional
 					.of(TypeInformation
 						.builder()
@@ -161,19 +164,12 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 						.withAccessor(accessor)
 						.withGenerated(false)
 						.withTypeName(frameworkType.get())
+						.withClassAnnotation(classAnnotation)
 						.build());
 			} else {
 				// Not a framework type - check for extensions (because we need to distinguish
 				// between simple and complex extensions)
-				var extensionType = ExtensionType.NONE;
-				try {
-					extensionType = TypeInformationBuilder.this.structureDefinitionIntrospector
-						.getExtensionType(accessor);
-				} catch (final GeneratorException e) {
-					this.logger
-						.warn("Unable to determine extension type of StructureDefinition {}, assuming this is not an Extension",
-								uri, e);
-				}
+				final var extensionType = determineExtensionType(accessor);
 				if (extensionType == ExtensionType.SIMPLE) {
 					this.logger
 						.info("StructureDefinition {} is a simple extension that does not require a generated class",
@@ -197,8 +193,9 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 						.findAny();
 					if (classConfiguration.isPresent()) {
 						final var typeName = determineTargetClassName(classConfiguration.get());
-						final var parentType = determineParentType(uri, accessor);
-
+						final var parentType = determineParentType(accessor);
+						final Optional<ClassAnnotation> classAnnotation = determineClassAnnotationForGeneratedType(
+								extensionType, parentType);
 						this.logger
 							.info("Generating class {} for StructureDefinition {}", typeName.canonicalName(), uri);
 
@@ -212,6 +209,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 								.withTypeName(typeName)
 								.withConfiguration(classConfiguration)
 								.withParentType(Optional.of(parentType))
+								.withClassAnnotation(classAnnotation)
 								.build());
 					} else {
 						this.logger
@@ -224,6 +222,33 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 			return this.logger.exit(newType);
 		}
 
+		/**
+		 * Determines the {@link ExtensionType} of the StructureDefinition, i.e. whether
+		 * it is a simple, a complex or no extension at all.
+		 *
+		 * @param accessor
+		 * @return
+		 */
+		private ExtensionType determineExtensionType(final IStructureDefinitionAccessor accessor) {
+			this.logger.entry(accessor);
+			var extensionType = ExtensionType.NONE;
+			try {
+				extensionType = TypeInformationBuilder.this.structureDefinitionIntrospector.getExtensionType(accessor);
+			} catch (final GeneratorException e) {
+				this.logger
+					.warn("Unable to determine extension type of StructureDefinition {}, assuming this is not an Extension",
+							accessor.getUrl().orElseThrow(), e);
+			}
+			return this.logger.exit(extensionType);
+		}
+
+		/**
+		 * Determines the fully-qualified {@link ClassName} of the generated class. This
+		 * mostly resolves the target namespace.
+		 *
+		 * @param classConfiguration
+		 * @return
+		 */
 		private ClassName determineTargetClassName(final StructureDefinitionClassConfiguration classConfiguration) {
 			this.logger.entry(classConfiguration);
 			final var classTargetNamespace = classConfiguration.getTargetNamespace();
@@ -236,9 +261,17 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 			return this.logger.exit(typeName);
 		}
 
-		private ITypeInformation determineParentType(final URI uri, final IStructureDefinitionAccessor accessor)
+		/**
+		 * Determines the parent type the current type is derived from.
+		 *
+		 * @param uri
+		 * @param accessor
+		 * @return
+		 * @throws GeneratorException
+		 */
+		private ITypeInformation determineParentType(final IStructureDefinitionAccessor accessor)
 				throws GeneratorException {
-			this.logger.entry(uri);
+			this.logger.entry(accessor);
 			final var baseDefinition = accessor.getBaseDefinition();
 			if (baseDefinition.isPresent()) {
 				final var baseDefinitionURI = URI.create(baseDefinition.get()); // TODO add prefix? check!
@@ -248,13 +281,35 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 					throw this.logger
 						.throwing(new GeneratorException(String
 							.format("BaseDefinition %s of StructureDefinition %s is neither a framework type nor configured for class generation",
-									baseDefinitionURI, uri)));
+									baseDefinitionURI, accessor.getUrl().orElseThrow())));
 				}
 			} else {
 				throw this.logger
 					.throwing(new GeneratorException(String
-						.format("StructureDefinition %s has no baseDefinition, unable to determine parent type", uri)));
+						.format("StructureDefinition %s has no baseDefinition, unable to determine parent type",
+								accessor.getUrl().orElseThrow())));
 			}
+		}
+
+		/**
+		 * Determines the {@link ClassAnnotation} for a generated class.
+		 *
+		 * @param extensionType
+		 * @param parentType
+		 * @return
+		 */
+		private Optional<ClassAnnotation> determineClassAnnotationForGeneratedType(final ExtensionType extensionType,
+				final ITypeInformation parentType) {
+			this.logger.entry(extensionType, parentType);
+			Optional<ClassAnnotation> classAnnotation;
+			if (extensionType != ExtensionType.NONE) {
+				// If this element is an extension, for now always generate a @Block annotation.
+				classAnnotation = Optional.of(ClassAnnotation.BLOCK);
+			} else {
+				// Inherit the annotation type from the parent type.
+				classAnnotation = parentType.getClassAnnotation();
+			}
+			return this.logger.exit(classAnnotation);
 		}
 
 	}

@@ -22,6 +22,7 @@ public class TypeInformation implements ITypeInformation {
 	private final IStructureDefinitionAccessor accessor;
 	private final boolean generated;
 	private final TypeName typeName;
+	private final Optional<ClassAnnotation> classAnnotation;
 	private final Optional<StructureDefinitionClassConfiguration> configuration;
 	private final Optional<ITypeInformation> parentType;
 
@@ -32,6 +33,7 @@ public class TypeInformation implements ITypeInformation {
 		this.accessor = builder.accessor;
 		this.generated = builder.generated;
 		this.typeName = builder.typeName;
+		this.classAnnotation = builder.classAnnotation;
 		this.configuration = builder.configuration;
 		this.parentType = builder.parentType;
 	}
@@ -59,6 +61,11 @@ public class TypeInformation implements ITypeInformation {
 	@Override
 	public TypeName getTypeName() {
 		return this.typeName;
+	}
+
+	@Override
+	public Optional<ClassAnnotation> getClassAnnotation() {
+		return this.classAnnotation;
 	}
 
 	@Override
@@ -91,6 +98,7 @@ public class TypeInformation implements ITypeInformation {
 		private IStructureDefinitionAccessor accessor;
 		private boolean generated;
 		private TypeName typeName;
+		private Optional<ClassAnnotation> classAnnotation = Optional.empty();
 		private Optional<StructureDefinitionClassConfiguration> configuration = Optional.empty();
 		private Optional<ITypeInformation> parentType = Optional.empty();
 
@@ -149,6 +157,17 @@ public class TypeInformation implements ITypeInformation {
 		 */
 		public Builder withTypeName(TypeName typeName) {
 			this.typeName = typeName;
+			return this;
+		}
+
+		/**
+		 * Builder method for classAnnotation parameter.
+		 *
+		 * @param classAnnotation field to set
+		 * @return builder
+		 */
+		public Builder withClassAnnotation(Optional<ClassAnnotation> classAnnotation) {
+			this.classAnnotation = classAnnotation;
 			return this;
 		}
 

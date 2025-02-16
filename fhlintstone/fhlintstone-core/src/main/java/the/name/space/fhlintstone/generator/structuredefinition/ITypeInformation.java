@@ -58,6 +58,14 @@ public interface ITypeInformation {
 	TypeName getTypeName();
 
 	/**
+	 * Determines the {@link ClassAnnotation} which either has been applied to the
+	 * framework type or is to be added to the generated type.
+	 * 
+	 * @return the {@link ClassAnnotation}
+	 */
+	Optional<ClassAnnotation> getClassAnnotation();
+
+	/**
 	 * Returns the configuration entry for the type, if present.
 	 *
 	 * @return the configuration entry for the type, if present

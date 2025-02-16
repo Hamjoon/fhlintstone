@@ -59,9 +59,8 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
 				.withStructureDefinitionURL(typeInformation.getResourceURI().toString())
 				.withStructureDefinitionName(accessor.getName().orElseThrow())
 				.withDescription(accessor.getDescription())
+				.withClassAnnotation(typeInformation.getClassAnnotation())
 				.build();
-
-//			// TODO Optional<ClassAnnotation> classAnnotation;
 
 			this.codeEmitter.generate(classData);
 		} else {
