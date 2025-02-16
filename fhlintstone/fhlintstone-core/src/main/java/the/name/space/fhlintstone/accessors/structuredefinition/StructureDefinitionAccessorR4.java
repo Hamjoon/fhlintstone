@@ -35,6 +35,16 @@ public class StructureDefinitionAccessorR4 implements IStructureDefinitionAccess
 		}
 	}
 
+	/**
+	 * Returns the wrapped {@link StructureDefinition}. Do not use outside of the
+	 * accessor packages.
+	 *
+	 * @return the wrapped {@link StructureDefinition}
+	 */
+	public StructureDefinition getStructureDefinition() {
+		return this.structureDefinition;
+	}
+
 	@Override
 	public Optional<String> getName() {
 		if (this.structureDefinition.hasName()) {

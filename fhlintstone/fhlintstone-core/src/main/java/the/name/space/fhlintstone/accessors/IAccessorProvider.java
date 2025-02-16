@@ -6,6 +6,7 @@ import the.name.space.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
 import the.name.space.fhlintstone.accessors.dependencies.IDependencyResourceVisitor;
 import the.name.space.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import the.name.space.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
+import the.name.space.fhlintstone.accessors.utilities.IProfileUtilities;
 import the.name.space.fhlintstone.accessors.valueset.IValueSetAccessor;
 
 /**
@@ -55,4 +56,12 @@ public interface IAccessorProvider {
 	 * @return the {@link IFrameworkTypeLocator} for the current FHIR version
 	 */
 	IFrameworkTypeLocator provideFrameworkTypeLocator();
+
+	/**
+	 * Provides an {@link IProfileUtilities} to use existing profile utility
+	 * implementations.
+	 *
+	 * @return the {@link IProfileUtilities} for the current FHIR version
+	 */
+	IProfileUtilities provideProfileUtilities();
 }
