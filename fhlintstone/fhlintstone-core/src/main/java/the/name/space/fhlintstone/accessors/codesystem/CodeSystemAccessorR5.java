@@ -13,8 +13,8 @@ import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
 
 /**
- * Implementation of {@link ICodeSystemAccessor} for FHIR version R5.
- * i.e. wrapping {@link CodeSystem}.
+ * Implementation of {@link ICodeSystemAccessor} for FHIR version R5. i.e.
+ * wrapping {@link CodeSystem}.
  */
 public class CodeSystemAccessorR5 implements ICodeSystemAccessor {
 
@@ -24,14 +24,16 @@ public class CodeSystemAccessorR5 implements ICodeSystemAccessor {
 
 	/**
 	 * Creates a new wrapper, checking the type of the resource.
+	 *
 	 * @param resource the resource to wrap. Expected to be a CodeSystem reference.
 	 */
 	public CodeSystemAccessorR5(IBaseResource resource) {
 		if (resource instanceof final CodeSystem cs) {
 			this.codeSystem = cs;
 		} else {
-			throw this.logger.throwing(new IllegalArgumentException(
-					String.format("Expected org.hl7.fhir.r5.model.CodeSystem, received %s",
+			throw this.logger
+				.throwing(new IllegalArgumentException(String
+					.format("Expected org.hl7.fhir.r5.model.CodeSystem, received %s",
 							resource.getClass().getCanonicalName())));
 		}
 	}
@@ -64,18 +66,23 @@ public class CodeSystemAccessorR5 implements ICodeSystemAccessor {
 	}
 
 	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
-	private final Supplier<ImmutableList<IConceptDefinitionComponentAccessor>> conceptSupplier = Suppliers.memoize(() -> {
-		this.logger.entry();
-		final var result = new ArrayList<IConceptDefinitionComponentAccessor>();
-		for (final var concept: this.codeSystem.getConcept()) {
-			result.add(new ConceptDefinitionComponentAccessorR5(concept));
-		}
-		return this.logger.exit(ImmutableList.copyOf(result));
-	});
+	private final Supplier<ImmutableList<IConceptDefinitionComponentAccessor>> conceptSupplier = Suppliers
+		.memoize(() -> {
+			this.logger.entry();
+			final var result = new ArrayList<IConceptDefinitionComponentAccessor>();
+			for (final var concept : this.codeSystem.getConcept()) {
+				result.add(new ConceptDefinitionComponentAccessorR5(concept));
+			}
+			return this.logger.exit(ImmutableList.copyOf(result));
+		});
 
 	@Override
 	public ImmutableList<IConceptDefinitionComponentAccessor> getConcept() {
 		return this.conceptSupplier.get();
 	}
 
+	@Override
+	public String toString() {
+		return this.codeSystem.toString();
+	}
 }

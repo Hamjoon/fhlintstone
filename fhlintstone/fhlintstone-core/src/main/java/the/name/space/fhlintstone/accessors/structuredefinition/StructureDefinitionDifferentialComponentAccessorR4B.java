@@ -40,4 +40,8 @@ public class StructureDefinitionDifferentialComponentAccessorR4B
 		return this.elementSupplier.get();
 	}
 
+	@Override
+	public String toString() {
+		return this.component.toString();
+	}
 }

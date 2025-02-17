@@ -42,4 +42,8 @@ public class ElementDefinitionAccessorR4B implements IElementDefinitionAccessor 
 		}
 	}
 
+	@Override
+	public String toString() {
+		return this.elementDefinition.toString();
+	}
 }

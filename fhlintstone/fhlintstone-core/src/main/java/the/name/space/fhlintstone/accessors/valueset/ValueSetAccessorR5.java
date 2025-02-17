@@ -83,4 +83,8 @@ public class ValueSetAccessorR5 implements IValueSetAccessor {
 		return this.composeSupplier.get();
 	}
 
+	@Override
+	public String toString() {
+		return this.valueSet.toString();
+	}
 }

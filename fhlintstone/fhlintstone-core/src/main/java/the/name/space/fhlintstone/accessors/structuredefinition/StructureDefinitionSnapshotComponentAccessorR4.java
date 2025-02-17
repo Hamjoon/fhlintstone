@@ -39,4 +39,8 @@ public class StructureDefinitionSnapshotComponentAccessorR4 implements IStructur
 		return this.elementSupplier.get();
 	}
 
+	@Override
+	public String toString() {
+		return this.component.toString();
+	}
 }

@@ -38,4 +38,9 @@ public class StructureDefinitionSnapshotComponentAccessorR5 implements IStructur
 	public ImmutableList<IElementDefinitionAccessor> getElement() {
 		return this.elementSupplier.get();
 	}
+
+	@Override
+	public String toString() {
+		return this.component.toString();
+	}
 }

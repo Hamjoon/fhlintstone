@@ -5,8 +5,8 @@ import java.util.Optional;
 import org.hl7.fhir.r4b.model.ValueSet.ConceptReferenceComponent;
 
 /**
- * Implementation of {@link IConceptReferenceComponentAccessor} for FHIR version R4B.
- * i.e. wrapping {@link ConceptReferenceComponent}.
+ * Implementation of {@link IConceptReferenceComponentAccessor} for FHIR version
+ * R4B. i.e. wrapping {@link ConceptReferenceComponent}.
  */
 public class ConceptReferenceComponentAccessorR4B implements IConceptReferenceComponentAccessor {
 
@@ -14,6 +14,7 @@ public class ConceptReferenceComponentAccessorR4B implements IConceptReferenceCo
 
 	/**
 	 * Creates a new wrapper.
+	 *
 	 * @param component the {@link ConceptReferenceComponent} to wrap
 	 */
 	public ConceptReferenceComponentAccessorR4B(ConceptReferenceComponent component) {
@@ -39,4 +40,8 @@ public class ConceptReferenceComponentAccessorR4B implements IConceptReferenceCo
 		}
 	}
 
+	@Override
+	public String toString() {
+		return this.component.toString();
+	}
 }

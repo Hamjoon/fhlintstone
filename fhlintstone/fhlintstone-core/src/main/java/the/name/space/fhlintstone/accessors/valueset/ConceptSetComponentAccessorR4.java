@@ -11,7 +11,6 @@ import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
 
-
 /**
  * Implementation of {@link IConceptSetComponentAccessor} for FHIR version R4.
  * i.e. wrapping {@link ConceptSetComponent}.
@@ -24,6 +23,7 @@ public class ConceptSetComponentAccessorR4 implements IConceptSetComponentAccess
 
 	/**
 	 * Creates a new wrapper.
+	 *
 	 * @param component the {@link ConceptSetComponent} to wrap
 	 */
 	public ConceptSetComponentAccessorR4(ConceptSetComponent component) {
@@ -32,14 +32,15 @@ public class ConceptSetComponentAccessorR4 implements IConceptSetComponentAccess
 	}
 
 	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
-	private final Supplier<ImmutableList<IConceptReferenceComponentAccessor>> conceptSupplier = Suppliers.memoize(() -> {
-		this.logger.entry();
-		final var result = new ArrayList<IConceptReferenceComponentAccessor>();
-		for (final var concept: this.component.getConcept()) {
-			result.add(new ConceptReferenceComponentAccessorR4(concept));
-		}
-		return this.logger.exit(ImmutableList.copyOf(result));
-	});
+	private final Supplier<ImmutableList<IConceptReferenceComponentAccessor>> conceptSupplier = Suppliers
+		.memoize(() -> {
+			this.logger.entry();
+			final var result = new ArrayList<IConceptReferenceComponentAccessor>();
+			for (final var concept : this.component.getConcept()) {
+				result.add(new ConceptReferenceComponentAccessorR4(concept));
+			}
+			return this.logger.exit(ImmutableList.copyOf(result));
+		});
 
 	@Override
 	public ImmutableList<IConceptReferenceComponentAccessor> getConcept() {
@@ -50,7 +51,7 @@ public class ConceptSetComponentAccessorR4 implements IConceptSetComponentAccess
 	private final Supplier<ImmutableList<IConceptSetFilterComponentAccessor>> filterSupplier = Suppliers.memoize(() -> {
 		this.logger.entry();
 		final var result = new ArrayList<IConceptSetFilterComponentAccessor>();
-		for (final var filter: this.component.getFilter()) {
+		for (final var filter : this.component.getFilter()) {
 			result.add(new ConceptSetFilterComponentAccessorR4(filter));
 		}
 		return this.logger.exit(ImmutableList.copyOf(result));
@@ -61,12 +62,11 @@ public class ConceptSetComponentAccessorR4 implements IConceptSetComponentAccess
 		return this.filterSupplier.get();
 	}
 
-
 	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
 	private final Supplier<ImmutableList<ICanonicalTypeAccessor>> valueSetSupplier = Suppliers.memoize(() -> {
 		this.logger.entry();
 		final var result = new ArrayList<ICanonicalTypeAccessor>();
-		for (final var valueSet: this.component.getValueSet()) {
+		for (final var valueSet : this.component.getValueSet()) {
 			result.add(new CanonicalTypeAccessorR4(valueSet));
 		}
 		return this.logger.exit(ImmutableList.copyOf(result));
@@ -86,4 +86,8 @@ public class ConceptSetComponentAccessorR4 implements IConceptSetComponentAccess
 		}
 	}
 
+	@Override
+	public String toString() {
+		return this.component.toString();
+	}
 }

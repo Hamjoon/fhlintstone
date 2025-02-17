@@ -5,8 +5,8 @@ import java.util.Optional;
 import org.hl7.fhir.r4b.model.CodeSystem.ConceptDefinitionComponent;
 
 /**
- * Implementation of {@link IConceptDefinitionComponentAccessor} for FHIR version R4B.
- * i.e. wrapping {@link ConceptDefinitionComponent}.
+ * Implementation of {@link IConceptDefinitionComponentAccessor} for FHIR
+ * version R4B. i.e. wrapping {@link ConceptDefinitionComponent}.
  */
 public class ConceptDefinitionComponentAccessorR4B implements IConceptDefinitionComponentAccessor {
 
@@ -14,6 +14,7 @@ public class ConceptDefinitionComponentAccessorR4B implements IConceptDefinition
 
 	/**
 	 * Creates a new wrapper.
+	 *
 	 * @param concept the concept to wrap
 	 */
 	public ConceptDefinitionComponentAccessorR4B(ConceptDefinitionComponent concept) {
@@ -38,4 +39,8 @@ public class ConceptDefinitionComponentAccessorR4B implements IConceptDefinition
 		}
 	}
 
+	@Override
+	public String toString() {
+		return this.concept.toString();
+	}
 }

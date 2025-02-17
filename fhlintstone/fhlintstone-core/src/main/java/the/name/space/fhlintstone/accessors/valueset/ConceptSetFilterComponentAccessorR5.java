@@ -3,8 +3,8 @@ package the.name.space.fhlintstone.accessors.valueset;
 import org.hl7.fhir.r5.model.ValueSet.ConceptSetFilterComponent;
 
 /**
- * Implementation of {@link IConceptSetFilterComponentAccessor} for FHIR version R4.
- * i.e. wrapping {@link ConceptSetFilterComponent}.
+ * Implementation of {@link IConceptSetFilterComponentAccessor} for FHIR version
+ * R4. i.e. wrapping {@link ConceptSetFilterComponent}.
  */
 public class ConceptSetFilterComponentAccessorR5 implements IConceptSetFilterComponentAccessor {
 
@@ -12,6 +12,7 @@ public class ConceptSetFilterComponentAccessorR5 implements IConceptSetFilterCom
 
 	/**
 	 * Creates a new wrapper
+	 *
 	 * @param component the {@link ConceptSetFilterComponent} to wrap
 	 */
 	public ConceptSetFilterComponentAccessorR5(ConceptSetFilterComponent component) {
@@ -19,4 +20,8 @@ public class ConceptSetFilterComponentAccessorR5 implements IConceptSetFilterCom
 		this.component = component;
 	}
 
+	@Override
+	public String toString() {
+		return this.component.toString();
+	}
 }

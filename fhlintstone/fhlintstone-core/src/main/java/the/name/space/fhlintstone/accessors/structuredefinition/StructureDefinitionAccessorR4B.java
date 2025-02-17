@@ -117,4 +117,8 @@ public class StructureDefinitionAccessorR4B implements IStructureDefinitionAcces
 		}
 	}
 
+	@Override
+	public String toString() {
+		return this.structureDefinition.toString();
+	}
 }

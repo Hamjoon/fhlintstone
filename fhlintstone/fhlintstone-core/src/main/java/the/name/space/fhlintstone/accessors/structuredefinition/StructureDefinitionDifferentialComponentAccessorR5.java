@@ -40,4 +40,8 @@ public class StructureDefinitionDifferentialComponentAccessorR5
 		return this.elementSupplier.get();
 	}
 
+	@Override
+	public String toString() {
+		return this.component.toString();
+	}
 }

@@ -12,8 +12,8 @@ import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
 
 /**
- * Implementation of {@link IValueSetComposeComponentAccessor} for FHIR version R4.
- * i.e. wrapping {@link ValueSet}.
+ * Implementation of {@link IValueSetComposeComponentAccessor} for FHIR version
+ * R4. i.e. wrapping {@link ValueSet}.
  */
 public class ValueSetComposeComponentAccessorR4 implements IValueSetComposeComponentAccessor {
 
@@ -23,6 +23,7 @@ public class ValueSetComposeComponentAccessorR4 implements IValueSetComposeCompo
 
 	/**
 	 * Creates a new wrapper.
+	 *
 	 * @param composeComponent the {@link ValueSetComposeComponent} to wrap
 	 */
 	public ValueSetComposeComponentAccessorR4(ValueSetComposeComponent composeComponent) {
@@ -34,7 +35,7 @@ public class ValueSetComposeComponentAccessorR4 implements IValueSetComposeCompo
 	private final Supplier<ImmutableList<IConceptSetComponentAccessor>> includeSupplier = Suppliers.memoize(() -> {
 		this.logger.entry();
 		final var result = new ArrayList<IConceptSetComponentAccessor>();
-		for (final var include: this.composeComponent.getInclude()) {
+		for (final var include : this.composeComponent.getInclude()) {
 			result.add(new ConceptSetComponentAccessorR4(include));
 		}
 		return this.logger.exit(ImmutableList.copyOf(result));
@@ -62,7 +63,7 @@ public class ValueSetComposeComponentAccessorR4 implements IValueSetComposeCompo
 	private final Supplier<ImmutableList<IConceptSetComponentAccessor>> excludeSupplier = Suppliers.memoize(() -> {
 		this.logger.entry();
 		final var result = new ArrayList<IConceptSetComponentAccessor>();
-		for (final var exclude: this.composeComponent.getExclude()) {
+		for (final var exclude : this.composeComponent.getExclude()) {
 			result.add(new ConceptSetComponentAccessorR4(exclude));
 		}
 		return this.logger.exit(ImmutableList.copyOf(result));
@@ -86,7 +87,8 @@ public class ValueSetComposeComponentAccessorR4 implements IValueSetComposeCompo
 		return this.composeComponent.hasExclude();
 	}
 
-
-
-
+	@Override
+	public String toString() {
+		return this.composeComponent.toString();
+	}
 }
