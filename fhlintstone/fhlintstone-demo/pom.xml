@@ -93,7 +93,7 @@
 				<version>0.0.1-SNAPSHOT</version>
 				<configuration>
 					<fhirVersion>R4</fhirVersion>
-					<outputPath>src/gen/java</outputPath>
+					<outputPath>${project.basedir}/src/gen/java</outputPath>
 					<defaultNamespace>the.name.space.fhlintstone.demo</defaultNamespace>
 					<packageSources>
 						<packageSource>
