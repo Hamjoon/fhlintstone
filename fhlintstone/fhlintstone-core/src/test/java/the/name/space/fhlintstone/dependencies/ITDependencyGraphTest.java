@@ -36,8 +36,8 @@ class ITDependencyGraphTest {
 		this.contextProvider = new ContextProvider();
 		this.contextProvider.setFhirVersion(FhirVersionEnum.R4);
 		this.resourceUtilities = new ResourceUtilities();
-		this.packageRegistry = new PackageRegistry(this.contextProvider, this.resourceUtilities);
 		this.accessorProvider = new AccessorProvider(this.contextProvider);
+		this.packageRegistry = new PackageRegistry(this.contextProvider, this.accessorProvider, this.resourceUtilities);
 		this.dependencyGraphBuilder = new DependencyGraphBuilder(this.packageRegistry, this.accessorProvider,
 				this.resourceUtilities);
 	}

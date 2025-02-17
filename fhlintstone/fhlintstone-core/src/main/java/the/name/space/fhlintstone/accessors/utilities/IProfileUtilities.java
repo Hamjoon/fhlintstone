@@ -2,6 +2,7 @@ package the.name.space.fhlintstone.accessors.utilities;
 
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.utilities.npm.NpmPackage;
 
 import the.name.space.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
 
@@ -12,6 +13,13 @@ import the.name.space.fhlintstone.accessors.structuredefinition.IStructureDefini
  * release package differences.
  */
 public interface IProfileUtilities {
+
+	/**
+	 * Loads a package into the context.
+	 *
+	 * @param pkg
+	 */
+	void loadPackage(NpmPackage pkg);
 
 	/**
 	 * Given a base (snapshot) profile structure, and a differential profile,

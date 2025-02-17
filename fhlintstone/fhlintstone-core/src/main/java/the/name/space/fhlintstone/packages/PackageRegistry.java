@@ -33,6 +33,7 @@ import com.google.common.collect.MultimapBuilder;
 
 import ca.uhn.fhir.parser.IParser;
 import ca.uhn.fhir.parser.LenientErrorHandler;
+import the.name.space.fhlintstone.accessors.IAccessorProvider;
 import the.name.space.fhlintstone.process.IContextProvider;
 import the.name.space.fhlintstone.utilities.IResourceUtilities;
 
@@ -54,6 +55,7 @@ public class PackageRegistry implements IPackageRegistry {
 	final XLogger logger = XLoggerFactory.getXLogger(PackageRegistry.class);
 
 	private final IContextProvider contextProvider;
+	private final IAccessorProvider accessorProvider;
 	private final IResourceUtilities resourceUtilities;
 
 	final Collection<IFhirPackage> packages = new ArrayList<>();
@@ -75,8 +77,10 @@ public class PackageRegistry implements IPackageRegistry {
 	 * @param resourceUtilities the {@link IResourceUtilities} to use
 	 */
 	@Inject
-	public PackageRegistry(IContextProvider contextProvider, IResourceUtilities resourceUtilities) {
+	public PackageRegistry(IContextProvider contextProvider, IAccessorProvider accessorProvider,
+			IResourceUtilities resourceUtilities) {
 		this.contextProvider = contextProvider;
+		this.accessorProvider = accessorProvider;
 		this.resourceUtilities = resourceUtilities;
 	}
 
@@ -107,6 +111,9 @@ public class PackageRegistry implements IPackageRegistry {
 
 			// check folder structure and read contents
 			readPackageContents(fhirPackage, folders.get("package"));
+
+			// register package with HAPI framework
+			this.accessorProvider.provideProfileUtilities().loadPackage(npmPackage);
 
 			this.logger
 				.info("Loaded package {} version {} from file {}", fhirPackage.getName(), fhirPackage.getVersion(),
