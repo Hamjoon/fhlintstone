@@ -2,6 +2,10 @@ package the.name.space.fhlintstone.accessors.structuredefinition;
 
 import java.util.Optional;
 
+import com.google.common.collect.ImmutableList;
+
+import the.name.space.fhlintstone.accessors.extension.IExtensionAccessor;
+
 /**
  * Release-independent wrapper for a FHIR StructureDefinition. This interface
  * and the corresponding implementations are used to make as much of the rest of
@@ -58,5 +62,19 @@ public interface IStructureDefinitionAccessor {
 	 * @see org.hl7.fhir.r4.model.StructureDefinition#getSnapshot()
 	 */
 	Optional<IStructureDefinitionDifferentialComponentAccessor> getDifferential();
+
+	/**
+	 * @return the Extensions of the StructureDefinition, if any
+	 * @see org.hl7.fhir.r4.model.StructureDefinition#hasExtension()
+	 * @see org.hl7.fhir.r4.model.StructureDefinition#getExtension()
+	 */
+	ImmutableList<IExtensionAccessor> getExtensions();
+
+	/**
+	 * @return the Modifier Extensions of the StructureDefinition, if any
+	 * @see org.hl7.fhir.r4.model.StructureDefinition#hasModifierExtension()
+	 * @see org.hl7.fhir.r4.model.StructureDefinition#getModifierExtension()
+	 */
+	ImmutableList<IExtensionAccessor> getModifierExtensions();
 
 }
