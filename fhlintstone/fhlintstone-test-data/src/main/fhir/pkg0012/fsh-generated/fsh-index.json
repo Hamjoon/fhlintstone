@@ -1,0 +1,42 @@
+[
+  {
+    "outputFile": "StructureDefinition-test-address.json",
+    "fshName": "TestAddress",
+    "fshType": "Profile",
+    "fshFile": "profile.fsh",
+    "startLine": 1,
+    "endLine": 12
+  },
+  {
+    "outputFile": "StructureDefinition-test-extension-boolean.json",
+    "fshName": "TestExtensionBoolean",
+    "fshType": "Extension",
+    "fshFile": "extensions.fsh",
+    "startLine": 28,
+    "endLine": 35
+  },
+  {
+    "outputFile": "StructureDefinition-test-extension-date.json",
+    "fshName": "TestExtensionDate",
+    "fshType": "Extension",
+    "fshFile": "extensions.fsh",
+    "startLine": 10,
+    "endLine": 17
+  },
+  {
+    "outputFile": "StructureDefinition-test-extension-integer.json",
+    "fshName": "TestExtensionInteger",
+    "fshType": "Extension",
+    "fshFile": "extensions.fsh",
+    "startLine": 19,
+    "endLine": 26
+  },
+  {
+    "outputFile": "StructureDefinition-test-extension-string.json",
+    "fshName": "TestExtensionString",
+    "fshType": "Extension",
+    "fshFile": "extensions.fsh",
+    "startLine": 1,
+    "endLine": 8
+  }
+]

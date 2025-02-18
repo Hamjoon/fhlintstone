@@ -10,6 +10,7 @@ import java.util.Optional;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
@@ -94,6 +95,31 @@ class ProfileUtilitiesIT {
 		assertSnapshotContains(derivedStructure, "Patient.telecom");
 		assertSnapshotContains(derivedStructure, "Patient.multipleBirth[x]");
 		assertSnapshotContains(derivedStructure, "Patient.contact.relationship");
+	}
+
+	@Test
+	@Disabled("see https://github.com/hapifhir/hapi-fhir/issues/5826")
+	void test_GenerateSnapshot_WithExtensionsOfStringType()
+			throws PackageFileException, AmbiguousResourceURIException, URISyntaxException {
+		registerFile("hl7.fhir.r4.core-4.0.1.tgz");
+		registerFile("test-data-pkg0012.tgz");
+		final var baseStructure = getAccessor("http://hl7.org/fhir/StructureDefinition/Address");
+		final var derivedStructure = getAccessor("http://the.name.space/fhlintstone/test/pkg0012/test-address");
+
+		final var url = "http://the.name.space/fhlintstone/test/pkg0011";
+		final var webUrl = "http://the.name.space/fhlintstone/test/pkg0011";
+		final var profileName = "http://the.name.space/fhlintstone/test/pkg0011";
+
+		final var profileUtilities = this.accessorProvider.provideProfileUtilities();
+		profileUtilities.generateSnapshot(baseStructure, derivedStructure, url, webUrl, profileName);
+
+		assertSnapshotContains(derivedStructure, "Address");
+		assertSnapshotContains(derivedStructure, "Address.type");
+		assertSnapshotContains(derivedStructure, "Address.line.extension:stringExt");
+		assertSnapshotContains(derivedStructure, "Address.line.extension:dateExt");
+		assertSnapshotContains(derivedStructure, "Address.line.extension:integerExt");
+		assertSnapshotContains(derivedStructure, "Address.line.extension:booleanExt");
+		assertSnapshotContains(derivedStructure, "Address.period");
 	}
 
 	void registerFile(String fileName) throws PackageFileException {

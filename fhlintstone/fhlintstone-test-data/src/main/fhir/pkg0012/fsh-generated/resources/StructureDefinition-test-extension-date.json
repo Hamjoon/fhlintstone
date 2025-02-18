@@ -1,0 +1,51 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "test-extension-date",
+  "url": "http://the.name.space/fhlintstone/test/pkg0012/test-extension-date",
+  "version": "0.1.0",
+  "name": "TestExtensionDate",
+  "title": "Date Extension",
+  "status": "draft",
+  "description": "Optional Date Extension",
+  "fhirVersion": "4.0.1",
+  "kind": "complex-type",
+  "abstract": false,
+  "context": [
+    {
+      "expression": "Patient",
+      "type": "element"
+    }
+  ],
+  "type": "Extension",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Extension",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Extension",
+        "path": "Extension",
+        "short": "Date Extension",
+        "definition": "Optional Date Extension"
+      },
+      {
+        "id": "Extension.extension",
+        "path": "Extension.extension",
+        "max": "0"
+      },
+      {
+        "id": "Extension.url",
+        "path": "Extension.url",
+        "fixedUri": "http://the.name.space/fhlintstone/test/pkg0012/test-extension-date"
+      },
+      {
+        "id": "Extension.value[x]",
+        "path": "Extension.value[x]",
+        "type": [
+          {
+            "code": "date"
+          }
+        ]
+      }
+    ]
+  }
+}

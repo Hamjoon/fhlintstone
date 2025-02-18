@@ -1,0 +1,85 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "test-address",
+  "url": "http://the.name.space/fhlintstone/test/pkg0012/test-address",
+  "version": "0.1.0",
+  "name": "TestAddress",
+  "title": "Test Address",
+  "status": "draft",
+  "description": "Test Address with extensions to a string field",
+  "fhirVersion": "4.0.1",
+  "kind": "complex-type",
+  "abstract": false,
+  "type": "Address",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Address",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Address.line.extension",
+        "path": "Address.line.extension",
+        "min": 2
+      },
+      {
+        "id": "Address.line.extension:stringExt",
+        "path": "Address.line.extension",
+        "sliceName": "stringExt",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension",
+            "profile": [
+              "http://the.name.space/fhlintstone/test/pkg0012/test-extension-string"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Address.line.extension:dateExt",
+        "path": "Address.line.extension",
+        "sliceName": "dateExt",
+        "min": 0,
+        "max": "1",
+        "type": [
+          {
+            "code": "Extension",
+            "profile": [
+              "http://the.name.space/fhlintstone/test/pkg0012/test-extension-date"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Address.line.extension:integerExt",
+        "path": "Address.line.extension",
+        "sliceName": "integerExt",
+        "min": 1,
+        "max": "*",
+        "type": [
+          {
+            "code": "Extension",
+            "profile": [
+              "http://the.name.space/fhlintstone/test/pkg0012/test-extension-integer"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "Address.line.extension:booleanExt",
+        "path": "Address.line.extension",
+        "sliceName": "booleanExt",
+        "min": 1,
+        "max": "1",
+        "type": [
+          {
+            "code": "Extension",
+            "profile": [
+              "http://the.name.space/fhlintstone/test/pkg0012/test-extension-boolean"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
