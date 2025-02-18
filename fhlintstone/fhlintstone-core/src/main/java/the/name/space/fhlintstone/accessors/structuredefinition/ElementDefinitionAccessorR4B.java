@@ -1,5 +1,6 @@
 package the.name.space.fhlintstone.accessors.structuredefinition;
 
+import java.util.Objects;
 import java.util.Optional;
 
 import org.hl7.fhir.r4b.model.ElementDefinition;
@@ -7,7 +8,7 @@ import org.hl7.fhir.r4b.model.ElementDefinition;
 /**
  * Implementation of {@link IElementDefinitionAccessor} for FHIR Release R4B.
  */
-public class ElementDefinitionAccessorR4B implements IElementDefinitionAccessor {
+public final class ElementDefinitionAccessorR4B implements IElementDefinitionAccessor {
 
 	private final ElementDefinition elementDefinition;
 
@@ -45,5 +46,25 @@ public class ElementDefinitionAccessorR4B implements IElementDefinitionAccessor 
 	@Override
 	public String toString() {
 		return this.elementDefinition.toString();
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.elementDefinition);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final ElementDefinitionAccessorR4B other = (ElementDefinitionAccessorR4B) obj;
+		return Objects.equals(this.elementDefinition, other.elementDefinition);
 	}
 }

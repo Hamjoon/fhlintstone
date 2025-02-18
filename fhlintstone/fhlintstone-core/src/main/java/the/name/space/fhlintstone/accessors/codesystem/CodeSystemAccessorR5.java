@@ -1,6 +1,7 @@
 package the.name.space.fhlintstone.accessors.codesystem;
 
 import java.util.ArrayList;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.hl7.fhir.instance.model.api.IBaseResource;
@@ -16,11 +17,11 @@ import com.google.common.collect.ImmutableList;
  * Implementation of {@link ICodeSystemAccessor} for FHIR version R5. i.e.
  * wrapping {@link CodeSystem}.
  */
-public class CodeSystemAccessorR5 implements ICodeSystemAccessor {
+public final class CodeSystemAccessorR5 implements ICodeSystemAccessor {
 
 	final XLogger logger = XLoggerFactory.getXLogger(CodeSystemAccessorR5.class);
 
-	private CodeSystem codeSystem;
+	private final CodeSystem codeSystem;
 
 	/**
 	 * Creates a new wrapper, checking the type of the resource.
@@ -36,6 +37,10 @@ public class CodeSystemAccessorR5 implements ICodeSystemAccessor {
 					.format("Expected org.hl7.fhir.r5.model.CodeSystem, received %s",
 							resource.getClass().getCanonicalName())));
 		}
+	}
+
+	private CodeSystem getCodeSystem() {
+		return this.codeSystem;
 	}
 
 	@Override
@@ -70,7 +75,7 @@ public class CodeSystemAccessorR5 implements ICodeSystemAccessor {
 		.memoize(() -> {
 			this.logger.entry();
 			final var result = new ArrayList<IConceptDefinitionComponentAccessor>();
-			for (final var concept : this.codeSystem.getConcept()) {
+			for (final var concept : this.getCodeSystem().getConcept()) {
 				result.add(new ConceptDefinitionComponentAccessorR5(concept));
 			}
 			return this.logger.exit(ImmutableList.copyOf(result));
@@ -84,5 +89,25 @@ public class CodeSystemAccessorR5 implements ICodeSystemAccessor {
 	@Override
 	public String toString() {
 		return this.codeSystem.toString();
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.codeSystem);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final CodeSystemAccessorR5 other = (CodeSystemAccessorR5) obj;
+		return Objects.equals(this.codeSystem, other.codeSystem);
 	}
 }

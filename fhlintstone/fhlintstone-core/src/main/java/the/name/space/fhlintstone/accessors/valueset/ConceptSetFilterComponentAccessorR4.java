@@ -1,12 +1,14 @@
 package the.name.space.fhlintstone.accessors.valueset;
 
+import java.util.Objects;
+
 import org.hl7.fhir.r4.model.ValueSet.ConceptSetFilterComponent;
 
 /**
  * Implementation of {@link IConceptSetFilterComponentAccessor} for FHIR version
  * R5. i.e. wrapping {@link ConceptSetFilterComponent}.
  */
-public class ConceptSetFilterComponentAccessorR4 implements IConceptSetFilterComponentAccessor {
+public final class ConceptSetFilterComponentAccessorR4 implements IConceptSetFilterComponentAccessor {
 
 	private final ConceptSetFilterComponent component;
 
@@ -23,5 +25,25 @@ public class ConceptSetFilterComponentAccessorR4 implements IConceptSetFilterCom
 	@Override
 	public String toString() {
 		return this.component.toString();
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.component);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final ConceptSetFilterComponentAccessorR4 other = (ConceptSetFilterComponentAccessorR4) obj;
+		return Objects.equals(this.component, other.component);
 	}
 }

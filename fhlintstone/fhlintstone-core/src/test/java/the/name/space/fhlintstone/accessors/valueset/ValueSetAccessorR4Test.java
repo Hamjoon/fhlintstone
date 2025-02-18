@@ -3,6 +3,7 @@ package the.name.space.fhlintstone.accessors.valueset;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import org.hl7.fhir.r4.model.Coding;
@@ -16,6 +17,8 @@ import org.mockito.MockitoSession;
 import org.mockito.quality.Strictness;
 
 import com.palantir.javapoet.ClassName;
+
+import nl.jqno.equalsverifier.EqualsVerifier;
 
 class ValueSetAccessorR4Test {
 
@@ -32,6 +35,15 @@ class ValueSetAccessorR4Test {
 	@AfterEach
 	public void tearDown() {
 		this.mockito.finishMocking();
+	}
+
+	@Test
+	void test_EqualsContract() {
+		EqualsVerifier
+			.forClass(ValueSetAccessorR4.class)
+			.withIgnoredFields("logger", "composeSupplier")
+			.withPrefabValues(ValueSet.class, mock(ValueSet.class, "ValueSet 1"), mock(ValueSet.class, "ValueSet 2"))
+			.verify();
 	}
 
 	@Test

@@ -1,5 +1,6 @@
 package the.name.space.fhlintstone.accessors.valueset;
 
+import java.util.Objects;
 import java.util.Optional;
 
 import org.hl7.fhir.instance.model.api.IBaseResource;
@@ -16,11 +17,11 @@ import com.palantir.javapoet.ClassName;
  * Implementation of {@link IValueSetAccessor} for FHIR version R5. i.e.
  * wrapping {@link ValueSet}.
  */
-public class ValueSetAccessorR5 implements IValueSetAccessor {
+public final class ValueSetAccessorR5 implements IValueSetAccessor {
 
 	final XLogger logger = XLoggerFactory.getXLogger(ValueSetAccessorR5.class);
 
-	private ValueSet valueSet;
+	private final ValueSet valueSet;
 
 	/**
 	 * Casting constructor.
@@ -35,6 +36,10 @@ public class ValueSetAccessorR5 implements IValueSetAccessor {
 				.format("Expected type org.hl7.fhir.r.model.ValueSet, actual type %s",
 						resource.getClass().getCanonicalName()));
 		}
+	}
+
+	private ValueSet getValueSet() {
+		return this.valueSet;
 	}
 
 	@Override
@@ -71,8 +76,8 @@ public class ValueSetAccessorR5 implements IValueSetAccessor {
 
 	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
 	private final Supplier<Optional<IValueSetComposeComponentAccessor>> composeSupplier = Suppliers.memoize(() -> {
-		if (this.valueSet.hasCompose()) {
-			return Optional.of(new ValueSetComposeComponentAccessorR5(this.valueSet.getCompose()));
+		if (this.getValueSet().hasCompose()) {
+			return Optional.of(new ValueSetComposeComponentAccessorR5(this.getValueSet().getCompose()));
 		} else {
 			return Optional.empty();
 		}
@@ -86,5 +91,25 @@ public class ValueSetAccessorR5 implements IValueSetAccessor {
 	@Override
 	public String toString() {
 		return this.valueSet.toString();
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.valueSet);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final ValueSetAccessorR5 other = (ValueSetAccessorR5) obj;
+		return Objects.equals(this.valueSet, other.valueSet);
 	}
 }

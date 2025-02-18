@@ -1,5 +1,6 @@
 package the.name.space.fhlintstone.accessors.valueset;
 
+import java.util.Objects;
 import java.util.Optional;
 
 import org.hl7.fhir.r4.model.ValueSet.ConceptReferenceComponent;
@@ -8,7 +9,7 @@ import org.hl7.fhir.r4.model.ValueSet.ConceptReferenceComponent;
  * Implementation of {@link IConceptReferenceComponentAccessor} for FHIR version
  * R4. i.e. wrapping {@link ConceptReferenceComponent}.
  */
-public class ConceptReferenceComponentAccessorR4 implements IConceptReferenceComponentAccessor {
+public final class ConceptReferenceComponentAccessorR4 implements IConceptReferenceComponentAccessor {
 
 	private final ConceptReferenceComponent component;
 
@@ -43,5 +44,25 @@ public class ConceptReferenceComponentAccessorR4 implements IConceptReferenceCom
 	@Override
 	public String toString() {
 		return this.component.toString();
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.component);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final ConceptReferenceComponentAccessorR4 other = (ConceptReferenceComponentAccessorR4) obj;
+		return Objects.equals(this.component, other.component);
 	}
 }

@@ -1,5 +1,7 @@
 package the.name.space.fhlintstone.accessors;
 
+import java.util.Objects;
+
 import javax.inject.Inject;
 import javax.inject.Named;
 
@@ -35,7 +37,7 @@ import the.name.space.fhlintstone.process.IContextProvider;
  * Default implementation of {@link IAccessorProvider}.
  */
 @Named
-public class AccessorProvider implements IAccessorProvider {
+public final class AccessorProvider implements IAccessorProvider {
 
 	final XLogger logger = XLoggerFactory.getXLogger(AccessorProvider.class);
 
@@ -193,6 +195,26 @@ public class AccessorProvider implements IAccessorProvider {
 							String.format("FHIR version %s is not yet supported", fhirVersion)));
 		}
 		return this.logger.exit(result);
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.contextProvider);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final AccessorProvider other = (AccessorProvider) obj;
+		return Objects.equals(this.contextProvider, other.contextProvider);
 	}
 
 }

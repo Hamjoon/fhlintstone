@@ -1,5 +1,6 @@
 package the.name.space.fhlintstone.accessors.codesystem;
 
+import java.util.Objects;
 import java.util.Optional;
 
 import org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent;
@@ -8,7 +9,7 @@ import org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent;
  * Implementation of {@link IConceptDefinitionComponentAccessor} for FHIR
  * version R4. i.e. wrapping {@link ConceptDefinitionComponent}.
  */
-public class ConceptDefinitionComponentAccessorR4 implements IConceptDefinitionComponentAccessor {
+public final class ConceptDefinitionComponentAccessorR4 implements IConceptDefinitionComponentAccessor {
 
 	private final ConceptDefinitionComponent concept;
 
@@ -42,5 +43,25 @@ public class ConceptDefinitionComponentAccessorR4 implements IConceptDefinitionC
 	@Override
 	public String toString() {
 		return this.concept.toString();
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.concept);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final ConceptDefinitionComponentAccessorR4 other = (ConceptDefinitionComponentAccessorR4) obj;
+		return Objects.equals(this.concept, other.concept);
 	}
 }

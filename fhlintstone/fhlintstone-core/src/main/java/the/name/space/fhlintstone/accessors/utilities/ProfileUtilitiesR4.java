@@ -2,6 +2,7 @@ package the.name.space.fhlintstone.accessors.utilities;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Objects;
 
 import org.hl7.fhir.exceptions.DefinitionException;
 import org.hl7.fhir.exceptions.FHIRException;
@@ -18,12 +19,12 @@ import the.name.space.fhlintstone.accessors.structuredefinition.StructureDefinit
 /**
  * Implementation of {@link IProfileUtilities} for FHIR Release R4.
  */
-public class ProfileUtilitiesR4 implements IProfileUtilities {
+public final class ProfileUtilitiesR4 implements IProfileUtilities {
 
 	final XLogger logger = XLoggerFactory.getXLogger(ProfileUtilitiesR4.class);
 
-	private SimpleWorkerContext workerContext;
-	private ProfileUtilities profileUtilities;
+	private final SimpleWorkerContext workerContext;
+	private final ProfileUtilities profileUtilities;
 
 	/**
 	 * Default constructor.
@@ -71,6 +72,27 @@ public class ProfileUtilitiesR4 implements IProfileUtilities {
 		this.profileUtilities.generateSnapshot(baseStructure, derivedStructure, url, webUrl, profileName);
 
 		this.logger.exit();
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.profileUtilities, this.workerContext);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final ProfileUtilitiesR4 other = (ProfileUtilitiesR4) obj;
+		return Objects.equals(this.profileUtilities, other.profileUtilities)
+				&& Objects.equals(this.workerContext, other.workerContext);
 	}
 
 }

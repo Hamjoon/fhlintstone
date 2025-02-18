@@ -1,6 +1,7 @@
 package the.name.space.fhlintstone.accessors.valueset;
 
 import java.util.ArrayList;
+import java.util.Objects;
 
 import org.hl7.fhir.r5.model.ValueSet;
 import org.hl7.fhir.r5.model.ValueSet.ValueSetComposeComponent;
@@ -15,11 +16,11 @@ import com.google.common.collect.ImmutableList;
  * Implementation of {@link IValueSetComposeComponentAccessor} for FHIR version
  * R4. i.e. wrapping {@link ValueSet}.
  */
-public class ValueSetComposeComponentAccessorR5 implements IValueSetComposeComponentAccessor {
+public final class ValueSetComposeComponentAccessorR5 implements IValueSetComposeComponentAccessor {
 
 	final XLogger logger = XLoggerFactory.getXLogger(ValueSetComposeComponentAccessorR5.class);
 
-	private ValueSetComposeComponent composeComponent = null;
+	private final ValueSetComposeComponent composeComponent;
 
 	/**
 	 * Creates a new wrapper.
@@ -31,11 +32,16 @@ public class ValueSetComposeComponentAccessorR5 implements IValueSetComposeCompo
 		this.composeComponent = composeComponent;
 	}
 
+	private ValueSetComposeComponent getComposeComponent() {
+		return this.composeComponent;
+	}
+
 	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
+
 	private final Supplier<ImmutableList<IConceptSetComponentAccessor>> includeSupplier = Suppliers.memoize(() -> {
 		this.logger.entry();
 		final var result = new ArrayList<IConceptSetComponentAccessor>();
-		for (final var include : this.composeComponent.getInclude()) {
+		for (final var include : this.getComposeComponent().getInclude()) {
 			result.add(new ConceptSetComponentAccessorR5(include));
 		}
 		return this.logger.exit(ImmutableList.copyOf(result));
@@ -63,7 +69,7 @@ public class ValueSetComposeComponentAccessorR5 implements IValueSetComposeCompo
 	private final Supplier<ImmutableList<IConceptSetComponentAccessor>> excludeSupplier = Suppliers.memoize(() -> {
 		this.logger.entry();
 		final var result = new ArrayList<IConceptSetComponentAccessor>();
-		for (final var exclude : this.composeComponent.getExclude()) {
+		for (final var exclude : this.getComposeComponent().getExclude()) {
 			result.add(new ConceptSetComponentAccessorR5(exclude));
 		}
 		return this.logger.exit(ImmutableList.copyOf(result));
@@ -90,5 +96,25 @@ public class ValueSetComposeComponentAccessorR5 implements IValueSetComposeCompo
 	@Override
 	public String toString() {
 		return this.composeComponent.toString();
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.composeComponent);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final ValueSetComposeComponentAccessorR5 other = (ValueSetComposeComponentAccessorR5) obj;
+		return Objects.equals(this.composeComponent, other.composeComponent);
 	}
 }

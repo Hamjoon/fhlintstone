@@ -8,7 +8,6 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Optional;
 
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -42,10 +41,6 @@ class ProfileUtilitiesIT {
 		this.resourceUtilitites = new ResourceUtilities();
 		this.packageRegistry = new PackageRegistry(this.contextProvider, this.accessorProvider,
 				this.resourceUtilitites);
-	}
-
-	@AfterEach
-	void tearDown() throws Exception {
 	}
 
 	@Test
