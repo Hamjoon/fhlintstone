@@ -74,6 +74,7 @@ public class PackageRegistry implements IPackageRegistry {
 	 * Constructor for dependency injection
 	 *
 	 * @param contextProvider   the {@link IContextProvider} to use
+	 * @param accessorProvider  the {@link IAccessorProvider} to use
 	 * @param resourceUtilities the {@link IResourceUtilities} to use
 	 */
 	@Inject

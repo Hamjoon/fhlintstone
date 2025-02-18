@@ -1,5 +1,6 @@
 package the.name.space.fhlintstone.generator.structuredefinition;
 
+import java.util.Objects;
 import java.util.Optional;
 
 import com.palantir.javapoet.ClassName;
@@ -11,7 +12,7 @@ import jakarta.annotation.Generated;
  * The information transferred from the {@link IStructureDefinitionGenerator} to
  * the {@link ICodeEmitter}.
  */
-public class ClassData {
+public final class ClassData {
 
 	private final String outputPath;
 	private final ClassName className;
@@ -217,6 +218,33 @@ public class ClassData {
 		}
 	}
 
-	// TODO add builder
+	@Override
+	public int hashCode() {
+		return Objects
+			.hash(this.abstractClasss, this.classAnnotation, this.className, this.description, this.outputPath,
+					this.structureDefinitionName, this.structureDefinitionURL, this.superclassName);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final ClassData other = (ClassData) obj;
+		return this.abstractClasss == other.abstractClasss
+				&& Objects.equals(this.classAnnotation, other.classAnnotation)
+				&& Objects.equals(this.className, other.className)
+				&& Objects.equals(this.description, other.description)
+				&& Objects.equals(this.outputPath, other.outputPath)
+				&& Objects.equals(this.structureDefinitionName, other.structureDefinitionName)
+				&& Objects.equals(this.structureDefinitionURL, other.structureDefinitionURL)
+				&& Objects.equals(this.superclassName, other.superclassName);
+	}
 
 }

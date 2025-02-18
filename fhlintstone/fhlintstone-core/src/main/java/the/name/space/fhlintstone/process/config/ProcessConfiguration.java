@@ -3,6 +3,7 @@ package the.name.space.fhlintstone.process.config;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import javax.annotation.processing.Generated;
@@ -14,7 +15,7 @@ import ca.uhn.fhir.context.FhirVersionEnum;
 /**
  * This class describes the configuration used to generate the source code.
  */
-public class ProcessConfiguration {
+public final class ProcessConfiguration {
 
 	private final FhirVersionEnum fhirVersion;
 	private final String outputPath;
@@ -35,6 +36,7 @@ public class ProcessConfiguration {
 
 	/**
 	 * Returns the FHIR version to use.
+	 *
 	 * @return the FHIR version to use
 	 */
 	public FhirVersionEnum getFhirVersion() {
@@ -43,6 +45,7 @@ public class ProcessConfiguration {
 
 	/**
 	 * Returns the output path to use.
+	 *
 	 * @return the output path to use
 	 */
 	public String getOutputPath() {
@@ -51,6 +54,7 @@ public class ProcessConfiguration {
 
 	/**
 	 * Returns the default target namespace, if set.
+	 *
 	 * @return the default target namespace, if set
 	 */
 	public Optional<String> getDefaultNamespace() {
@@ -59,6 +63,7 @@ public class ProcessConfiguration {
 
 	/**
 	 * Returns the configured package sources.
+	 *
 	 * @return the configured package sources
 	 */
 	public ImmutableList<PackageSourceConfiguration> getPackageSources() {
@@ -67,6 +72,7 @@ public class ProcessConfiguration {
 
 	/**
 	 * Returns the configured enums to generate for ValueSets.
+	 *
 	 * @return the configured enums to generate for ValueSets
 	 */
 	public ImmutableList<ValueSetEnumConfiguration> getValueSetEnums() {
@@ -75,6 +81,7 @@ public class ProcessConfiguration {
 
 	/**
 	 * Returns the configured classes to generate for StructureDefinitions.
+	 *
 	 * @return the configured classes to generate for StructureDefinitions
 	 */
 	public ImmutableList<StructureDefinitionClassConfiguration> getStructureDefinitionClasses() {
@@ -83,6 +90,7 @@ public class ProcessConfiguration {
 
 	/**
 	 * Creates builder to build {@link ProcessConfiguration}.
+	 *
 	 * @return created builder
 	 */
 	@Generated("SparkTools")
@@ -107,6 +115,7 @@ public class ProcessConfiguration {
 
 		/**
 		 * Builder method for fhirVersion parameter.
+		 *
 		 * @param fhirVersion field to set
 		 * @return builder
 		 */
@@ -117,6 +126,7 @@ public class ProcessConfiguration {
 
 		/**
 		 * Builder method for outputPath parameter.
+		 *
 		 * @param outputPath field to set
 		 * @return builder
 		 */
@@ -127,6 +137,7 @@ public class ProcessConfiguration {
 
 		/**
 		 * Builder method for defaultNamespace parameter.
+		 *
 		 * @param defaultNamespace field to set
 		 * @return builder
 		 */
@@ -137,8 +148,9 @@ public class ProcessConfiguration {
 
 		/**
 		 * Builder method for packageSources parameter.
-		 * @param packageSources  field to set
-		 * @return  builder
+		 *
+		 * @param packageSources field to set
+		 * @return builder
 		 */
 		public Builder withPackageSources(Collection<PackageSourceConfiguration> packageSources) {
 			this.packageSources.addAll(packageSources);
@@ -147,8 +159,9 @@ public class ProcessConfiguration {
 
 		/**
 		 * Builder method for valueSetEnums parameter.
-		 * @param valueSetEnums  field to set
-		 * @return  builder
+		 *
+		 * @param valueSetEnums field to set
+		 * @return builder
 		 */
 		public Builder withValueSetEnums(Collection<ValueSetEnumConfiguration> valueSetEnums) {
 			this.valueSetEnums.addAll(valueSetEnums);
@@ -157,16 +170,19 @@ public class ProcessConfiguration {
 
 		/**
 		 * Builder method for structureDefinitionClasses parameter.
-		 * @param structureDefinitionClasses  field to set
-		 * @return  builder
+		 *
+		 * @param structureDefinitionClasses field to set
+		 * @return builder
 		 */
-		public Builder withStructureDefinitionClasses(Collection<StructureDefinitionClassConfiguration> structureDefinitionClasses) {
+		public Builder withStructureDefinitionClasses(
+				Collection<StructureDefinitionClassConfiguration> structureDefinitionClasses) {
 			this.structureDefinitionClasses.addAll(structureDefinitionClasses);
 			return this;
 		}
 
 		/**
 		 * Builder method of the builder.
+		 *
 		 * @return built class
 		 */
 		public ProcessConfiguration build() {
@@ -174,6 +190,30 @@ public class ProcessConfiguration {
 		}
 	}
 
+	@Override
+	public int hashCode() {
+		return Objects
+			.hash(this.defaultNamespace, this.fhirVersion, this.outputPath, this.packageSources,
+					this.structureDefinitionClasses, this.valueSetEnums);
+	}
 
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final ProcessConfiguration other = (ProcessConfiguration) obj;
+		return Objects.equals(this.defaultNamespace, other.defaultNamespace) && this.fhirVersion == other.fhirVersion
+				&& Objects.equals(this.outputPath, other.outputPath)
+				&& Objects.equals(this.packageSources, other.packageSources)
+				&& Objects.equals(this.structureDefinitionClasses, other.structureDefinitionClasses)
+				&& Objects.equals(this.valueSetEnums, other.valueSetEnums);
+	}
 
 }

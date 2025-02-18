@@ -1,6 +1,7 @@
 package the.name.space.fhlintstone.process.config;
 
 import java.net.URI;
+import java.util.Objects;
 import java.util.Optional;
 
 import jakarta.annotation.Generated;
@@ -9,7 +10,7 @@ import jakarta.annotation.Generated;
  * This class describes the configuration used to generate an {@link Enum} for a
  * FHIR <a href="https://hl7.org/fhir/valueset.html">ValueSet</a>.
  */
-public class ValueSetEnumConfiguration {
+public final class ValueSetEnumConfiguration {
 
 	private final URI valueSet;
 	private final Optional<String> targetNamespace;
@@ -45,6 +46,7 @@ public class ValueSetEnumConfiguration {
 
 	/**
 	 * Creates builder to build {@link ValueSetEnumConfiguration}.
+	 *
 	 * @return created builder
 	 */
 	@Generated("SparkTools")
@@ -66,6 +68,7 @@ public class ValueSetEnumConfiguration {
 
 		/**
 		 * Builder method for valueSet parameter.
+		 *
 		 * @param valueSet field to set
 		 * @return builder
 		 */
@@ -76,6 +79,7 @@ public class ValueSetEnumConfiguration {
 
 		/**
 		 * Builder method for targetNamespace parameter.
+		 *
 		 * @param targetNamespace field to set
 		 * @return builder
 		 */
@@ -86,6 +90,7 @@ public class ValueSetEnumConfiguration {
 
 		/**
 		 * Builder method for targetNamespace parameter.
+		 *
 		 * @param targetNamespace field to set
 		 * @return builder
 		 */
@@ -96,6 +101,7 @@ public class ValueSetEnumConfiguration {
 
 		/**
 		 * Builder method for enumName parameter.
+		 *
 		 * @param enumName field to set
 		 * @return builder
 		 */
@@ -106,6 +112,7 @@ public class ValueSetEnumConfiguration {
 
 		/**
 		 * Builder method of the builder.
+		 *
 		 * @return built class
 		 */
 		public ValueSetEnumConfiguration build() {
@@ -113,6 +120,26 @@ public class ValueSetEnumConfiguration {
 		}
 	}
 
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.enumName, this.targetNamespace, this.valueSet);
+	}
 
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final ValueSetEnumConfiguration other = (ValueSetEnumConfiguration) obj;
+		return Objects.equals(this.enumName, other.enumName)
+				&& Objects.equals(this.targetNamespace, other.targetNamespace)
+				&& Objects.equals(this.valueSet, other.valueSet);
+	}
 
 }

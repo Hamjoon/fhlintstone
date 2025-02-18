@@ -13,7 +13,18 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import nl.jqno.equalsverifier.EqualsVerifier;
+
 class DependencyGraphTest {
+
+	@Test
+	void test_EqualsContract() {
+		EqualsVerifier
+			.forClass(DependencyGraph.class)
+			.withIgnoredFields("logger", "indexByResourceURISupplier", "nodeDependenciesCache", "nodeDependentsCache",
+					"nodeDependentsOriginsCache", "orderedListSupplier")
+			.verify();
+	}
 
 	@Test
 	void test_GetNode_ForExistingResource() {
@@ -65,7 +76,6 @@ class DependencyGraphTest {
 		assertThrows(IllegalStateException.class, () -> graph.getNode(uri));
 	}
 
-
 	@Test
 	void test_GetOrderedNodeList_ForEmptyGraph() {
 		final var graph = new DependencyGraph(List.of(), List.of());
@@ -103,8 +113,7 @@ class DependencyGraphTest {
 		final var dep221 = mockDependency(node221, node22);
 		final var dep222 = mockDependency(node222, node22);
 
-		final var graph = new DependencyGraph(
-				List.of(node1, node2, node3, node21, node22, node23, node221, node222),
+		final var graph = new DependencyGraph(List.of(node1, node2, node3, node21, node22, node23, node221, node222),
 				List.of(dep21, dep22, dep23, dep221, dep222));
 		final var list = graph.getOrderedNodeList();
 
@@ -127,12 +136,9 @@ class DependencyGraphTest {
 		final var dep1 = mockDependency(node1, node2);
 		final var dep2 = mockDependency(node2, node3);
 		final var dep3 = mockDependency(node3, node1);
-		final var graph = new DependencyGraph(
-				List.of(node1, node2, node3),
-				List.of(dep1, dep2, dep3));
+		final var graph = new DependencyGraph(List.of(node1, node2, node3), List.of(dep1, dep2, dep3));
 		assertThrows(IllegalStateException.class, graph::getOrderedNodeList);
 	}
-
 
 	private INode mockNodeWithResource(String name) {
 		final var uri = mock(URI.class, "resource " + name);
@@ -147,6 +153,5 @@ class DependencyGraphTest {
 		when(dep.getDependency()).thenReturn(dependencyNode);
 		return dep;
 	}
-
 
 }

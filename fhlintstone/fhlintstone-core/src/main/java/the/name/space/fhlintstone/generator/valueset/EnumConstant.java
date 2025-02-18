@@ -1,5 +1,6 @@
 package the.name.space.fhlintstone.generator.valueset;
 
+import java.util.Objects;
 import java.util.Optional;
 
 import jakarta.annotation.Generated;
@@ -7,7 +8,7 @@ import jakarta.annotation.Generated;
 /**
  * An enum constant representing a ValueSet value.
  */
-public class EnumConstant {
+public final class EnumConstant {
 
 	private final String constantName;
 	private final String code;
@@ -52,6 +53,7 @@ public class EnumConstant {
 
 	/**
 	 * Creates builder to build {@link EnumConstant}.
+	 *
 	 * @return created builder
 	 */
 	@Generated("SparkTools")
@@ -74,6 +76,7 @@ public class EnumConstant {
 
 		/**
 		 * Builder method for constantName parameter.
+		 *
 		 * @param constantName field to set
 		 * @return builder
 		 */
@@ -84,6 +87,7 @@ public class EnumConstant {
 
 		/**
 		 * Builder method for code parameter.
+		 *
 		 * @param code field to set
 		 * @return builder
 		 */
@@ -94,6 +98,7 @@ public class EnumConstant {
 
 		/**
 		 * Builder method for system parameter.
+		 *
 		 * @param system field to set
 		 * @return builder
 		 */
@@ -104,6 +109,7 @@ public class EnumConstant {
 
 		/**
 		 * Builder method for display parameter.
+		 *
 		 * @param display field to set
 		 * @return builder
 		 */
@@ -114,6 +120,7 @@ public class EnumConstant {
 
 		/**
 		 * Builder method of the builder.
+		 *
 		 * @return built class
 		 */
 		public EnumConstant build() {
@@ -121,6 +128,25 @@ public class EnumConstant {
 		}
 	}
 
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.code, this.constantName, this.display, this.system);
+	}
 
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final EnumConstant other = (EnumConstant) obj;
+		return Objects.equals(this.code, other.code) && Objects.equals(this.constantName, other.constantName)
+				&& Objects.equals(this.display, other.display) && Objects.equals(this.system, other.system);
+	}
 
 }

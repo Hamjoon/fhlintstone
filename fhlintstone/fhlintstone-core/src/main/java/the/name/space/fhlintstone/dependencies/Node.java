@@ -1,6 +1,7 @@
 package the.name.space.fhlintstone.dependencies;
 
 import java.net.URI;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.hl7.fhir.instance.model.api.IBaseResource;
@@ -12,7 +13,7 @@ import jakarta.annotation.Generated;
 /**
  * Default implementation of {@link INode}.
  */
-public class Node implements INode {
+public final class Node implements INode {
 
 	private final Optional<IBaseResource> resource;
 	private final URI resourceURI;
@@ -112,6 +113,27 @@ public class Node implements INode {
 		} else {
 			return "Node [resourceURI=" + this.resourceURI + "]";
 		}
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.frameworkType, this.resource, this.resourceURI);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final Node other = (Node) obj;
+		return Objects.equals(this.frameworkType, other.frameworkType) && Objects.equals(this.resource, other.resource)
+				&& Objects.equals(this.resourceURI, other.resourceURI);
 	}
 
 }

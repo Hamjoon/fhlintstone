@@ -1,15 +1,17 @@
 package the.name.space.fhlintstone.process.config;
 
 import java.net.URI;
+import java.util.Objects;
 import java.util.Optional;
 
 import jakarta.annotation.Generated;
 
 /**
- * This class describes the configuration used to generate an {@link Class} for a
- * FHIR <a href="https://hl7.org/fhir/structuredefinition.html">StructureDefinition</a>.
+ * This class describes the configuration used to generate an {@link Class} for
+ * a FHIR <a href=
+ * "https://hl7.org/fhir/structuredefinition.html">StructureDefinition</a>.
  */
-public class StructureDefinitionClassConfiguration {
+public final class StructureDefinitionClassConfiguration {
 
 	private final URI structureDefinition;
 	private final Optional<String> targetNamespace;
@@ -30,32 +32,38 @@ public class StructureDefinitionClassConfiguration {
 	public URI getStructureDefinition() {
 		return this.structureDefinition;
 	}
+
 	/**
 	 * @return the targetNamespace
 	 */
 	public Optional<String> getTargetNamespace() {
 		return this.targetNamespace;
 	}
+
 	/**
 	 * @return the className
 	 */
 	public String getClassName() {
 		return this.className;
 	}
+
 	/**
 	 * @return the instantiation
 	 */
 	public StructureClassInstantiation getInstantiation() {
 		return this.instantiation;
 	}
+
 	/**
 	 * Creates builder to build {@link StructureDefinitionClassConfiguration}.
+	 *
 	 * @return created builder
 	 */
 	@Generated("SparkTools")
 	public static Builder builder() {
 		return new Builder();
 	}
+
 	/**
 	 * Builder to build {@link StructureDefinitionClassConfiguration}.
 	 */
@@ -71,6 +79,7 @@ public class StructureDefinitionClassConfiguration {
 
 		/**
 		 * Builder method for structureDefinition parameter.
+		 *
 		 * @param structureDefinition field to set
 		 * @return builder
 		 */
@@ -81,6 +90,7 @@ public class StructureDefinitionClassConfiguration {
 
 		/**
 		 * Builder method for targetNamespace parameter.
+		 *
 		 * @param targetNamespace field to set
 		 * @return builder
 		 */
@@ -91,6 +101,7 @@ public class StructureDefinitionClassConfiguration {
 
 		/**
 		 * Builder method for className parameter.
+		 *
 		 * @param className field to set
 		 * @return builder
 		 */
@@ -101,6 +112,7 @@ public class StructureDefinitionClassConfiguration {
 
 		/**
 		 * Builder method for instantiation parameter.
+		 *
 		 * @param instantiation field to set
 		 * @return builder
 		 */
@@ -111,6 +123,7 @@ public class StructureDefinitionClassConfiguration {
 
 		/**
 		 * Builder method of the builder.
+		 *
 		 * @return built class
 		 */
 		public StructureDefinitionClassConfiguration build() {
@@ -118,7 +131,26 @@ public class StructureDefinitionClassConfiguration {
 		}
 	}
 
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.className, this.instantiation, this.structureDefinition, this.targetNamespace);
+	}
 
-
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final StructureDefinitionClassConfiguration other = (StructureDefinitionClassConfiguration) obj;
+		return Objects.equals(this.className, other.className) && this.instantiation == other.instantiation
+				&& Objects.equals(this.structureDefinition, other.structureDefinition)
+				&& Objects.equals(this.targetNamespace, other.targetNamespace);
+	}
 
 }

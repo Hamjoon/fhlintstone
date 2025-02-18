@@ -4,6 +4,7 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
@@ -26,12 +27,12 @@ import the.name.space.fhlintstone.dependencies.IDependency.Origin;
 /**
  * Default implementation of {@link IDependencyGraph}.
  */
-public class DependencyGraph implements IDependencyGraph {
+public final class DependencyGraph implements IDependencyGraph {
 
 	final XLogger logger = XLoggerFactory.getXLogger(DependencyGraph.class);
 
-	private ImmutableList<INode> nodes = ImmutableList.of();
-	private ImmutableList<IDependency> dependencies = ImmutableList.of();
+	private final ImmutableList<INode> nodes;
+	private final ImmutableList<IDependency> dependencies;
 
 	/**
 	 * Creates a new {@link DependencyGraph}. Only intended to be used within the
@@ -56,7 +57,7 @@ public class DependencyGraph implements IDependencyGraph {
 	private final Supplier<Multimap<URI, INode>> indexByResourceURISupplier = Suppliers.memoize(() -> {
 		this.logger.entry();
 		final Multimap<URI, INode> map = MultimapBuilder.hashKeys().arrayListValues().build();
-		for (final var node : this.nodes) {
+		for (final var node : this.getNodes()) {
 			map.put(node.getResourceURI(), node);
 		}
 		return this.logger.exit(map);
@@ -92,8 +93,8 @@ public class DependencyGraph implements IDependencyGraph {
 		this.logger.entry();
 		final var result = new ArrayList<INode>();
 
-		final var remainingNodes = new ArrayList<INode>(this.nodes);
-		final var remainingDependencies = new ArrayList<IDependency>(this.dependencies);
+		final var remainingNodes = new ArrayList<INode>(this.getNodes());
+		final var remainingDependencies = new ArrayList<IDependency>(this.getDependencies());
 
 		while (!remainingNodes.isEmpty()) {
 			final var dependentNodes = remainingDependencies
@@ -245,6 +246,26 @@ public class DependencyGraph implements IDependencyGraph {
 		stringBuilder.append(length);
 		stringBuilder.append("s");
 		return String.format(stringBuilder.toString(), input);
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.dependencies, this.nodes);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final DependencyGraph other = (DependencyGraph) obj;
+		return Objects.equals(this.dependencies, other.dependencies) && Objects.equals(this.nodes, other.nodes);
 	}
 
 }

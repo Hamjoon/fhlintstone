@@ -1,5 +1,6 @@
 package the.name.space.fhlintstone.generator.valueset;
 
+import java.util.Objects;
 import java.util.Optional;
 
 import com.google.common.collect.ImmutableList;
@@ -12,7 +13,7 @@ import jakarta.annotation.Generated;
  * The information transferred from the {@link IValueSetGenerator} to the
  * {@link ICodeEmitter}.
  */
-public class EnumData {
+public final class EnumData {
 
 	private final ClassName className;
 	private final String valueSetName;
@@ -193,6 +194,33 @@ public class EnumData {
 		public EnumData build() {
 			return new EnumData(this);
 		}
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects
+			.hash(this.className, this.codingType, this.description, this.enumConstants, this.outputPath,
+					this.valueSetName, this.valueSetURL);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final EnumData other = (EnumData) obj;
+		return Objects.equals(this.className, other.className) && Objects.equals(this.codingType, other.codingType)
+				&& Objects.equals(this.description, other.description)
+				&& Objects.equals(this.enumConstants, other.enumConstants)
+				&& Objects.equals(this.outputPath, other.outputPath)
+				&& Objects.equals(this.valueSetName, other.valueSetName)
+				&& Objects.equals(this.valueSetURL, other.valueSetURL);
 	}
 
 }

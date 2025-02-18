@@ -1,6 +1,7 @@
 package the.name.space.fhlintstone.generator.structuredefinition;
 
 import java.net.URI;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.hl7.fhir.instance.model.api.IBaseResource;
@@ -15,7 +16,7 @@ import the.name.space.fhlintstone.process.config.StructureDefinitionClassConfigu
  * An {@link ITypeInformationBuilder} for a type that is provided by the HAPI
  * framework.
  */
-public class TypeInformation implements ITypeInformation {
+public final class TypeInformation implements ITypeInformation {
 
 	private final URI resourceURI;
 	private final IBaseResource resource;
@@ -201,6 +202,32 @@ public class TypeInformation implements ITypeInformation {
 		public TypeInformation build() {
 			return new TypeInformation(this);
 		}
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects
+			.hash(this.accessor, this.classAnnotation, this.configuration, this.generated, this.parentType,
+					this.resource, this.resourceURI, this.typeName);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final TypeInformation other = (TypeInformation) obj;
+		return Objects.equals(this.accessor, other.accessor)
+				&& Objects.equals(this.classAnnotation, other.classAnnotation)
+				&& Objects.equals(this.configuration, other.configuration) && this.generated == other.generated
+				&& Objects.equals(this.parentType, other.parentType) && Objects.equals(this.resource, other.resource)
+				&& Objects.equals(this.resourceURI, other.resourceURI) && Objects.equals(this.typeName, other.typeName);
 	}
 
 }

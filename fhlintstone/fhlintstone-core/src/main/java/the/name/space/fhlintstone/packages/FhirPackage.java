@@ -3,6 +3,7 @@ package the.name.space.fhlintstone.packages;
 import java.io.File;
 import java.net.URL;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.hl7.fhir.utilities.npm.NpmPackage;
@@ -14,7 +15,7 @@ import jakarta.annotation.Generated;
 /**
  * Default implementation of {@link IFhirPackage}.
  */
-public class FhirPackage implements IFhirPackage {
+public final class FhirPackage implements IFhirPackage {
 
 	private final NpmPackage npmPackage;
 	private final File sourceFile;
@@ -65,6 +66,7 @@ public class FhirPackage implements IFhirPackage {
 
 	/**
 	 * Creates builder to build {@link FhirPackage}.
+	 *
 	 * @return created builder
 	 */
 	@Generated("SparkTools")
@@ -89,6 +91,7 @@ public class FhirPackage implements IFhirPackage {
 
 		/**
 		 * Builder method for npmPackage parameter.
+		 *
 		 * @param npmPackage field to set
 		 * @return builder
 		 */
@@ -99,6 +102,7 @@ public class FhirPackage implements IFhirPackage {
 
 		/**
 		 * Builder method for sourceFile parameter.
+		 *
 		 * @param sourceFile field to set
 		 * @return builder
 		 */
@@ -109,6 +113,7 @@ public class FhirPackage implements IFhirPackage {
 
 		/**
 		 * Builder method for name parameter.
+		 *
 		 * @param name field to set
 		 * @return builder
 		 */
@@ -119,6 +124,7 @@ public class FhirPackage implements IFhirPackage {
 
 		/**
 		 * Builder method for version parameter.
+		 *
 		 * @param version field to set
 		 * @return builder
 		 */
@@ -129,6 +135,7 @@ public class FhirPackage implements IFhirPackage {
 
 		/**
 		 * Builder method for canonicalURL parameter.
+		 *
 		 * @param canonicalURL field to set
 		 * @return builder
 		 */
@@ -139,6 +146,7 @@ public class FhirPackage implements IFhirPackage {
 
 		/**
 		 * Builder method for dependencies parameter.
+		 *
 		 * @param dependencies field to set
 		 * @return builder
 		 */
@@ -149,8 +157,9 @@ public class FhirPackage implements IFhirPackage {
 
 		/**
 		 * Builder method for dependencies parameter.
-		 * @param dependencies  field to set
-		 * @return  builder
+		 *
+		 * @param dependencies field to set
+		 * @return builder
 		 */
 		public Builder withDependencies(Map<String, String> dependencies) {
 			this.dependencies = ImmutableMap.copyOf(dependencies);
@@ -159,12 +168,37 @@ public class FhirPackage implements IFhirPackage {
 
 		/**
 		 * Builder method of the builder.
-		 * @return  built class
+		 *
+		 * @return built class
 		 */
 		public IFhirPackage build() {
 			return new FhirPackage(this);
 		}
 
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects
+			.hash(this.canonicalURL, this.dependencies, this.name, this.npmPackage, this.sourceFile, this.version);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final FhirPackage other = (FhirPackage) obj;
+		return Objects.equals(this.canonicalURL, other.canonicalURL)
+				&& Objects.equals(this.dependencies, other.dependencies) && Objects.equals(this.name, other.name)
+				&& Objects.equals(this.npmPackage, other.npmPackage)
+				&& Objects.equals(this.sourceFile, other.sourceFile) && Objects.equals(this.version, other.version);
 	}
 
 }

@@ -8,7 +8,7 @@ import jakarta.annotation.Generated;
 /**
  * Default implementation of {@link IDependency}.
  */
-public class Dependency implements IDependency {
+public final class Dependency implements IDependency {
 
 	private final INode dependent;
 	private final INode dependency;

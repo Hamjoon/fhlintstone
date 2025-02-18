@@ -1,15 +1,16 @@
 package the.name.space.fhlintstone.process.config;
 
 import java.io.File;
+import java.util.Objects;
 import java.util.Optional;
 
 import jakarta.annotation.Generated;
 
 /**
- * The configuration of a package source (currently always a file, but might be extended to cover e.g. package
- * downloads in the future).
+ * The configuration of a package source (currently always a file, but might be
+ * extended to cover e.g. package downloads in the future).
  */
-public class PackageSourceConfiguration {
+public final class PackageSourceConfiguration {
 
 	private final Optional<File> sourceFile;
 
@@ -20,6 +21,7 @@ public class PackageSourceConfiguration {
 
 	/**
 	 * Returns the package source file, if any.
+	 *
 	 * @return the package source file, if any
 	 */
 	public Optional<File> getSourceFile() {
@@ -28,6 +30,7 @@ public class PackageSourceConfiguration {
 
 	/**
 	 * Creates builder to build {@link PackageSourceConfiguration}.
+	 *
 	 * @return created builder
 	 */
 	@Generated("SparkTools")
@@ -47,6 +50,7 @@ public class PackageSourceConfiguration {
 
 		/**
 		 * Builder method for sourceFile parameter.
+		 *
 		 * @param sourceFile field to set
 		 * @return builder
 		 */
@@ -57,6 +61,7 @@ public class PackageSourceConfiguration {
 
 		/**
 		 * Builder method for sourceFile parameter.
+		 *
 		 * @param sourceFile field to set
 		 * @return builder
 		 */
@@ -67,6 +72,7 @@ public class PackageSourceConfiguration {
 
 		/**
 		 * Builder method of the builder.
+		 *
 		 * @return built class
 		 */
 		public PackageSourceConfiguration build() {
@@ -74,6 +80,24 @@ public class PackageSourceConfiguration {
 		}
 	}
 
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.sourceFile);
+	}
 
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final PackageSourceConfiguration other = (PackageSourceConfiguration) obj;
+		return Objects.equals(this.sourceFile, other.sourceFile);
+	}
 
 }
