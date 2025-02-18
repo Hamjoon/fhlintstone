@@ -102,11 +102,11 @@ class ITPackageRegistryTest {
 
 	@ParameterizedTest
 	@CsvSource({
-			"not_a_package_file.tgz",
-			"test-data-pkg0005.tgz",
-			"test-data-pkg0006.tgz", })
+			"target/test-classes/not_a_package_file.tgz",
+			"target/maven-shared-archive-resources/test-data-pkg0005.tgz",
+			"target/maven-shared-archive-resources/test-data-pkg0006.tgz", })
 	void test_Register_MustFailOnInvalidFile(String fileName) {
-		final var invalidPackageFile = new File(String.format("target/test-classes/%s", fileName));
+		final var invalidPackageFile = new File(fileName);
 		assertTrue(invalidPackageFile.exists());
 		assertThrows(PackageFileException.class, () -> {
 			this.registry.register(invalidPackageFile);
