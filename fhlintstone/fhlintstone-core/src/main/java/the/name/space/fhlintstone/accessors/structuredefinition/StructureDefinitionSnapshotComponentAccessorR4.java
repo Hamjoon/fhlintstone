@@ -1,5 +1,6 @@
 package the.name.space.fhlintstone.accessors.structuredefinition;
 
+import java.util.Objects;
 import java.util.stream.Collectors;
 
 import org.hl7.fhir.r4.model.StructureDefinition.StructureDefinitionSnapshotComponent;
@@ -12,19 +13,25 @@ import com.google.common.collect.ImmutableList;
  * Implementation of {@link IStructureDefinitionSnapshotComponentAccessor} for
  * FHIR Release 4.
  */
-public class StructureDefinitionSnapshotComponentAccessorR4 implements IStructureDefinitionSnapshotComponentAccessor {
+public final class StructureDefinitionSnapshotComponentAccessorR4
+		implements IStructureDefinitionSnapshotComponentAccessor {
 
-	private StructureDefinitionSnapshotComponent component = null;
+	private final StructureDefinitionSnapshotComponent component;
 
 	StructureDefinitionSnapshotComponentAccessorR4(StructureDefinitionSnapshotComponent component) {
 		this.component = component;
 	}
 
+	private StructureDefinitionSnapshotComponent getComponent() {
+		return this.component;
+	}
+
 	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
 	private final Supplier<ImmutableList<IElementDefinitionAccessor>> elementSupplier = Suppliers.memoize(() -> {
-		if (this.component.hasElement()) {
+		if (this.getComponent().hasElement()) {
 			return ImmutableList
-				.copyOf(this.component
+				.copyOf(this
+					.getComponent()
 					.getElement()
 					.stream()
 					.map(ElementDefinitionAccessorR4::new)
@@ -42,5 +49,25 @@ public class StructureDefinitionSnapshotComponentAccessorR4 implements IStructur
 	@Override
 	public String toString() {
 		return this.component.toString();
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.component);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final StructureDefinitionSnapshotComponentAccessorR4 other = (StructureDefinitionSnapshotComponentAccessorR4) obj;
+		return Objects.equals(this.component, other.component);
 	}
 }
