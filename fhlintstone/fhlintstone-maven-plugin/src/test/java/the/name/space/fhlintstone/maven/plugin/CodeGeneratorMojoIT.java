@@ -21,7 +21,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class ITCodeGeneratorMojo extends AbstractMojoTestCase {
+class CodeGeneratorMojoIT extends AbstractMojoTestCase {
 
 	private JavaCompiler compiler;
 	private StandardJavaFileManager fileManager;

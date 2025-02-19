@@ -26,7 +26,7 @@ import the.name.space.fhlintstone.process.IContextProvider;
 import the.name.space.fhlintstone.utilities.IResourceUtilities;
 import the.name.space.fhlintstone.utilities.ResourceUtilities;
 
-class ITStructureDefinitionIntrospectorTest {
+class StructureDefinitionIntrospectorIT {
 
 	IContextProvider contextProvider;
 

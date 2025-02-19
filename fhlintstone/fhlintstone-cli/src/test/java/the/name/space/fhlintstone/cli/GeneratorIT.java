@@ -28,7 +28,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 import picocli.CommandLine;
 
-class ITGenerator {
+class GeneratorIT {
 
 	private JavaCompiler compiler;
 	private StandardJavaFileManager fileManager;
