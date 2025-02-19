@@ -1,0 +1,2 @@
+Output File                            Name         Type     FSH File     Lines
+StructureDefinition-test-patient.json  TestPatient  Profile  profile.fsh  1 - 27

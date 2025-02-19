@@ -1,0 +1,101 @@
+{
+  "resourceType": "StructureDefinition",
+  "id": "test-patient",
+  "url": "http://the.name.space/fhlintstone/test/pkg0013/test-patient",
+  "version": "0.1.0",
+  "name": "TestPatient",
+  "title": "Test Patient",
+  "status": "draft",
+  "description": "Test Patient with sliced name",
+  "fhirVersion": "4.0.1",
+  "kind": "resource",
+  "abstract": false,
+  "type": "Patient",
+  "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Patient",
+  "derivation": "constraint",
+  "differential": {
+    "element": [
+      {
+        "id": "Patient.name",
+        "path": "Patient.name",
+        "slicing": {
+          "discriminator": [
+            {
+              "type": "value",
+              "path": "use"
+            }
+          ],
+          "rules": "open"
+        }
+      },
+      {
+        "id": "Patient.name:OfficialName",
+        "path": "Patient.name",
+        "sliceName": "OfficialName",
+        "min": 0,
+        "max": "1"
+      },
+      {
+        "id": "Patient.name:OfficialName.use",
+        "path": "Patient.name.use",
+        "min": 1,
+        "patternCode": "official"
+      },
+      {
+        "id": "Patient.name:OfficialName.family",
+        "path": "Patient.name.family",
+        "min": 1,
+        "mustSupport": true
+      },
+      {
+        "id": "Patient.name:OfficialName.given",
+        "path": "Patient.name.given",
+        "min": 1,
+        "max": "1",
+        "mustSupport": true
+      },
+      {
+        "id": "Patient.name:MaidenName",
+        "path": "Patient.name",
+        "sliceName": "MaidenName",
+        "min": 0,
+        "max": "1"
+      },
+      {
+        "id": "Patient.name:MaidenName.use",
+        "path": "Patient.name.use",
+        "min": 1,
+        "patternCode": "maiden"
+      },
+      {
+        "id": "Patient.name:MaidenName.family",
+        "path": "Patient.name.family",
+        "min": 1,
+        "mustSupport": true
+      },
+      {
+        "id": "Patient.name:MaidenName.given",
+        "path": "Patient.name.given",
+        "max": "0"
+      },
+      {
+        "id": "Patient.name:MaidenName.period",
+        "path": "Patient.name.period",
+        "min": 1
+      },
+      {
+        "id": "Patient.name:Pseudonym",
+        "path": "Patient.name",
+        "sliceName": "Pseudonym",
+        "min": 0,
+        "max": "1"
+      },
+      {
+        "id": "Patient.name:Pseudonym.use",
+        "path": "Patient.name.use",
+        "min": 1,
+        "patternCode": "anonymous"
+      }
+    ]
+  }
+}
