@@ -3,10 +3,8 @@ package the.name.space.fhlintstone.accessors.structuredefinition;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
-import org.hl7.fhir.r4.model.StructureDefinition.StructureDefinitionDifferentialComponent;
+import org.hl7.fhir.r4.model.StructureDefinition;
 
-import com.google.common.base.Supplier;
-import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
 
 /**
@@ -16,22 +14,18 @@ import com.google.common.collect.ImmutableList;
 public final class StructureDefinitionDifferentialComponentAccessorR4
 		implements IStructureDefinitionDifferentialComponentAccessor {
 
-	private final StructureDefinitionDifferentialComponent component;
+	private final StructureDefinition structureDefinition;
 
-	StructureDefinitionDifferentialComponentAccessorR4(StructureDefinitionDifferentialComponent component) {
-		this.component = component;
+	StructureDefinitionDifferentialComponentAccessorR4(StructureDefinition structureDefinition) {
+		this.structureDefinition = structureDefinition;
 	}
 
-	private StructureDefinitionDifferentialComponent getComponent() {
-		return this.component;
-	}
-
-	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
-	private final Supplier<ImmutableList<IElementDefinitionAccessor>> elementSupplier = Suppliers.memoize(() -> {
-		if (this.getComponent().hasElement()) {
+	@Override
+	public ImmutableList<IElementDefinitionAccessor> getElement() {
+		if (this.structureDefinition.getDifferential().hasElement()) {
 			return ImmutableList
-				.copyOf(this
-					.getComponent()
+				.copyOf(this.structureDefinition
+					.getDifferential()
 					.getElement()
 					.stream()
 					.map(ElementDefinitionAccessorR4::new)
@@ -39,21 +33,16 @@ public final class StructureDefinitionDifferentialComponentAccessorR4
 		} else {
 			return ImmutableList.of();
 		}
-	});
-
-	@Override
-	public ImmutableList<IElementDefinitionAccessor> getElement() {
-		return this.elementSupplier.get();
 	}
 
 	@Override
 	public String toString() {
-		return this.component.toString();
+		return this.structureDefinition.getSnapshot().toString();
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(this.component);
+		return Objects.hash(this.structureDefinition);
 	}
 
 	@Override
@@ -68,6 +57,6 @@ public final class StructureDefinitionDifferentialComponentAccessorR4
 			return false;
 		}
 		final StructureDefinitionDifferentialComponentAccessorR4 other = (StructureDefinitionDifferentialComponentAccessorR4) obj;
-		return Objects.equals(this.component, other.component);
+		return Objects.equals(this.structureDefinition, other.structureDefinition);
 	}
 }

@@ -98,7 +98,7 @@ public final class StructureDefinitionAccessorR4 implements IStructureDefinition
 
 	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
 	private final Supplier<IStructureDefinitionSnapshotComponentAccessor> snapshotSupplier = Suppliers
-		.memoize(() -> new StructureDefinitionSnapshotComponentAccessorR4(this.getStructureDefinition().getSnapshot()));
+		.memoize(() -> new StructureDefinitionSnapshotComponentAccessorR4(this.getStructureDefinition()));
 
 	@Override
 	public Optional<IStructureDefinitionSnapshotComponentAccessor> getSnapshot() {
@@ -111,8 +111,7 @@ public final class StructureDefinitionAccessorR4 implements IStructureDefinition
 
 	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
 	private final Supplier<IStructureDefinitionDifferentialComponentAccessor> differentialSupplier = Suppliers
-		.memoize(() -> new StructureDefinitionDifferentialComponentAccessorR4(
-				this.getStructureDefinition().getDifferential()));
+		.memoize(() -> new StructureDefinitionDifferentialComponentAccessorR4(this.getStructureDefinition()));
 
 	@Override
 	public Optional<IStructureDefinitionDifferentialComponentAccessor> getDifferential() {
