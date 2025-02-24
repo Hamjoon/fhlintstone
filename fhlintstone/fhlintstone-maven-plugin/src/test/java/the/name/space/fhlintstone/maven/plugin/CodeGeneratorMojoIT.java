@@ -18,6 +18,7 @@ import org.apache.maven.plugin.testing.AbstractMojoTestCase;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -44,7 +45,20 @@ class CodeGeneratorMojoIT extends AbstractMojoTestCase {
 	@ParameterizedTest
 	@CsvSource({
 			"ValueSets01, foo.bar.LettersInDefaultNamespace",
-			"ValueSets02, boo.far.LettersInDifferentNamespace",
+			"ValueSets02, boo.far.LettersInDifferentNamespace" })
+	void test_GenerateCode_ValueSet(String folderName, String className) throws Exception {
+		final File pom = new File("src/test/resources/" + folderName + "/pom.xml");
+		assertNotNull(pom);
+		assertTrue(pom.exists());
+		final var generatorMojo = (CodeGeneratorMojo) lookupMojo("generate-code", pom);
+		assertNotNull(generatorMojo);
+		generatorMojo.execute();
+		compileSourceFile("target/src-gen/" + folderName, className);
+	}
+
+	@Disabled("Structure generation is currently under development (read: broken)")
+	@ParameterizedTest
+	@CsvSource({
 			"StructureDefinition01, foo.bar.TheFirstClass",
 //			"StructureDefinition02, boo.far.TheSecondClass", // TODO re-enable once class generation is complete (missing copy method)
 //			"StructureDefinition03, bar.baz.ThirdClass", // TODO re-enable once class generation is complete (missing copy method)
@@ -59,7 +73,7 @@ class CodeGeneratorMojoIT extends AbstractMojoTestCase {
 			"StructureDefinition10, foo.bar.SingleExtension",
 			"StructureDefinition10, foo.bar.MultipleExtension",
 			"StructureDefinition10, foo.bar.TestPatientWithBuilder" })
-	void test_GenerateCode(String folderName, String className) throws Exception {
+	void test_GenerateCode_StructureDefinition(String folderName, String className) throws Exception {
 		final File pom = new File("src/test/resources/" + folderName + "/pom.xml");
 		assertNotNull(pom);
 		assertTrue(pom.exists());

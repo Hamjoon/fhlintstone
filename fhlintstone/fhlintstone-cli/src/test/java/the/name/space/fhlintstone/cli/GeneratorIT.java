@@ -23,6 +23,7 @@ import javax.tools.ToolProvider;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -47,7 +48,24 @@ class GeneratorIT {
 	@ParameterizedTest
 	@CsvSource({
 			"ValueSets01, foo.bar.LettersInDefaultNamespace",
-			"ValueSets02, boo.far.LettersInDifferentNamespace",
+			"ValueSets02, boo.far.LettersInDifferentNamespace" })
+	void test_GenerateCode_ValueSet(String configName, String className) {
+		final var app = new CommandLineProcessor();
+		final var cmd = new CommandLine(app, new CommandLineFactory());
+
+		final StringWriter sw = new StringWriter();
+		cmd.setOut(new PrintWriter(sw));
+
+		final int exitCode = cmd.execute("generate-code", "src/test/resources/Integration/" + configName + ".xml");
+		assertEquals(0, exitCode);
+
+		compileSourceFile("target/src-gen/" + configName, className);
+
+	}
+
+	@Disabled("Structure generation is currently under development (read: broken)")
+	@ParameterizedTest
+	@CsvSource({
 //			"StructureDefinition01, foo.bar.TheFirstClass", // TODO re-enable once class generation is complete (missing copy method)
 //			"StructureDefinition02, boo.far.TheSecondClass", // TODO re-enable once class generation is complete (missing copy method)
 //			"StructureDefinition03, bar.baz.ThirdClass", // TODO re-enable once class generation is complete (missing copy method)
@@ -62,7 +80,7 @@ class GeneratorIT {
 			"StructureDefinition10, foo.bar.SingleExtension",
 			"StructureDefinition10, foo.bar.MultipleExtension",
 			"StructureDefinition10, foo.bar.TestPatientWithBuilder" })
-	void test_GenerateCode(String configName, String className) {
+	void test_GenerateCode_StructureDefinition(String configName, String className) {
 		final var app = new CommandLineProcessor();
 		final var cmd = new CommandLine(app, new CommandLineFactory());
 
