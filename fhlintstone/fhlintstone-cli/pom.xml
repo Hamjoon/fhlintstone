@@ -74,10 +74,13 @@
 			<groupId>info.picocli</groupId>
 			<artifactId>picocli</artifactId>
 		</dependency>
+		<!--
+		Currently disabled: pulls in org.codehaus.plexus:plexus-utils 3.0.20 which has at least two knwon vulnerabilities.
 		<dependency>
 			<groupId>org.codehaus.mojo.appassembler</groupId>
 			<artifactId>appassembler-booter</artifactId>
 		</dependency>
+		-->
 		<!-- logging -->
 		<dependency>
 			<groupId>org.slf4j</groupId>
