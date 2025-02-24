@@ -18,7 +18,9 @@
 
 When using FSH/sushi, the generated package files are currently checked into the Git repository because the tooling is (not) yet integrated into the Maven build process.
 
-Unless stated otherwise, one of the package files contains a pre-generated index file.
+Caution: Always use `sushi -s` to ensure that a snapshot is generated. StructureDefinitions without snapshots are not supported at the moment.
+
+Unless stated otherwise, none of the package files contains a pre-generated index file.
 
 Since the [index file is optional](https://hl7.org/fhir/packages.html#2.1.10.4), not all packages contain an index.
 

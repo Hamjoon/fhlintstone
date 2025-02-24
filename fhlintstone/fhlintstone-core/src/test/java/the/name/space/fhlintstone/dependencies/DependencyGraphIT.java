@@ -51,8 +51,8 @@ class DependencyGraphIT {
 		this.dependencyGraphBuilder.addResource(resource.orElseThrow());
 		final var dependencyGraph = this.dependencyGraphBuilder.build();
 
-		assertEquals(7, dependencyGraph.getNodes().size());
-		assertEquals(10, dependencyGraph.getDependencies().size());
+		assertEquals(32, dependencyGraph.getNodes().size());
+		assertEquals(40, dependencyGraph.getDependencies().size());
 	}
 
 	@ParameterizedTest
@@ -92,8 +92,8 @@ class DependencyGraphIT {
 		this.dependencyGraphBuilder.addResource(resource.orElseThrow());
 		final var dependencyGraph = this.dependencyGraphBuilder.build();
 
-		assertEquals(9, dependencyGraph.getNodes().size());
-		assertEquals(10, dependencyGraph.getDependencies().size());
+		assertEquals(52, dependencyGraph.getNodes().size());
+		assertEquals(96, dependencyGraph.getDependencies().size());
 	}
 
 	@ParameterizedTest
