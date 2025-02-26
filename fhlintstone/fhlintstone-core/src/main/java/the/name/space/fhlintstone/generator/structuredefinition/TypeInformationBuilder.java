@@ -10,7 +10,6 @@ import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Named;
 
-import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.slf4j.ext.XLogger;
 import org.slf4j.ext.XLoggerFactory;
@@ -22,7 +21,6 @@ import com.palantir.javapoet.TypeName;
 
 import the.name.space.fhlintstone.accessors.IAccessorProvider;
 import the.name.space.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
-import the.name.space.fhlintstone.accessors.utilities.IProfileUtilities;
 import the.name.space.fhlintstone.dependencies.IDependencyGraph;
 import the.name.space.fhlintstone.dependencies.INode;
 import the.name.space.fhlintstone.generator.GeneratorException;
@@ -85,15 +83,12 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 		private final List<ITypeInformation> result = new ArrayList<>();
 		private final Map<URI, ITypeInformation> resultByURI = new HashMap<>();
 
-		private final IProfileUtilities profileUtilities;
-
 		TypeInformationBuilderInternal(ProcessConfiguration configuration, ImmutableMap<URI, TypeName> enumNames,
 				IDependencyGraph dependencyGraph) {
 			super();
 			this.configuration = configuration;
 			this.enumNames = enumNames;
 			this.dependencyGraph = dependencyGraph;
-			this.profileUtilities = TypeInformationBuilder.this.accessorProvider.provideProfileUtilities();
 		}
 
 		public ImmutableList<ITypeInformation> buildTypeInformation() throws GeneratorException {
@@ -332,30 +327,35 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 		private void ensureSnapshotExists(final URI uri, final IStructureDefinitionAccessor accessor,
 				final ITypeInformation parentType) throws GeneratorException {
 			this.logger.entry(uri);
-			try {
-				final var fhirPackage = TypeInformationBuilder.this.packageRegistry.getPackageOfResource(uri);
-				if (fhirPackage.isEmpty()) {
-					throw this.logger
-						.throwing(new GeneratorException(
-								String.format("Unable to determine package for StructureDefinition %s", uri)));
-				}
-				final var canonicalURL = fhirPackage.get().getCanonicalURL();
-				String url = "";
-				if (canonicalURL.isEmpty()) {
-					this.logger
-						.warn("Package {} of StructureDefinition {} is missing a canonical URL",
-								fhirPackage.get().getName(), uri);
-				} else {
-					url = canonicalURL.get().toString();
-				}
-				final var webUrl = url; // TODO should use the "homepage" entry... probably...?
-				final var profileName = url; // TODO check whether this is correct - not uri.toString() ?
-				this.profileUtilities.generateSnapshot(parentType.getAccessor(), accessor, url, webUrl, profileName);
-			} catch (FHIRException | AmbiguousResourceURIException e) {
+			if (accessor.getSnapshot().isEmpty()) {
 				throw this.logger
 					.throwing(new GeneratorException(
-							String.format("Unable to generate snapshot for StructureDefinition %s", uri), e));
+							String.format("StructureDefinition %s does not have a snapshot", uri)));
 			}
+//			try {
+//				final var fhirPackage = TypeInformationBuilder.this.packageRegistry.getPackageOfResource(uri);
+//				if (fhirPackage.isEmpty()) {
+//					throw this.logger
+//						.throwing(new GeneratorException(
+//								String.format("Unable to determine package for StructureDefinition %s", uri)));
+//				}
+//				final var canonicalURL = fhirPackage.get().getCanonicalURL();
+//				String url = "";
+//				if (canonicalURL.isEmpty()) {
+//					this.logger
+//						.warn("Package {} of StructureDefinition {} is missing a canonical URL",
+//								fhirPackage.get().getName(), uri);
+//				} else {
+//					url = canonicalURL.get().toString();
+//				}
+//				final var webUrl = url; // TODO should use the "homepage" entry... probably...?
+//				final var profileName = url; // TODO check whether this is correct - not uri.toString() ?
+//				this.profileUtilities.generateSnapshot(parentType.getAccessor(), accessor, url, webUrl, profileName);
+//			} catch (FHIRException | AmbiguousResourceURIException e) {
+//				throw this.logger
+//					.throwing(new GeneratorException(
+//							String.format("Unable to generate snapshot for StructureDefinition %s", uri), e));
+//			}
 			this.logger.exit();
 		}
 

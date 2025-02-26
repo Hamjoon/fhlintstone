@@ -23,7 +23,6 @@ import org.mockito.quality.Strictness;
 
 import ca.uhn.fhir.context.FhirContext;
 import the.name.space.fhlintstone.accessors.IAccessorProvider;
-import the.name.space.fhlintstone.accessors.utilities.IProfileUtilities;
 import the.name.space.fhlintstone.process.IContextProvider;
 import the.name.space.fhlintstone.utilities.IResourceUtilities;
 import the.name.space.fhlintstone.utilities.ResourceUtilities;
@@ -35,9 +34,6 @@ class PackageRegistryIT {
 
 	@Mock
 	IAccessorProvider accessorProvider;
-
-	@Mock
-	IProfileUtilities profileUtilities;
 
 	IResourceUtilities resourceUtilities;
 
@@ -55,7 +51,6 @@ class PackageRegistryIT {
 		lenient().when(this.contextProvider.newJsonParser()).thenAnswer(invocation -> {
 			return this.context.newJsonParser();
 		});
-		lenient().when(this.accessorProvider.provideProfileUtilities()).thenReturn(this.profileUtilities);
 		this.registry = new PackageRegistry(this.contextProvider, this.accessorProvider, this.resourceUtilities);
 
 	}

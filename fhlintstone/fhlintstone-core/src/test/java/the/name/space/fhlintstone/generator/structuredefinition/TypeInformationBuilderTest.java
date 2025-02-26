@@ -38,7 +38,6 @@ import com.palantir.javapoet.TypeName;
 import the.name.space.fhlintstone.accessors.IAccessorProvider;
 import the.name.space.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
 import the.name.space.fhlintstone.accessors.structuredefinition.IStructureDefinitionSnapshotComponentAccessor;
-import the.name.space.fhlintstone.accessors.utilities.IProfileUtilities;
 import the.name.space.fhlintstone.dependencies.IDependencyGraph;
 import the.name.space.fhlintstone.dependencies.INode;
 import the.name.space.fhlintstone.generator.GeneratorException;
@@ -66,9 +65,6 @@ class TypeInformationBuilderTest {
 	@Mock
 	IStructureDefinitionIntrospector structureDefinitionIntrospector;
 
-	@Mock
-	IProfileUtilities profileUtilities;
-
 	// not mocked, but using a real map of mocked objects for simplicity
 	Map<URI, TypeName> enumNames;
 
@@ -82,7 +78,6 @@ class TypeInformationBuilderTest {
 		this.builder = new TypeInformationBuilder(this.packageRegistry, this.accessorProvider,
 				this.structureDefinitionIntrospector);
 		this.enumNames = new HashMap<>();
-		when(this.accessorProvider.provideProfileUtilities()).thenReturn(this.profileUtilities);
 	}
 
 	@AfterEach
@@ -293,10 +288,6 @@ class TypeInformationBuilderTest {
 		assertEquals(true, typeInformation2.isGenerated());
 		assertEquals(ClassName.get(expectedPackageName, expectedClassName), typeInformation2.getTypeName());
 		assertEquals(ClassAnnotation.BLOCK, typeInformation2.getClassAnnotation().orElseThrow());
-
-		final var webUrl2 = packageUrl2;
-		verify(this.profileUtilities).generateSnapshot(accessor1, accessor2, packageUrl2, webUrl2, packageUrl2);
-
 	}
 
 	@ParameterizedTest
@@ -352,10 +343,6 @@ class TypeInformationBuilderTest {
 		assertEquals(true, typeInformation2.isGenerated());
 		assertEquals(ClassName.get(expectedPackageName, expectedClassName), typeInformation2.getTypeName());
 		assertEquals(ClassAnnotation.RESOURCE, typeInformation2.getClassAnnotation().orElseThrow());
-
-		final var webUrl2 = packageUrl2;
-		verify(this.profileUtilities).generateSnapshot(accessor1, accessor2, packageUrl2, webUrl2, packageUrl2);
-
 	}
 
 	private IBaseResource mockBaseResource(URI uri, String fhirType) throws AmbiguousResourceURIException {

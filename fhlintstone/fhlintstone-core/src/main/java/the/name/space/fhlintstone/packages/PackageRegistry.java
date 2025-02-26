@@ -113,9 +113,6 @@ public class PackageRegistry implements IPackageRegistry {
 			// check folder structure and read contents
 			readPackageContents(fhirPackage, folders.get("package"));
 
-			// register package with HAPI framework
-			this.accessorProvider.provideProfileUtilities().loadPackage(npmPackage);
-
 			this.logger
 				.info("Loaded package {} version {} from file {}", fhirPackage.getName(), fhirPackage.getVersion(),
 						packageFileName);

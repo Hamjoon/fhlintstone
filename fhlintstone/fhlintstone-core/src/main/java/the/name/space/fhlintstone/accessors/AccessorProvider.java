@@ -24,9 +24,6 @@ import the.name.space.fhlintstone.accessors.structuredefinition.IStructureDefini
 import the.name.space.fhlintstone.accessors.structuredefinition.StructureDefinitionAccessorR4;
 import the.name.space.fhlintstone.accessors.structuredefinition.StructureDefinitionAccessorR4B;
 import the.name.space.fhlintstone.accessors.structuredefinition.StructureDefinitionAccessorR5;
-import the.name.space.fhlintstone.accessors.utilities.IProfileUtilities;
-import the.name.space.fhlintstone.accessors.utilities.ProfileUtilitiesR4;
-import the.name.space.fhlintstone.accessors.utilities.ProfileUtilitiesR4B;
 import the.name.space.fhlintstone.accessors.valueset.IValueSetAccessor;
 import the.name.space.fhlintstone.accessors.valueset.ValueSetAccessorR4;
 import the.name.space.fhlintstone.accessors.valueset.ValueSetAccessorR4B;
@@ -165,28 +162,6 @@ public final class AccessorProvider implements IAccessorProvider {
 				break;
 			// TODO provide type locator for release R4B
 			// TODO provide type locator for release R5
-			default:
-				// TODO introduce new exception to make it easier to locate version switch
-				// statements
-				throw this.logger
-					.throwing(new IllegalArgumentException(
-							String.format("FHIR version %s is not yet supported", fhirVersion)));
-		}
-		return this.logger.exit(result);
-	}
-
-	@Override
-	public IProfileUtilities provideProfileUtilities() {
-		this.logger.entry();
-		IProfileUtilities result;
-		final FhirVersionEnum fhirVersion = this.contextProvider.getFhirVersion().orElseThrow();
-		switch (fhirVersion) {
-			case R4:
-				result = new ProfileUtilitiesR4();
-				break;
-			case R4B:
-				result = new ProfileUtilitiesR4B();
-				break;
 			default:
 				// TODO introduce new exception to make it easier to locate version switch
 				// statements
