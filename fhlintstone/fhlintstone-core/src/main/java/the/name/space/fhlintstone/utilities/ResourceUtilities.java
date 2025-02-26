@@ -26,8 +26,8 @@ public class ResourceUtilities implements IResourceUtilities {
 	 * Reads the URI and version information of a resource.
 	 *
 	 * @param resource the {@link IBaseResource} to examine
-	 * @return a {@link IResourceUtilities.ResourceURIContents} object containing the URI and version
-	 *         information, if present
+	 * @return a {@link IResourceUtilities.ResourceURIContents} object containing
+	 *         the URI and version information, if present
 	 */
 	@Override
 	public ResourceURIContents readResourceURI(IBaseResource resource) {
@@ -56,25 +56,27 @@ public class ResourceUtilities implements IResourceUtilities {
 			throw this.logger.throwing(new IllegalArgumentException("No FHIR version reported for resource"));
 		} else {
 			switch (fhirVersion) {
-			case R4:
-				if (resource instanceof final org.hl7.fhir.r4.model.MetadataResource metadataResource) {
-					uriString = metadataResource.getUrl();
-				}
-				break;
-			case R4B:
-				if (resource instanceof final org.hl7.fhir.r4b.model.MetadataResource metadataResource) {
-					uriString = metadataResource.getUrl();
-				}
-				break;
-			case R5:
-				if (resource instanceof final org.hl7.fhir.r5.model.MetadataResource metadataResource) {
-					uriString = metadataResource.getUrl();
-				}
-				break;
-			default:
-				// TODO introduce new exception to make it easier to locate version switch statements
-				throw this.logger.throwing(
-						new IllegalArgumentException(String.format("Unsupported FHIR version %s", fhirVersion)));
+				case R4:
+					if (resource instanceof final org.hl7.fhir.r4.model.MetadataResource metadataResource) {
+						uriString = metadataResource.getUrl();
+					}
+					break;
+				case R4B:
+					if (resource instanceof final org.hl7.fhir.r4b.model.MetadataResource metadataResource) {
+						uriString = metadataResource.getUrl();
+					}
+					break;
+				case R5:
+					if (resource instanceof final org.hl7.fhir.r5.model.MetadataResource metadataResource) {
+						uriString = metadataResource.getUrl();
+					}
+					break;
+				default:
+					// TODO introduce new exception to make it easier to locate version switch
+					// statements
+					throw this.logger
+						.throwing(new IllegalArgumentException(
+								String.format("Unsupported FHIR version %s", fhirVersion)));
 			}
 		}
 		if (Strings.isNullOrEmpty(uriString)) {
@@ -103,10 +105,56 @@ public class ResourceUtilities implements IResourceUtilities {
 				final var uri = new URI(uriString);
 				resultURI = Optional.of(uri);
 			} catch (final URISyntaxException e) {
-				throw this.logger.throwing(
-						new IllegalArgumentException(String.format("Malformed resource URI: %s", uriString), e));
+				throw this.logger
+					.throwing(new IllegalArgumentException(String.format("Malformed resource URI: %s", uriString), e));
 			}
 		}
-		return this.logger.exit(new ResourceURIContents(resultURI, resultVersion));	}
+		return this.logger.exit(new ResourceURIContents(resultURI, resultVersion));
+	}
+
+	@Override
+	public URI determineURIFromTypeCode(String typeCode) {
+		// TODO add unit tests for this method
+		this.logger.entry(typeCode);
+		String url = "";
+		if (typeCode.startsWith("http://hl7.org/fhirpath/")) {
+			// see https://build.fhir.org/fhirpath.html#types
+			switch (typeCode) {
+				case "http://hl7.org/fhirpath/System.Boolean":
+					url = "http://hl7.org/fhir/StructureDefinition/boolean";
+					break;
+				case "http://hl7.org/fhirpath/System.String":
+					url = "http://hl7.org/fhir/StructureDefinition/string";
+					break;
+				case "http://hl7.org/fhirpath/System.Integer":
+					url = "http://hl7.org/fhir/StructureDefinition/integer";
+					break;
+				case "http://hl7.org/fhirpath/System.Long":
+					url = "http://hl7.org/fhir/StructureDefinition/integer64";
+					break;
+				case "http://hl7.org/fhirpath/System.Decimal":
+					url = "http://hl7.org/fhir/StructureDefinition/decimal";
+					break;
+				case "http://hl7.org/fhirpath/System.DateTime":
+					url = "http://hl7.org/fhir/StructureDefinition/dateTime";
+					break;
+				case "http://hl7.org/fhirpath/System.Time":
+					url = "http://hl7.org/fhir/StructureDefinition/time";
+					break;
+				case "http://hl7.org/fhirpath/System.Quantity":
+					url = "http://hl7.org/fhir/StructureDefinition/Quantity";
+					break;
+				default:
+					throw this.logger
+						.throwing(new IllegalArgumentException(String.format("Unknown FHIRpath type %s", typeCode)));
+			}
+		} else if (!typeCode.startsWith("http")) {
+			url = "http://hl7.org/fhir/StructureDefinition/" + typeCode;
+		} else {
+			url = typeCode;
+		}
+		final var result = URI.create(url);
+		return this.logger.exit(result);
+	}
 
 }
