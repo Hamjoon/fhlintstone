@@ -65,10 +65,8 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
 			final var differential = accessor.getDifferential();
 			if (snapshot.isPresent()) {
 				return this.logger.exit(getExtensionTypeFromSnapshot(accessor));
-
 			} else if (differential.isPresent()) {
 				return this.logger.exit(getExtensionTypeFromDifferential(accessor));
-
 			} else {
 				throw new IllegalArgumentException(
 						String.format("StructureDefinition %s does not have snapshot or differential view", url));
