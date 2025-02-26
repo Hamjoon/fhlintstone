@@ -24,4 +24,4 @@ Description: "Test Patient with sliced name"
 * name[MaidenName].given 0..0
 
 * name[Pseudonym].use = #anonymous
-* name[MaidenName].period 1..1
+* name[Pseudonym].period 1..1
