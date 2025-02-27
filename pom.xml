@@ -38,7 +38,8 @@
 			<dependency>
 				<groupId>org.fhir</groupId>
 				<artifactId>ucum</artifactId>
-				<version>1.0.9</version> <!-- pinned version because of CVE-2024-55887 -->
+				<version>1.0.9</version> <!-- pinned version because of
+				CVE-2024-55887 -->
 			</dependency>
 			<dependency>
 				<groupId>ca.uhn.hapi.fhir</groupId>
@@ -248,6 +249,11 @@
 					<groupId>org.eclipse.sisu</groupId>
 					<artifactId>sisu-maven-plugin</artifactId>
 					<version>${sisu.version}</version>
+				</plugin>
+				<plugin>
+					<groupId>org.codehaus.mojo</groupId>
+					<artifactId>license-maven-plugin</artifactId>
+					<version>2.5.0</version>
 				</plugin>
 			</plugins>
 		</pluginManagement>

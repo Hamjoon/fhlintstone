@@ -43,7 +43,6 @@
 				</executions>
 			</plugin>
 
-		
 			<!--  fetch the HL7 Core package -->
 			<plugin>
 				<artifactId>maven-remote-resources-plugin</artifactId>
@@ -157,6 +156,34 @@
 						<goals>
 							<goal>generate-code</goal>
 						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- ensure file headers are set -->
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>license-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>first</id>
+						<goals>
+							<goal>update-file-header</goal>
+						</goals>
+						<phase>process-sources</phase>
+						<configuration>
+							<projectName>Fhlintstone FHIR implementation generator</projectName>
+							<organizationName>Fhlintstone authors and contributors</organizationName>
+							<inceptionYear>2025</inceptionYear>
+							<licenseName>apache_v2 </licenseName>
+							<roots>
+								<root>src/main/java</root>
+								<root>src/test/java</root>
+							</roots>
+							<excludes>
+								<exclude>**/package-info.java</exclude>
+							</excludes>
+						</configuration>
 					</execution>
 				</executions>
 			</plugin>
