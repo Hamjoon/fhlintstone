@@ -9,9 +9,9 @@ package the.name.space.fhlintstone.generator.structuredefinition;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -45,14 +45,19 @@ import javax.tools.JavaFileObject;
 import javax.tools.StandardJavaFileManager;
 import javax.tools.ToolProvider;
 
+import org.hl7.fhir.r4.model.StringType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.palantir.javapoet.ClassName;
+import com.palantir.javapoet.TypeName;
 
 import ca.uhn.fhir.model.api.annotation.Block;
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import ca.uhn.fhir.model.api.annotation.Description;
 import ca.uhn.fhir.model.api.annotation.ResourceDef;
 import the.name.space.fhlintstone.generator.GeneratorException;
 
@@ -86,6 +91,7 @@ class CodeEmitterTest {
 		when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
 		when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
 		when(classData.getDescription()).thenReturn(Optional.empty());
+		when(classData.getAttributes()).thenReturn(ImmutableList.of());
 
 		final var emitter = new CodeEmitter();
 		emitter.generate(classData);
@@ -106,6 +112,7 @@ class CodeEmitterTest {
 		when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
 		when(classData.getDescription()).thenReturn(Optional.empty());
 		when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+		when(classData.getAttributes()).thenReturn(ImmutableList.of());
 
 		final var emitter = new CodeEmitter();
 		emitter.generate(classData);
@@ -126,6 +133,7 @@ class CodeEmitterTest {
 		when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
 		when(classData.getDescription()).thenReturn(Optional.of("The Description Of The StructureDefinition"));
 		when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+		when(classData.getAttributes()).thenReturn(ImmutableList.of());
 
 		final var emitter = new CodeEmitter();
 		emitter.generate(classData);
@@ -146,6 +154,7 @@ class CodeEmitterTest {
 		when(classData.getDescription()).thenReturn(Optional.empty());
 		when(classData.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.RESOURCE));
 		when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+		when(classData.getAttributes()).thenReturn(ImmutableList.of());
 
 		final var emitter = new CodeEmitter();
 		emitter.generate(classData);
@@ -169,6 +178,7 @@ class CodeEmitterTest {
 		when(classData.getDescription()).thenReturn(Optional.empty());
 		when(classData.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.DATATYPE));
 		when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+		when(classData.getAttributes()).thenReturn(ImmutableList.of());
 
 		final var emitter = new CodeEmitter();
 		emitter.generate(classData);
@@ -191,12 +201,83 @@ class CodeEmitterTest {
 		when(classData.getDescription()).thenReturn(Optional.empty());
 		when(classData.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.BLOCK));
 		when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+		when(classData.getAttributes()).thenReturn(ImmutableList.of());
 
 		final var emitter = new CodeEmitter();
 		emitter.generate(classData);
 		final var generatedClass = compileSourceFile(className);
 		final var annotation = generatedClass.getAnnotation(Block.class);
 		assertNotNull(annotation);
+	}
+
+	@Test
+	void test_Generate_WithSimpleAttributes() throws GeneratorException, NoSuchFieldException, SecurityException {
+		final var classData = mock(ClassData.class);
+		final ClassName className = ClassName.get(PACKAGE_NAME, "TestClass_WithSimpleAttributes");
+		when(classData.getClassName()).thenReturn(className);
+		when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
+		when(classData.isAbstractClasss()).thenReturn(false);
+		when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+		when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+		when(classData.getDescription()).thenReturn(Optional.empty());
+		when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+		final var inputAttribute1 = mock(ClassAttribute.class);
+		when(inputAttribute1.getName()).thenReturn("name1");
+		when(inputAttribute1.getDescription()).thenReturn(Optional.of("description 1"));
+		when(inputAttribute1.getAttributeType()).thenReturn(TypeName.BOOLEAN);
+		when(inputAttribute1.getAnnotations()).thenReturn(ImmutableList.of());
+
+		final var inputAttribute2 = mock(ClassAttribute.class);
+		when(inputAttribute2.getName()).thenReturn("name2");
+		when(inputAttribute1.getDescription()).thenReturn(Optional.of("description 2"));
+		when(inputAttribute2.getAttributeType()).thenReturn(ClassName.get(StringType.class));
+		when(inputAttribute2.getAnnotations()).thenReturn(ImmutableList.of());
+
+		when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute1, inputAttribute2));
+
+		final var emitter = new CodeEmitter();
+		emitter.generate(classData);
+		final var generatedClass = compileSourceFile(className);
+
+		final var outputAttribute1 = generatedClass.getDeclaredField("name1");
+		assertEquals(Boolean.TYPE, outputAttribute1.getType());
+
+		final var outputAttribute2 = generatedClass.getDeclaredField("name2");
+		assertEquals(StringType.class, outputAttribute2.getType());
+	}
+
+	@Test
+	void test_Generate_WithAnnotatedAttributes() throws GeneratorException, NoSuchFieldException, SecurityException {
+		final var classData = mock(ClassData.class);
+		final ClassName className = ClassName.get(PACKAGE_NAME, "TestClass_WithAnnotatedAttributes");
+		when(classData.getClassName()).thenReturn(className);
+		when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
+		when(classData.isAbstractClasss()).thenReturn(false);
+		when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+		when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+		when(classData.getDescription()).thenReturn(Optional.empty());
+		when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+		final var inputAnnotation = mock(ClassAttributeAnnotation.class);
+		when(inputAnnotation.getAnnotation()).thenReturn(ClassName.get(Description.class));
+		when(inputAnnotation.getParameters()).thenReturn(ImmutableMap.of("value", "foobar"));
+
+		final var inputAttribute = mock(ClassAttribute.class);
+		when(inputAttribute.getName()).thenReturn("name1");
+		when(inputAttribute.getDescription()).thenReturn(Optional.of("description 1"));
+		when(inputAttribute.getAttributeType()).thenReturn(TypeName.BOOLEAN);
+		when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of(inputAnnotation));
+
+		when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
+
+		final var emitter = new CodeEmitter();
+		emitter.generate(classData);
+		final var generatedClass = compileSourceFile(className);
+
+		final var outputAttribute = generatedClass.getDeclaredField("name1");
+		assertEquals(1, outputAttribute.getAnnotations().length);
+		assertEquals(Description.class, outputAttribute.getAnnotations()[0].annotationType());
 	}
 
 	private Class<?> compileSourceFile(ClassName className) {

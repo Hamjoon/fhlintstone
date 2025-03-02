@@ -1,5 +1,8 @@
 package the.name.space.fhlintstone.generator.structuredefinition;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /*-
  * #%L
  * Fhlintstone FHIR implementation generator
@@ -9,9 +12,9 @@ package the.name.space.fhlintstone.generator.structuredefinition;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -23,6 +26,7 @@ package the.name.space.fhlintstone.generator.structuredefinition;
 import java.util.Objects;
 import java.util.Optional;
 
+import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
 
@@ -42,6 +46,7 @@ public final class ClassData {
 	private final String structureDefinitionURL;
 	private final Optional<String> description;
 	private final Optional<ClassAnnotation> classAnnotation;
+	private final List<ClassAttribute> attributes = new ArrayList<>();
 
 	@Generated("SparkTools")
 	private ClassData(Builder builder) {
@@ -106,11 +111,26 @@ public final class ClassData {
 	}
 
 	/**
-	 *
 	 * @return the class annotation mode
 	 */
 	public Optional<ClassAnnotation> getClassAnnotation() {
 		return this.classAnnotation;
+	}
+
+	/**
+	 * @return the list of attributes
+	 */
+	public ImmutableList<ClassAttribute> getAttributes() {
+		return ImmutableList.copyOf(this.attributes);
+	}
+
+	/**
+	 * Adds an attribute to the class.
+	 *
+	 * @param attribute the attribute to add
+	 */
+	public void addAttribute(ClassAttribute attribute) {
+		this.attributes.add(attribute);
 	}
 
 	/**
@@ -241,8 +261,8 @@ public final class ClassData {
 	@Override
 	public int hashCode() {
 		return Objects
-			.hash(this.abstractClasss, this.classAnnotation, this.className, this.description, this.outputPath,
-					this.structureDefinitionName, this.structureDefinitionURL, this.superclassName);
+			.hash(this.abstractClasss, this.attributes, this.classAnnotation, this.className, this.description,
+					this.outputPath, this.structureDefinitionName, this.structureDefinitionURL, this.superclassName);
 	}
 
 	@Override
@@ -257,7 +277,7 @@ public final class ClassData {
 			return false;
 		}
 		final ClassData other = (ClassData) obj;
-		return this.abstractClasss == other.abstractClasss
+		return this.abstractClasss == other.abstractClasss && Objects.equals(this.attributes, other.attributes)
 				&& Objects.equals(this.classAnnotation, other.classAnnotation)
 				&& Objects.equals(this.className, other.className)
 				&& Objects.equals(this.description, other.description)

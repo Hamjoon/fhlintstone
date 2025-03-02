@@ -9,9 +9,9 @@ package the.name.space.fhlintstone.generator.structuredefinition;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -33,6 +33,7 @@ import org.slf4j.ext.XLogger;
 import org.slf4j.ext.XLoggerFactory;
 
 import com.palantir.javapoet.AnnotationSpec;
+import com.palantir.javapoet.FieldSpec;
 import com.palantir.javapoet.JavaFile;
 import com.palantir.javapoet.TypeSpec;
 
@@ -41,10 +42,9 @@ import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import ca.uhn.fhir.model.api.annotation.ResourceDef;
 import jakarta.annotation.Generated;
 import the.name.space.fhlintstone.generator.GeneratorException;
-import the.name.space.fhlintstone.generator.valueset.IValueSetGenerator;
 
 /**
- * Default implementation of {@link IValueSetGenerator}.
+ * Default implementation of {@link ICodeEmitter}.
  */
 @Named
 public class CodeEmitter implements ICodeEmitter {
@@ -55,10 +55,10 @@ public class CodeEmitter implements ICodeEmitter {
 	public void generate(ClassData classData) throws GeneratorException {
 		final var qualifiedName = classData.getClassName();
 		this.logger
-			.info("Generating enum {} for StructureDefinition {}", qualifiedName.canonicalName(),
+			.info("Generating class {} for StructureDefinition {}", qualifiedName.canonicalName(),
 					classData.getStructureDefinitionName());
 		final var classBuilder = initializeBuilder(classData);
-//		addConstants(classBuilder, classData);
+		addAttributes(classBuilder, classData);
 //		generateMethodFromCode(classBuilder, classData);
 //		generateMethodToCode(classBuilder, classData);
 //		generateMethodFromCoding(classBuilder, classData);
@@ -70,7 +70,7 @@ public class CodeEmitter implements ICodeEmitter {
 	}
 
 	/**
-	 * Initializes the enum builder.
+	 * Initializes the class builder.
 	 */
 	private TypeSpec.Builder initializeBuilder(ClassData classData) {
 		this.logger.entry(classData);
@@ -119,19 +119,34 @@ public class CodeEmitter implements ICodeEmitter {
 		}
 		return this.logger.exit(classBuilder);
 	}
-//
-//	/**
-//	 * Generates the enum constants.
-//	 */
-//	private void addConstants(Builder enumBuilder, ClassData classData) {
-//		this.logger.entry();
-//		for (final var constant : classData.getEnumConstants()) {
-//			enumBuilder.addEnumConstant(constant.getConstantName());
-//			// TODO generate Javadoc comment (not supported by Javapoet yet)
-//		}
-//		this.logger.exit();
-//	}
-//
+
+	/**
+	 * Generates the attributes added to the implementation class.
+	 */
+	private void addAttributes(TypeSpec.Builder classBuilder, ClassData classData) {
+		this.logger.entry();
+		for (final var attribute : classData.getAttributes()) {
+			final var attributeBuilder = FieldSpec
+				.builder(attribute.getAttributeType(), attribute.getName(), Modifier.PRIVATE);
+
+			final var description = attribute.getDescription();
+			if (description.isPresent()) {
+				attributeBuilder.addJavadoc(description.get());
+			}
+
+			for (final var annotation : attribute.getAnnotations()) {
+				final var annotationBuilder = AnnotationSpec.builder(annotation.getAnnotation());
+				for (final var parameter : annotation.getParameters().entrySet()) {
+					annotationBuilder.addMember(parameter.getKey(), "$S", parameter.getValue());
+				}
+				attributeBuilder.addAnnotation(annotationBuilder.build());
+			}
+
+			classBuilder.addField(attributeBuilder.build());
+		}
+		this.logger.exit();
+	}
+
 //	/**
 //	 * Generates the static method fromCode.
 //	 */
