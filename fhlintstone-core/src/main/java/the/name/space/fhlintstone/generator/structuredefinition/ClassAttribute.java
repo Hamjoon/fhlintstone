@@ -9,9 +9,9 @@ package the.name.space.fhlintstone.generator.structuredefinition;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -32,14 +32,14 @@ import com.palantir.javapoet.TypeName;
 import jakarta.annotation.Generated;
 
 /**
- * An attribute of a generated class that is described by {@link ClassData}.
+ * Default implementation of {@link IClassAttribute}.
  */
-public final class ClassAttribute {
+public final class ClassAttribute implements IClassAttribute {
 
 	private final String name;
 	private final Optional<String> description;
 	private final TypeName attributeType;
-	private final ImmutableList<ClassAttributeAnnotation> annotations;
+	private final ImmutableList<IClassAttributeAnnotation> annotations;
 
 	@Generated("SparkTools")
 	private ClassAttribute(Builder builder) {
@@ -49,31 +49,23 @@ public final class ClassAttribute {
 		this.annotations = ImmutableList.copyOf(builder.annotations);
 	}
 
-	/**
-	 * @return the name
-	 */
+	@Override
 	public String getName() {
 		return this.name;
 	}
 
-	/**
-	 * @return the description of the attribute
-	 */
+	@Override
 	public Optional<String> getDescription() {
 		return this.description;
 	}
 
-	/**
-	 * @return the attributeType
-	 */
+	@Override
 	public TypeName getAttributeType() {
 		return this.attributeType;
 	}
 
-	/**
-	 * @return the annotations
-	 */
-	public ImmutableList<ClassAttributeAnnotation> getAnnotations() {
+	@Override
+	public ImmutableList<IClassAttributeAnnotation> getAnnotations() {
 		return this.annotations;
 	}
 
@@ -122,7 +114,7 @@ public final class ClassAttribute {
 		private String name;
 		private Optional<String> description;
 		private TypeName attributeType;
-		private final List<ClassAttributeAnnotation> annotations = new ArrayList<>();
+		private final List<IClassAttributeAnnotation> annotations = new ArrayList<>();
 
 		private Builder() {
 		}
@@ -166,7 +158,7 @@ public final class ClassAttribute {
 		 * @param annotations field to set
 		 * @return builder
 		 */
-		public Builder withAnnotations(Collection<ClassAttributeAnnotation> annotations) {
+		public Builder withAnnotations(Collection<IClassAttributeAnnotation> annotations) {
 			this.annotations.addAll(annotations);
 			return this;
 		}
@@ -177,7 +169,7 @@ public final class ClassAttribute {
 		 * @param annotation field to set
 		 * @return builder
 		 */
-		public Builder withAnnotation(ClassAttributeAnnotation annotation) {
+		public Builder withAnnotation(IClassAttributeAnnotation annotation) {
 			this.annotations.add(annotation);
 			return this;
 		}
@@ -187,7 +179,7 @@ public final class ClassAttribute {
 		 *
 		 * @return built class
 		 */
-		public ClassAttribute build() {
+		public IClassAttribute build() {
 			return new ClassAttribute(this);
 		}
 	}

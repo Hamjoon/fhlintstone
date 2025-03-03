@@ -82,7 +82,7 @@ class CodeEmitterTest {
 
 	@Test
 	void test_Generate_Baseline() throws GeneratorException {
-		final var classData = mock(ClassData.class);
+		final IClassData classData = mock(IClassData.class);
 		final ClassName className = ClassName.get(PACKAGE_NAME, "TestClass_Baseline");
 		when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
 		when(classData.getClassName()).thenReturn(className);
@@ -103,7 +103,7 @@ class CodeEmitterTest {
 
 	@Test
 	void test_Generate_Abstract() throws GeneratorException {
-		final var classData = mock(ClassData.class);
+		final IClassData classData = mock(IClassData.class);
 		final ClassName className = ClassName.get(PACKAGE_NAME, "TestClass_Abstract");
 		when(classData.getClassName()).thenReturn(className);
 		when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
@@ -124,7 +124,7 @@ class CodeEmitterTest {
 
 	@Test
 	void test_Generate_ConcreteWithDescription() throws GeneratorException {
-		final var classData = mock(ClassData.class);
+		final IClassData classData = mock(IClassData.class);
 		final ClassName className = ClassName.get(PACKAGE_NAME, "TestClass_WithDescription");
 		when(classData.getClassName()).thenReturn(className);
 		when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
@@ -144,7 +144,7 @@ class CodeEmitterTest {
 
 	@Test
 	void test_Generate_WithAnnotationResource() throws GeneratorException {
-		final var classData = mock(ClassData.class);
+		final IClassData classData = mock(IClassData.class);
 		final ClassName className = ClassName.get(PACKAGE_NAME, "TestClass_WithAnnotationResource");
 		when(classData.getClassName()).thenReturn(className);
 		when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
@@ -168,7 +168,7 @@ class CodeEmitterTest {
 
 	@Test
 	void test_Generate_WithAnnotationDatatype() throws GeneratorException {
-		final var classData = mock(ClassData.class);
+		final IClassData classData = mock(IClassData.class);
 		final ClassName className = ClassName.get(PACKAGE_NAME, "TestClass_WithAnnotationDatatype");
 		when(classData.getClassName()).thenReturn(className);
 		when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
@@ -191,7 +191,7 @@ class CodeEmitterTest {
 
 	@Test
 	void test_Generate_WithAnnotationBlock() throws GeneratorException {
-		final var classData = mock(ClassData.class);
+		final IClassData classData = mock(IClassData.class);
 		final ClassName className = ClassName.get(PACKAGE_NAME, "TestClass_WithAnnotationBlock");
 		when(classData.getClassName()).thenReturn(className);
 		when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
@@ -212,7 +212,7 @@ class CodeEmitterTest {
 
 	@Test
 	void test_Generate_WithSimpleAttributes() throws GeneratorException, NoSuchFieldException, SecurityException {
-		final var classData = mock(ClassData.class);
+		final IClassData classData = mock(IClassData.class);
 		final ClassName className = ClassName.get(PACKAGE_NAME, "TestClass_WithSimpleAttributes");
 		when(classData.getClassName()).thenReturn(className);
 		when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
@@ -222,13 +222,13 @@ class CodeEmitterTest {
 		when(classData.getDescription()).thenReturn(Optional.empty());
 		when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
 
-		final var inputAttribute1 = mock(ClassAttribute.class);
+		final var inputAttribute1 = mock(IClassAttribute.class);
 		when(inputAttribute1.getName()).thenReturn("name1");
 		when(inputAttribute1.getDescription()).thenReturn(Optional.of("description 1"));
 		when(inputAttribute1.getAttributeType()).thenReturn(TypeName.BOOLEAN);
 		when(inputAttribute1.getAnnotations()).thenReturn(ImmutableList.of());
 
-		final var inputAttribute2 = mock(ClassAttribute.class);
+		final var inputAttribute2 = mock(IClassAttribute.class);
 		when(inputAttribute2.getName()).thenReturn("name2");
 		when(inputAttribute1.getDescription()).thenReturn(Optional.of("description 2"));
 		when(inputAttribute2.getAttributeType()).thenReturn(ClassName.get(StringType.class));
@@ -249,7 +249,7 @@ class CodeEmitterTest {
 
 	@Test
 	void test_Generate_WithAnnotatedAttributes() throws GeneratorException, NoSuchFieldException, SecurityException {
-		final var classData = mock(ClassData.class);
+		final IClassData classData = mock(IClassData.class);
 		final ClassName className = ClassName.get(PACKAGE_NAME, "TestClass_WithAnnotatedAttributes");
 		when(classData.getClassName()).thenReturn(className);
 		when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
@@ -259,11 +259,11 @@ class CodeEmitterTest {
 		when(classData.getDescription()).thenReturn(Optional.empty());
 		when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
 
-		final var inputAnnotation = mock(ClassAttributeAnnotation.class);
+		final var inputAnnotation = mock(IClassAttributeAnnotation.class);
 		when(inputAnnotation.getAnnotation()).thenReturn(ClassName.get(Description.class));
 		when(inputAnnotation.getParameters()).thenReturn(ImmutableMap.of("value", "foobar"));
 
-		final var inputAttribute = mock(ClassAttribute.class);
+		final var inputAttribute = mock(IClassAttribute.class);
 		when(inputAttribute.getName()).thenReturn("name1");
 		when(inputAttribute.getDescription()).thenReturn(Optional.of("description 1"));
 		when(inputAttribute.getAttributeType()).thenReturn(TypeName.BOOLEAN);

@@ -9,9 +9,9 @@ package the.name.space.fhlintstone.generator.structuredefinition;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -30,9 +30,9 @@ import com.palantir.javapoet.ClassName;
 import jakarta.annotation.Generated;
 
 /**
- * An annotation that is generated for a {@link ClassAttribute}.
+ * Default implementation of {@link IClassAttributeAnnotation}.
  */
-public final class ClassAttributeAnnotation {
+public final class ClassAttributeAnnotation implements IClassAttributeAnnotation {
 
 	private final ClassName annotation;
 	private final ImmutableMap<String, String> parameters;
@@ -43,20 +43,12 @@ public final class ClassAttributeAnnotation {
 		this.parameters = ImmutableMap.copyOf(builder.parameters);
 	}
 
-	/**
-	 * Returns the annotation class.
-	 *
-	 * @return the annotation class
-	 */
+	@Override
 	public ClassName getAnnotation() {
 		return this.annotation;
 	}
 
-	/**
-	 * Returns the annotation parameters.
-	 *
-	 * @return the annotation parameters
-	 */
+	@Override
 	public ImmutableMap<String, String> getParameters() {
 		return this.parameters;
 	}
@@ -121,7 +113,7 @@ public final class ClassAttributeAnnotation {
 		 *
 		 * @return built class
 		 */
-		public ClassAttributeAnnotation build() {
+		public IClassAttributeAnnotation build() {
 			return new ClassAttributeAnnotation(this);
 		}
 	}

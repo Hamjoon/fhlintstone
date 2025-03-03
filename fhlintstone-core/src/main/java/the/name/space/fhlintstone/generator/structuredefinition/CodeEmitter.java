@@ -52,7 +52,7 @@ public class CodeEmitter implements ICodeEmitter {
 	final XLogger logger = XLoggerFactory.getXLogger(CodeEmitter.class);
 
 	@Override
-	public void generate(ClassData classData) throws GeneratorException {
+	public void generate(IClassData classData) throws GeneratorException {
 		final var qualifiedName = classData.getClassName();
 		this.logger
 			.info("Generating class {} for StructureDefinition {}", qualifiedName.canonicalName(),
@@ -72,7 +72,7 @@ public class CodeEmitter implements ICodeEmitter {
 	/**
 	 * Initializes the class builder.
 	 */
-	private TypeSpec.Builder initializeBuilder(ClassData classData) {
+	private TypeSpec.Builder initializeBuilder(IClassData classData) {
 		this.logger.entry(classData);
 		final var classBuilder = TypeSpec
 			.classBuilder(classData.getClassName())
@@ -123,7 +123,7 @@ public class CodeEmitter implements ICodeEmitter {
 	/**
 	 * Generates the attributes added to the implementation class.
 	 */
-	private void addAttributes(TypeSpec.Builder classBuilder, ClassData classData) {
+	private void addAttributes(TypeSpec.Builder classBuilder, IClassData classData) {
 		this.logger.entry();
 		for (final var attribute : classData.getAttributes()) {
 			final var attributeBuilder = FieldSpec
@@ -304,7 +304,7 @@ public class CodeEmitter implements ICodeEmitter {
 	 * @param outputPath
 	 * @throws GeneratorException
 	 */
-	private void writeEnumToFile(TypeSpec.Builder enumBuilder, ClassData classData) throws GeneratorException {
+	private void writeEnumToFile(TypeSpec.Builder enumBuilder, IClassData classData) throws GeneratorException {
 		this.logger.entry();
 		final var enumSpec = enumBuilder.build();
 		final JavaFile javaFile = JavaFile

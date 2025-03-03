@@ -33,10 +33,9 @@ import com.palantir.javapoet.TypeName;
 import jakarta.annotation.Generated;
 
 /**
- * The information transferred from the {@link IStructureDefinitionGenerator} to
- * the {@link ICodeEmitter}.
+ * Default implementation of {@link IClassData}.
  */
-public final class ClassData {
+public final class ClassData implements IClassData {
 
 	private final String outputPath;
 	private final ClassName className;
@@ -46,7 +45,7 @@ public final class ClassData {
 	private final String structureDefinitionURL;
 	private final Optional<String> description;
 	private final Optional<ClassAnnotation> classAnnotation;
-	private final List<ClassAttribute> attributes = new ArrayList<>();
+	private final List<IClassAttribute> attributes = new ArrayList<>();
 
 	@Generated("SparkTools")
 	private ClassData(Builder builder) {
@@ -60,67 +59,48 @@ public final class ClassData {
 		this.classAnnotation = builder.classAnnotation;
 	}
 
-	/**
-	 * @return the outputPath
-	 */
+	@Override
 	public String getOutputPath() {
 		return this.outputPath;
 	}
 
-	/**
-	 * @return the className
-	 */
+	@Override
 	public ClassName getClassName() {
 		return this.className;
 	}
 
-	/**
-	 * @return the superclassName
-	 */
+	@Override
 	public TypeName getSuperclassName() {
 		return this.superclassName;
 	}
 
-	/**
-	 *
-	 * @return the abstract flag
-	 */
+	@Override
 	public boolean isAbstractClasss() {
 		return this.abstractClasss;
 	}
 
-	/**
-	 * @return the structureDefinitionName
-	 */
+	@Override
 	public String getStructureDefinitionName() {
 		return this.structureDefinitionName;
 	}
 
-	/**
-	 * @return the structureDefinitionURL
-	 */
+	@Override
 	public String getStructureDefinitionURL() {
 		return this.structureDefinitionURL;
 	}
 
-	/**
-	 * @return the description
-	 */
+	@Override
 	public Optional<String> getDescription() {
 		return this.description;
 	}
 
-	/**
-	 * @return the class annotation mode
-	 */
+	@Override
 	public Optional<ClassAnnotation> getClassAnnotation() {
 		return this.classAnnotation;
 	}
 
-	/**
-	 * @return the list of attributes
-	 */
-	public ImmutableList<ClassAttribute> getAttributes() {
+	@Override
+	public ImmutableList<IClassAttribute> getAttributes() {
 		return ImmutableList.copyOf(this.attributes);
 	}
 
@@ -129,7 +109,7 @@ public final class ClassData {
 	 *
 	 * @param attribute the attribute to add
 	 */
-	public void addAttribute(ClassAttribute attribute) {
+	public void addAttribute(IClassAttribute attribute) {
 		this.attributes.add(attribute);
 	}
 
@@ -253,7 +233,7 @@ public final class ClassData {
 		 *
 		 * @return built class
 		 */
-		public ClassData build() {
+		public IClassData build() {
 			return new ClassData(this);
 		}
 	}

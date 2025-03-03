@@ -35,6 +35,6 @@ public interface ICodeEmitter {
 	 * @param enumData
 	 * @throws GeneratorException
 	 */
-	void generate(ClassData classData) throws GeneratorException;
+	void generate(IClassData classData) throws GeneratorException;
 
 }
