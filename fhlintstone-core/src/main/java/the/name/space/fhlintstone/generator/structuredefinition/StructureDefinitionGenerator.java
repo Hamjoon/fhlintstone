@@ -29,6 +29,9 @@ import org.slf4j.ext.XLoggerFactory;
 import com.palantir.javapoet.ClassName;
 
 import the.name.space.fhlintstone.generator.GeneratorException;
+import the.name.space.fhlintstone.generator.structuredefinition.code.ClassData;
+import the.name.space.fhlintstone.generator.structuredefinition.code.ICodeEmitter;
+import the.name.space.fhlintstone.generator.structuredefinition.intermediate.ITypeInformation;
 import the.name.space.fhlintstone.process.config.ProcessConfiguration;
 import the.name.space.fhlintstone.process.config.StructureClassInstantiation;
 

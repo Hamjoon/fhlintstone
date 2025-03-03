@@ -21,6 +21,7 @@ package the.name.space.fhlintstone.generator.structuredefinition;
  */
 
 import the.name.space.fhlintstone.generator.GeneratorException;
+import the.name.space.fhlintstone.generator.structuredefinition.intermediate.ITypeInformation;
 import the.name.space.fhlintstone.process.config.ProcessConfiguration;
 
 /**

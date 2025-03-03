@@ -52,7 +52,7 @@ import the.name.space.fhlintstone.dependencies.IDependencyGraph;
 import the.name.space.fhlintstone.dependencies.IDependencyGraphBuilder;
 import the.name.space.fhlintstone.generator.GeneratorException;
 import the.name.space.fhlintstone.generator.structuredefinition.IStructureDefinitionGenerator;
-import the.name.space.fhlintstone.generator.structuredefinition.ITypeInformationBuilder;
+import the.name.space.fhlintstone.generator.structuredefinition.intermediate.ITypeInformationBuilder;
 import the.name.space.fhlintstone.generator.valueset.IValueSetGenerator;
 import the.name.space.fhlintstone.packages.AmbiguousResourceURIException;
 import the.name.space.fhlintstone.packages.IPackageRegistry;
