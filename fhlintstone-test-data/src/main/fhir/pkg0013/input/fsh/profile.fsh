@@ -3,7 +3,7 @@ Id: test-patient
 Parent: Patient
 Title: "Test Patient"
 Description: "Test Patient with sliced name"
-* ^url = "http://the.name.space/fhlintstone/test/pkg0013/test-patient"
+* ^url = "http://fhlintstone.org/test/pkg0013/test-patient"
 
 * name 
   * ^slicing.discriminator.type = #value

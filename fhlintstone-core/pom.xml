@@ -4,7 +4,7 @@
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
-		<groupId>the.name.space.fhlintstone</groupId>
+		<groupId>org.fhlintstone</groupId>
 		<artifactId>fhlintstone</artifactId>
 		<version>0.0.1-SNAPSHOT</version>
 	</parent>
@@ -89,7 +89,7 @@
 		</dependency>
 		<!-- test-only dependencies -->
 		<dependency>
-			<groupId>the.name.space.fhlintstone</groupId>
+			<groupId>org.fhlintstone</groupId>
 			<artifactId>fhlintstone-test-data</artifactId>
 			<version>0.0.1-SNAPSHOT</version>
 			<scope>test</scope>
@@ -125,7 +125,7 @@
 					<resourcesDirectory>${project.build.directory}</resourcesDirectory>
 					<resourceBundles>
 						<resourceBundle>
-							the.name.space.fhlintstone:fhlintstone-test-data:${project.version}</resourceBundle>
+							org.fhlintstone:fhlintstone-test-data:${project.version}</resourceBundle>
 					</resourceBundles>
 				</configuration>
 				<executions>

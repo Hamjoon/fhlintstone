@@ -14,7 +14,7 @@
 	</packageSources>
 	<structureDefinitionClasses>
 		<structureDefinitionClass>
-			<structureDefinition>http://the.name.space/fhlintstone/test/pkg0008/test-model</structureDefinition>
+			<structureDefinition>http://fhlintstone.org/test/pkg0008/test-model</structureDefinition>
 			<className>TheFirstClass</className>
 			<instantiation>abstract</instantiation>
 		</structureDefinitionClass>

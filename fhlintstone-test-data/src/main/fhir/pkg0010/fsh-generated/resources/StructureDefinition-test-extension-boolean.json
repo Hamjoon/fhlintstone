@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "test-extension-boolean",
-  "url": "http://the.name.space/fhlintstone/test/pkg0010/test-extension-boolean",
+  "url": "http://fhlintstone.org/test/pkg0010/test-extension-boolean",
   "version": "0.1.0",
   "name": "TestExtensionBoolean",
   "title": "Boolean Extension",
@@ -194,7 +194,7 @@
             ]
           }
         ],
-        "fixedUri": "http://the.name.space/fhlintstone/test/pkg0010/test-extension-boolean",
+        "fixedUri": "http://fhlintstone.org/test/pkg0010/test-extension-boolean",
         "mapping": [
           {
             "identity": "rim",
@@ -272,7 +272,7 @@
       {
         "id": "Extension.url",
         "path": "Extension.url",
-        "fixedUri": "http://the.name.space/fhlintstone/test/pkg0010/test-extension-boolean"
+        "fixedUri": "http://fhlintstone.org/test/pkg0010/test-extension-boolean"
       },
       {
         "id": "Extension.value[x]",

@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "prof-specialized-patient",
-  "url": "http://the.name.space/fhlintstone/demo/StructureDefinition/SpecializedPatient",
+  "url": "http://fhlintstone.org/demo/StructureDefinition/SpecializedPatient",
   "version": "0.1.0",
   "name": "SpecializedPatient",
   "title": "Specilaized Profile of Patient",
@@ -38,7 +38,7 @@
   "kind": "resource",
   "abstract": false,
   "type": "Patient",
-  "baseDefinition": "http://the.name.space/fhlintstone/demo/StructureDefinition/GeneralPatient",
+  "baseDefinition": "http://fhlintstone.org/demo/StructureDefinition/GeneralPatient",
   "derivation": "constraint",
   "snapshot": {
     "element": [
@@ -386,7 +386,7 @@
             ]
           }
         ],
-        "fixedCanonical": "http://the.name.space/fhlintstone/demo/StructureDefinition/SpecializedPatient",
+        "fixedCanonical": "http://fhlintstone.org/demo/StructureDefinition/SpecializedPatient",
         "constraint": [
           {
             "key": "ele-1",
@@ -788,7 +788,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://the.name.space/fhlintstone/StructureDefinition/PhoneticLetterExtension"
+              "http://fhlintstone.org/StructureDefinition/PhoneticLetterExtension"
             ]
           }
         ],
@@ -841,7 +841,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://the.name.space/fhlintstone/StructureDefinition/ColorExtension"
+              "http://fhlintstone.org/StructureDefinition/ColorExtension"
             ]
           }
         ],
@@ -3297,7 +3297,7 @@
         "path": "Patient.meta.profile",
         "min": 1,
         "max": "1",
-        "fixedCanonical": "http://the.name.space/fhlintstone/demo/StructureDefinition/SpecializedPatient"
+        "fixedCanonical": "http://fhlintstone.org/demo/StructureDefinition/SpecializedPatient"
       },
       {
         "id": "Patient.extension:color",
@@ -3309,7 +3309,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://the.name.space/fhlintstone/StructureDefinition/ColorExtension"
+              "http://fhlintstone.org/StructureDefinition/ColorExtension"
             ]
           }
         ]

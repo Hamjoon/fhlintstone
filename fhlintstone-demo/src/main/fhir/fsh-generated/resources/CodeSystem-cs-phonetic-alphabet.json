@@ -6,7 +6,7 @@
   "id": "cs-phonetic-alphabet",
   "title": "Letters according to NATO phonetic alphabet",
   "version": "0.1.0",
-  "url": "http://the.name.space/fhlintstone/demo/CodeSystem/PhoneticAlphabet",
+  "url": "http://fhlintstone.org/demo/CodeSystem/PhoneticAlphabet",
   "concept": [
     {
       "code": "A",

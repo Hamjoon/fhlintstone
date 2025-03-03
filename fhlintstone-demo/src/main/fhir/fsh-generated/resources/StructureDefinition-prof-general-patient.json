@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "prof-general-patient",
-  "url": "http://the.name.space/fhlintstone/demo/StructureDefinition/GeneralPatient",
+  "url": "http://fhlintstone.org/demo/StructureDefinition/GeneralPatient",
   "version": "0.1.0",
   "name": "GeneralPatient",
   "title": "General Profile of Patient",
@@ -416,7 +416,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://the.name.space/fhlintstone/StructureDefinition/PhoneticLetterExtension"
+              "http://fhlintstone.org/StructureDefinition/PhoneticLetterExtension"
             ]
           }
         ],
@@ -2872,7 +2872,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://the.name.space/fhlintstone/StructureDefinition/PhoneticLetterExtension"
+              "http://fhlintstone.org/StructureDefinition/PhoneticLetterExtension"
             ]
           }
         ]

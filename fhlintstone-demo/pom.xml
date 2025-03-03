@@ -4,7 +4,7 @@
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
-		<groupId>the.name.space.fhlintstone</groupId>
+		<groupId>org.fhlintstone</groupId>
 		<artifactId>fhlintstone</artifactId>
 		<version>0.0.1-SNAPSHOT</version>
 	</parent>
@@ -14,7 +14,7 @@
 
 	<dependencies>
 		<dependency>
-			<groupId>the.name.space.fhlintstone</groupId>
+			<groupId>org.fhlintstone</groupId>
 			<artifactId>fhlintstone-maven-plugin</artifactId>
 			<version>0.0.1-SNAPSHOT</version>
 		</dependency>
@@ -50,7 +50,7 @@
 					<resourcesDirectory>${project.build.directory}</resourcesDirectory>
 					<resourceBundles>
 						<resourceBundle>
-							the.name.space.fhlintstone:fhlintstone-test-data:${project.version}</resourceBundle>
+							org.fhlintstone:fhlintstone-test-data:${project.version}</resourceBundle>
 					</resourceBundles>
 				</configuration>
 				<!-- TODO exclude the test-data-pkg*.tgz files -->
@@ -87,13 +87,13 @@
 
 			<!-- generate the Java implementations -->
 			<plugin>
-				<groupId>the.name.space.fhlintstone</groupId>
+				<groupId>org.fhlintstone</groupId>
 				<artifactId>fhlintstone-maven-plugin</artifactId>
 				<version>0.0.1-SNAPSHOT</version>
 				<configuration>
 					<fhirVersion>R4</fhirVersion>
 					<outputPath>${project.basedir}/src/gen/java</outputPath>
-					<defaultNamespace>the.name.space.fhlintstone.demo</defaultNamespace>
+					<defaultNamespace>org.fhlintstone.demo</defaultNamespace>
 					<packageSources>
 						<packageSource>
 							<!-- TODO support variables here - ${project.build}
@@ -108,39 +108,39 @@
 					<valueSetEnums>
 						<valueSetEnum>
 							<valueSet>
-								http://the.name.space/fhlintstone/demo/ValueSet/PhoneticAlphabet</valueSet>
+								http://fhlintstone.org/demo/ValueSet/PhoneticAlphabet</valueSet>
 							<enumName>PhoneticAlphabet</enumName>
 						</valueSetEnum>
 						<valueSetEnum>
 							<valueSet>
-								http://the.name.space/fhlintstone/demo/ValueSet/NamedColors</valueSet>
+								http://fhlintstone.org/demo/ValueSet/NamedColors</valueSet>
 							<enumName>NamedColors</enumName>
 						</valueSetEnum>
 						<valueSetEnum>
 							<valueSet>
-								http://the.name.space/fhlintstone/demo/ValueSet/BasicColors</valueSet>
+								http://fhlintstone.org/demo/ValueSet/BasicColors</valueSet>
 							<enumName>BasicColors</enumName>
 						</valueSetEnum>
 						<valueSetEnum>
 							<valueSet>
-								http://the.name.space/fhlintstone/demo/ValueSet/ColorAbsentReason</valueSet>
+								http://fhlintstone.org/demo/ValueSet/ColorAbsentReason</valueSet>
 							<enumName>ColorAbsentReason</enumName>
 						</valueSetEnum>
 					</valueSetEnums>
 					<!-- disabled because structure generation is currently broken
 					<structureDefinitionClasses>
 						<structureDefinitionClass>
-							<structureDefinition>http://the.name.space/fhlintstone/StructureDefinition/ColorExtension</structureDefinition>
+							<structureDefinition>http://fhlintstone.org/StructureDefinition/ColorExtension</structureDefinition>
 							<className>ColorExtension</className>
 							<instantiation>builder</instantiation>
 						</structureDefinitionClass>
 						<structureDefinitionClass>
-							<structureDefinition>http://the.name.space/fhlintstone/demo/StructureDefinition/GeneralPatient</structureDefinition>
+							<structureDefinition>http://fhlintstone.org/demo/StructureDefinition/GeneralPatient</structureDefinition>
 							<className>GeneralPatient</className>
 							<instantiation>abstract</instantiation>
 						</structureDefinitionClass>
 						<structureDefinitionClass>
-							<structureDefinition>http://the.name.space/fhlintstone/demo/StructureDefinition/SpecializedPatient</structureDefinition>
+							<structureDefinition>http://fhlintstone.org/demo/StructureDefinition/SpecializedPatient</structureDefinition>
 							<className>SpecializedPatient</className>
 							<instantiation>builder</instantiation>
 						</structureDefinitionClass>

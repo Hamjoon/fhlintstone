@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "test-extension-integer",
-  "url": "http://the.name.space/fhlintstone/test/pkg0010/test-extension-integer",
+  "url": "http://fhlintstone.org/test/pkg0010/test-extension-integer",
   "version": "0.1.0",
   "name": "TestExtensionInteger",
   "title": "Integer Extension",
@@ -194,7 +194,7 @@
             ]
           }
         ],
-        "fixedUri": "http://the.name.space/fhlintstone/test/pkg0010/test-extension-integer",
+        "fixedUri": "http://fhlintstone.org/test/pkg0010/test-extension-integer",
         "mapping": [
           {
             "identity": "rim",
@@ -272,7 +272,7 @@
       {
         "id": "Extension.url",
         "path": "Extension.url",
-        "fixedUri": "http://the.name.space/fhlintstone/test/pkg0010/test-extension-integer"
+        "fixedUri": "http://fhlintstone.org/test/pkg0010/test-extension-integer"
       },
       {
         "id": "Extension.value[x]",

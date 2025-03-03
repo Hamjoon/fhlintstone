@@ -3,7 +3,7 @@ Id: test-extension-single
 Context: Patient
 Title: "Single Extension"
 Description: "Complex Extension (used with multiplicity 0..1)"
-* ^url = "http://the.name.space/fhlintstone/test/pkg0011/test-extension-single"
+* ^url = "http://fhlintstone.org/test/pkg0011/test-extension-single"
 * extension contains 
     fieldOne 0..* and
     fieldTwo 0..1 and
@@ -19,7 +19,7 @@ Id: test-extension-multiple
 Context: Patient
 Title: "Multiple Extension"
 Description: "Complex Extension (used with multiplicity 0..*)"
-* ^url = "http://the.name.space/fhlintstone/test/pkg0011/test-extension-multiple"
+* ^url = "http://fhlintstone.org/test/pkg0011/test-extension-multiple"
 * extension contains 
     fieldFive 0..* and
     fieldSix 0..1 and

@@ -1,4 +1,4 @@
-canonical: http://the.name.space/fhlintstone/test/pkg0011
+canonical: http://fhlintstone.org/test/pkg0011
 version: 0.1.0
 fhirVersion: 4.0.1 # https://www.hl7.org/fhir/valueset-FHIR-version.html
 FSHOnly: true

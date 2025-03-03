@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "test-address",
-  "url": "http://the.name.space/fhlintstone/test/pkg0012/test-address",
+  "url": "http://fhlintstone.org/test/pkg0012/test-address",
   "version": "0.1.0",
   "name": "TestAddress",
   "title": "Test Address",
@@ -527,7 +527,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://the.name.space/fhlintstone/test/pkg0012/test-extension-string"
+              "http://fhlintstone.org/test/pkg0012/test-extension-string"
             ]
           }
         ],
@@ -580,7 +580,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://the.name.space/fhlintstone/test/pkg0012/test-extension-date"
+              "http://fhlintstone.org/test/pkg0012/test-extension-date"
             ]
           }
         ],
@@ -633,7 +633,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://the.name.space/fhlintstone/test/pkg0012/test-extension-integer"
+              "http://fhlintstone.org/test/pkg0012/test-extension-integer"
             ]
           }
         ],
@@ -686,7 +686,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://the.name.space/fhlintstone/test/pkg0012/test-extension-boolean"
+              "http://fhlintstone.org/test/pkg0012/test-extension-boolean"
             ]
           }
         ],
@@ -1124,7 +1124,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://the.name.space/fhlintstone/test/pkg0012/test-extension-string"
+              "http://fhlintstone.org/test/pkg0012/test-extension-string"
             ]
           }
         ]
@@ -1139,7 +1139,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://the.name.space/fhlintstone/test/pkg0012/test-extension-date"
+              "http://fhlintstone.org/test/pkg0012/test-extension-date"
             ]
           }
         ]
@@ -1154,7 +1154,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://the.name.space/fhlintstone/test/pkg0012/test-extension-integer"
+              "http://fhlintstone.org/test/pkg0012/test-extension-integer"
             ]
           }
         ]
@@ -1169,7 +1169,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://the.name.space/fhlintstone/test/pkg0012/test-extension-boolean"
+              "http://fhlintstone.org/test/pkg0012/test-extension-boolean"
             ]
           }
         ]

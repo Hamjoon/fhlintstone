@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "test-extension-single",
-  "url": "http://the.name.space/fhlintstone/test/pkg0011/test-extension-single",
+  "url": "http://fhlintstone.org/test/pkg0011/test-extension-single",
   "version": "0.1.0",
   "name": "TestSingleExtension",
   "title": "Single Extension",
@@ -1118,7 +1118,7 @@
             ]
           }
         ],
-        "fixedUri": "http://the.name.space/fhlintstone/test/pkg0011/test-extension-single",
+        "fixedUri": "http://fhlintstone.org/test/pkg0011/test-extension-single",
         "mapping": [
           {
             "identity": "rim",
@@ -1447,7 +1447,7 @@
       {
         "id": "Extension.url",
         "path": "Extension.url",
-        "fixedUri": "http://the.name.space/fhlintstone/test/pkg0011/test-extension-single"
+        "fixedUri": "http://fhlintstone.org/test/pkg0011/test-extension-single"
       },
       {
         "id": "Extension.value[x]",

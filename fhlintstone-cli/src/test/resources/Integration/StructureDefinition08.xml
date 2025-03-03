@@ -14,7 +14,7 @@
 	</packageSources>
 	<structureDefinitionClasses>
 		<structureDefinitionClass>
-			<structureDefinition>http://the.name.space/fhlintstone/test/pkg0010/test-patient</structureDefinition>
+			<structureDefinition>http://fhlintstone.org/test/pkg0010/test-patient</structureDefinition>
 			<className>TestPatientWithBuilder</className>
 			<instantiation>builder</instantiation>
 		</structureDefinitionClass>

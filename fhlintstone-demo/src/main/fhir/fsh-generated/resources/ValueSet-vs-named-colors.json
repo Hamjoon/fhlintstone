@@ -5,11 +5,11 @@
   "id": "vs-named-colors",
   "title": "Named colors available in a variety of UI frameworks",
   "version": "0.1.0",
-  "url": "http://the.name.space/fhlintstone/demo/ValueSet/NamedColors",
+  "url": "http://fhlintstone.org/demo/ValueSet/NamedColors",
   "compose": {
     "include": [
       {
-        "system": "http://the.name.space/fhlintstone/demo/CodeSystem/NamedColors"
+        "system": "http://fhlintstone.org/demo/CodeSystem/NamedColors"
       }
     ]
   }

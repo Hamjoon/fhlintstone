@@ -1,10 +1,10 @@
 {
-  "name": "the.name.space.fhlintstone.test.pkg0003",
+  "name": "org.fhlintstone.test.pkg0003",
   "version": "0.1.0",
   "dependencies": {
     "hl7.fhir.r4.core": "4.0.1"
   },
   "author": "Fhlintstone Project",
   "description": "Test Data Package 0003",
-  "canonical": "http://the.name.space/fhlintstone/test/pkg0003"
+  "canonical": "http://fhlintstone.org/test/pkg0003"
 }

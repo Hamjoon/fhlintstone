@@ -14,7 +14,7 @@
 	</packageSources>
 	<structureDefinitionClasses>
 		<structureDefinitionClass>
-			<structureDefinition>http://the.name.space/fhlintstone/test/pkg0009/test-patient</structureDefinition>
+			<structureDefinition>http://fhlintstone.org/test/pkg0009/test-patient</structureDefinition>
 			<targetNamespace>boo.far</targetNamespace>
 			<className>TheSecondClass</className>
 			<instantiation>default</instantiation>

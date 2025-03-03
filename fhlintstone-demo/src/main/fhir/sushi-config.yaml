@@ -1,4 +1,4 @@
-canonical: http://the.name.space/fhlintstone/demo
+canonical: http://fhlintstone.org/demo
 version: 0.1.0
 fhirVersion: 4.0.1 # https://www.hl7.org/fhir/valueset-FHIR-version.html
 FSHOnly: true

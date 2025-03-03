@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "test-patient",
-  "url": "http://the.name.space/fhlintstone/test/pkg0013/test-patient",
+  "url": "http://fhlintstone.org/test/pkg0013/test-patient",
   "version": "0.1.0",
   "name": "TestPatient",
   "title": "Test Patient",

@@ -1,7 +1,7 @@
 CodeSystem: PhoneticAlphabetCS
 Id: cs-phonetic-alphabet
 Title: "Letters according to NATO phonetic alphabet"
-* ^url = "http://the.name.space/fhlintstone/demo/CodeSystem/PhoneticAlphabet"
+* ^url = "http://fhlintstone.org/demo/CodeSystem/PhoneticAlphabet"
 * ^caseSensitive = false
 * ^content = #complete
 * #A "Alfa"
@@ -34,7 +34,7 @@ Title: "Letters according to NATO phonetic alphabet"
 CodeSystem: NamedColorsCS
 Id: cs-named-colors
 Title: "Named colors available in a variety of UI frameworks"
-* ^url = "http://the.name.space/fhlintstone/demo/CodeSystem/NamedColors"
+* ^url = "http://fhlintstone.org/demo/CodeSystem/NamedColors"
 * ^caseSensitive = false
 * #Alice_Blue "AliceBlue (#F0F8FFFF)"
 * #Antique_White "AntiqueWhite (#FAEBD7FF)"

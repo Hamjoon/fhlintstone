@@ -1,7 +1,7 @@
 CodeSystem: FhlintstoneTestLettersCS
 Id: fhlintstone-test-letters-cs
 Title: "Letters according to NATO phonetic alphabet."
-* ^url = "http://the.name.space/fhlintstone/test/pkg0003/cs/letters"
+* ^url = "http://fhlintstone.org/test/pkg0003/cs/letters"
 * ^caseSensitive = false
 * ^content = #complete
 * #A "Alfa"
