@@ -9,9 +9,9 @@ package the.name.space.fhlintstone.generator.structuredefinition;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -21,11 +21,14 @@ package the.name.space.fhlintstone.generator.structuredefinition;
  */
 
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
 import org.hl7.fhir.instance.model.api.IBaseResource;
 
+import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.TypeName;
 
 import jakarta.annotation.Generated;
@@ -46,6 +49,7 @@ public final class TypeInformation implements ITypeInformation {
 	private final Optional<ClassAnnotation> classAnnotation;
 	private final Optional<StructureDefinitionClassConfiguration> configuration;
 	private final Optional<ITypeInformation> parentType;
+	private final List<ITypeAttribute> attributes = new ArrayList<>();
 
 	@Generated("SparkTools")
 	private TypeInformation(Builder builder) {
@@ -97,6 +101,20 @@ public final class TypeInformation implements ITypeInformation {
 	@Override
 	public Optional<ITypeInformation> getParentType() {
 		return this.parentType;
+	}
+
+	@Override
+	public ImmutableList<ITypeAttribute> getAttributes() {
+		return ImmutableList.copyOf(this.attributes);
+	}
+
+	/**
+	 * Adds an attribute to the type information.
+	 *
+	 * @param attribute the attribute to add
+	 */
+	public void addAttribute(ITypeAttribute attribute) {
+		this.attributes.add(attribute);
 	}
 
 	/**
@@ -227,8 +245,8 @@ public final class TypeInformation implements ITypeInformation {
 	@Override
 	public int hashCode() {
 		return Objects
-			.hash(this.accessor, this.classAnnotation, this.configuration, this.generated, this.parentType,
-					this.resource, this.resourceURI, this.typeName);
+			.hash(this.accessor, this.attributes, this.classAnnotation, this.configuration, this.generated,
+					this.parentType, this.resource, this.resourceURI, this.typeName);
 	}
 
 	@Override
@@ -243,7 +261,7 @@ public final class TypeInformation implements ITypeInformation {
 			return false;
 		}
 		final TypeInformation other = (TypeInformation) obj;
-		return Objects.equals(this.accessor, other.accessor)
+		return Objects.equals(this.accessor, other.accessor) && Objects.equals(this.attributes, other.attributes)
 				&& Objects.equals(this.classAnnotation, other.classAnnotation)
 				&& Objects.equals(this.configuration, other.configuration) && this.generated == other.generated
 				&& Objects.equals(this.parentType, other.parentType) && Objects.equals(this.resource, other.resource)

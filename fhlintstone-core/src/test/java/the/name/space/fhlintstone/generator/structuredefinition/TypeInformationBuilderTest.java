@@ -9,9 +9,9 @@ package the.name.space.fhlintstone.generator.structuredefinition;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -364,6 +364,13 @@ class TypeInformationBuilderTest {
 		assertEquals(ClassName.get(expectedPackageName, expectedClassName), typeInformation2.getTypeName());
 		assertEquals(ClassAnnotation.RESOURCE, typeInformation2.getClassAnnotation().orElseThrow());
 	}
+
+	// TODO add tests for
+	// - simple attribute transfer with element transfer, extension/modifier,
+	// description
+	// - differing fhir/java naming
+	// - min/max transfer
+	// - single / multiple attribute and model types
 
 	private IBaseResource mockBaseResource(URI uri, String fhirType) throws AmbiguousResourceURIException {
 		final var resource = mock(IBaseResource.class, String.format("Mocked IBaseResource for %s", fhirType));

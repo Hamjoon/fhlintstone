@@ -9,9 +9,9 @@ package the.name.space.fhlintstone.generator.structuredefinition;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -25,6 +25,7 @@ import java.util.Optional;
 
 import org.hl7.fhir.instance.model.api.IBaseResource;
 
+import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.TypeName;
 
 import the.name.space.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
@@ -80,7 +81,7 @@ public interface ITypeInformation {
 	/**
 	 * Determines the {@link ClassAnnotation} which either has been applied to the
 	 * framework type or is to be added to the generated type.
-	 * 
+	 *
 	 * @return the {@link ClassAnnotation}
 	 */
 	Optional<ClassAnnotation> getClassAnnotation();
@@ -98,5 +99,13 @@ public interface ITypeInformation {
 	 * @return the parent type this type is derived from
 	 */
 	Optional<ITypeInformation> getParentType();
+
+	/**
+	 * Returns the list of attributes that have to be generated for this type. Note
+	 * that this list does <b>not</b> include the inherited fields!
+	 *
+	 * @return the list of attributes that have to be generated for this type
+	 */
+	ImmutableList<ITypeAttribute> getAttributes();
 
 }
