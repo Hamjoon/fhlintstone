@@ -31,16 +31,16 @@ import com.palantir.javapoet.TypeName;
 import jakarta.annotation.Generated;
 
 /**
- * Default implementation of {@link INode}.
+ * Default implementation of {@link IDependencyNode}.
  */
-public final class Node implements INode {
+public final class DependencyNode implements IDependencyNode {
 
 	private final Optional<IBaseResource> resource;
 	private final URI resourceURI;
 	private final Optional<TypeName> frameworkType;
 
 	@Generated("SparkTools")
-	private Node(Builder builder) {
+	private DependencyNode(Builder builder) {
 		this.resource = builder.resource;
 		this.resourceURI = builder.resourceURI;
 		this.frameworkType = builder.frameworkType;
@@ -62,7 +62,7 @@ public final class Node implements INode {
 	}
 
 	/**
-	 * Creates builder to build {@link Node}.
+	 * Creates builder to build {@link DependencyNode}.
 	 *
 	 * @return created builder
 	 */
@@ -72,7 +72,7 @@ public final class Node implements INode {
 	}
 
 	/**
-	 * Builder to build {@link Node}.
+	 * Builder to build {@link DependencyNode}.
 	 */
 	@Generated("SparkTools")
 	public static final class Builder {
@@ -121,17 +121,17 @@ public final class Node implements INode {
 		 *
 		 * @return built class
 		 */
-		public Node build() {
-			return new Node(this);
+		public DependencyNode build() {
+			return new DependencyNode(this);
 		}
 	}
 
 	@Override
 	public String toString() {
 		if (this.frameworkType.isPresent()) {
-			return "Node [resourceURI=" + this.resourceURI + ", frameworkType" + this.frameworkType.get() + "]";
+			return "DependencyNode [resourceURI=" + this.resourceURI + ", frameworkType" + this.frameworkType.get() + "]";
 		} else {
-			return "Node [resourceURI=" + this.resourceURI + "]";
+			return "DependencyNode [resourceURI=" + this.resourceURI + "]";
 		}
 	}
 
@@ -151,7 +151,7 @@ public final class Node implements INode {
 		if (getClass() != obj.getClass()) {
 			return false;
 		}
-		final Node other = (Node) obj;
+		final DependencyNode other = (DependencyNode) obj;
 		return Objects.equals(this.frameworkType, other.frameworkType) && Objects.equals(this.resource, other.resource)
 				&& Objects.equals(this.resourceURI, other.resourceURI);
 	}

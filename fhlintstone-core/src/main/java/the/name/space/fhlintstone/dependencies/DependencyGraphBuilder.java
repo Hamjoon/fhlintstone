@@ -62,7 +62,7 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 	private IAccessorProvider accessorProvider = null;
 	private IResourceUtilities resourceUtilities = null;
 
-	private final List<INode> resourceNodes = new ArrayList<>();
+	private final List<IDependencyNode> resourceNodes = new ArrayList<>();
 
 	/**
 	 * Constructor for dependency injection.
@@ -98,13 +98,13 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 		return new InternalDependencyGraphBuilder().build(this.resourceNodes);
 	}
 
-	private INode createNode(URI resourceURI) {
+	private IDependencyNode createNode(URI resourceURI) {
 		this.logger.entry(resourceURI);
 		final var frameworkType = this.locatorSupplier.get().determineFrameworkType(resourceURI);
-		return this.logger.exit(Node.builder().withResourceURI(resourceURI).withFrameworkType(frameworkType).build());
+		return this.logger.exit(DependencyNode.builder().withResourceURI(resourceURI).withFrameworkType(frameworkType).build());
 	}
 
-	private INode createNode(IBaseResource resource) throws DependencyException {
+	private IDependencyNode createNode(IBaseResource resource) throws DependencyException {
 		this.logger.entry(resource);
 		try {
 			final var uriContents = DependencyGraphBuilder.this.resourceUtilities.readResourceURI(resource);
@@ -113,7 +113,7 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 			}
 			final var frameworkType = determineFrameworkType(resource);
 			return this.logger
-				.exit(Node
+				.exit(DependencyNode
 					.builder()
 					.withResource(Optional.of(resource))
 					.withResourceURI(uriContents.uri().orElseThrow())
@@ -142,19 +142,19 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 
 		final XLogger logger = XLoggerFactory.getXLogger(DependencyGraphBuilder.class);
 
-		private final Map<URI, INode> nodes = new HashMap<>();
+		private final Map<URI, IDependencyNode> dependencyNodes = new HashMap<>();
 		private final Set<IDependency> dependencies = new HashSet<>();
 
-		private final Deque<INode> remainingNodes = new LinkedList<>();
+		private final Deque<IDependencyNode> remainingNodes = new LinkedList<>();
 
-		private INode currentNode = null;
+		private IDependencyNode currentNode = null;
 
-		public IDependencyGraph build(List<INode> initialNodes) throws DependencyException {
+		public IDependencyGraph build(List<IDependencyNode> initialNodes) throws DependencyException {
 			this.logger.entry();
-			this.logger.debug("Starting dependency resolution with {} initial nodes", initialNodes.size());
+			this.logger.debug("Starting dependency resolution with {} initial dependencyNodes", initialNodes.size());
 			for (final var initialNode : initialNodes) {
 				this.remainingNodes.add(initialNode);
-				this.nodes.put(initialNode.getResourceURI(), initialNode);
+				this.dependencyNodes.put(initialNode.getResourceURI(), initialNode);
 			}
 			final var visitor = DependencyGraphBuilder.this.accessorProvider.provideDependencyResourceVisitor();
 			while (!this.remainingNodes.isEmpty()) {
@@ -168,7 +168,7 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 					this.logger.warn("Unable to retrieve resource for URI {}, no dependencies determined", resourceURI);
 				}
 			}
-			return this.logger.exit(new DependencyGraph(this.nodes.values(), this.dependencies));
+			return this.logger.exit(new DependencyGraph(this.dependencyNodes.values(), this.dependencies));
 		}
 
 		@Override
@@ -184,8 +184,8 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 			}
 			this.logger
 				.debug("Adding dependency {} --> {} ({})", this.currentNode.getResourceURI(), dependency, origin);
-			final INode dependencyNode = findOrCreateNode(dependency);
-			final Optional<INode> fallbackNode = Strings.isNullOrEmpty(fallback) ? Optional.empty()
+			final IDependencyNode dependencyNode = findOrCreateNode(dependency);
+			final Optional<IDependencyNode> fallbackNode = Strings.isNullOrEmpty(fallback) ? Optional.empty()
 					: Optional.of(findOrCreateNode(fallback));
 			this.dependencies
 				.add(Dependency
@@ -206,7 +206,7 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 		 * @return
 		 * @throws DependencyException
 		 */
-		private INode findOrCreateNode(String resourceURI) throws DependencyException {
+		private IDependencyNode findOrCreateNode(String resourceURI) throws DependencyException {
 			this.logger.entry(resourceURI);
 
 			final var uriContents = DependencyGraphBuilder.this.resourceUtilities.parseResourceURI(resourceURI);
@@ -215,32 +215,32 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 					.throwing(new DependencyException(String.format("Resource URI %s cannot be parsed", resourceURI)));
 			}
 			final var uri = uriContents.uri().orElseThrow();
-			INode node;
-			if (this.nodes.containsKey(uri)) {
-				node = this.nodes.get(uri);
+			IDependencyNode dependencyNode;
+			if (this.dependencyNodes.containsKey(uri)) {
+				dependencyNode = this.dependencyNodes.get(uri);
 			} else {
 				try {
 					final var dependencyResource = DependencyGraphBuilder.this.packageRegistry.getUniqueResource(uri);
 					if (dependencyResource.isEmpty()) {
 						this.logger.warn("Unable to resolve resource {}", resourceURI);
-						node = createNode(uri);
+						dependencyNode = createNode(uri);
 					} else {
-						node = createNode(dependencyResource.get());
+						dependencyNode = createNode(dependencyResource.get());
 					}
 				} catch (final AmbiguousResourceURIException e) {
 					this.logger.warn("Unable to resolve resource {} unambiguously", resourceURI, e);
-					node = createNode(uri);
+					dependencyNode = createNode(uri);
 				}
 				this.logger.debug("Created node for resource {}", uri);
-				this.nodes.put(uri, node);
+				this.dependencyNodes.put(uri, dependencyNode);
 
 				// do not descend the dependency path any further once we've found a HAPI
 				// implementation for the type
-				if (node.getFrameworkType().isEmpty()) {
-					this.remainingNodes.addLast(node);
+				if (dependencyNode.getFrameworkType().isEmpty()) {
+					this.remainingNodes.addLast(dependencyNode);
 				}
 			}
-			return node;
+			return dependencyNode;
 		}
 
 	}

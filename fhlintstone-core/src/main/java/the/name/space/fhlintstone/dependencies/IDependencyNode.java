@@ -31,7 +31,7 @@ import com.palantir.javapoet.TypeName;
  * A node in a dependency graph. A node is based on an {@link IBaseResource} and
  * carries some additional information required to process the dependency tree.
  */
-public interface INode {
+public interface IDependencyNode {
 
 	/**
 	 * Returns the URI identifying the resource.

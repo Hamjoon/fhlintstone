@@ -37,14 +37,14 @@ public interface IDependencyGraph {
 	 * Returns the nodes that make up the dependency graph.
 	 * @return the nodes that make up the dependency graph
 	 */
-	ImmutableList<INode> getNodes();
+	ImmutableList<IDependencyNode> getNodes();
 
 	/**
 	 * Returns the node associated with a certain resource URI, if present
 	 * @param resourceURI the resource URI to search for
 	 * @return the node associated with the resource
 	 */
-	Optional<INode> getNode(URI resourceURI);
+	Optional<IDependencyNode> getNode(URI resourceURI);
 
 	/**
 	 * Returns the dependencies between the nodes of the graph.
@@ -54,25 +54,25 @@ public interface IDependencyGraph {
 
 	/**
 	 * Returns the dependencies (the outgoing relationships) of a node
-	 * @param node the dependent
+	 * @param dependencyNode the dependent
 	 * @return the list of dependencies
 	 */
-	ImmutableList<IDependency> getDependencies(INode node);
+	ImmutableList<IDependency> getDependencies(IDependencyNode dependencyNode);
 
 	/**
 	 * Returns the dependents (the incoming relationships) of a node
-	 * @param node the dependency
+	 * @param dependencyNode the dependency
 	 * @return the list of dependents
 	 */
-	ImmutableList<IDependency> getDependents(INode node);
+	ImmutableList<IDependency> getDependents(IDependencyNode dependencyNode);
 
 	/**
 	 * Returns a set of all {@link Origin}s specified by incoming dependency relationships.
 	 * This answers the question "In which roles is this node referred to by other (dependent) nodes?"
-	 * @param node the node to query
+	 * @param dependencyNode the node to query
 	 * @return the set of {@link Origin}s
 	 */
-	ImmutableSet<IDependency.Origin> getDependentOrigins(INode node);
+	ImmutableSet<IDependency.Origin> getDependentOrigins(IDependencyNode dependencyNode);
 
 	/**
 	 * Returns an ordered list to traverse the dependency graph from dependency to dependents, i.e. in the
@@ -80,6 +80,6 @@ public interface IDependencyGraph {
 	 * @return the ordered list of nodes
 	 * @throws IllegalStateException if the list cannot be created, e.g. if the graph is not acyclic
 	 */
-	ImmutableList<INode> getOrderedNodeList() throws IllegalStateException;
+	ImmutableList<IDependencyNode> getOrderedNodeList() throws IllegalStateException;
 
 }

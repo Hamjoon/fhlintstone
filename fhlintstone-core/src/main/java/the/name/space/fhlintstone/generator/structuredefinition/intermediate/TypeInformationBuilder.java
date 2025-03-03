@@ -42,7 +42,7 @@ import com.palantir.javapoet.TypeName;
 import the.name.space.fhlintstone.accessors.IAccessorProvider;
 import the.name.space.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
 import the.name.space.fhlintstone.dependencies.IDependencyGraph;
-import the.name.space.fhlintstone.dependencies.INode;
+import the.name.space.fhlintstone.dependencies.IDependencyNode;
 import the.name.space.fhlintstone.generator.GeneratorException;
 import the.name.space.fhlintstone.generator.structuredefinition.code.ClassAnnotation;
 import the.name.space.fhlintstone.generator.structuredefinition.fhir.ExtensionType;
@@ -143,10 +143,10 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 			return this.logger.exit(ImmutableList.copyOf(this.result));
 		}
 
-		private Optional<IBaseResource> resolveResource(final INode node) {
-			this.logger.entry(node);
-			final var uri = node.getResourceURI();
-			var resource = node.getResource();
+		private Optional<IBaseResource> resolveResource(final IDependencyNode dependencyNode) {
+			this.logger.entry(dependencyNode);
+			final var uri = dependencyNode.getResourceURI();
+			var resource = dependencyNode.getResource();
 			if (!resource.isPresent()) {
 				try {
 					resource = TypeInformationBuilder.this.packageRegistry.getUniqueResource(uri);
@@ -161,17 +161,17 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 			return this.logger.exit(resource);
 		}
 
-		private Optional<ITypeInformation> buildTypeInformationForStructureDefinition(INode node,
+		private Optional<ITypeInformation> buildTypeInformationForStructureDefinition(IDependencyNode dependencyNode,
 				IBaseResource resource) throws GeneratorException {
-			this.logger.entry(node, resource);
+			this.logger.entry(dependencyNode, resource);
 			Optional<ITypeInformation> newType = Optional.empty();
-			final var uri = node.getResourceURI();
+			final var uri = dependencyNode.getResourceURI();
 			final var accessor = TypeInformationBuilder.this.accessorProvider
 				.provideStructureDefinitionAccessor(resource);
 
 			// First check for framework types (which do not have to be generated) and wrap
 			// them accordingly.
-			final var frameworkType = node.getFrameworkType();
+			final var frameworkType = dependencyNode.getFrameworkType();
 			if (frameworkType.isPresent()) {
 				final Optional<ClassAnnotation> classAnnotation = TypeInformationBuilder.this.structureDefinitionIntrospector
 					.getClassAnnotationForFrameworkType(frameworkType.get());

@@ -40,6 +40,7 @@ import java.util.Optional;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -59,12 +60,11 @@ import the.name.space.fhlintstone.accessors.IAccessorProvider;
 import the.name.space.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
 import the.name.space.fhlintstone.accessors.structuredefinition.IStructureDefinitionSnapshotComponentAccessor;
 import the.name.space.fhlintstone.dependencies.IDependencyGraph;
-import the.name.space.fhlintstone.dependencies.INode;
+import the.name.space.fhlintstone.dependencies.IDependencyNode;
 import the.name.space.fhlintstone.generator.GeneratorException;
 import the.name.space.fhlintstone.generator.structuredefinition.code.ClassAnnotation;
 import the.name.space.fhlintstone.generator.structuredefinition.fhir.ExtensionType;
 import the.name.space.fhlintstone.generator.structuredefinition.fhir.IStructureDefinitionIntrospector;
-import the.name.space.fhlintstone.generator.structuredefinition.intermediate.TypeInformationBuilder;
 import the.name.space.fhlintstone.packages.AmbiguousResourceURIException;
 import the.name.space.fhlintstone.packages.FhirResourceType;
 import the.name.space.fhlintstone.packages.IFhirPackage;
@@ -114,7 +114,7 @@ class TypeInformationBuilderTest {
 			throws GeneratorException, AmbiguousResourceURIException {
 		final var uri1 = mock(URI.class);
 		mockBaseResource(uri1, "ValueSet");
-		final var node1 = mockNode(uri1); // resource is mocked, but NOT referred to by node
+		final var node1 = mockDependencyNode(uri1); // resource is mocked, but NOT referred to by node
 		when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of(node1));
 		this.builder
 			.buildTypeInformation(this.configuration, this.dependencyGraph, ImmutableMap.copyOf(this.enumNames));
@@ -126,7 +126,7 @@ class TypeInformationBuilderTest {
 			throws GeneratorException, AmbiguousResourceURIException {
 		final var uri1 = mock(URI.class);
 		final var resource1 = mockBaseResource(uri1, "ValueSet");
-		final var node1 = mockNode(uri1, resource1);
+		final var node1 = mockDependencyNode(uri1, resource1);
 		when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of(node1));
 		this.builder
 			.buildTypeInformation(this.configuration, this.dependencyGraph, ImmutableMap.copyOf(this.enumNames));
@@ -140,7 +140,7 @@ class TypeInformationBuilderTest {
 			throws GeneratorException, AmbiguousResourceURIException {
 		final var uri1 = mock(URI.class);
 		final var resource1 = mockBaseResource(uri1, resourceType.toString());
-		final var node1 = mockNode(uri1, resource1);
+		final var node1 = mockDependencyNode(uri1, resource1);
 		when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of(node1));
 		final var result = this.builder
 			.buildTypeInformation(this.configuration, this.dependencyGraph, ImmutableMap.copyOf(this.enumNames));
@@ -151,7 +151,7 @@ class TypeInformationBuilderTest {
 	void test_BuildTypeInformation_MustIgnoreUnresolvableResource()
 			throws GeneratorException, AmbiguousResourceURIException {
 		final var uri1 = mock(URI.class);
-		final var node1 = mockNode(uri1);
+		final var node1 = mockDependencyNode(uri1);
 		when(this.packageRegistry.getUniqueResource(uri1)).thenReturn(Optional.empty());
 		when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of(node1));
 		final var result = this.builder
@@ -163,7 +163,7 @@ class TypeInformationBuilderTest {
 	void test_BuildTypeInformation_MustIgnoreAmbiguousResource()
 			throws GeneratorException, AmbiguousResourceURIException {
 		final var uri1 = mock(URI.class);
-		final var node1 = mockNode(uri1);
+		final var node1 = mockDependencyNode(uri1);
 		when(this.packageRegistry.getUniqueResource(uri1)).thenThrow(AmbiguousResourceURIException.class);
 		when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of(node1));
 		final var result = this.builder
@@ -175,13 +175,10 @@ class TypeInformationBuilderTest {
 	void test_BuildTypeInformation_MustWrapFrameworkType() throws GeneratorException, AmbiguousResourceURIException {
 		final var uri1 = mock(URI.class, "URI of StructureDefinition");
 		final var resource1 = mockBaseResource(uri1, "StructureDefinition");
-		final var node1 = mockNode(uri1, resource1);
+		final var node1 = mockDependencyNode(uri1, resource1);
 		final var frameworkType1 = mock(TypeName.class, "framework type of StructureDefinition");
 		when(node1.getFrameworkType()).thenReturn(Optional.of(frameworkType1));
-		final var snapshot1 = mock(IStructureDefinitionSnapshotComponentAccessor.class);
-		final var accessor1 = mock(IStructureDefinitionAccessor.class);
-		when(accessor1.getSnapshot()).thenReturn(Optional.of(snapshot1));
-		when(this.accessorProvider.provideStructureDefinitionAccessor(resource1)).thenReturn(accessor1);
+		mockAccessorWithSnapshot(resource1);
 		when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of(node1));
 		final var result = this.builder
 			.buildTypeInformation(this.configuration, this.dependencyGraph, ImmutableMap.copyOf(this.enumNames));
@@ -198,7 +195,7 @@ class TypeInformationBuilderTest {
 			throws AmbiguousResourceURIException {
 		final var uri1 = mock(URI.class, "URI of StructureDefinition");
 		final var resource1 = mockBaseResource(uri1, "StructureDefinition");
-		final var node1 = mockNode(uri1, resource1);
+		final var node1 = mockDependencyNode(uri1, resource1);
 		final var frameworkType1 = mock(TypeName.class, "framework type of StructureDefinition");
 		when(node1.getFrameworkType()).thenReturn(Optional.of(frameworkType1));
 		final var accessor1 = mock(IStructureDefinitionAccessor.class);
@@ -212,11 +209,11 @@ class TypeInformationBuilderTest {
 	@Test
 	void test_BuildTypeInformation_MustPreserveNodeOrder() throws GeneratorException, AmbiguousResourceURIException {
 		final var numNodes = 5;
-		final List<INode> inputNodes = new ArrayList<>();
+		final List<IDependencyNode> inputNodes = new ArrayList<>();
 		for (int i = 0; i < numNodes; i++) {
 			final var uri = mock(URI.class, String.format("URI #%d", i));
 			final var resource = mockBaseResource(uri, "StructureDefinition");
-			final var node = mockNode(uri, resource);
+			final var node = mockDependencyNode(uri, resource);
 			final var frameworkType = mock(TypeName.class, String.format("Framework type #%d", i));
 			when(node.getFrameworkType()).thenReturn(Optional.of(frameworkType));
 			final var snapshot = mock(IStructureDefinitionSnapshotComponentAccessor.class,
@@ -241,7 +238,7 @@ class TypeInformationBuilderTest {
 			throws GeneratorException, AmbiguousResourceURIException {
 		final var uri1 = mock(URI.class);
 		final var resource1 = mockBaseResource(uri1, "StructureDefinition");
-		final var node1 = mockNode(uri1, resource1);
+		final var node1 = mockDependencyNode(uri1, resource1);
 		when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of(node1));
 
 		final var accessor1 = mock(IStructureDefinitionAccessor.class);
@@ -269,39 +266,21 @@ class TypeInformationBuilderTest {
 			throws GeneratorException, AmbiguousResourceURIException, MalformedURLException, URISyntaxException {
 		final var uri1 = URI.create("Element");
 		final var resource1 = mockBaseResource(uri1, "StructureDefinition");
-		final var node1 = mockNode(uri1, resource1);
-		final var frameworkType1 = mock(TypeName.class);
-		when(node1.getFrameworkType()).thenReturn(Optional.of(frameworkType1));
-		when(this.structureDefinitionIntrospector.getClassAnnotationForFrameworkType(frameworkType1))
-			.thenReturn(Optional.of(ClassAnnotation.RESOURCE));
-		final var snapshot1 = mock(IStructureDefinitionSnapshotComponentAccessor.class);
-		final var accessor1 = mock(IStructureDefinitionAccessor.class);
-		when(accessor1.getSnapshot()).thenReturn(Optional.of(snapshot1));
-		when(this.accessorProvider.provideStructureDefinitionAccessor(resource1)).thenReturn(accessor1);
+		final var node1 = mockDependencyNode(uri1, resource1);
+		mockFrameworkType(node1);
+		mockAccessorWithSnapshot(resource1);
 
 		final var uri2 = mock(URI.class);
 		final var resource2 = mockBaseResource(uri2, "StructureDefinition");
-		final var node2 = mockNode(uri2, resource2);
-		final var snapshot2 = mock(IStructureDefinitionSnapshotComponentAccessor.class);
-		final var accessor2 = mock(IStructureDefinitionAccessor.class);
-		when(accessor2.getBaseDefinition()).thenReturn(Optional.of(uri1.toString()));
-		when(accessor2.getSnapshot()).thenReturn(Optional.of(snapshot2));
-		when(this.accessorProvider.provideStructureDefinitionAccessor(resource2)).thenReturn(accessor2);
+		final var node2 = mockDependencyNode(uri2, resource2);
+		final var accessor2 = mockAccessorWithSnapshot(resource2, uri1.toString());
 		when(this.structureDefinitionIntrospector.getExtensionType(accessor2)).thenReturn(ExtensionType.COMPLEX);
 
-		final var packageUrl2 = "http://some.canonical.url";
-		final var package2 = mock(IFhirPackage.class);
-		when(package2.getCanonicalURL()).thenReturn(Optional.of(new URI(packageUrl2).toURL()));
-		when(this.packageRegistry.getPackageOfResource(uri2)).thenReturn(Optional.of(package2));
+		mockPackage(uri2, "http://some.canonical.url");
 
 		when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of(node1, node2));
 
-		final var classConfiguration = mock(StructureDefinitionClassConfiguration.class);
-		when(classConfiguration.getStructureDefinition()).thenReturn(uri2);
-		when(classConfiguration.getTargetNamespace()).thenReturn(Optional.ofNullable(classNamespace));
-		when(classConfiguration.getClassName()).thenReturn(configuredClassName);
-		when(this.configuration.getDefaultNamespace()).thenReturn(Optional.ofNullable(defaultNamespace));
-		when(this.configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(classConfiguration));
+		mockClassConfiguration(defaultNamespace, classNamespace, configuredClassName, uri2);
 
 		final var result = this.builder
 			.buildTypeInformation(this.configuration, this.dependencyGraph, ImmutableMap.copyOf(this.enumNames));
@@ -324,39 +303,22 @@ class TypeInformationBuilderTest {
 			throws GeneratorException, AmbiguousResourceURIException, MalformedURLException, URISyntaxException {
 		final var uri1 = URI.create("Element");
 		final var resource1 = mockBaseResource(uri1, "StructureDefinition");
-		final var node1 = mockNode(uri1, resource1);
-		final var frameworkType1 = mock(TypeName.class);
-		when(node1.getFrameworkType()).thenReturn(Optional.of(frameworkType1));
-		when(this.structureDefinitionIntrospector.getClassAnnotationForFrameworkType(frameworkType1))
-			.thenReturn(Optional.of(ClassAnnotation.RESOURCE));
-		final var snapshot1 = mock(IStructureDefinitionSnapshotComponentAccessor.class);
-		final var accessor1 = mock(IStructureDefinitionAccessor.class);
-		when(accessor1.getSnapshot()).thenReturn(Optional.of(snapshot1));
-		when(this.accessorProvider.provideStructureDefinitionAccessor(resource1)).thenReturn(accessor1);
+		final var node1 = mockDependencyNode(uri1, resource1);
+		mockFrameworkType(node1);
+		mockAccessorWithSnapshot(resource1);
 
 		final var uri2 = mock(URI.class);
 		final var resource2 = mockBaseResource(uri2, "StructureDefinition");
-		final var node2 = mockNode(uri2, resource2);
-		final var snapshot2 = mock(IStructureDefinitionSnapshotComponentAccessor.class);
-		final var accessor2 = mock(IStructureDefinitionAccessor.class);
-		when(accessor2.getBaseDefinition()).thenReturn(Optional.of(uri1.toString()));
-		when(accessor2.getSnapshot()).thenReturn(Optional.of(snapshot2));
-		when(this.accessorProvider.provideStructureDefinitionAccessor(resource2)).thenReturn(accessor2);
+		final var node2 = mockDependencyNode(uri2, resource2);
+		final var accessor2 = mockAccessorWithSnapshot(resource2, uri1.toString());
 		when(this.structureDefinitionIntrospector.getExtensionType(accessor2)).thenReturn(ExtensionType.NONE);
 
 		final var packageUrl2 = "http://some.canonical.url";
-		final var package2 = mock(IFhirPackage.class);
-		when(package2.getCanonicalURL()).thenReturn(Optional.of(new URI(packageUrl2).toURL()));
-		when(this.packageRegistry.getPackageOfResource(uri2)).thenReturn(Optional.of(package2));
+		mockPackage(uri2, packageUrl2);
 
 		when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of(node1, node2));
 
-		final var classConfiguration = mock(StructureDefinitionClassConfiguration.class);
-		when(classConfiguration.getStructureDefinition()).thenReturn(uri2);
-		when(classConfiguration.getTargetNamespace()).thenReturn(Optional.ofNullable(classNamespace));
-		when(classConfiguration.getClassName()).thenReturn(configuredClassName);
-		when(this.configuration.getDefaultNamespace()).thenReturn(Optional.ofNullable(defaultNamespace));
-		when(this.configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(classConfiguration));
+		mockClassConfiguration(defaultNamespace, classNamespace, configuredClassName, uri2);
 
 		final var result = this.builder
 			.buildTypeInformation(this.configuration, this.dependencyGraph, ImmutableMap.copyOf(this.enumNames));
@@ -376,6 +338,36 @@ class TypeInformationBuilderTest {
 	// - min/max transfer
 	// - single / multiple attribute and model types
 
+	@Test
+	@Disabled
+	void test_BuildTypeInformation_WithSimpleAttribute()
+			throws AmbiguousResourceURIException, GeneratorException, MalformedURLException, URISyntaxException {
+		final var uri1 = URI.create("Element");
+		final var resource1 = mockBaseResource(uri1, "StructureDefinition");
+		final var node1 = mockDependencyNode(uri1, resource1);
+		mockFrameworkType(node1);
+		mockAccessorWithSnapshot(resource1);
+
+		final var uri2 = mock(URI.class);
+		final var resource2 = mockBaseResource(uri2, "StructureDefinition");
+		final var node2 = mockDependencyNode(uri2, resource2);
+		final var accessor2 = mockAccessorWithSnapshot(resource2, uri1.toString());
+		when(this.structureDefinitionIntrospector.getExtensionType(accessor2)).thenReturn(ExtensionType.NONE);
+
+		final var packageUrl2 = "http://some.canonical.url";
+		mockPackage(uri2, packageUrl2);
+
+		when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of(node1, node2));
+
+		mockClassConfiguration("foo.bar", null, "ClassName", uri2);
+
+		final var result = this.builder
+			.buildTypeInformation(this.configuration, this.dependencyGraph, ImmutableMap.copyOf(this.enumNames));
+		assertEquals(2, result.size());
+		final var typeInformation2 = result.get(1);
+
+	}
+
 	private IBaseResource mockBaseResource(URI uri, String fhirType) throws AmbiguousResourceURIException {
 		final var resource = mock(IBaseResource.class, String.format("Mocked IBaseResource for %s", fhirType));
 		when(resource.fhirType()).thenReturn(fhirType);
@@ -383,18 +375,56 @@ class TypeInformationBuilderTest {
 		return resource;
 	}
 
-	private INode mockNode(URI uri, IBaseResource resource) {
-		final var node = mock(INode.class, String.format("Mocked INode for %s", uri.toString()));
+	private IDependencyNode mockDependencyNode(URI uri, IBaseResource resource) {
+		final var node = mock(IDependencyNode.class, String.format("Mocked IDependencyNode for %s", uri.toString()));
 		when(node.getResourceURI()).thenReturn(uri);
 		when(node.getResource()).thenReturn(Optional.of(resource));
 		return node;
 	}
 
-	private INode mockNode(URI uri) {
-		final var node = mock(INode.class, String.format("Mocked INode for %s", uri.toString()));
+	private IDependencyNode mockDependencyNode(URI uri) {
+		final var node = mock(IDependencyNode.class, String.format("Mocked IDependencyNode for %s", uri.toString()));
 		when(node.getResourceURI()).thenReturn(uri);
 		when(node.getResource()).thenReturn(Optional.empty());
 		return node;
+	}
+
+	private void mockFrameworkType(final IDependencyNode dependencyNode) {
+		final var frameworkType = mock(TypeName.class);
+		when(dependencyNode.getFrameworkType()).thenReturn(Optional.of(frameworkType));
+		when(this.structureDefinitionIntrospector.getClassAnnotationForFrameworkType(frameworkType))
+			.thenReturn(Optional.of(ClassAnnotation.RESOURCE));
+	}
+
+	private IStructureDefinitionAccessor mockAccessorWithSnapshot(final IBaseResource resource) {
+		final var snapshot = mock(IStructureDefinitionSnapshotComponentAccessor.class);
+		final var accessor = mock(IStructureDefinitionAccessor.class);
+		when(accessor.getSnapshot()).thenReturn(Optional.of(snapshot));
+		when(this.accessorProvider.provideStructureDefinitionAccessor(resource)).thenReturn(accessor);
+		return accessor;
+	}
+
+	private IStructureDefinitionAccessor mockAccessorWithSnapshot(final IBaseResource resource, String baseDefinition) {
+		final var accessor = mockAccessorWithSnapshot(resource);
+		when(accessor.getBaseDefinition()).thenReturn(Optional.of(baseDefinition));
+		return accessor;
+	}
+
+	private void mockPackage(final URI resourceURI, final String packageURL)
+			throws MalformedURLException, URISyntaxException, AmbiguousResourceURIException {
+		final var package2 = mock(IFhirPackage.class);
+		when(package2.getCanonicalURL()).thenReturn(Optional.of(new URI(packageURL).toURL()));
+		when(this.packageRegistry.getPackageOfResource(resourceURI)).thenReturn(Optional.of(package2));
+	}
+
+	private void mockClassConfiguration(String defaultNamespace, String classNamespace, String configuredClassName,
+			final URI structureDefinitionURI) {
+		final var classConfiguration = mock(StructureDefinitionClassConfiguration.class);
+		when(classConfiguration.getStructureDefinition()).thenReturn(structureDefinitionURI);
+		when(classConfiguration.getTargetNamespace()).thenReturn(Optional.ofNullable(classNamespace));
+		when(classConfiguration.getClassName()).thenReturn(configuredClassName);
+		when(this.configuration.getDefaultNamespace()).thenReturn(Optional.ofNullable(defaultNamespace));
+		when(this.configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(classConfiguration));
 	}
 
 }

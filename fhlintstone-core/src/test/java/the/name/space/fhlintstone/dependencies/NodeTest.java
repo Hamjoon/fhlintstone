@@ -33,7 +33,7 @@ class NodeTest {
 	@Test
 	void test_EqualsContract() {
 		EqualsVerifier
-			.forClass(Node.class)
+			.forClass(DependencyNode.class)
 			.withPrefabValues(TypeName.class, mock(TypeName.class, "TypeName 1"), mock(TypeName.class, "TypeName 2"))
 			.verify();
 	}

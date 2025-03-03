@@ -93,8 +93,8 @@ class DependencyGraphIT {
 		this.dependencyGraphBuilder.addResource(resource.orElseThrow());
 		final var dependencyGraph = this.dependencyGraphBuilder.build();
 
-		final ImmutableList<INode> nodes = dependencyGraph.getNodes();
-		final var node = nodes.stream().filter(n -> n.getResourceURI().toString().equals(resourceURI)).findAny();
+		final ImmutableList<IDependencyNode> dependencyNodes = dependencyGraph.getNodes();
+		final var node = dependencyNodes.stream().filter(n -> n.getResourceURI().toString().equals(resourceURI)).findAny();
 		assertTrue(node.isPresent());
 		if (frameworkClass.equals("-")) {
 			assertTrue(node.get().getFrameworkType().isEmpty());
@@ -136,8 +136,8 @@ class DependencyGraphIT {
 		this.dependencyGraphBuilder.addResource(resource.orElseThrow());
 		final var dependencyGraph = this.dependencyGraphBuilder.build();
 
-		final ImmutableList<INode> nodes = dependencyGraph.getNodes();
-		final var node = nodes.stream().filter(n -> n.getResourceURI().toString().equals(resourceURI)).findAny();
+		final ImmutableList<IDependencyNode> dependencyNodes = dependencyGraph.getNodes();
+		final var node = dependencyNodes.stream().filter(n -> n.getResourceURI().toString().equals(resourceURI)).findAny();
 		assertTrue(node.isPresent());
 		if (frameworkClass.equals("-")) {
 			assertTrue(node.get().getFrameworkType().isEmpty());

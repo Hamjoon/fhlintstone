@@ -30,10 +30,10 @@ import jakarta.annotation.Generated;
  */
 public final class Dependency implements IDependency {
 
-	private final INode dependent;
-	private final INode dependency;
+	private final IDependencyNode dependent;
+	private final IDependencyNode dependency;
 	private final Origin origin;
-	private final Optional<INode> fallback;
+	private final Optional<IDependencyNode> fallback;
 
 	@Generated("SparkTools")
 	private Dependency(Builder builder) {
@@ -44,12 +44,12 @@ public final class Dependency implements IDependency {
 	}
 
 	@Override
-	public INode getDependent() {
+	public IDependencyNode getDependent() {
 		return this.dependent;
 	}
 
 	@Override
-	public INode getDependency() {
+	public IDependencyNode getDependency() {
 		return this.dependency;
 	}
 
@@ -59,7 +59,7 @@ public final class Dependency implements IDependency {
 	}
 
 	@Override
-	public Optional<INode> getFallback() {
+	public Optional<IDependencyNode> getFallback() {
 		return this.fallback;
 	}
 
@@ -78,10 +78,10 @@ public final class Dependency implements IDependency {
 	 */
 	@Generated("SparkTools")
 	public static final class Builder {
-		private INode dependent;
-		private INode dependency;
+		private IDependencyNode dependent;
+		private IDependencyNode dependency;
 		private Origin origin;
-		private Optional<INode> fallback = Optional.empty();
+		private Optional<IDependencyNode> fallback = Optional.empty();
 
 		private Builder() {
 		}
@@ -92,7 +92,7 @@ public final class Dependency implements IDependency {
 		 * @param dependent field to set
 		 * @return builder
 		 */
-		public Builder withDependent(INode dependent) {
+		public Builder withDependent(IDependencyNode dependent) {
 			this.dependent = dependent;
 			return this;
 		}
@@ -103,7 +103,7 @@ public final class Dependency implements IDependency {
 		 * @param dependency field to set
 		 * @return builder
 		 */
-		public Builder withDependency(INode dependency) {
+		public Builder withDependency(IDependencyNode dependency) {
 			this.dependency = dependency;
 			return this;
 		}
@@ -125,7 +125,7 @@ public final class Dependency implements IDependency {
 		 * @param fallback field to set
 		 * @return builder
 		 */
-		public Builder withFallback(Optional<INode> fallback) {
+		public Builder withFallback(Optional<IDependencyNode> fallback) {
 			this.fallback = fallback;
 			return this;
 		}
@@ -136,7 +136,7 @@ public final class Dependency implements IDependency {
 		 * @param fallback field to set
 		 * @return builder
 		 */
-		public Builder withFallback(INode fallback) {
+		public Builder withFallback(IDependencyNode fallback) {
 			this.fallback = Optional.of(fallback);
 			return this;
 		}

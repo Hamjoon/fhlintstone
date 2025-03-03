@@ -49,11 +49,11 @@ class DependencyGraphTest {
 	@Test
 	void test_GetNode_ForExistingResource() {
 		final var uri1 = mock(URI.class, "resource 1");
-		final var node1 = mock(INode.class, "node 1");
+		final var node1 = mock(IDependencyNode.class, "node 1");
 		when(node1.getResourceURI()).thenReturn(uri1);
 
 		final var uri2 = mock(URI.class, "resource 2");
-		final var node2 = mock(INode.class, "node 2");
+		final var node2 = mock(IDependencyNode.class, "node 2");
 		when(node2.getResourceURI()).thenReturn(uri2);
 
 		final var graph = new DependencyGraph(List.of(node1, node2), List.of());
@@ -70,7 +70,7 @@ class DependencyGraphTest {
 	@Test
 	void test_GetNode_ForNonexistentResource() {
 		final var uri1 = mock(URI.class, "resource 1");
-		final var node1 = mock(INode.class, "node 1");
+		final var node1 = mock(IDependencyNode.class, "node 1");
 		when(node1.getResourceURI()).thenReturn(uri1);
 
 		final var uri2 = mock(URI.class, "resource 2");
@@ -85,10 +85,10 @@ class DependencyGraphTest {
 	void test_GetNode_MustThrowException_ForDuplicateNode() {
 		final var uri = mock(URI.class, "resource 1");
 
-		final var node1 = mock(INode.class, "node 1");
+		final var node1 = mock(IDependencyNode.class, "node 1");
 		when(node1.getResourceURI()).thenReturn(uri);
 
-		final var node2 = mock(INode.class, "node 2");
+		final var node2 = mock(IDependencyNode.class, "node 2");
 		when(node2.getResourceURI()).thenReturn(uri);
 
 		final var graph = new DependencyGraph(List.of(node1, node2), List.of());
@@ -160,14 +160,14 @@ class DependencyGraphTest {
 		assertThrows(IllegalStateException.class, graph::getOrderedNodeList);
 	}
 
-	private INode mockNodeWithResource(String name) {
+	private IDependencyNode mockNodeWithResource(String name) {
 		final var uri = mock(URI.class, "resource " + name);
-		final var node = mock(INode.class, "node " + name);
+		final var node = mock(IDependencyNode.class, "node " + name);
 		when(node.getResourceURI()).thenReturn(uri);
 		return node;
 	}
 
-	private IDependency mockDependency(INode dependentNode, INode dependencyNode) {
+	private IDependency mockDependency(IDependencyNode dependentNode, IDependencyNode dependencyNode) {
 		final var dep = mock(IDependency.class);
 		when(dep.getDependent()).thenReturn(dependentNode);
 		when(dep.getDependency()).thenReturn(dependencyNode);

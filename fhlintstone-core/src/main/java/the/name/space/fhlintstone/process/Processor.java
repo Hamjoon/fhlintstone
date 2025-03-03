@@ -44,7 +44,7 @@ import the.name.space.fhlintstone.dependencies.DependencyException;
 import the.name.space.fhlintstone.dependencies.IDependency.Origin;
 import the.name.space.fhlintstone.dependencies.IDependencyGraph;
 import the.name.space.fhlintstone.dependencies.IDependencyGraphBuilder;
-import the.name.space.fhlintstone.dependencies.INode;
+import the.name.space.fhlintstone.dependencies.IDependencyNode;
 import the.name.space.fhlintstone.generator.GeneratorException;
 import the.name.space.fhlintstone.generator.structuredefinition.IStructureDefinitionGenerator;
 import the.name.space.fhlintstone.generator.structuredefinition.intermediate.ITypeInformation;
@@ -188,7 +188,7 @@ public class Processor implements IProcessor {
 
 		final var configuredResources = collectConfiguredResources(configuration);
 		final var dependencyGraph = buildDependencyGraph(configuration);
-		final var missingDependencies = new ArrayList<INode>();
+		final var missingDependencies = new ArrayList<IDependencyNode>();
 		final var nodesWithoutFrameworkImplementation = dependencyGraph
 			.getNodes()
 			.stream()

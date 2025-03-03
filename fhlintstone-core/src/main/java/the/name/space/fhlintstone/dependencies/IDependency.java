@@ -23,7 +23,7 @@ package the.name.space.fhlintstone.dependencies;
 import java.util.Optional;
 
 /**
- * A relationship between two {@link INode}, representing a dependency.
+ * A relationship between two {@link IDependencyNode}, representing a dependency.
  */
 public interface IDependency {
 
@@ -110,14 +110,14 @@ public interface IDependency {
 	 *
 	 * @return the dependent
 	 */
-	INode getDependent();
+	IDependencyNode getDependent();
 
 	/**
 	 * Returns the dependency, i.e. the node that the dependent depends upon.
 	 *
 	 * @return the dependency
 	 */
-	INode getDependency();
+	IDependencyNode getDependency();
 
 	/**
 	 * Return the origin of the dependency, i.e. which attribute or relationship
@@ -134,6 +134,6 @@ public interface IDependency {
 	 *
 	 * @return the fallback dependency if it exists
 	 */
-	Optional<INode> getFallback();
+	Optional<IDependencyNode> getFallback();
 
 }
