@@ -22,7 +22,7 @@ package org.fhlintstone.generator.structuredefinition.intermediate;
 
 import java.net.URI;
 
-import org.fhlintstone.dependencies.IDependencyGraph;
+import org.fhlintstone.fhir.dependencies.IDependencyGraph;
 import org.fhlintstone.generator.GeneratorException;
 import org.fhlintstone.process.config.ProcessConfiguration;
 

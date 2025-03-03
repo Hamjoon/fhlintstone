@@ -45,8 +45,8 @@ import javax.tools.JavaFileObject;
 import javax.tools.StandardJavaFileManager;
 import javax.tools.ToolProvider;
 
+import org.fhlintstone.fhir.ClassAnnotation;
 import org.fhlintstone.generator.GeneratorException;
-import org.fhlintstone.generator.structuredefinition.code.ClassAnnotation;
 import org.fhlintstone.generator.structuredefinition.code.CodeEmitter;
 import org.fhlintstone.generator.structuredefinition.code.IClassAttribute;
 import org.fhlintstone.generator.structuredefinition.code.IClassAttributeAnnotation;

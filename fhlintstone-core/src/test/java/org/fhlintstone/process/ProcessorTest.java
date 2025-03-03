@@ -32,9 +32,9 @@ import java.io.File;
 import java.net.URI;
 import java.util.Optional;
 
-import org.fhlintstone.dependencies.DependencyException;
-import org.fhlintstone.dependencies.IDependencyGraph;
-import org.fhlintstone.dependencies.IDependencyGraphBuilder;
+import org.fhlintstone.fhir.dependencies.DependencyException;
+import org.fhlintstone.fhir.dependencies.IDependencyGraph;
+import org.fhlintstone.fhir.dependencies.IDependencyGraphBuilder;
 import org.fhlintstone.generator.GeneratorException;
 import org.fhlintstone.generator.structuredefinition.IStructureDefinitionGenerator;
 import org.fhlintstone.generator.structuredefinition.intermediate.ITypeInformationBuilder;

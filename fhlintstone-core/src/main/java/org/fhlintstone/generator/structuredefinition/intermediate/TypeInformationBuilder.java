@@ -32,12 +32,12 @@ import javax.inject.Named;
 
 import org.fhlintstone.accessors.IAccessorProvider;
 import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
-import org.fhlintstone.dependencies.IDependencyGraph;
-import org.fhlintstone.dependencies.IDependencyNode;
+import org.fhlintstone.fhir.ClassAnnotation;
+import org.fhlintstone.fhir.ExtensionType;
+import org.fhlintstone.fhir.IStructureDefinitionIntrospector;
+import org.fhlintstone.fhir.dependencies.IDependencyGraph;
+import org.fhlintstone.fhir.dependencies.IDependencyNode;
 import org.fhlintstone.generator.GeneratorException;
-import org.fhlintstone.generator.structuredefinition.code.ClassAnnotation;
-import org.fhlintstone.generator.structuredefinition.fhir.ExtensionType;
-import org.fhlintstone.generator.structuredefinition.fhir.IStructureDefinitionIntrospector;
 import org.fhlintstone.packages.AmbiguousResourceURIException;
 import org.fhlintstone.packages.FhirResourceType;
 import org.fhlintstone.packages.IPackageRegistry;

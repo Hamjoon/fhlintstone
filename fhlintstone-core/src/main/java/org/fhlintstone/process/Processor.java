@@ -31,11 +31,11 @@ import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Named;
 
-import org.fhlintstone.dependencies.DependencyException;
-import org.fhlintstone.dependencies.IDependencyGraph;
-import org.fhlintstone.dependencies.IDependencyGraphBuilder;
-import org.fhlintstone.dependencies.IDependencyNode;
-import org.fhlintstone.dependencies.IDependency.Origin;
+import org.fhlintstone.fhir.dependencies.DependencyException;
+import org.fhlintstone.fhir.dependencies.IDependencyGraph;
+import org.fhlintstone.fhir.dependencies.IDependencyGraphBuilder;
+import org.fhlintstone.fhir.dependencies.IDependencyNode;
+import org.fhlintstone.fhir.dependencies.IDependency.Origin;
 import org.fhlintstone.generator.GeneratorException;
 import org.fhlintstone.generator.structuredefinition.IStructureDefinitionGenerator;
 import org.fhlintstone.generator.structuredefinition.intermediate.ITypeInformation;

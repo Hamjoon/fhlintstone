@@ -22,6 +22,7 @@ package org.fhlintstone.generator.structuredefinition.code;
 
 import java.util.Optional;
 
+import org.fhlintstone.fhir.ClassAnnotation;
 import org.fhlintstone.generator.structuredefinition.IStructureDefinitionGenerator;
 
 import com.google.common.collect.ImmutableList;

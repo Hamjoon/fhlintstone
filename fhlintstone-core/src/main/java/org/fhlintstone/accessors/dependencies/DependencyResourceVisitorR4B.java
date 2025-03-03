@@ -24,9 +24,9 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
 
-import org.fhlintstone.dependencies.DependencyException;
-import org.fhlintstone.dependencies.IDependencyCollector;
-import org.fhlintstone.dependencies.IDependency.Origin;
+import org.fhlintstone.fhir.dependencies.DependencyException;
+import org.fhlintstone.fhir.dependencies.IDependencyCollector;
+import org.fhlintstone.fhir.dependencies.IDependency.Origin;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.hl7.fhir.r4b.model.CodeSystem;
 import org.hl7.fhir.r4b.model.ElementDefinition;

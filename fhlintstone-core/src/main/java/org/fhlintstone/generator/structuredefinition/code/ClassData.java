@@ -26,6 +26,8 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
+import org.fhlintstone.fhir.ClassAnnotation;
+
 import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;

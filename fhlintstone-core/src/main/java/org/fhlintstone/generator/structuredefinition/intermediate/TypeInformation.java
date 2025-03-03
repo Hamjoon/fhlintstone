@@ -27,7 +27,7 @@ import java.util.Objects;
 import java.util.Optional;
 
 import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
-import org.fhlintstone.generator.structuredefinition.code.ClassAnnotation;
+import org.fhlintstone.fhir.ClassAnnotation;
 import org.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 

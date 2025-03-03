@@ -1,7 +1,7 @@
 package org.fhlintstone.accessors.dependencies;
 
-import org.fhlintstone.dependencies.DependencyException;
-import org.fhlintstone.dependencies.IDependencyCollector;
+import org.fhlintstone.fhir.dependencies.DependencyException;
+import org.fhlintstone.fhir.dependencies.IDependencyCollector;
 
 /*-
  * #%L

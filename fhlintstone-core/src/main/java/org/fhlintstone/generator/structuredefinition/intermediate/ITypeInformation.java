@@ -24,8 +24,8 @@ import java.net.URI;
 import java.util.Optional;
 
 import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
-import org.fhlintstone.dependencies.IDependencyGraph;
-import org.fhlintstone.generator.structuredefinition.code.ClassAnnotation;
+import org.fhlintstone.fhir.ClassAnnotation;
+import org.fhlintstone.fhir.dependencies.IDependencyGraph;
 import org.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 
