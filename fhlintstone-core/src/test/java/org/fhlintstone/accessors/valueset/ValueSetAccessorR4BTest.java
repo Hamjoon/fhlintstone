@@ -26,7 +26,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import org.fhlintstone.accessors.valueset.ValueSetAccessorR4B;
 import org.hl7.fhir.r4b.model.Coding;
 import org.hl7.fhir.r4b.model.ValueSet;
 import org.junit.jupiter.api.AfterEach;

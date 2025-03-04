@@ -22,7 +22,6 @@ package org.fhlintstone.accessors.extension;
 
 import static org.mockito.Mockito.mock;
 
-import org.fhlintstone.accessors.extension.ExtensionAccessorR5;
 import org.hl7.fhir.r5.model.Extension;
 import org.junit.jupiter.api.Test;
 

@@ -1,6 +1,6 @@
 package org.fhlintstone.generator.structuredefinition.code;
 
-import org.fhlintstone.generator.structuredefinition.code.ClassAttribute;
+
 
 /*-
  * #%L

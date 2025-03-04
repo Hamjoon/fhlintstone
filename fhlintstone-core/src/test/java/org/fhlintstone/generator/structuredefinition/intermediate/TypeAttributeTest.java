@@ -1,6 +1,6 @@
 package org.fhlintstone.generator.structuredefinition.intermediate;
 
-import org.fhlintstone.generator.structuredefinition.intermediate.TypeAttribute;
+
 
 /*-
  * #%L

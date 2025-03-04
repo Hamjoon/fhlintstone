@@ -31,9 +31,6 @@ import static org.mockito.Mockito.when;
 import java.net.URI;
 import java.util.List;
 
-import org.fhlintstone.fhir.dependencies.DependencyGraph;
-import org.fhlintstone.fhir.dependencies.IDependency;
-import org.fhlintstone.fhir.dependencies.IDependencyNode;
 import org.junit.jupiter.api.Test;
 
 import nl.jqno.equalsverifier.EqualsVerifier;

@@ -43,9 +43,6 @@ import javax.tools.StandardJavaFileManager;
 import javax.tools.ToolProvider;
 
 import org.fhlintstone.generator.GeneratorException;
-import org.fhlintstone.generator.valueset.CodeEmitter;
-import org.fhlintstone.generator.valueset.EnumConstant;
-import org.fhlintstone.generator.valueset.EnumData;
 import org.hl7.fhir.r4.model.Coding;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

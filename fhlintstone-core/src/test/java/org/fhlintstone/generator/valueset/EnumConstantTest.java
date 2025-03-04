@@ -1,6 +1,6 @@
 package org.fhlintstone.generator.valueset;
 
-import org.fhlintstone.generator.valueset.EnumConstant;
+
 
 /*-
  * #%L

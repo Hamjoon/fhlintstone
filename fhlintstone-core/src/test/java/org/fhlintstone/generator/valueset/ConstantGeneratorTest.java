@@ -36,7 +36,6 @@ import org.fhlintstone.accessors.valueset.IConceptSetComponentAccessor;
 import org.fhlintstone.accessors.valueset.IValueSetAccessor;
 import org.fhlintstone.accessors.valueset.IValueSetComposeComponentAccessor;
 import org.fhlintstone.generator.GeneratorException;
-import org.fhlintstone.generator.valueset.ConstantGenerator;
 import org.fhlintstone.packages.AmbiguousResourceURIException;
 import org.fhlintstone.packages.FhirResourceType;
 import org.fhlintstone.packages.IPackageRegistry;

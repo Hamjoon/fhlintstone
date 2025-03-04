@@ -22,7 +22,6 @@ package org.fhlintstone.accessors.structuredefinition;
 
 import static org.mockito.Mockito.mock;
 
-import org.fhlintstone.accessors.structuredefinition.StructureDefinitionSnapshotComponentAccessorR4;
 import org.hl7.fhir.r4.model.StructureDefinition;
 import org.junit.jupiter.api.Test;
 

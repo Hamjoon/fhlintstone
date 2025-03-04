@@ -35,7 +35,6 @@ import javax.tools.StandardJavaFileManager;
 import javax.tools.ToolProvider;
 
 import org.apache.maven.plugin.testing.AbstractMojoTestCase;
-import org.fhlintstone.maven.plugin.CodeGeneratorMojo;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;

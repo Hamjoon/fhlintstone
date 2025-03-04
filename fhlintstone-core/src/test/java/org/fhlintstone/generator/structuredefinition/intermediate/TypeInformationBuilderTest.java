@@ -46,7 +46,6 @@ import org.fhlintstone.fhir.IStructureDefinitionIntrospector;
 import org.fhlintstone.fhir.dependencies.IDependencyGraph;
 import org.fhlintstone.fhir.dependencies.IDependencyNode;
 import org.fhlintstone.generator.GeneratorException;
-import org.fhlintstone.generator.structuredefinition.intermediate.TypeInformationBuilder;
 import org.fhlintstone.packages.AmbiguousResourceURIException;
 import org.fhlintstone.packages.FhirResourceType;
 import org.fhlintstone.packages.IFhirPackage;

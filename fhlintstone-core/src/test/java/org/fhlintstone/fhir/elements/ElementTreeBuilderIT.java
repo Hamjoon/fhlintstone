@@ -32,8 +32,6 @@ import java.net.URISyntaxException;
 import org.fhlintstone.accessors.AccessorProvider;
 import org.fhlintstone.accessors.IAccessorProvider;
 import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
-import org.fhlintstone.fhir.elements.ElementBaseRelationship;
-import org.fhlintstone.fhir.elements.ElementTreeBuilder;
 import org.fhlintstone.packages.AmbiguousResourceURIException;
 import org.fhlintstone.packages.IPackageRegistry;
 import org.fhlintstone.packages.PackageFileException;

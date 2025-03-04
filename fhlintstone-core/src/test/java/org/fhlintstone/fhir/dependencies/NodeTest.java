@@ -22,7 +22,6 @@ package org.fhlintstone.fhir.dependencies;
 
 import static org.mockito.Mockito.mock;
 
-import org.fhlintstone.fhir.dependencies.DependencyNode;
 import org.junit.jupiter.api.Test;
 
 import com.palantir.javapoet.TypeName;

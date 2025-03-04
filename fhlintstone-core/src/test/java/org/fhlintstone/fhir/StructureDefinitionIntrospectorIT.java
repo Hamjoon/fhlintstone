@@ -27,8 +27,6 @@ import java.net.URI;
 
 import org.fhlintstone.accessors.AccessorProvider;
 import org.fhlintstone.accessors.IAccessorProvider;
-import org.fhlintstone.fhir.ExtensionType;
-import org.fhlintstone.fhir.StructureDefinitionIntrospector;
 import org.fhlintstone.generator.GeneratorException;
 import org.fhlintstone.packages.AmbiguousResourceURIException;
 import org.fhlintstone.packages.IPackageRegistry;

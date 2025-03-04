@@ -23,8 +23,6 @@ package org.fhlintstone.fhir;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import org.fhlintstone.fhir.ClassAnnotation;
-import org.fhlintstone.fhir.StructureDefinitionIntrospector;
 import org.hl7.fhir.r4.model.Address;
 import org.hl7.fhir.r4.model.Base;
 import org.hl7.fhir.r4.model.Patient;

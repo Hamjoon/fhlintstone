@@ -22,7 +22,6 @@ package org.fhlintstone.accessors.valueset;
 
 import static org.mockito.Mockito.mock;
 
-import org.fhlintstone.accessors.valueset.ConceptReferenceComponentAccessorR5;
 import org.hl7.fhir.r5.model.ValueSet.ConceptReferenceComponent;
 import org.junit.jupiter.api.Test;
 

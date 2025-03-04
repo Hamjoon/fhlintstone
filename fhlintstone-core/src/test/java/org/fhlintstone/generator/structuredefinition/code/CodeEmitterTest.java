@@ -47,10 +47,6 @@ import javax.tools.ToolProvider;
 
 import org.fhlintstone.fhir.ClassAnnotation;
 import org.fhlintstone.generator.GeneratorException;
-import org.fhlintstone.generator.structuredefinition.code.CodeEmitter;
-import org.fhlintstone.generator.structuredefinition.code.IClassAttribute;
-import org.fhlintstone.generator.structuredefinition.code.IClassAttributeAnnotation;
-import org.fhlintstone.generator.structuredefinition.code.IClassData;
 import org.hl7.fhir.r4.model.StringType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

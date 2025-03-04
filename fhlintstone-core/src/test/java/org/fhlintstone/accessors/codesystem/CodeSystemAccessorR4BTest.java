@@ -22,7 +22,6 @@ package org.fhlintstone.accessors.codesystem;
 
 import static org.mockito.Mockito.mock;
 
-import org.fhlintstone.accessors.codesystem.CodeSystemAccessorR4B;
 import org.hl7.fhir.r4b.model.CodeSystem;
 import org.junit.jupiter.api.Test;
 

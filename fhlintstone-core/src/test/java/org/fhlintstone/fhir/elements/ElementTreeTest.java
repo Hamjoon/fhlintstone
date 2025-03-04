@@ -30,8 +30,6 @@ import java.util.Optional;
 
 import org.fhlintstone.accessors.structuredefinition.IElementDefinitionAccessor;
 import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
-import org.fhlintstone.fhir.elements.ElementTree;
-import org.fhlintstone.fhir.elements.IElementTreeNode;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

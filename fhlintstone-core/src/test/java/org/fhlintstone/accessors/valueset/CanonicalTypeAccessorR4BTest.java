@@ -22,7 +22,6 @@ package org.fhlintstone.accessors.valueset;
 
 import static org.mockito.Mockito.mock;
 
-import org.fhlintstone.accessors.valueset.CanonicalTypeAccessorR4B;
 import org.hl7.fhir.r4b.model.CanonicalType;
 import org.junit.jupiter.api.Test;
 

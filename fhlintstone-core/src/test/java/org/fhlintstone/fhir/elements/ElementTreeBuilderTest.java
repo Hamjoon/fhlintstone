@@ -29,7 +29,6 @@ import java.util.Optional;
 import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
 import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionDifferentialComponentAccessor;
 import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionSnapshotComponentAccessor;
-import org.fhlintstone.fhir.elements.ElementTreeBuilder;
 import org.junit.jupiter.api.Test;
 
 class ElementTreeBuilderTest {

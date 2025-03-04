@@ -31,8 +31,6 @@ import static org.mockito.Mockito.when;
 import java.util.Optional;
 
 import org.fhlintstone.accessors.structuredefinition.IElementDefinitionAccessor;
-import org.fhlintstone.fhir.elements.ElementTreeNode;
-import org.fhlintstone.fhir.elements.IElementTreeNode;
 import org.junit.jupiter.api.Test;
 
 import nl.jqno.equalsverifier.EqualsVerifier;

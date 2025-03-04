@@ -1,6 +1,6 @@
 package org.fhlintstone.process.config;
 
-import org.fhlintstone.process.config.ProcessConfiguration;
+
 
 /*-
  * #%L

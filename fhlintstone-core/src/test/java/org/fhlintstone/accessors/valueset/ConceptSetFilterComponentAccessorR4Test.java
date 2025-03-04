@@ -22,7 +22,6 @@ package org.fhlintstone.accessors.valueset;
 
 import static org.mockito.Mockito.mock;
 
-import org.fhlintstone.accessors.valueset.ConceptSetFilterComponentAccessorR4;
 import org.hl7.fhir.r4.model.ValueSet.ConceptSetFilterComponent;
 import org.junit.jupiter.api.Test;
 

@@ -22,7 +22,6 @@ package org.fhlintstone.accessors.codesystem;
 
 import static org.mockito.Mockito.mock;
 
-import org.fhlintstone.accessors.codesystem.ConceptDefinitionComponentAccessorR4;
 import org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent;
 import org.junit.jupiter.api.Test;
 
