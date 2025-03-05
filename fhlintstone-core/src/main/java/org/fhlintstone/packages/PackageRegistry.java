@@ -9,9 +9,9 @@ package org.fhlintstone.packages;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -256,9 +256,8 @@ public class PackageRegistry implements IPackageRegistry {
 		// make this a warning only.
 		final var deps = manifest.get("dependencies");
 		if ((deps == null) || !deps.isJsonObject()) {
-			// TODO check whether this is a core package - no message if it is, exception
-			// otherwise
-			// TODO add a unit test to cover this case
+			// TODO #8 check whether this is a core package
+			// TODO #8 add a unit test to cover this case
 			this.logger.warn("Manifest file of package file {} does not contain any dependencies.", packageFileName);
 		} else {
 			for (final var property : deps.asJsonObject().getProperties()) {
@@ -414,13 +413,11 @@ public class PackageRegistry implements IPackageRegistry {
 		this.logger.entry();
 
 		// NPM package.json allows for arbitrary whitespace around the version. No idea
-		// why anyone would
-		// consider that a sensible idea...
-
-		// also, according to FHIR, all package names should be lower case, but some
+		// why anyone would consider that a sensible idea...
+		// Also, according to FHIR, all package names should be lower case, but some
 		// people just can't bother...
 
-		// TODO add unit tests for these edge cases as well
+		// TODO #10 add unit tests for these edge cases as well
 
 		final Multimap<String, String> versionsAvailable = MultimapBuilder.hashKeys().hashSetValues().build();
 		for (final var pkg : this.packages) {
