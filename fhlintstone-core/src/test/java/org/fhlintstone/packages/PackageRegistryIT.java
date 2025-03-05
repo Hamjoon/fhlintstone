@@ -9,9 +9,9 @@ package org.fhlintstone.packages;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -185,11 +185,9 @@ class PackageRegistryIT {
 	@Test
 	void test_GetResources_ByURI() throws PackageFileException, URISyntaxException {
 		this.registry.register(new File("target/maven-shared-archive-resources/test-data-pkg0003.tgz"));
-		final var codeSystems = this.registry
-			.getResources(new URI("http://fhlintstone.org/test/pkg0003/cs/letters"));
+		final var codeSystems = this.registry.getResources(new URI("http://fhlintstone.org/test/pkg0003/cs/letters"));
 		assertEquals(1, codeSystems.size());
-		final var valueSets = this.registry
-			.getResources(new URI("http://fhlintstone.org/test/pkg0003/letters"));
+		final var valueSets = this.registry.getResources(new URI("http://fhlintstone.org/test/pkg0003/letters"));
 		assertEquals(1, valueSets.size());
 		final var structureDefinitions = this.registry
 			.getResources(new URI("http://fhlintstone.org/test/pkg0003/does_not_exist"));
@@ -200,20 +198,16 @@ class PackageRegistryIT {
 	void test_GetResources_ByURI_WithTypeFilter() throws PackageFileException, URISyntaxException {
 		this.registry.register(new File("target/maven-shared-archive-resources/test-data-pkg0003.tgz"));
 		var codeSystems = this.registry
-			.getResources(FhirResourceType.CODE_SYSTEM,
-					new URI("http://fhlintstone.org/test/pkg0003/cs/letters"));
+			.getResources(FhirResourceType.CODE_SYSTEM, new URI("http://fhlintstone.org/test/pkg0003/cs/letters"));
 		assertEquals(1, codeSystems.size());
 		codeSystems = this.registry
-			.getResources(FhirResourceType.VALUE_SET,
-					new URI("http://fhlintstone.org/test/pkg0003/cs/letters"));
+			.getResources(FhirResourceType.VALUE_SET, new URI("http://fhlintstone.org/test/pkg0003/cs/letters"));
 		assertEquals(0, codeSystems.size());
 		var valueSets = this.registry
-			.getResources(FhirResourceType.VALUE_SET,
-					new URI("http://fhlintstone.org/test/pkg0003/letters"));
+			.getResources(FhirResourceType.VALUE_SET, new URI("http://fhlintstone.org/test/pkg0003/letters"));
 		assertEquals(1, valueSets.size());
 		valueSets = this.registry
-			.getResources(FhirResourceType.CODE_SYSTEM,
-					new URI("http://fhlintstone.org/test/pkg0003/letters"));
+			.getResources(FhirResourceType.CODE_SYSTEM, new URI("http://fhlintstone.org/test/pkg0003/letters"));
 		assertEquals(0, valueSets.size());
 	}
 
@@ -223,13 +217,12 @@ class PackageRegistryIT {
 		final var codeSystems = this.registry
 			.getUniqueResource(new URI("http://fhlintstone.org/test/pkg0003/cs/letters"));
 		assertTrue(codeSystems.isPresent());
-		final var valueSets = this.registry
-			.getUniqueResource(new URI("http://fhlintstone.org/test/pkg0003/letters"));
+		final var valueSets = this.registry.getUniqueResource(new URI("http://fhlintstone.org/test/pkg0003/letters"));
 		assertTrue(valueSets.isPresent());
 		final var structureDefinitions = this.registry
 			.getUniqueResource(new URI("http://fhlintstone.org/test/pkg0003/does_not_exist"));
 		assertFalse(structureDefinitions.isPresent());
-		// TODO add tests for non-unique resources
+		// TODO #11 add tests for non-unique resources
 	}
 
 	@Test
@@ -237,22 +230,18 @@ class PackageRegistryIT {
 			throws PackageFileException, URISyntaxException, AmbiguousResourceURIException {
 		this.registry.register(new File("target/maven-shared-archive-resources/test-data-pkg0003.tgz"));
 		var codeSystems = this.registry
-			.getUniqueResource(FhirResourceType.CODE_SYSTEM,
-					new URI("http://fhlintstone.org/test/pkg0003/cs/letters"));
+			.getUniqueResource(FhirResourceType.CODE_SYSTEM, new URI("http://fhlintstone.org/test/pkg0003/cs/letters"));
 		assertTrue(codeSystems.isPresent());
 		codeSystems = this.registry
-			.getUniqueResource(FhirResourceType.VALUE_SET,
-					new URI("http://fhlintstone.org/test/pkg0003/cs/letters"));
+			.getUniqueResource(FhirResourceType.VALUE_SET, new URI("http://fhlintstone.org/test/pkg0003/cs/letters"));
 		assertFalse(codeSystems.isPresent());
 		var valueSets = this.registry
-			.getUniqueResource(FhirResourceType.VALUE_SET,
-					new URI("http://fhlintstone.org/test/pkg0003/letters"));
+			.getUniqueResource(FhirResourceType.VALUE_SET, new URI("http://fhlintstone.org/test/pkg0003/letters"));
 		assertTrue(valueSets.isPresent());
 		valueSets = this.registry
-			.getUniqueResource(FhirResourceType.CODE_SYSTEM,
-					new URI("http://fhlintstone.org/test/pkg0003/letters"));
+			.getUniqueResource(FhirResourceType.CODE_SYSTEM, new URI("http://fhlintstone.org/test/pkg0003/letters"));
 		assertFalse(valueSets.isPresent());
-		// TODO add tests for non-unique resources
+		// TODO #11 add tests for non-unique resources
 	}
 
 	@Test
