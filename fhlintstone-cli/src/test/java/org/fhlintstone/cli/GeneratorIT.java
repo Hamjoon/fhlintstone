@@ -86,9 +86,9 @@ class GeneratorIT {
 	@Disabled("Structure generation is currently under development (read: broken)")
 	@ParameterizedTest
 	@CsvSource({
-//			"StructureDefinition01, foo.bar.TheFirstClass", // TODO re-enable once class generation is complete (missing copy method)
-//			"StructureDefinition02, boo.far.TheSecondClass", // TODO re-enable once class generation is complete (missing copy method)
-//			"StructureDefinition03, bar.baz.ThirdClass", // TODO re-enable once class generation is complete (missing copy method)
+//			"StructureDefinition01, foo.bar.TheFirstClass", // TODO #2 re-enable once class generation is complete (missing copy method)
+//			"StructureDefinition02, boo.far.TheSecondClass", // TODO #2 re-enable once class generation is complete (missing copy method)
+//			"StructureDefinition03, bar.baz.ThirdClass", // TODO #2 re-enable once class generation is complete (missing copy method)
 			"StructureDefinition04, foo.bar.TheFirstClass",
 			"StructureDefinition05, boo.far.TheSecondClass",
 			"StructureDefinition06, bar.baz.ThirdClass",

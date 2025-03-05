@@ -70,9 +70,8 @@ public class FrameworkTypeLocatorR4 extends FrameworkTypeLocatorBase {
 	protected Optional<TypeName> getWiredImplementation(String resourceURI) {
 		this.logger.entry(resourceURI);
 
-		// TODO This is a manually curated list, built for a specific use case.
-		// TODO Find a better way to create this mapping.
-		// TODO Also provide this for R4B and R5.
+		// TODO #14 This is a manually curated list, built for a specific use case. We need to ind a better way to create this mapping.
+		// TODO #15 Also provide this for R4B and R5.
 
 		final TypeName className = switch (resourceURI) {
 			// ===== StructureDefinitions =====

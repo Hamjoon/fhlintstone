@@ -9,9 +9,9 @@ package org.fhlintstone.generator.structuredefinition.intermediate;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -206,7 +206,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 							.withResource(resource)
 							.withAccessor(accessor)
 							.withGenerated(false)
-							// TODO add type info
+							// TODO #2 add type info
 							// .withTypeName(node.getFrameworkType().get())
 							.build());
 				} else {
@@ -300,7 +300,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 			this.logger.entry(accessor);
 			final var baseDefinition = accessor.getBaseDefinition();
 			if (baseDefinition.isPresent()) {
-				final var baseDefinitionURI = URI.create(baseDefinition.get()); // TODO add prefix? check!
+				final var baseDefinitionURI = URI.create(baseDefinition.get()); // TODO #2 add prefix? check!
 				if (this.resultByURI.containsKey(baseDefinitionURI)) {
 					return this.logger.exit(this.resultByURI.get(baseDefinitionURI));
 				} else {
@@ -354,6 +354,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 					.throwing(new GeneratorException(
 							String.format("StructureDefinition %s does not have a snapshot", uri)));
 			}
+			// TODO #17 enable snapshot generation
 //			try {
 //				final var fhirPackage = TypeInformationBuilder.this.packageRegistry.getPackageOfResource(uri);
 //				if (fhirPackage.isEmpty()) {
@@ -370,8 +371,8 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 //				} else {
 //					url = canonicalURL.get().toString();
 //				}
-//				final var webUrl = url; // TODO should use the "homepage" entry... probably...?
-//				final var profileName = url; // TODO check whether this is correct - not uri.toString() ?
+//				final var webUrl = url; // maybe use the "homepage" entry... probably...?
+//				final var profileName = url; // check whether this is correct - not uri.toString() ?
 //				this.profileUtilities.generateSnapshot(parentType.getAccessor(), accessor, url, webUrl, profileName);
 //			} catch (FHIRException | AmbiguousResourceURIException e) {
 //				throw this.logger

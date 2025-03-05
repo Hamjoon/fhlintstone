@@ -252,7 +252,7 @@ class TypeInformationBuilderTest {
 		assertEquals(resource1, typeInformation1.getResource());
 		assertEquals(false, typeInformation1.isGenerated());
 		assertFalse(typeInformation1.getClassAnnotation().isPresent());
-		// TODO check type name once decided
+		// TODO #2 check type name once decided
 	}
 
 	@ParameterizedTest
@@ -330,7 +330,7 @@ class TypeInformationBuilderTest {
 		assertEquals(ClassAnnotation.RESOURCE, typeInformation2.getClassAnnotation().orElseThrow());
 	}
 
-	// TODO add tests for
+	// TODO #2 add tests for
 	// - simple attribute transfer with element transfer, extension/modifier,
 	// description
 	// - differing fhir/java naming

@@ -187,7 +187,7 @@ class CodeEmitterTest {
 		final var annotation = generatedClass.getAnnotation(DatatypeDef.class);
 		assertNotNull(annotation);
 		assertEquals("TheStructureDefinition", annotation.name());
-		// TODO determine whether and how to set isSpecialization and profileOf
+		// TODO #4 determine whether and how to set isSpecialization and profileOf
 	}
 
 	@Test

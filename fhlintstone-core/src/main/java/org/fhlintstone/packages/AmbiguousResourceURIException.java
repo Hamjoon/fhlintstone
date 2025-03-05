@@ -49,6 +49,6 @@ public class AmbiguousResourceURIException extends Exception {
 		return this.uri;
 	}
 
-	// TODO improve error handling: carry the list of conflicting source resources in this Exception
+	// TODO #23 improve error handling: carry the list of conflicting source resources in this Exception
 
 }

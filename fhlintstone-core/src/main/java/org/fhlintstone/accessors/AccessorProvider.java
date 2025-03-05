@@ -9,9 +9,9 @@ package org.fhlintstone.accessors;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -87,11 +87,7 @@ public final class AccessorProvider implements IAccessorProvider {
 				result = new StructureDefinitionAccessorR5(resource);
 				break;
 			default:
-				// TODO introduce new exception to make it easier to locate version switch
-				// statements
-				throw this.logger
-					.throwing(new IllegalArgumentException(
-							String.format("FHIR version %s is not yet supported", fhirVersion)));
+				throw this.logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
 		}
 		return this.logger.exit(result);
 	}
@@ -112,11 +108,7 @@ public final class AccessorProvider implements IAccessorProvider {
 				result = new ValueSetAccessorR5(resource);
 				break;
 			default:
-				// TODO introduce new exception to make it easier to locate version switch
-				// statements
-				throw this.logger
-					.throwing(new IllegalArgumentException(
-							String.format("FHIR version %s is not yet supported", fhirVersion)));
+				throw this.logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
 		}
 		return this.logger.exit(result);
 	}
@@ -137,11 +129,7 @@ public final class AccessorProvider implements IAccessorProvider {
 				result = new CodeSystemAccessorR5(resource);
 				break;
 			default:
-				// TODO introduce new exception to make it easier to locate version switch
-				// statements
-				throw this.logger
-					.throwing(new IllegalArgumentException(
-							String.format("FHIR version %s is not yet supported", fhirVersion)));
+				throw this.logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
 		}
 		return this.logger.exit(result);
 	}
@@ -162,11 +150,7 @@ public final class AccessorProvider implements IAccessorProvider {
 				result = new DependencyResourceVisitorR5();
 				break;
 			default:
-				// TODO introduce new exception to make it easier to locate version switch
-				// statements
-				throw this.logger
-					.throwing(new IllegalArgumentException(
-							String.format("FHIR version %s is not yet supported", fhirVersion)));
+				throw this.logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
 		}
 		return this.logger.exit(result);
 	}
@@ -180,14 +164,10 @@ public final class AccessorProvider implements IAccessorProvider {
 			case R4:
 				result = new FrameworkTypeLocatorR4(this.contextProvider);
 				break;
-			// TODO provide type locator for release R4B
-			// TODO provide type locator for release R5
+			// TODO #15 provide type locator for release R4B
+			// TODO #15 provide type locator for release R5
 			default:
-				// TODO introduce new exception to make it easier to locate version switch
-				// statements
-				throw this.logger
-					.throwing(new IllegalArgumentException(
-							String.format("FHIR version %s is not yet supported", fhirVersion)));
+				throw this.logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
 		}
 		return this.logger.exit(result);
 	}

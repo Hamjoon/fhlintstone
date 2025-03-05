@@ -53,7 +53,8 @@
 							org.fhlintstone:fhlintstone-test-data:${project.version}</resourceBundle>
 					</resourceBundles>
 				</configuration>
-				<!-- TODO exclude the test-data-pkg*.tgz files -->
+				<!-- the test-data-pkg*.tgz files are not required, but there doesn't seem to be an 
+					 easy way to copy a single file or exclude some others, so we'll just leave it at that... -->
 				<executions>
 					<execution>
 						<goals>
@@ -96,8 +97,7 @@
 					<defaultNamespace>org.fhlintstone.demo</defaultNamespace>
 					<packageSources>
 						<packageSource>
-							<!-- TODO support variables here - ${project.build}
-							does not seem to work -->
+							<!-- TODO #24 support variables here - ${project.build} does not seem to work -->
 							<sourceFile>
 								target/classes/hl7.fhir.r4.core-4.0.1.tgz</sourceFile>
 						</packageSource>
