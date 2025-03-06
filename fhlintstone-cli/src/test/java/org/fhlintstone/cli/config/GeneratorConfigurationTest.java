@@ -47,16 +47,18 @@ class GeneratorConfigurationTest {
 
 	@Test
 	void test_PackageSources_MustBeTransferred() {
+		final String sourceFileName = "the-source-file.tgz";
+
 		final var configIn = new GeneratorConfiguration();
 		final var packageSourceIn = new PackageSource();
-		packageSourceIn.setSourceFile("the-source-file.tgz");
+		packageSourceIn.setSourceFile(sourceFileName);
 		configIn.setPackageSources(List.of(packageSourceIn));
 		final var configOut = configIn.toProcessorConfiguration();
 		final var packageSourcesOut = configOut.getPackageSources();
 		assertEquals(1, packageSourcesOut.size());
 		final var packageSourceFileOut = packageSourcesOut.getFirst().getSourceFile();
 		assertTrue(packageSourceFileOut.isPresent());
-		assertEquals("the-source-file.tgz", packageSourceFileOut.get().getName());
+		assertEquals(sourceFileName, packageSourceFileOut.get().getName());
 	}
 
 	@Test
@@ -114,12 +116,14 @@ class GeneratorConfigurationTest {
 
 	@Test
 	void test_DefaultNamespace_MustBeTransferred() {
+		final String namespaceName = "foo.bar.baz";
+
 		final var configIn = new GeneratorConfiguration();
-		configIn.setDefaultNamespace("foo.bar.baz");
+		configIn.setDefaultNamespace(namespaceName);
 		final var configOut = configIn.toProcessorConfiguration();
 		final var defaultNamespaceOut = configOut.getDefaultNamespace();
 		assertTrue(defaultNamespaceOut.isPresent());
-		assertEquals("foo.bar.baz", defaultNamespaceOut.get());
+		assertEquals(namespaceName, defaultNamespaceOut.get());
 	}
 
 }
