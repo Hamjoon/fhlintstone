@@ -9,9 +9,9 @@ package org.fhlintstone.utilities;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -26,6 +26,7 @@ import java.util.Optional;
 
 import javax.inject.Named;
 
+import org.fhlintstone.accessors.UnsupportedFHIRVersionException;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.slf4j.ext.XLogger;
 import org.slf4j.ext.XLoggerFactory;
@@ -92,11 +93,7 @@ public class ResourceUtilities implements IResourceUtilities {
 					}
 					break;
 				default:
-					// TODO introduce new exception to make it easier to locate version switch
-					// statements
-					throw this.logger
-						.throwing(new IllegalArgumentException(
-								String.format("Unsupported FHIR version %s", fhirVersion)));
+					throw this.logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
 			}
 		}
 		if (Strings.isNullOrEmpty(uriString)) {
@@ -134,7 +131,7 @@ public class ResourceUtilities implements IResourceUtilities {
 
 	@Override
 	public URI determineURIFromTypeCode(String typeCode) {
-		// TODO add unit tests for this method
+		// TODO #13 add unit tests for this method
 		this.logger.entry(typeCode);
 		String url = "";
 		if (typeCode.startsWith("http://hl7.org/fhirpath/")) {

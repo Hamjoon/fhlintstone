@@ -9,9 +9,9 @@ package org.fhlintstone.process;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -31,11 +31,12 @@ import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Named;
 
+import org.fhlintstone.accessors.UnsupportedFHIRVersionException;
 import org.fhlintstone.fhir.dependencies.DependencyException;
+import org.fhlintstone.fhir.dependencies.IDependency.Origin;
 import org.fhlintstone.fhir.dependencies.IDependencyGraph;
 import org.fhlintstone.fhir.dependencies.IDependencyGraphBuilder;
 import org.fhlintstone.fhir.dependencies.IDependencyNode;
-import org.fhlintstone.fhir.dependencies.IDependency.Origin;
 import org.fhlintstone.generator.GeneratorException;
 import org.fhlintstone.generator.structuredefinition.IStructureDefinitionGenerator;
 import org.fhlintstone.generator.structuredefinition.intermediate.ITypeInformation;
@@ -124,10 +125,7 @@ public class Processor implements IProcessor {
 				this.contextProvider.setFhirVersion(fhirVersion);
 				break;
 			default:
-				// TODO introduce new exception to make it easier to locate version switch
-				// statements
-				throw this.logger
-					.throwing(new ProcessException(String.format("FHIR version %s is not yet supported", fhirVersion)));
+				throw this.logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
 		}
 		this.logger.exit();
 	}
@@ -158,8 +156,7 @@ public class Processor implements IProcessor {
 		}
 		final var unmetDependencies = this.packageRegistry.getUnmetPackageDependencies();
 		if (!unmetDependencies.isEmpty()) {
-			// TODO introduce a configuration for ignored dependencies, then turn this from
-			// a warning into an exception
+			// TODO #22 introduce a configuration for ignored dependencies
 			this.logger
 				.warn("The following package-level dependencies can not be resolved: {}",
 						String.join(", ", unmetDependencies));

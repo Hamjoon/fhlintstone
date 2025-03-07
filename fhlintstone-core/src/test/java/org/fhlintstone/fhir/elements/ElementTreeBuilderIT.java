@@ -9,9 +9,9 @@ package org.fhlintstone.fhir.elements;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -114,17 +114,15 @@ class ElementTreeBuilderIT {
 		// Patient.meta.profile has been added during the expansion of Patient.meta and
 		// is part of the profile, but should be registered as CHANGED anyway
 		final var metaProfileNode = tree.getNode("Patient.meta.profile").orElseThrow();
-		// FIXME node is currently registered as ADDED
-		// assertEquals(ElementBaseRelationship.CHANGED,
-		// metaProfileNode.getBaseRelationship());
+		// FIXME #3 node is currently registered as ADDED
+//		assertEquals(ElementBaseRelationship.CHANGED, metaProfileNode.getBaseRelationship());
 		assertTrue(metaProfileNode.getDifferentialElement().isPresent());
 
 		// Patient.meta.source has been added during the expansion of Patient.meta and
 		// is NOT part of the profile, so it should be registered as unchanged
 		final var metaSourceNode = tree.getNode("Patient.meta.source").orElseThrow();
-		// FIXME node is currently registered as ADDED
-		// assertEquals(ElementBaseRelationship.UNCHANGED,
-		// metaSourceNode.getBaseRelationship());
+		// FIXME #3 node is currently registered as ADDED
+//		assertEquals(ElementBaseRelationship.UNCHANGED, metaSourceNode.getBaseRelationship());
 		assertFalse(metaSourceNode.getDifferentialElement().isPresent());
 	}
 

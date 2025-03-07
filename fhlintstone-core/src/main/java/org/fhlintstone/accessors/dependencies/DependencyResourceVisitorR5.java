@@ -9,9 +9,9 @@ package org.fhlintstone.accessors.dependencies;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -25,8 +25,8 @@ import java.net.URISyntaxException;
 import java.util.List;
 
 import org.fhlintstone.fhir.dependencies.DependencyException;
-import org.fhlintstone.fhir.dependencies.IDependencyCollector;
 import org.fhlintstone.fhir.dependencies.IDependency.Origin;
+import org.fhlintstone.fhir.dependencies.IDependencyCollector;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.hl7.fhir.r5.model.CodeSystem;
 import org.hl7.fhir.r5.model.ElementDefinition;
@@ -149,7 +149,6 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
 					if (binding.hasValueSet()) {
 						final var valueSet = binding.getValueSet();
 						this.logger.debug("Found dependency: {}.binding ValueSet {}", location, valueSet);
-						// TODO determine the fallback type (i.e. Coding)
 						collector.collect(valueSet, Origin.BINDING_VALUE_SET);
 					} else {
 						this.logger

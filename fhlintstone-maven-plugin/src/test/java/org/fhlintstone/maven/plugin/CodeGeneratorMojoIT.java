@@ -9,9 +9,9 @@ package org.fhlintstone.maven.plugin;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -80,9 +80,9 @@ class CodeGeneratorMojoIT extends AbstractMojoTestCase {
 	@ParameterizedTest
 	@CsvSource({
 			"StructureDefinition01, foo.bar.TheFirstClass",
-//			"StructureDefinition02, boo.far.TheSecondClass", // TODO re-enable once class generation is complete (missing copy method)
-//			"StructureDefinition03, bar.baz.ThirdClass", // TODO re-enable once class generation is complete (missing copy method)
-//			"StructureDefinition04, foo.bar.TheFirstClass", // TODO re-enable once class generation is complete (missing copy method)
+//			"StructureDefinition02, boo.far.TheSecondClass", // TODO #2 re-enable once class generation is complete (missing copy method)
+//			"StructureDefinition03, bar.baz.ThirdClass", // TODO #2 re-enable once class generation is complete (missing copy method)
+//			"StructureDefinition04, foo.bar.TheFirstClass", // TODO #2 re-enable once class generation is complete (missing copy method)
 			"StructureDefinition05, boo.far.TheSecondClass",
 			"StructureDefinition06, bar.baz.ThirdClass",
 			"StructureDefinition07, foo.bar.TestPatient",
