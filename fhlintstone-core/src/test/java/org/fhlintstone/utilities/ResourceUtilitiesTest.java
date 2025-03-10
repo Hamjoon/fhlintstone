@@ -27,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import org.fhlintstone.accessors.UnsupportedFHIRVersionException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -88,7 +89,7 @@ class ResourceUtilitiesTest {
 	void test_ReadResourceURL_MustThrowException_OnUnsupportedFhirVersion() {
 		final var resource = mock(org.hl7.fhir.dstu3.model.MetadataResource.class);
 		when(resource.getStructureFhirVersionEnum()).thenReturn(FhirVersionEnum.DSTU3);
-		assertThrows(IllegalArgumentException.class, () -> this.resourceUtilities.readResourceURL(resource));
+		assertThrows(UnsupportedFHIRVersionException.class, () -> this.resourceUtilities.readResourceURL(resource));
 	}
 
 	@Test
