@@ -23,6 +23,7 @@ package org.fhlintstone.generator.valueset;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 import javax.inject.Inject;
@@ -30,6 +31,7 @@ import javax.inject.Named;
 
 import org.fhlintstone.accessors.IAccessorProvider;
 import org.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
+import org.fhlintstone.accessors.valueset.IConceptReferenceComponentAccessor;
 import org.fhlintstone.accessors.valueset.IConceptSetComponentAccessor;
 import org.fhlintstone.accessors.valueset.IValueSetAccessor;
 import org.fhlintstone.generator.GeneratorException;
@@ -71,7 +73,7 @@ public class ConstantGenerator implements IConstantGenerator {
 			throws GeneratorException {
 		this.logger.entry(valueSetAccessor);
 		final var valueSetUrl = valueSetAccessor.getUrl().orElseThrow();
-		final var result = new ArrayList<EnumConstant>();
+		List<EnumConstant> result = List.of();
 		// TODO #19 consider using expansions if present (the current use cases
 		// don't...)
 		final var compose = valueSetAccessor.getCompose();
@@ -81,7 +83,7 @@ public class ConstantGenerator implements IConstantGenerator {
 		if (compose.isPresent()) {
 			final var includes = compose.get().getInclude();
 			if (!includes.isEmpty()) {
-				generateEnumConstantsForIncludes(valueSetAccessor, includes, result);
+				result = generateEnumConstantsForIncludes(valueSetAccessor, includes);
 			}
 
 			final var excludes = compose.get().getExclude();
@@ -100,22 +102,26 @@ public class ConstantGenerator implements IConstantGenerator {
 	 *
 	 * @param accessor
 	 * @param includes
-	 * @param constants
 	 * @throws GeneratorException
 	 */
-	private void generateEnumConstantsForIncludes(IValueSetAccessor accessor,
-			ImmutableList<IConceptSetComponentAccessor> includes, ArrayList<EnumConstant> constants)
+	//TODO: Umgang mit immutable lists testen
+	private ImmutableList<EnumConstant> generateEnumConstantsForIncludes(IValueSetAccessor accessor,
+			ImmutableList<IConceptSetComponentAccessor> includes)
 			throws GeneratorException {
 		this.logger.entry();
 		final var valueSetUrl = accessor.getUrl().orElseThrow();
+		//TODO: Use a set instead?
+		var constants = new ArrayList<EnumConstant>();
+
 		for (final var include : includes) {
-			final var valueSets = include.getValueSet();
-			if (!valueSets.isEmpty()) {
-				// TODO #20 support includes with value sets
-				throw this.logger
-					.throwing(new GeneratorException(String
-						.format("The ValueSet %s includes values from other value sets, which is currently not supported",
-								valueSetUrl)));
+			final var includeValueSets = include.getValueSet();
+			List<EnumConstant> includeConstants = List.of();
+			if (!includeValueSets.isEmpty()) {
+				for (final var valueSetReference : includeValueSets) {
+					final var referencedValueSet = loadValueSet(accessor, valueSetReference.getValue().orElseThrow());
+					final var valueSetEnumConstants = generateEnumConstants(referencedValueSet);
+					includeConstants = createIntersection(constants, valueSetEnumConstants);
+				}
 			}
 			final var filters = include.getFilter();
 			if (!filters.isEmpty()) {
@@ -126,13 +132,27 @@ public class ConstantGenerator implements IConstantGenerator {
 			}
 			final var system = include.getSystem();
 			if (system.isPresent()) {
-				final var codeSystem = loadCodeSystem(accessor, system.get());
-				final var valueSetConcepts = include.getConcept();
-				if (!valueSetConcepts.isEmpty()) {
-					// concept: Only the enumerated codes are selected
-					for (final var concept : valueSetConcepts) {
-						constants
-							.add(EnumConstant
+				final var codeSystemEnumConstants = collectCodeSystemEnumConstants(
+						accessor, include.getConcept(), system.get()
+				);
+				includeConstants = createIntersection(constants, codeSystemEnumConstants);
+			}
+			constants.addAll(includeConstants);
+		}
+		return this.logger.exit(ImmutableList.copyOf(constants));
+	}
+
+	private List<EnumConstant> collectCodeSystemEnumConstants(
+			IValueSetAccessor accessor, List<IConceptReferenceComponentAccessor> valueSetConcepts, String codeSystemUri
+	)  throws GeneratorException {
+		final var codeSystem = loadCodeSystem(accessor, codeSystemUri);
+		List<EnumConstant> constants = new ArrayList<>();
+
+		if (!valueSetConcepts.isEmpty()) {
+			// concept: Only the enumerated codes are selected
+			for (final var concept : valueSetConcepts) {
+				constants
+						.add(EnumConstant
 								.builder()
 								.withConstantName(convertCodeToConstantName(concept.getCode().orElseThrow()))
 								.withCode(concept.getCode().orElseThrow())
@@ -140,14 +160,14 @@ public class ConstantGenerator implements IConstantGenerator {
 										Optional.ofNullable(concept.getDisplay().orElse("(no description available)")))
 								.withSystem(codeSystem.getUrl().orElseThrow())
 								.build());
-					}
-				} else {
-					// no concept or filter: All codes defined by the code system, independent of
-					// code status, are included
-					final var codeSystemConcepts = codeSystem.getConcept();
-					for (final var concept : codeSystemConcepts) {
-						constants
-							.add(EnumConstant
+			}
+		} else {
+			// no concept or filter: All codes defined by the code system, independent of
+			// code status, are included
+			final var codeSystemConcepts = codeSystem.getConcept();
+			for (final var concept : codeSystemConcepts) {
+				constants
+						.add(EnumConstant
 								.builder()
 								.withConstantName(convertCodeToConstantName(concept.getCode().orElseThrow()))
 								.withCode(concept.getCode().orElseThrow())
@@ -155,11 +175,10 @@ public class ConstantGenerator implements IConstantGenerator {
 										Optional.ofNullable(concept.getDisplay().orElse("(no description available)")))
 								.withSystem(codeSystem.getUrl().orElseThrow())
 								.build());
-					}
-				}
 			}
 		}
-		this.logger.exit();
+
+		return constants;
 	}
 
 	/**
@@ -170,10 +189,12 @@ public class ConstantGenerator implements IConstantGenerator {
 	 * @return
 	 * @throws GeneratorException
 	 */
+	//TODO: Should we consider to package all resource loading methods as utilities?
+	//TODO: Wie handhaben wir Versionsangaben im Moment?
 	private ICodeSystemAccessor loadCodeSystem(IValueSetAccessor accessor, String systemURL) throws GeneratorException {
 		this.logger.entry(systemURL);
 		final var valueSetUrl = accessor.getUrl().orElseThrow();
-		Optional<IBaseResource> system = Optional.empty();
+		Optional<IBaseResource> system;
 		try {
 			system = this.packageRegistry.getUniqueResource(FhirResourceType.CODE_SYSTEM, new URI(systemURL));
 			if (system.isEmpty()) {
@@ -190,9 +211,43 @@ public class ConstantGenerator implements IConstantGenerator {
 		} catch (final URISyntaxException e) {
 			throw this.logger
 				.throwing(new GeneratorException(String
-					.format("The ValueSet %s uses the invalid CodeSystem reference %s", valueSetUrl, systemURL)));
+					.format("The ValueSet %s uses the invalid CodeSystem reference %s", valueSetUrl, systemURL), e));
 		}
 		return this.logger.exit(this.accessorProvider.provideCodeSystemAccessor(system.orElseThrow()));
+	}
+
+	/**
+	 * Obtains a value set from the package registry.
+	 *
+	 * @param accessor
+	 * @param systemURL
+	 * @return
+	 * @throws GeneratorException
+	 */
+	//TODO: Should we consider to package all resource loading methods as utilities?
+	private IValueSetAccessor loadValueSet(IValueSetAccessor accessor, String systemURL) throws GeneratorException {
+		this.logger.entry(systemURL);
+		final var valueSetUrl = accessor.getUrl().orElseThrow();
+		Optional<IBaseResource> valueSet;
+		try {
+			valueSet = this.packageRegistry.getUniqueResource(FhirResourceType.VALUE_SET, new URI(systemURL));
+			if (valueSet.isEmpty()) {
+				this.logger
+						.throwing(new GeneratorException(String
+								.format("The ValueSet %s references the ValueSet %s which is not available", valueSetUrl,
+										systemURL)));
+			}
+		} catch (final AmbiguousResourceURIException e) {
+			throw this.logger
+					.throwing(new GeneratorException(String
+							.format("The ValueSet %s references the ValueSet %s which is ambiguous", valueSetUrl, systemURL),
+							e));
+		} catch (final URISyntaxException e) {
+			throw this.logger
+					.throwing(new GeneratorException(String
+							.format("The ValueSet %s uses the invalid ValueSet reference %s", valueSetUrl, systemURL), e));
+		}
+		return this.logger.exit(this.accessorProvider.provideValueSetAccessor(valueSet.orElseThrow()));
 	}
 
 	/**
@@ -211,6 +266,27 @@ public class ConstantGenerator implements IConstantGenerator {
 			constantName = "_" + constantName;
 		}
 		return this.logger.exit(constantName);
+	}
+
+	/**
+	 * Creates an intersection of a base list with and a second list to intersect with
+	 * If the base list is empty, the content of the list to intersect is returned
+	 *
+	 * @param baseList The base list for intersection creation
+	 * @param listToIntersect The list to intersect with
+	 * @return The intersected list
+	 */
+	//TODO: Utils?
+	private static List<EnumConstant> createIntersection(
+			List<EnumConstant> baseList, List<EnumConstant> listToIntersect
+	) {
+		if (baseList.isEmpty()) {
+			return listToIntersect;
+		}
+		return baseList.stream()
+				.distinct()
+				.filter(listToIntersect::contains)
+				.toList();
 	}
 
 }
