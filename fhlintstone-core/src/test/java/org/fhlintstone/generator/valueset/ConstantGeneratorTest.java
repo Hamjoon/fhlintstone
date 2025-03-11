@@ -296,7 +296,6 @@ class ConstantGeneratorTest {
 		when(referencedValueSetAccessor.getName()).thenReturn(Optional.of("ReferencedValueSet"));
 		when(referencedValueSetAccessor.getUrl()).thenReturn(Optional.of(referencedValueSetUri.toString()));
 		when(referencedValueSetAccessor.getDescription()).thenReturn(Optional.of("The ReferencedValueSet Description"));
-		//when(referencedValueSetAccessor.getCodingType()).thenReturn(ClassName.get(Coding.class));
 		when(referencedValueSetAccessor.getCompose()).thenReturn(Optional.of(composeComponent));
 		when(this.accessorProvider.provideValueSetAccessor(referencedValueSetResource)).thenReturn(referencedValueSetAccessor);
 
@@ -318,7 +317,6 @@ class ConstantGeneratorTest {
 		when(accessor.getName()).thenReturn(Optional.of("TheValueSet"));
 		when(accessor.getUrl()).thenReturn(Optional.of("http://the.value.set"));
 		when(accessor.getDescription()).thenReturn(Optional.of("The ValueSet Description"));
-		//when(accessor.getCodingType()).thenReturn(ClassName.get(Coding.class));
 		when(accessor.getCompose()).thenReturn(Optional.of(composeComponent2));
 
 		//TEST

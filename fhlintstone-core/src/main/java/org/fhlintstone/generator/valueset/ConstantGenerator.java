@@ -25,6 +25,8 @@ import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -49,6 +51,8 @@ import com.google.common.collect.ImmutableList;
  */
 @Named
 public class ConstantGenerator implements IConstantGenerator {
+
+	private static final Pattern HYPHEN_DOT_PATTERN = Pattern.compile("[-.]");
 
 	final XLogger logger = XLoggerFactory.getXLogger(ConstantGenerator.class);
 
@@ -104,8 +108,7 @@ public class ConstantGenerator implements IConstantGenerator {
 	 * @param includes
 	 * @throws GeneratorException
 	 */
-	//TODO: Umgang mit immutable lists testen
-	private ImmutableList<EnumConstant> generateEnumConstantsForIncludes(IValueSetAccessor accessor,
+	private List<EnumConstant> generateEnumConstantsForIncludes(IValueSetAccessor accessor,
 			ImmutableList<IConceptSetComponentAccessor> includes)
 			throws GeneratorException {
 		this.logger.entry();
@@ -118,8 +121,8 @@ public class ConstantGenerator implements IConstantGenerator {
 			List<EnumConstant> includeConstants = List.of();
 			if (!includeValueSets.isEmpty()) {
 				for (final var valueSetReference : includeValueSets) {
-					final var referencedValueSet = loadValueSet(accessor, valueSetReference.getValue().orElseThrow());
-					final var valueSetEnumConstants = generateEnumConstants(referencedValueSet);
+					final var referencedValueSet = loadValueSet(valueSetUrl, valueSetReference.getValue().orElseThrow());
+					final var valueSetEnumConstants = new ArrayList<>(generateEnumConstants(referencedValueSet));
 					includeConstants = createIntersection(constants, valueSetEnumConstants);
 				}
 			}
@@ -133,19 +136,19 @@ public class ConstantGenerator implements IConstantGenerator {
 			final var system = include.getSystem();
 			if (system.isPresent()) {
 				final var codeSystemEnumConstants = collectCodeSystemEnumConstants(
-						accessor, include.getConcept(), system.get()
+						valueSetUrl, include.getConcept(), system.get()
 				);
 				includeConstants = createIntersection(constants, codeSystemEnumConstants);
 			}
 			constants.addAll(includeConstants);
 		}
-		return this.logger.exit(ImmutableList.copyOf(constants));
+		return this.logger.exit(constants);
 	}
 
 	private List<EnumConstant> collectCodeSystemEnumConstants(
-			IValueSetAccessor accessor, List<IConceptReferenceComponentAccessor> valueSetConcepts, String codeSystemUri
+			String valueSetUrl, List<IConceptReferenceComponentAccessor> valueSetConcepts, String codeSystemUri
 	)  throws GeneratorException {
-		final var codeSystem = loadCodeSystem(accessor, codeSystemUri);
+		final var codeSystem = loadCodeSystem(valueSetUrl, codeSystemUri);
 		List<EnumConstant> constants = new ArrayList<>();
 
 		if (!valueSetConcepts.isEmpty()) {
@@ -157,7 +160,7 @@ public class ConstantGenerator implements IConstantGenerator {
 								.withConstantName(convertCodeToConstantName(concept.getCode().orElseThrow()))
 								.withCode(concept.getCode().orElseThrow())
 								.withDisplay(
-										Optional.ofNullable(concept.getDisplay().orElse("(no description available)")))
+										Optional.of(concept.getDisplay().orElse("(no description available)")))
 								.withSystem(codeSystem.getUrl().orElseThrow())
 								.build());
 			}
@@ -172,82 +175,74 @@ public class ConstantGenerator implements IConstantGenerator {
 								.withConstantName(convertCodeToConstantName(concept.getCode().orElseThrow()))
 								.withCode(concept.getCode().orElseThrow())
 								.withDisplay(
-										Optional.ofNullable(concept.getDisplay().orElse("(no description available)")))
+										Optional.of(concept.getDisplay().orElse("(no description available)")))
 								.withSystem(codeSystem.getUrl().orElseThrow())
 								.build());
 			}
 		}
-
 		return constants;
 	}
 
 	/**
 	 * Obtains a code system from the package registry.
 	 *
-	 * @param accessor
-	 * @param systemURL
+	 * @param valueSetUrl
+	 * @param codeSystemUrl
 	 * @return
 	 * @throws GeneratorException
 	 */
-	//TODO: Should we consider to package all resource loading methods as utilities?
 	//TODO: Wie handhaben wir Versionsangaben im Moment?
-	private ICodeSystemAccessor loadCodeSystem(IValueSetAccessor accessor, String systemURL) throws GeneratorException {
-		this.logger.entry(systemURL);
-		final var valueSetUrl = accessor.getUrl().orElseThrow();
-		Optional<IBaseResource> system;
-		try {
-			system = this.packageRegistry.getUniqueResource(FhirResourceType.CODE_SYSTEM, new URI(systemURL));
-			if (system.isEmpty()) {
-				this.logger
-					.throwing(new GeneratorException(String
-						.format("The ValueSet %s references the CodeSystem %s which is not available", valueSetUrl,
-								systemURL)));
-			}
-		} catch (final AmbiguousResourceURIException e) {
-			throw this.logger
-				.throwing(new GeneratorException(String
-					.format("The ValueSet %s references the CodeSystem %s which is ambiguous", valueSetUrl, systemURL),
-						e));
-		} catch (final URISyntaxException e) {
-			throw this.logger
-				.throwing(new GeneratorException(String
-					.format("The ValueSet %s uses the invalid CodeSystem reference %s", valueSetUrl, systemURL), e));
-		}
-		return this.logger.exit(this.accessorProvider.provideCodeSystemAccessor(system.orElseThrow()));
+	private ICodeSystemAccessor loadCodeSystem(String valueSetUrl, String codeSystemUrl) throws GeneratorException {
+		this.logger.entry(codeSystemUrl);
+		final var codeSystem = loadResource(valueSetUrl, codeSystemUrl, FhirResourceType.VALUE_SET);
+		return this.logger.exit(this.accessorProvider.provideCodeSystemAccessor(codeSystem));
 	}
 
 	/**
 	 * Obtains a value set from the package registry.
 	 *
-	 * @param accessor
-	 * @param systemURL
+	 * @param valueSetUrl
+	 * @param referencedValueSetUrl
 	 * @return
 	 * @throws GeneratorException
 	 */
-	//TODO: Should we consider to package all resource loading methods as utilities?
-	private IValueSetAccessor loadValueSet(IValueSetAccessor accessor, String systemURL) throws GeneratorException {
-		this.logger.entry(systemURL);
-		final var valueSetUrl = accessor.getUrl().orElseThrow();
-		Optional<IBaseResource> valueSet;
+	private IValueSetAccessor loadValueSet(String valueSetUrl, String referencedValueSetUrl) throws GeneratorException {
+		this.logger.entry(referencedValueSetUrl);
+		final var valueSet = loadResource(valueSetUrl, referencedValueSetUrl, FhirResourceType.VALUE_SET);
+		return this.logger.exit(this.accessorProvider.provideValueSetAccessor(valueSet));
+	}
+
+	/**
+	 * Loads a generic from the package registry.
+	 *
+	 * @param valueSetUrl
+	 * @param resourceUrl
+	 * @param resourceType
+	 * @return
+	 * @throws GeneratorException
+	 */
+	private IBaseResource loadResource(String valueSetUrl, String resourceUrl, FhirResourceType resourceType)
+			throws GeneratorException {
+		Optional<IBaseResource> resource;
 		try {
-			valueSet = this.packageRegistry.getUniqueResource(FhirResourceType.VALUE_SET, new URI(systemURL));
-			if (valueSet.isEmpty()) {
+			resource = this.packageRegistry.getUniqueResource(resourceType, new URI(resourceUrl));
+			if (resource.isEmpty()) {
 				this.logger
 						.throwing(new GeneratorException(String
-								.format("The ValueSet %s references the ValueSet %s which is not available", valueSetUrl,
-										systemURL)));
+								.format("The ValueSet %s references the %s %s which is not available", valueSetUrl,
+										resourceType, resourceUrl)));
 			}
 		} catch (final AmbiguousResourceURIException e) {
 			throw this.logger
 					.throwing(new GeneratorException(String
-							.format("The ValueSet %s references the ValueSet %s which is ambiguous", valueSetUrl, systemURL),
-							e));
+							.format("The ValueSet %s references the %s %s which is ambiguous", valueSetUrl, resourceType,
+									resourceUrl), e));
 		} catch (final URISyntaxException e) {
 			throw this.logger
 					.throwing(new GeneratorException(String
-							.format("The ValueSet %s uses the invalid ValueSet reference %s", valueSetUrl, systemURL), e));
+							.format("The ValueSet %s uses the invalid %s reference %s", valueSetUrl, resourceType, resourceUrl), e));
 		}
-		return this.logger.exit(this.accessorProvider.provideValueSetAccessor(valueSet.orElseThrow()));
+		return this.logger.exit(resource.orElseThrow());
 	}
 
 	/**
@@ -260,7 +255,7 @@ public class ConstantGenerator implements IConstantGenerator {
 		// TODO #9 add option to generate constant from display text instead
 		// (see e.g. MaritalStatus / http://hl7.org/fhir/ValueSet/marital-status)
 		this.logger.entry(code);
-		var constantName = code.replaceAll("[-\\.]", "_").toUpperCase();
+		var constantName = HYPHEN_DOT_PATTERN.matcher(code).replaceAll("_").toUpperCase();
 		final char c = constantName.charAt(0);
 		if (c >= '0' && c <= '9') {
 			constantName = "_" + constantName;
@@ -286,7 +281,7 @@ public class ConstantGenerator implements IConstantGenerator {
 		return baseList.stream()
 				.distinct()
 				.filter(listToIntersect::contains)
-				.toList();
+				.collect(Collectors.toList());
 	}
 
 }
