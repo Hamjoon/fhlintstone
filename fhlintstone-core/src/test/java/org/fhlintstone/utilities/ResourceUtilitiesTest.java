@@ -1,5 +1,7 @@
 package org.fhlintstone.utilities;
 
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+
 /*-
  * #%L
  * Fhlintstone FHIR implementation generator
@@ -9,9 +11,9 @@ package org.fhlintstone.utilities;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -27,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import org.fhlintstone.accessors.UnsupportedFHIRVersionException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -43,7 +46,6 @@ class ResourceUtilitiesTest {
 	public void setup() {
 		this.resourceUtilities = new ResourceUtilities();
 	}
-
 
 	@Test
 	void test_ReadResourceURL_WithValidResource_FhirVersion4() {
@@ -88,7 +90,8 @@ class ResourceUtilitiesTest {
 	void test_ReadResourceURL_MustThrowException_OnUnsupportedFhirVersion() {
 		final var resource = mock(org.hl7.fhir.dstu3.model.MetadataResource.class);
 		when(resource.getStructureFhirVersionEnum()).thenReturn(FhirVersionEnum.DSTU3);
-		assertThrows(IllegalArgumentException.class, () -> this.resourceUtilities.readResourceURL(resource));
+		assertThatExceptionOfType(UnsupportedFHIRVersionException.class)
+			.isThrownBy(() -> this.resourceUtilities.readResourceURL(resource));
 	}
 
 	@Test
@@ -158,7 +161,8 @@ class ResourceUtilitiesTest {
 
 	@Test
 	void test_ParseResourceURI_MustThrowException_OnInvalidURL() {
-		assertThrows(IllegalArgumentException.class, () -> this.resourceUtilities.parseResourceURI("T0tAlLy-$%&$%$%&-bR0kEn"));
+		assertThrows(IllegalArgumentException.class,
+				() -> this.resourceUtilities.parseResourceURI("T0tAlLy-$%&$%$%&-bR0kEn"));
 	}
 
 }
