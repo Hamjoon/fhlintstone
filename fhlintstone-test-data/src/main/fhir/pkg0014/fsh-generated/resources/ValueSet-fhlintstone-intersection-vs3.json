@@ -1,0 +1,27 @@
+{
+  "resourceType": "ValueSet",
+  "status": "draft",
+  "name": "FhlintstoneIntersectionVS3",
+  "id": "fhlintstone-intersection-vs3",
+  "title": "A Referenced ValueSet used for intersection with a CodeSystem concept",
+  "version": "0.1.0",
+  "url": "http://fhlintstone.org/test/pkg0014/letters2",
+  "compose": {
+    "include": [
+      {
+        "system": "http://fhlintstone.org/test/pkg0003/cs/letters",
+        "concept": [
+          {
+            "code": "D"
+          },
+          {
+            "code": "E"
+          },
+          {
+            "code": "F"
+          }
+        ]
+      }
+    ]
+  }
+}
