@@ -9,9 +9,9 @@ package org.fhlintstone.fhir;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- *
+ * 
  *      http://www.apache.org/licenses/LICENSE-2.0
- *
+ * 
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -20,8 +20,9 @@ package org.fhlintstone.fhir;
  * #L%
  */
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.Optional;
 
 import org.hl7.fhir.r4.model.Address;
 import org.hl7.fhir.r4.model.Base;
@@ -37,14 +38,14 @@ class StructureDefinitionIntrospectorTest {
 	void test_determineClassAnnotationForFrameworkType_ForResource() {
 		final var introspector = new StructureDefinitionIntrospector();
 		final var annotation = introspector.getClassAnnotationForFrameworkType(ClassName.get(Patient.class));
-		assertEquals(ClassAnnotation.RESOURCE, annotation.orElseThrow());
+		assertThat(annotation.orElseThrow()).isEqualTo(ClassAnnotation.RESOURCE);
 	}
 
 	@Test
 	void test_determineClassAnnotationForFrameworkType_ForDatatype() {
 		final var introspector = new StructureDefinitionIntrospector();
 		final var annotation = introspector.getClassAnnotationForFrameworkType(ClassName.get(Address.class));
-		assertEquals(ClassAnnotation.DATATYPE, annotation.orElseThrow());
+		assertThat(annotation.orElseThrow()).isEqualTo(ClassAnnotation.DATATYPE);
 	}
 
 	@Test
@@ -52,14 +53,14 @@ class StructureDefinitionIntrospectorTest {
 		final var introspector = new StructureDefinitionIntrospector();
 		final var annotation = introspector
 			.getClassAnnotationForFrameworkType(ClassName.get(PatientCommunicationComponent.class));
-		assertEquals(ClassAnnotation.BLOCK, annotation.orElseThrow());
+		assertThat(annotation.orElseThrow()).isEqualTo(ClassAnnotation.BLOCK);
 	}
 
 	@Test
 	void test_determineClassAnnotationForFrameworkType_ForOtherType() {
 		final var introspector = new StructureDefinitionIntrospector();
 		final var annotation = introspector.getClassAnnotationForFrameworkType(ClassName.get(Base.class));
-		assertTrue(annotation.isEmpty());
+		assertThat(annotation).isEqualTo(Optional.empty());
 	}
 
 }

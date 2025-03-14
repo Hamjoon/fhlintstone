@@ -15,9 +15,9 @@
         ]
       },
       {
-        "system": "http://fhlintstone.org/test/pkg0003/cs/letters",
+        "system": "http://fhlintstone.org/test/pkg0014/cs/letters",
         "valueSet": [
-          "http://fhlintstone.org/test/pkg0014/letters2"
+          "http://fhlintstone.org/test/pkg0014/letters3"
         ],
         "concept": [
           {

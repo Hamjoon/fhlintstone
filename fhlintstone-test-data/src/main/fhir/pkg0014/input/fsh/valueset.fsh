@@ -26,7 +26,7 @@ Title: "A Referenced ValueSet used for intersection with FhlintstoneIntersection
 ValueSet: FhlintstoneIntersectionVS3
 Id: fhlintstone-intersection-vs3
 Title: "A Referenced ValueSet used for intersection with a CodeSystem concept"
-* ^url = "http://fhlintstone.org/test/pkg0014/letters2"
+* ^url = "http://fhlintstone.org/test/pkg0014/letters3"
 * FhlintstoneTestLettersCS#D
 * FhlintstoneTestLettersCS#E
 * FhlintstoneTestLettersCS#F

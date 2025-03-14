@@ -1,5 +1,7 @@
 package org.fhlintstone.process;
 
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+
 /*-
  * #%L
  * Fhlintstone FHIR implementation generator
@@ -144,7 +146,8 @@ class ProcessorTest {
 		when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of());
 		when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
 		when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
-		assertThrows(UnsupportedFHIRVersionException.class, () -> this.processor.execute(configuration));
+		assertThatExceptionOfType(UnsupportedFHIRVersionException.class)
+			.isThrownBy(() -> this.processor.execute(configuration));
 	}
 
 	@Test

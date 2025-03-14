@@ -255,7 +255,7 @@ class ConstantGeneratorTest {
 				.thenReturn(Optional.of(codeSystemResource));
 
 		final var conceptDefinitionComponent1 = mockConceptDefinitionComponentAccessor("one", "The Number One");
-		final var conceptDefinitionComponent2 = mockConceptDefinitionComponentAccessor("two", "The Number Two");
+		final var conceptDefinitionComponent2 = mockConceptDefinitionComponentAccessor("two-with.special", "The Number Two");
 		final var conceptDefinitionComponent3 = mockConceptDefinitionComponentAccessor("three", "The Number Three");
 		final var conceptDefinitionComponent4 = mockConceptDefinitionComponentAccessor("four", "The Number Four");
 		final var conceptDefinitionComponent5 = mockConceptDefinitionComponentAccessor("five", "The Number Five");
@@ -333,9 +333,9 @@ class ConstantGeneratorTest {
 		assertTrue(constant1.get().getDisplay().isPresent());
 		assertEquals("The Number One", constant1.get().getDisplay().get());
 
-		final var constant2 = constants.stream().filter(c -> c.getCode().equals("two")).findAny();
+		final var constant2 = constants.stream().filter(c -> c.getCode().equals("two-with.special")).findAny();
 		assertTrue(constant2.isPresent());
-		assertEquals("TWO", constant2.get().getConstantName());
+		assertEquals("TWO_WITH_SPECIAL", constant2.get().getConstantName());
 		assertEquals("http://the.code.system", constant2.get().getSystem());
 		assertTrue(constant2.get().getDisplay().isPresent());
 		assertEquals("The Number Two", constant2.get().getDisplay().get());

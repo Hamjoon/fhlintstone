@@ -93,7 +93,7 @@ public class ConstantGenerator implements IConstantGenerator {
 			final var excludes = compose.get().getExclude();
 			if (!excludes.isEmpty()) {
 				// TODO #18 support exclude statements for value sets
-				this.logger
+				throw this.logger
 					.throwing(new GeneratorException(String
 						.format("The ValueSet %s uses exclusions, which are currently not supported", valueSetUrl)));
 			}
@@ -123,7 +123,7 @@ public class ConstantGenerator implements IConstantGenerator {
 				for (final var valueSetReference : includeValueSets) {
 					final var referencedValueSet = loadValueSet(valueSetUrl, valueSetReference.getValue().orElseThrow());
 					final var valueSetEnumConstants = new ArrayList<>(generateEnumConstants(referencedValueSet));
-					includeConstants = createIntersection(constants, valueSetEnumConstants);
+					includeConstants = createIntersection(includeConstants, valueSetEnumConstants);
 				}
 			}
 			final var filters = include.getFilter();
@@ -138,7 +138,7 @@ public class ConstantGenerator implements IConstantGenerator {
 				final var codeSystemEnumConstants = collectCodeSystemEnumConstants(
 						valueSetUrl, include.getConcept(), system.get()
 				);
-				includeConstants = createIntersection(constants, codeSystemEnumConstants);
+				includeConstants = createIntersection(includeConstants, codeSystemEnumConstants);
 			}
 			constants.addAll(includeConstants);
 		}
@@ -194,7 +194,7 @@ public class ConstantGenerator implements IConstantGenerator {
 	//TODO: Wie handhaben wir Versionsangaben im Moment?
 	private ICodeSystemAccessor loadCodeSystem(String valueSetUrl, String codeSystemUrl) throws GeneratorException {
 		this.logger.entry(codeSystemUrl);
-		final var codeSystem = loadResource(valueSetUrl, codeSystemUrl, FhirResourceType.VALUE_SET);
+		final var codeSystem = loadResource(valueSetUrl, codeSystemUrl, FhirResourceType.CODE_SYSTEM);
 		return this.logger.exit(this.accessorProvider.provideCodeSystemAccessor(codeSystem));
 	}
 
@@ -227,7 +227,7 @@ public class ConstantGenerator implements IConstantGenerator {
 		try {
 			resource = this.packageRegistry.getUniqueResource(resourceType, new URI(resourceUrl));
 			if (resource.isEmpty()) {
-				this.logger
+				throw this.logger
 						.throwing(new GeneratorException(String
 								.format("The ValueSet %s references the %s %s which is not available", valueSetUrl,
 										resourceType, resourceUrl)));
