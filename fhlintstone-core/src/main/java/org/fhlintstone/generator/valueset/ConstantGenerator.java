@@ -22,11 +22,11 @@ package org.fhlintstone.generator.valueset;
 
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -77,7 +77,7 @@ public class ConstantGenerator implements IConstantGenerator {
 			throws GeneratorException {
 		this.logger.entry(valueSetAccessor);
 		final var valueSetUrl = valueSetAccessor.getUrl().orElseThrow();
-		List<EnumConstant> result = List.of();
+		Set<EnumConstant> result = Set.of();
 		// TODO #19 consider using expansions if present (the current use cases
 		// don't...)
 		final var compose = valueSetAccessor.getCompose();
@@ -103,27 +103,35 @@ public class ConstantGenerator implements IConstantGenerator {
 
 	/**
 	 * Processes the include statements and generates the corresponding constants.
+	 * @see <a href="https://www.hl7.org/fhir/valueset.html#compositions">https://www.hl7.org/fhir/valueset.html#compositions</a>
+	 * for the rules implemented.
 	 *
 	 * @param accessor
 	 * @param includes
 	 * @throws GeneratorException
+	 * @return A set of the collected enums
 	 */
-	private List<EnumConstant> generateEnumConstantsForIncludes(IValueSetAccessor accessor,
+	private Set<EnumConstant> generateEnumConstantsForIncludes(IValueSetAccessor accessor,
 			ImmutableList<IConceptSetComponentAccessor> includes)
 			throws GeneratorException {
 		this.logger.entry();
 		final var valueSetUrl = accessor.getUrl().orElseThrow();
-		//TODO: Use a set instead?
-		var constants = new ArrayList<EnumConstant>();
+		var constants = new HashSet<EnumConstant>();
 
 		for (final var include : includes) {
 			final var includeValueSets = include.getValueSet();
-			List<EnumConstant> includeConstants = List.of();
+			Set<EnumConstant> includeConstants = Set.of();
+			var isFirstCollection = true;
 			if (!includeValueSets.isEmpty()) {
 				for (final var valueSetReference : includeValueSets) {
 					final var referencedValueSet = loadValueSet(valueSetUrl, valueSetReference.getValue().orElseThrow());
-					final var valueSetEnumConstants = new ArrayList<>(generateEnumConstants(referencedValueSet));
-					includeConstants = createIntersection(includeConstants, valueSetEnumConstants);
+					final var valueSetEnumConstants = new HashSet<>(generateEnumConstants(referencedValueSet));
+					if (isFirstCollection) {
+						includeConstants = valueSetEnumConstants;
+						isFirstCollection = false;
+					}
+					//create an intersection of the values in both value sets
+					else includeConstants.retainAll(valueSetEnumConstants);
 				}
 			}
 			final var filters = include.getFilter();
@@ -138,18 +146,32 @@ public class ConstantGenerator implements IConstantGenerator {
 				final var codeSystemEnumConstants = collectCodeSystemEnumConstants(
 						valueSetUrl, include.getConcept(), system.get()
 				);
-				includeConstants = createIntersection(includeConstants, codeSystemEnumConstants);
+				if (isFirstCollection) {
+					includeConstants = codeSystemEnumConstants;
+				}
+				//create an intersection of the values in all value sets and the code system
+				else includeConstants.retainAll(codeSystemEnumConstants);
 			}
 			constants.addAll(includeConstants);
 		}
 		return this.logger.exit(constants);
 	}
 
-	private List<EnumConstant> collectCodeSystemEnumConstants(
+	/**
+	 * Add all constants defined by the code system in a value sets
+	 * If concepts are defined in the value all of them are used, otherwise all codes from the code system are used
+	 *
+	 * @param valueSetUrl The URI string of the value set that is worked on
+	 * @param valueSetConcepts The list of value set concepts
+	 * @param codeSystemUri The URI of the code system of the value set
+	 * @throws GeneratorException
+	 * @return A set of the collected constants
+	 */
+	private Set<EnumConstant> collectCodeSystemEnumConstants(
 			String valueSetUrl, List<IConceptReferenceComponentAccessor> valueSetConcepts, String codeSystemUri
 	)  throws GeneratorException {
 		final var codeSystem = loadCodeSystem(valueSetUrl, codeSystemUri);
-		List<EnumConstant> constants = new ArrayList<>();
+		Set<EnumConstant> constants = new HashSet<>();
 
 		if (!valueSetConcepts.isEmpty()) {
 			// concept: Only the enumerated codes are selected
@@ -191,7 +213,6 @@ public class ConstantGenerator implements IConstantGenerator {
 	 * @return
 	 * @throws GeneratorException
 	 */
-	//TODO: Wie handhaben wir Versionsangaben im Moment?
 	private ICodeSystemAccessor loadCodeSystem(String valueSetUrl, String codeSystemUrl) throws GeneratorException {
 		this.logger.entry(codeSystemUrl);
 		final var codeSystem = loadResource(valueSetUrl, codeSystemUrl, FhirResourceType.CODE_SYSTEM);
@@ -213,7 +234,7 @@ public class ConstantGenerator implements IConstantGenerator {
 	}
 
 	/**
-	 * Loads a generic from the package registry.
+	 * Loads a generic resource from the package registry.
 	 *
 	 * @param valueSetUrl
 	 * @param resourceUrl
@@ -262,26 +283,4 @@ public class ConstantGenerator implements IConstantGenerator {
 		}
 		return this.logger.exit(constantName);
 	}
-
-	/**
-	 * Creates an intersection of a base list with and a second list to intersect with
-	 * If the base list is empty, the content of the list to intersect is returned
-	 *
-	 * @param baseList The base list for intersection creation
-	 * @param listToIntersect The list to intersect with
-	 * @return The intersected list
-	 */
-	//TODO: Utils?
-	private static List<EnumConstant> createIntersection(
-			List<EnumConstant> baseList, List<EnumConstant> listToIntersect
-	) {
-		if (baseList.isEmpty()) {
-			return listToIntersect;
-		}
-		return baseList.stream()
-				.distinct()
-				.filter(listToIntersect::contains)
-				.collect(Collectors.toList());
-	}
-
 }
