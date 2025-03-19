@@ -128,29 +128,25 @@ class ConstantGeneratorTest {
 		final var generator = new ConstantGenerator(this.packageRegistry, this.accessorProvider);
 		final var constants = generator.generateEnumConstants(valueSetAccessor);
 
-		assertThat(constants.size()).isEqualTo(3);
+		assertThat(constants).hasSize(3);
 
 		final var constant1 = constants.stream().filter(c -> c.getCode().equals("one")).findAny();
-		assertThat(constant1.isPresent()).isTrue();
+		assertThat(constant1).isPresent();
 		assertThat(constant1.get().getConstantName()).isEqualTo("ONE");
 		assertThat(constant1.get().getSystem()).isEqualTo("http://the.code.system");
-		assertThat(constant1.get().getDisplay().isPresent()).isTrue();
-		assertThat(constant1.get().getDisplay().get()).isEqualTo("The Number One");
+		assertThat(constant1.get().getDisplay()).hasValue("The Number One");
 
 		final var constant2 = constants.stream().filter(c -> c.getCode().equals("two")).findAny();
-		assertThat(constant2.isPresent()).isTrue();
+		assertThat(constant2).isPresent();
 		assertThat(constant2.get().getConstantName()).isEqualTo("TWO");
 		assertThat(constant2.get().getSystem()).isEqualTo("http://the.code.system");
-		assertThat(constant2.get().getDisplay().isPresent()).isTrue();
-		assertThat(constant2.get().getDisplay().get()).isEqualTo("The Number Two");
+		assertThat(constant2.get().getDisplay()).hasValue("The Number Two");
 
 		final var constant3 = constants.stream().filter(c -> c.getCode().equals("three")).findAny();
-		assertThat(constant3.isPresent()).isTrue();
+		assertThat(constant3).isPresent();
 		assertThat(constant3.get().getConstantName()).isEqualTo("THREE");
 		assertThat(constant3.get().getSystem()).isEqualTo("http://the.code.system");
-		assertThat(constant3.get().getDisplay().isPresent()).isTrue();
-		assertThat(constant3.get().getDisplay().get()).isEqualTo("The Number Three");
-
+		assertThat(constant3.get().getDisplay()).hasValue("The Number Three");
 	}
 
 	@Test
@@ -201,45 +197,38 @@ class ConstantGeneratorTest {
 		final var generator = new ConstantGenerator(this.packageRegistry, this.accessorProvider);
 		final var constants = generator.generateEnumConstants(accessor);
 
-		assertThat(constants.size()).isEqualTo(5);
+		assertThat(constants).hasSize(5);
 
 		final var constant1 = constants.stream().filter(c -> c.getCode().equals("one")).findAny();
-		assertThat(constant1.isPresent()).isTrue();
+		assertThat(constant1).isPresent();
 		assertThat(constant1.get().getConstantName()).isEqualTo("ONE");
 		assertThat(constant1.get().getSystem()).isEqualTo("http://the.code.system");
-		assertThat(constant1.get().getDisplay().isPresent()).isTrue();
-		assertThat(constant1.get().getDisplay().get()).isEqualTo("The Number One");
+		assertThat(constant1.get().getDisplay()).hasValue("The Number One");
 
 		final var constant2 = constants.stream().filter(c -> c.getCode().equals("two")).findAny();
-		assertThat(constant2.isPresent()).isTrue();
+		assertThat(constant2).isPresent();
 		assertThat(constant2.get().getConstantName()).isEqualTo("TWO");
 		assertThat(constant2.get().getSystem()).isEqualTo("http://the.code.system");
-		assertThat(constant2.get().getDisplay().isPresent()).isTrue();
-		assertThat(constant2.get().getDisplay().get()).isEqualTo("The Number Two");
+		assertThat(constant2.get().getDisplay()).hasValue("The Number Two");
 
 		final var constant3 = constants.stream().filter(c -> c.getCode().equals("three")).findAny();
-		assertThat(constant3.isPresent()).isTrue();
+		assertThat(constant3).isPresent();
 		assertThat(constant3.get().getConstantName()).isEqualTo("THREE");
 		assertThat(constant3.get().getSystem()).isEqualTo("http://the.code.system");
-		assertThat(constant3.get().getDisplay().isPresent()).isTrue();
-		assertThat(constant3.get().getDisplay().get()).isEqualTo("The Number Three");
+		assertThat(constant3.get().getDisplay()).hasValue("The Number Three");
 
 		final var constant4 = constants.stream().filter(c -> c.getCode().equals("four")).findAny();
-		assertThat(constant4.isPresent()).isTrue();
+		assertThat(constant4).isPresent();
 		assertThat(constant4.get().getConstantName()).isEqualTo("FOUR");
 		assertThat(constant4.get().getSystem()).isEqualTo("http://the.code.system");
-		assertThat(constant4.get().getDisplay().isPresent()).isTrue();
-		assertThat(constant4.get().getDisplay().get()).isEqualTo("The Number Four");
+		assertThat(constant4.get().getDisplay()).hasValue("The Number Four");
 
 		final var constant5 = constants.stream().filter(c -> c.getCode().equals("five")).findAny();
-		assertThat(constant5.isPresent()).isTrue();
+		assertThat(constant5).isPresent();
 		assertThat(constant5.get().getConstantName()).isEqualTo("FIVE");
 		assertThat(constant5.get().getSystem()).isEqualTo("http://the.code.system");
-		assertThat(constant5.get().getDisplay().isPresent()).isTrue();
-		assertThat(constant5.get().getDisplay().get()).isEqualTo("The Number Five");
-
+		assertThat(constant5.get().getDisplay()).hasValue("The Number Five");
 	}
-
 
 	/*
 	 * Testcase for when a ValueSet's include section only contains a reference to another ValueSet
@@ -325,42 +314,37 @@ class ConstantGeneratorTest {
 		final var constants = generator.generateEnumConstants(accessor);
 
 		//VERIFY
-		assertThat(constants.size()).isEqualTo(5);
+		assertThat(constants).hasSize(5);
 
 		final var constant1 = constants.stream().filter(c -> c.getCode().equals("one")).findAny();
-		assertThat(constant1.isPresent()).isTrue();
+		assertThat(constant1).isPresent();
 		assertThat(constant1.get().getConstantName()).isEqualTo("ONE");
 		assertThat(constant1.get().getSystem()).isEqualTo("http://the.code.system");
-		assertThat(constant1.get().getDisplay().isPresent()).isTrue();
-		assertThat(constant1.get().getDisplay().get()).isEqualTo("The Number One");
+		assertThat(constant1.get().getDisplay()).hasValue("The Number One");
 
 		final var constant2 = constants.stream().filter(c -> c.getCode().equals("two-with.special")).findAny();
-		assertThat(constant2.isPresent()).isTrue();
+		assertThat(constant2).isPresent();
 		assertThat(constant2.get().getConstantName()).isEqualTo("TWO_WITH_SPECIAL");
 		assertThat(constant2.get().getSystem()).isEqualTo("http://the.code.system");
-		assertThat(constant2.get().getDisplay().isPresent()).isTrue();
-		assertThat(constant2.get().getDisplay().get()).isEqualTo("The Number Two");
+		assertThat(constant2.get().getDisplay()).hasValue("The Number Two");
 
 		final var constant3 = constants.stream().filter(c -> c.getCode().equals("three")).findAny();
-		assertThat(constant3.isPresent()).isTrue();
+		assertThat(constant3).isPresent();
 		assertThat(constant3.get().getConstantName()).isEqualTo("THREE");
 		assertThat(constant3.get().getSystem()).isEqualTo("http://the.code.system");
-		assertThat(constant3.get().getDisplay().isPresent()).isTrue();
-		assertThat(constant3.get().getDisplay().get()).isEqualTo("The Number Three");
+		assertThat(constant3.get().getDisplay()).hasValue("The Number Three");
 
 		final var constant4 = constants.stream().filter(c -> c.getCode().equals("four")).findAny();
-		assertThat(constant4.isPresent()).isTrue();
+		assertThat(constant4).isPresent();
 		assertThat(constant4.get().getConstantName()).isEqualTo("FOUR");
 		assertThat(constant4.get().getSystem()).isEqualTo("http://the.code.system");
-		assertThat(constant4.get().getDisplay().isPresent()).isTrue();
-		assertThat(constant4.get().getDisplay().get()).isEqualTo("The Number Four");
+		assertThat(constant4.get().getDisplay()).hasValue("The Number Four");
 
 		final var constant5 = constants.stream().filter(c -> c.getCode().equals("five")).findAny();
-		assertThat(constant5.isPresent()).isTrue();
+		assertThat(constant5).isPresent();
 		assertThat(constant5.get().getConstantName()).isEqualTo("FIVE");
 		assertThat(constant5.get().getSystem()).isEqualTo("http://the.code.system");
-		assertThat(constant5.get().getDisplay().isPresent()).isTrue();
-		assertThat(constant5.get().getDisplay().get()).isEqualTo("The Number Five");
+		assertThat(constant5.get().getDisplay()).hasValue("The Number Five");
 	}
 
 	private IConceptDefinitionComponentAccessor mockConceptDefinitionComponentAccessor(String code, String display) {
