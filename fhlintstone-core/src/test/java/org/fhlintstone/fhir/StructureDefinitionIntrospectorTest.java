@@ -20,8 +20,9 @@ package org.fhlintstone.fhir;
  * #L%
  */
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.util.Optional;
 
 import org.hl7.fhir.r4.model.Address;
 import org.hl7.fhir.r4.model.Base;
@@ -33,20 +34,18 @@ import com.palantir.javapoet.ClassName;
 
 class StructureDefinitionIntrospectorTest {
 
-	// TODO add test for getExtensionType
-
 	@Test
 	void test_determineClassAnnotationForFrameworkType_ForResource() {
 		final var introspector = new StructureDefinitionIntrospector();
 		final var annotation = introspector.getClassAnnotationForFrameworkType(ClassName.get(Patient.class));
-		assertEquals(ClassAnnotation.RESOURCE, annotation.orElseThrow());
+		assertThat(annotation.orElseThrow()).isEqualTo(ClassAnnotation.RESOURCE);
 	}
 
 	@Test
 	void test_determineClassAnnotationForFrameworkType_ForDatatype() {
 		final var introspector = new StructureDefinitionIntrospector();
 		final var annotation = introspector.getClassAnnotationForFrameworkType(ClassName.get(Address.class));
-		assertEquals(ClassAnnotation.DATATYPE, annotation.orElseThrow());
+		assertThat(annotation.orElseThrow()).isEqualTo(ClassAnnotation.DATATYPE);
 	}
 
 	@Test
@@ -54,14 +53,14 @@ class StructureDefinitionIntrospectorTest {
 		final var introspector = new StructureDefinitionIntrospector();
 		final var annotation = introspector
 			.getClassAnnotationForFrameworkType(ClassName.get(PatientCommunicationComponent.class));
-		assertEquals(ClassAnnotation.BLOCK, annotation.orElseThrow());
+		assertThat(annotation.orElseThrow()).isEqualTo(ClassAnnotation.BLOCK);
 	}
 
 	@Test
 	void test_determineClassAnnotationForFrameworkType_ForOtherType() {
 		final var introspector = new StructureDefinitionIntrospector();
 		final var annotation = introspector.getClassAnnotationForFrameworkType(ClassName.get(Base.class));
-		assertTrue(annotation.isEmpty());
+		assertThat(annotation).isEqualTo(Optional.empty());
 	}
 
 }

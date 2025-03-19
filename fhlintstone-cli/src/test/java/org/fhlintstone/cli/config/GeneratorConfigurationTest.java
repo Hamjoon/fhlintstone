@@ -9,9 +9,9 @@ package org.fhlintstone.cli.config;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -23,8 +23,11 @@ package org.fhlintstone.cli.config;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.List;
 
+import org.fhlintstone.process.config.StructureClassInstantiation;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
@@ -44,29 +47,83 @@ class GeneratorConfigurationTest {
 
 	@Test
 	void test_PackageSources_MustBeTransferred() {
+		final String sourceFileName = "the-source-file.tgz";
+
 		final var configIn = new GeneratorConfiguration();
 		final var packageSourceIn = new PackageSource();
-		packageSourceIn.setSourceFile("the-source-file.tgz");
+		packageSourceIn.setSourceFile(sourceFileName);
 		configIn.setPackageSources(List.of(packageSourceIn));
 		final var configOut = configIn.toProcessorConfiguration();
 		final var packageSourcesOut = configOut.getPackageSources();
 		assertEquals(1, packageSourcesOut.size());
 		final var packageSourceFileOut = packageSourcesOut.getFirst().getSourceFile();
 		assertTrue(packageSourceFileOut.isPresent());
-		assertEquals("the-source-file.tgz", packageSourceFileOut.get().getName());
+		assertEquals(sourceFileName, packageSourceFileOut.get().getName());
 	}
 
-	// TODO add unit test for ValueSets
-	// TODO add unit test for StructureDefinitions
+	@Test
+	void test_ValueSetEnums_MustBeTransferred() throws URISyntaxException {
+		final String enumName = "MyTestEnum";
+		final String namespaceName = "foo.bar.baz";
+		final String uri = "http://fhlintstone.org/myTestUri";
+		final var valueSetUri = new URI(uri);
+
+		final var configIn = new GeneratorConfiguration();
+		final var valueSetEnumIn = new ValueSetEnum();
+		valueSetEnumIn.setValueSet(valueSetUri);
+		valueSetEnumIn.setEnumName(enumName);
+		valueSetEnumIn.setTargetNamespace(namespaceName);
+		configIn.setValueSetEnums(List.of(valueSetEnumIn));
+
+		final var configOut = configIn.toProcessorConfiguration();
+		final var valueSetEnumsOut = configOut.getValueSetEnums();
+
+		assertEquals(1, valueSetEnumsOut.size());
+		final var valueSetOut = valueSetEnumsOut.getFirst();
+		assertEquals(valueSetUri, valueSetOut.getValueSet());
+		assertEquals(enumName, valueSetOut.getEnumName());
+		assertTrue(valueSetOut.getTargetNamespace().isPresent());
+		assertEquals(namespaceName, valueSetOut.getTargetNamespace().get());
+	}
+
+	@ParameterizedTest
+	@EnumSource(StructureClassInstantiation.class)
+	void test_StructureDefinitions_MustBeTransferred(StructureClassInstantiation instantiation) throws URISyntaxException {
+		final String className = "MyTestClass";
+		final String namespaceName = "foo.bar.baz";
+		final String uri = "http://fhlintstone.org/myTestUri";
+		final var structureDefinitionUri = new URI(uri);
+
+		final var configIn = new GeneratorConfiguration();
+		final var structureDefinitionsClassIn = new StructureDefinitionClass();
+		structureDefinitionsClassIn.setStructureDefinition(structureDefinitionUri);
+		structureDefinitionsClassIn.setClassName(className);
+		structureDefinitionsClassIn.setTargetNamespace(namespaceName);
+		structureDefinitionsClassIn.setInstantiation(instantiation);
+		configIn.setStructureDefinitionClasses(List.of(structureDefinitionsClassIn));
+
+		final var configOut = configIn.toProcessorConfiguration();
+		final var structureDefinitionsClassOut = configOut.getStructureDefinitionClasses();
+
+		assertEquals(1, structureDefinitionsClassOut.size());
+		final var structureDefinitionClassOut = structureDefinitionsClassOut.getFirst();
+		assertEquals(structureDefinitionUri, structureDefinitionClassOut.getStructureDefinition());
+		assertEquals(className, structureDefinitionClassOut.getClassName());
+		assertTrue(structureDefinitionClassOut.getTargetNamespace().isPresent());
+		assertEquals(namespaceName, structureDefinitionClassOut.getTargetNamespace().get());
+		assertEquals(instantiation, structureDefinitionClassOut.getInstantiation());
+	}
 
 	@Test
 	void test_DefaultNamespace_MustBeTransferred() {
+		final String namespaceName = "foo.bar.baz";
+
 		final var configIn = new GeneratorConfiguration();
-		configIn.setDefaultNamespace("foo.bar.baz");
+		configIn.setDefaultNamespace(namespaceName);
 		final var configOut = configIn.toProcessorConfiguration();
 		final var defaultNamespaceOut = configOut.getDefaultNamespace();
 		assertTrue(defaultNamespaceOut.isPresent());
-		assertEquals("foo.bar.baz", defaultNamespaceOut.get());
+		assertEquals(namespaceName, defaultNamespaceOut.get());
 	}
 
 }

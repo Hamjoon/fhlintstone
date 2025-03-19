@@ -1,5 +1,7 @@
 package org.fhlintstone.process;
 
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+
 /*-
  * #%L
  * Fhlintstone FHIR implementation generator
@@ -9,9 +11,9 @@ package org.fhlintstone.process;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -32,6 +34,7 @@ import java.io.File;
 import java.net.URI;
 import java.util.Optional;
 
+import org.fhlintstone.accessors.UnsupportedFHIRVersionException;
 import org.fhlintstone.fhir.dependencies.DependencyException;
 import org.fhlintstone.fhir.dependencies.IDependencyGraph;
 import org.fhlintstone.fhir.dependencies.IDependencyGraphBuilder;
@@ -143,7 +146,8 @@ class ProcessorTest {
 		when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of());
 		when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
 		when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
-		assertThrows(ProcessException.class, () -> this.processor.execute(configuration));
+		assertThatExceptionOfType(UnsupportedFHIRVersionException.class)
+			.isThrownBy(() -> this.processor.execute(configuration));
 	}
 
 	@Test
@@ -227,7 +231,7 @@ class ProcessorTest {
 
 	// @Test
 	// @Disabled("Exceptions changed to warnings for the time being")
-	// // TODO re-work this test to check for warnings or find a way to configure
+	// // TODO #8 re-work this test to check for warnings or find a way to configure
 	// ignored dependencies
 	// void test_Execute_WithMissingDependencies_MustThrowException() {
 	// when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of("foo.bar"));

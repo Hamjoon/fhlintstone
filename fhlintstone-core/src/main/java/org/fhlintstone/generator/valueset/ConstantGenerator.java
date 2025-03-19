@@ -9,9 +9,9 @@ package org.fhlintstone.generator.valueset;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -72,7 +72,8 @@ public class ConstantGenerator implements IConstantGenerator {
 		this.logger.entry(valueSetAccessor);
 		final var valueSetUrl = valueSetAccessor.getUrl().orElseThrow();
 		final var result = new ArrayList<EnumConstant>();
-		// TODO consider using expansions if present (the current use cases don't...)
+		// TODO #19 consider using expansions if present (the current use cases
+		// don't...)
 		final var compose = valueSetAccessor.getCompose();
 		// see https://www.hl7.org/fhir/valueset.html#compositions on how to interpret
 		// the values
@@ -85,7 +86,7 @@ public class ConstantGenerator implements IConstantGenerator {
 
 			final var excludes = compose.get().getExclude();
 			if (!excludes.isEmpty()) {
-				// TODO support exclude statements for value sets
+				// TODO #18 support exclude statements for value sets
 				this.logger
 					.throwing(new GeneratorException(String
 						.format("The ValueSet %s uses exclusions, which are currently not supported", valueSetUrl)));
@@ -110,7 +111,7 @@ public class ConstantGenerator implements IConstantGenerator {
 		for (final var include : includes) {
 			final var valueSets = include.getValueSet();
 			if (!valueSets.isEmpty()) {
-				// TODO support includes with value sets
+				// TODO #20 support includes with value sets
 				throw this.logger
 					.throwing(new GeneratorException(String
 						.format("The ValueSet %s includes values from other value sets, which is currently not supported",
@@ -118,7 +119,7 @@ public class ConstantGenerator implements IConstantGenerator {
 			}
 			final var filters = include.getFilter();
 			if (!filters.isEmpty()) {
-				// TODO support includes with filters
+				// TODO #21 support includes with filters
 				throw this.logger
 					.throwing(new GeneratorException(String
 						.format("The ValueSet %s uses filters, which are currently not supported", valueSetUrl)));
@@ -201,7 +202,7 @@ public class ConstantGenerator implements IConstantGenerator {
 	 * @return
 	 */
 	private String convertCodeToConstantName(String code) {
-		// TODO add option to generate constant from display text instead
+		// TODO #9 add option to generate constant from display text instead
 		// (see e.g. MaritalStatus / http://hl7.org/fhir/ValueSet/marital-status)
 		this.logger.entry(code);
 		var constantName = code.replaceAll("[-\\.]", "_").toUpperCase();

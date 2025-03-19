@@ -9,9 +9,9 @@ package org.fhlintstone.fhir.dependencies;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -142,7 +142,8 @@ public final class DependencyGraph implements IDependencyGraph {
 	});
 
 	private void checkConsistency() {
-		// sanity check: all dependencyNodes referred to by dependencies must be part of the graph
+		// sanity check: all dependencyNodes referred to by dependencies must be part of
+		// the graph
 		for (final var dep : this.dependencies) {
 			if (!this.dependencyNodes.contains(dep.getDependency())) {
 				throw new IllegalStateException(
@@ -199,12 +200,16 @@ public final class DependencyGraph implements IDependencyGraph {
 			@Override
 			public ImmutableList<IDependency> load(IDependencyNode dependencyNode) throws Exception {
 				return ImmutableList
-					.copyOf(DependencyGraph.this.dependencies.stream().filter(d -> d.getDependent() == dependencyNode).toList());
+					.copyOf(DependencyGraph.this.dependencies
+						.stream()
+						.filter(d -> d.getDependent() == dependencyNode)
+						.toList());
 			}
 		});
 
 	@Override
 	public ImmutableList<IDependency> getDependencies(IDependencyNode dependencyNode) {
+		// TODO #7 add unit test
 		try {
 			return this.nodeDependenciesCache.get(dependencyNode);
 		} catch (final ExecutionException e) {
@@ -219,12 +224,16 @@ public final class DependencyGraph implements IDependencyGraph {
 			@Override
 			public ImmutableList<IDependency> load(IDependencyNode dependencyNode) throws Exception {
 				return ImmutableList
-					.copyOf(DependencyGraph.this.dependencies.stream().filter(d -> d.getDependency() == dependencyNode).toList());
+					.copyOf(DependencyGraph.this.dependencies
+						.stream()
+						.filter(d -> d.getDependency() == dependencyNode)
+						.toList());
 			}
 		});
 
 	@Override
 	public ImmutableList<IDependency> getDependents(IDependencyNode dependencyNode) {
+		// TODO #7 add unit test
 		try {
 			return this.nodeDependentsCache.get(dependencyNode);
 		} catch (final ExecutionException e) {
@@ -249,6 +258,7 @@ public final class DependencyGraph implements IDependencyGraph {
 
 	@Override
 	public ImmutableSet<Origin> getDependentOrigins(IDependencyNode dependencyNode) {
+		// TODO #7 add unit test
 		try {
 			return this.nodeDependentsOriginsCache.get(dependencyNode);
 		} catch (final ExecutionException e) {
@@ -284,7 +294,8 @@ public final class DependencyGraph implements IDependencyGraph {
 			return false;
 		}
 		final DependencyGraph other = (DependencyGraph) obj;
-		return Objects.equals(this.dependencies, other.dependencies) && Objects.equals(this.dependencyNodes, other.dependencyNodes);
+		return Objects.equals(this.dependencies, other.dependencies)
+				&& Objects.equals(this.dependencyNodes, other.dependencyNodes);
 	}
 
 }
