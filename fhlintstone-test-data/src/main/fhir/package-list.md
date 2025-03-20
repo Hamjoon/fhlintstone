@@ -1,5 +1,5 @@
 # FHIR packages provided by this module
- 
+
 | Name    | Tooling   | Contents |
 | ------- | --------- | -------- |
 | pkg0001 | manual    | empty package, minimal manifest, depends on R4 core only |
@@ -15,6 +15,7 @@
 | pkg0011 | FSH/sushi | contains a Patient Profile with with complex extensions, depends on R4 core only |
 | pkg0012 | FSH/sushi | contains a Address Profile with extensions to a string field, depends on R4 core only |
 | pkg0013 | FSH/sushi | contains a Patient Profile with sliced name attributes |
+| pkg0014 | FSH/sushi | contains a value set with referenced value set and code system concepts to test value intersection and unions |
 
 When using FSH/sushi, the generated package files are currently checked into the Git repository because the tooling is (not) yet integrated into the Maven build process.
 
