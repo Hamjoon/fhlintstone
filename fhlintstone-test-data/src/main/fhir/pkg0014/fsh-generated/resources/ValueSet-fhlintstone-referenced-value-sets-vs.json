@@ -1,0 +1,30 @@
+{
+  "resourceType": "ValueSet",
+  "status": "draft",
+  "name": "FhlintstoneReferencedValueSetsVS",
+  "id": "fhlintstone-referenced-value-sets-vs",
+  "title": "A ValueSet containing two other referenced ValueSets",
+  "version": "0.1.0",
+  "url": "http://fhlintstone.org/test/pkg0014/referenced-value-sets",
+  "compose": {
+    "include": [
+      {
+        "valueSet": [
+          "http://fhlintstone.org/test/pkg0014/letters1",
+          "http://fhlintstone.org/test/pkg0014/letters2"
+        ]
+      },
+      {
+        "system": "http://fhlintstone.org/test/pkg0014/cs/letters",
+        "valueSet": [
+          "http://fhlintstone.org/test/pkg0014/letters3"
+        ],
+        "concept": [
+          {
+            "code": "D"
+          }
+        ]
+      }
+    ]
+  }
+}

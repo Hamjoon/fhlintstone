@@ -78,8 +78,8 @@ public interface IStructureDefinitionAccessor {
 
 	/**
 	 * @return the differential structure of the StructureDefinition, if set
-	 * @see org.hl7.fhir.r4.model.StructureDefinition#hasSnapshot()
-	 * @see org.hl7.fhir.r4.model.StructureDefinition#getSnapshot()
+	 * @see org.hl7.fhir.r4.model.StructureDefinition#hasDifferential()
+	 * @see org.hl7.fhir.r4.model.StructureDefinition#getDifferential()
 	 */
 	Optional<IStructureDefinitionDifferentialComponentAccessor> getDifferential();
 

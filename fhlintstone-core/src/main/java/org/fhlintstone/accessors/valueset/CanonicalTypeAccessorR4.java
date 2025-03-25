@@ -21,6 +21,7 @@ package org.fhlintstone.accessors.valueset;
  */
 
 import java.util.Objects;
+import java.util.Optional;
 
 import org.hl7.fhir.r4.model.CanonicalType;
 
@@ -28,7 +29,7 @@ import org.hl7.fhir.r4.model.CanonicalType;
  * Implementation of {@link ICanonicalTypeAccessor} for FHIR version R4. i.e.
  * wrapping {@link CanonicalType}.
  */
-public final class CanonicalTypeAccessorR4 extends ICanonicalTypeAccessor {
+public final class CanonicalTypeAccessorR4 implements ICanonicalTypeAccessor {
 
 	private final CanonicalType type;
 
@@ -39,6 +40,15 @@ public final class CanonicalTypeAccessorR4 extends ICanonicalTypeAccessor {
 	 */
 	public CanonicalTypeAccessorR4(CanonicalType type) {
 		this.type = type;
+	}
+
+	@Override
+	public Optional<String> getValue() {
+		if (this.type.hasValue()) {
+			return Optional.of(this.type.getValue());
+		} else {
+			return Optional.empty();
+		}
 	}
 
 	@Override
