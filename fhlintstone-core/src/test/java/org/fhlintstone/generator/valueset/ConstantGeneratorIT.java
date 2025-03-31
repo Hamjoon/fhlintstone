@@ -1,5 +1,20 @@
 package org.fhlintstone.generator.valueset;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.File;
+import java.net.URI;
+import java.util.List;
+
+import org.fhlintstone.accessors.AccessorProvider;
+import org.fhlintstone.accessors.IAccessorProvider;
+import org.fhlintstone.packages.IPackageRegistry;
+import org.fhlintstone.packages.PackageRegistry;
+import org.fhlintstone.process.ContextProvider;
+import org.fhlintstone.utilities.ResourceUtilities;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
 /*-
  * #%L
  * Fhlintstone FHIR implementation generator
@@ -20,119 +35,102 @@ package org.fhlintstone.generator.valueset;
  * #L%
  */
 
-
 import ca.uhn.fhir.context.FhirVersionEnum;
-import org.fhlintstone.accessors.AccessorProvider;
-import org.fhlintstone.accessors.IAccessorProvider;
-import org.fhlintstone.packages.IPackageRegistry;
-import org.fhlintstone.packages.PackageRegistry;
-import org.fhlintstone.process.ContextProvider;
-import org.fhlintstone.process.IContextProvider;
-import org.fhlintstone.utilities.IResourceUtilities;
-import org.fhlintstone.utilities.ResourceUtilities;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
 
-import java.io.File;
-import java.net.URI;
-import java.util.List;
+class ConstantGeneratorIT {
 
-import static org.assertj.core.api.Assertions.assertThat;
+	private IPackageRegistry packageRegistry;
+	private IAccessorProvider accessorProvider;
+	private IConstantGenerator constantGenerator;
 
-public class ConstantGeneratorIT {
+	@BeforeEach
+	void setUp() {
+		final var contextProvider = new ContextProvider();
+		contextProvider.setFhirVersion(FhirVersionEnum.R4);
+		final var resourceUtilities = new ResourceUtilities();
+		this.accessorProvider = new AccessorProvider(contextProvider);
+		this.packageRegistry = new PackageRegistry(contextProvider, this.accessorProvider, resourceUtilities);
+		final var filterCalculator = new FilterCalculator();
+		this.constantGenerator = new ConstantGenerator(this.packageRegistry, this.accessorProvider, filterCalculator);
+	}
 
-    private IPackageRegistry packageRegistry;
-    private IAccessorProvider accessorProvider;
-    private IConstantGenerator constantGenerator;
+	/*
+	 * Test usage of test package 0003 The test package contains one include with a
+	 * whole code system So there should be constants generated for the whole code
+	 * system
+	 */
+	@Test
+	void test_GenerateEnumConstants_ValueSetIncludingWholeCodeSystem() throws Exception {
+		// SETUP
+		this.packageRegistry.register(new File("target/maven-shared-archive-resources/test-data-pkg0003.tgz"));
+		final var valueSetResource = this.packageRegistry
+			.getUniqueResource(new URI("http://fhlintstone.org/test/pkg0003/letters"));
+		final var valueSetAccessor = this.accessorProvider.provideValueSetAccessor(valueSetResource.orElseThrow());
 
-    @BeforeEach
-    void setUp() {
-        final var contextProvider = new ContextProvider();
-        contextProvider.setFhirVersion(FhirVersionEnum.R4);
-        final var resourceUtilities = new ResourceUtilities();
-        this.accessorProvider = new AccessorProvider(contextProvider);
-        this.packageRegistry = new PackageRegistry(contextProvider, this.accessorProvider, resourceUtilities);
-        final var filterCalculator = new FilterCalculator();
-        this.constantGenerator = new ConstantGenerator(this.packageRegistry, this.accessorProvider, filterCalculator);
-    }
+		// TEST
+		final var generatedConstants = this.constantGenerator.generateEnumConstants(valueSetAccessor);
 
-    /*
-     * Test usage of test package 0003
-     * The test package contains one include with a whole code system
-     * So there should be constants generated for the whole code system
-     */
-    @Test
-    void test_GenerateEnumConstants_ValueSetIncludingWholeCodeSystem() throws Exception {
-        //SETUP
-        this.packageRegistry.register(new File("target/maven-shared-archive-resources/test-data-pkg0003.tgz"));
-        final var valueSetResource = this.packageRegistry
-                .getUniqueResource(new URI("http://fhlintstone.org/test/pkg0003/letters"));
-        final var valueSetAccessor = this.accessorProvider.provideValueSetAccessor(valueSetResource.orElseThrow());
+		// VERIFY
+		assertThat(generatedConstants).hasSize(26);
+		final var constantCodes = generatedConstants.stream().map(EnumConstant::getCode).toList();
+		assertThat(constantCodes).hasSameElementsAs(List.of("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")));
+		final var constantNames = generatedConstants.stream().map(EnumConstant::getConstantName).toList();
+		assertThat(constantNames).hasSameElementsAs(List.of("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")));
+		final var systemNames = generatedConstants.stream().map(EnumConstant::getSystem).toList();
+		assertThat(systemNames).hasSameElementsAs(List.of("http://fhlintstone.org/test/pkg0003/cs/letters"));
+	}
 
-        //TEST
-        final var generatedConstants = this.constantGenerator.generateEnumConstants(valueSetAccessor);
+	/*
+	 * Test usage of test package 0014 The test package contains two includes -
+	 * First include contains two referenced ValueSets with the intersection of code
+	 * "C" - Seconds include contains one referenced ValueSet and a CodeSystem
+	 * concept with the intersection of code "D" So there should be constants
+	 * generated for the union of (C, D).
+	 */
+	@Test
+	void test_GenerateEnumConstants_ComplexValueSetWithIntersections() throws Exception {
+		// SETUP
+		this.packageRegistry.register(new File("target/maven-shared-archive-resources/test-data-pkg0014.tgz"));
+		final var valueSetResource = this.packageRegistry
+			.getUniqueResource(new URI("http://fhlintstone.org/test/pkg0014/referenced-value-sets"));
+		final var valueSetAccessor = this.accessorProvider.provideValueSetAccessor(valueSetResource.orElseThrow());
 
-        //VERIFY
-        assertThat(generatedConstants).hasSize(26);
-        final var constantCodes = generatedConstants.stream().map(EnumConstant::getCode).toList();
-        assertThat(constantCodes).hasSameElementsAs(List.of("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")));
-        final var constantNames = generatedConstants.stream().map(EnumConstant::getConstantName).toList();
-        assertThat(constantNames).hasSameElementsAs(List.of("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")));
-        final var systemNames = generatedConstants.stream().map(EnumConstant::getSystem).toList();
-        assertThat(systemNames).hasSameElementsAs(List.of("http://fhlintstone.org/test/pkg0003/cs/letters"));
-    }
+		// TEST
+		final var generatedConstants = this.constantGenerator.generateEnumConstants(valueSetAccessor);
 
-    /*
-     * Test usage of test package 0014
-     * The test package contains two includes
-     * - First include contains two referenced ValueSets with the intersection of code "C"
-     * - Seconds include contains one referenced ValueSet and a CodeSystem concept with the intersection of code "D"
-     * So there should be constants generated for the union of (C, D).
-     */
-    @Test
-    void test_GenerateEnumConstants_ComplexValueSetWithIntersections() throws Exception {
-        //SETUP
-        this.packageRegistry.register(new File("target/maven-shared-archive-resources/test-data-pkg0014.tgz"));
-        final var valueSetResource = this.packageRegistry
-                .getUniqueResource(new URI("http://fhlintstone.org/test/pkg0014/referenced-value-sets"));
-        final var valueSetAccessor = this.accessorProvider.provideValueSetAccessor(valueSetResource.orElseThrow());
+		// VERIFY
+		assertThat(generatedConstants).hasSize(2);
+		final var constantCodes = generatedConstants.stream().map(EnumConstant::getCode).toList();
+		assertThat(constantCodes).hasSameElementsAs(List.of("C", "D"));
+		final var constantNames = generatedConstants.stream().map(EnumConstant::getConstantName).toList();
+		assertThat(constantNames).hasSameElementsAs(List.of("C", "D"));
+		final var systemNames = generatedConstants.stream().map(EnumConstant::getSystem).toList();
+		assertThat(systemNames).hasSameElementsAs(List.of("http://fhlintstone.org/test/pkg0014/cs/letters"));
+	}
 
-        //TEST
-        final var generatedConstants = this.constantGenerator.generateEnumConstants(valueSetAccessor);
+	/*
+	 * Test usage of test package 0015 The test package contains a hierarchical code
+	 * system and two filter The result should be only "Grandchild" because it's the
+	 * only code matching both filters
+	 */
+	@Test
+	void test_GenerateEnumConstants_ValueSetWithFilters() throws Exception {
+		// SETUP
+		this.packageRegistry.register(new File("target/maven-shared-archive-resources/test-data-pkg0015.tgz"));
+		final var valueSetResource = this.packageRegistry
+			.getUniqueResource(new URI("http://fhlintstone.org/test/pkg0015/filtered-value-set"));
+		final var valueSetAccessor = this.accessorProvider.provideValueSetAccessor(valueSetResource.orElseThrow());
 
-        //VERIFY
-        assertThat(generatedConstants).hasSize(2);
-        final var constantCodes = generatedConstants.stream().map(EnumConstant::getCode).toList();
-        assertThat(constantCodes).hasSameElementsAs(List.of("C", "D"));
-        final var constantNames = generatedConstants.stream().map(EnumConstant::getConstantName).toList();
-        assertThat(constantNames).hasSameElementsAs(List.of("C", "D"));
-        final var systemNames = generatedConstants.stream().map(EnumConstant::getSystem).toList();
-        assertThat(systemNames).hasSameElementsAs(List.of("http://fhlintstone.org/test/pkg0014/cs/letters"));
-    }
+		// TEST
+		final var generatedConstants = this.constantGenerator.generateEnumConstants(valueSetAccessor);
 
-    /*
-     * Test usage of test package 0015
-     * The test package contains a hierarchical code system and two filter
-     * The result should be only "Grandchild" because it's the only code matching both filters
-     */
-    @Test
-    void test_GenerateEnumConstants_ValueSetWithFilters() throws Exception {
-        //SETUP
-        this.packageRegistry.register(new File("target/maven-shared-archive-resources/test-data-pkg0015.tgz"));
-        final var valueSetResource = this.packageRegistry
-                .getUniqueResource(new URI("http://fhlintstone.org/test/pkg0015/filtered-value-set"));
-        final var valueSetAccessor = this.accessorProvider.provideValueSetAccessor(valueSetResource.orElseThrow());
-
-        //TEST
-        final var generatedConstants = this.constantGenerator.generateEnumConstants(valueSetAccessor);
-
-        //VERIFY
-        assertThat(generatedConstants).hasSize(1);
-        final var constantCodes = generatedConstants.stream().map(EnumConstant::getCode).toList();
-        assertThat(constantCodes).hasSameElementsAs(List.of("Grandchild"));
-        final var constantNames = generatedConstants.stream().map(EnumConstant::getConstantName).toList();
-        assertThat(constantNames).hasSameElementsAs(List.of("GRANDCHILD"));
-        final var systemNames = generatedConstants.stream().map(EnumConstant::getSystem).toList();
-        assertThat(systemNames).hasSameElementsAs(List.of("http://fhlintstone.org/test/pkg0015/cs/hierarchy"));
-    }
+		// VERIFY
+		assertThat(generatedConstants).hasSize(1);
+		final var constantCodes = generatedConstants.stream().map(EnumConstant::getCode).toList();
+		assertThat(constantCodes).hasSameElementsAs(List.of("Grandchild"));
+		final var constantNames = generatedConstants.stream().map(EnumConstant::getConstantName).toList();
+		assertThat(constantNames).hasSameElementsAs(List.of("GRANDCHILD"));
+		final var systemNames = generatedConstants.stream().map(EnumConstant::getSystem).toList();
+		assertThat(systemNames).hasSameElementsAs(List.of("http://fhlintstone.org/test/pkg0015/cs/hierarchy"));
+	}
 }

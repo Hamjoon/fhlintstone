@@ -9,9 +9,9 @@ package org.fhlintstone.accessors.codesystem;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -20,16 +20,16 @@ package org.fhlintstone.accessors.codesystem;
  * #L%
  */
 
-import java.util.ArrayList;
 import java.util.Objects;
 import java.util.Optional;
+
+import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
+import org.slf4j.ext.XLogger;
+import org.slf4j.ext.XLoggerFactory;
 
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
-import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Implementation of {@link IConceptDefinitionComponentAccessor} for FHIR
@@ -43,21 +43,29 @@ public final class ConceptDefinitionComponentAccessorR5 implements IConceptDefin
 
 	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
 	private final Supplier<ImmutableList<IConceptPropertyComponentAccessor>> propertySupplier = Suppliers
-			.memoize(() -> {
-				this.logger.entry();
-				final var result = this.getConcept().getProperty()
-						.stream().map(ConceptPropertyComponentAccessorR5::new).toList();
-				return this.logger.exit(ImmutableList.copyOf(result));
-			});
+		.memoize(() -> {
+			this.logger.entry();
+			final var result = this
+				.getConcept()
+				.getProperty()
+				.stream()
+				.map(ConceptPropertyComponentAccessorR5::new)
+				.toList();
+			return this.logger.exit(ImmutableList.copyOf(result));
+		});
 
 	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
 	private final Supplier<ImmutableList<IConceptDefinitionComponentAccessor>> childConceptSupplier = Suppliers
-			.memoize(() -> {
-				this.logger.entry();
-				final var result = this.getConcept().getConcept()
-						.stream().map(ConceptDefinitionComponentAccessorR5::new).toList();
-				return this.logger.exit(ImmutableList.copyOf(result));
-			});
+		.memoize(() -> {
+			this.logger.entry();
+			final var result = this
+				.getConcept()
+				.getConcept()
+				.stream()
+				.map(ConceptDefinitionComponentAccessorR5::new)
+				.toList();
+			return this.logger.exit(ImmutableList.copyOf(result));
+		});
 
 	/**
 	 * Creates a new wrapper.
@@ -91,7 +99,7 @@ public final class ConceptDefinitionComponentAccessorR5 implements IConceptDefin
 	}
 
 	@Override
-	public ImmutableList<IConceptPropertyComponentAccessor> getProperty()  {
+	public ImmutableList<IConceptPropertyComponentAccessor> getProperty() {
 		return this.propertySupplier.get();
 	}
 

@@ -25,7 +25,7 @@ package org.fhlintstone.accessors.valueset;
  */
 public enum FilterOperator {
     /**
-     * @see <a href="https://www.hl7.org/fhir/codesystem-filter-operator.html#filter-operator-.61">=</a>
+     * @see <a href="https://www.hl7.org/fhir/codesystem-filter-operator.html#filter-operator-.61">&equals;</a>
      */
     EQUAL,
 
