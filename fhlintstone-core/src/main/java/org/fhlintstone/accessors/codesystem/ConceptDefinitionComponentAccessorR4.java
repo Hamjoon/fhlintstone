@@ -23,7 +23,12 @@ package org.fhlintstone.accessors.codesystem;
 import java.util.Objects;
 import java.util.Optional;
 
+import com.google.common.base.Supplier;
+import com.google.common.base.Suppliers;
+import com.google.common.collect.ImmutableList;
 import org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent;
+import org.slf4j.ext.XLogger;
+import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Implementation of {@link IConceptDefinitionComponentAccessor} for FHIR
@@ -31,7 +36,27 @@ import org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent;
  */
 public final class ConceptDefinitionComponentAccessorR4 implements IConceptDefinitionComponentAccessor {
 
+	final XLogger logger = XLoggerFactory.getXLogger(ConceptDefinitionComponentAccessorR4.class);
+
 	private final ConceptDefinitionComponent concept;
+
+	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
+	private final Supplier<ImmutableList<IConceptPropertyComponentAccessor>> propertySupplier = Suppliers
+			.memoize(() -> {
+				this.logger.entry();
+				final var result = this.getConcept().getProperty()
+						.stream().map(ConceptPropertyComponentAccessorR4::new).toList();
+				return this.logger.exit(ImmutableList.copyOf(result));
+			});
+
+	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
+	private final Supplier<ImmutableList<IConceptDefinitionComponentAccessor>> childConceptSupplier = Suppliers
+			.memoize(() -> {
+				this.logger.entry();
+				final var result = this.getConcept().getConcept()
+						.stream().map(ConceptDefinitionComponentAccessorR4::new).toList();
+				return this.logger.exit(ImmutableList.copyOf(result));
+			});
 
 	/**
 	 * Creates a new wrapper.
@@ -40,6 +65,10 @@ public final class ConceptDefinitionComponentAccessorR4 implements IConceptDefin
 	 */
 	public ConceptDefinitionComponentAccessorR4(ConceptDefinitionComponent concept) {
 		this.concept = concept;
+	}
+
+	private ConceptDefinitionComponent getConcept() {
+		return this.concept;
 	}
 
 	@Override
@@ -58,6 +87,16 @@ public final class ConceptDefinitionComponentAccessorR4 implements IConceptDefin
 		} else {
 			return Optional.empty();
 		}
+	}
+
+	@Override
+	public ImmutableList<IConceptPropertyComponentAccessor> getProperty()  {
+		return this.propertySupplier.get();
+	}
+
+	@Override
+	public ImmutableList<IConceptDefinitionComponentAccessor> getChildConcept() {
+		return this.childConceptSupplier.get();
 	}
 
 	@Override

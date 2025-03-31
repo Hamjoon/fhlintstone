@@ -20,11 +20,34 @@ package org.fhlintstone.accessors.valueset;
  * #L%
  */
 
+import java.util.Optional;
+
 /**
  * Release-independent wrapper for a FHIR ValueSet Concept Set Filter Component.
  * This interface and the corresponding implementations are used to make as much of the rest of the core library
  * release-independent, i.e. shield it from the various HAPI FHIR release package differences.
  */
 public interface IConceptSetFilterComponentAccessor {
+
+    /**
+     * @return the filter operator, if set
+     * @see org.hl7.fhir.r4.model.ValueSet.ConceptSetFilterComponent#hasOp()
+     * @see org.hl7.fhir.r4.model.ValueSet.ConceptSetFilterComponent#getOp()
+     */
+    Optional<FilterOperator> getOp();
+
+    /**
+     * @return the property that is filtered on, if set
+     * @see org.hl7.fhir.r4.model.ValueSet.ConceptSetFilterComponent#hasProperty()
+     * @see org.hl7.fhir.r4.model.ValueSet.ConceptSetFilterComponent#getProperty()
+     */
+    Optional<String> getProperty();
+
+    /**
+     * @return the filter value to evaluate, if set
+     * @see org.hl7.fhir.r4.model.ValueSet.ConceptSetFilterComponent#hasValue()
+     * @see org.hl7.fhir.r4.model.ValueSet.ConceptSetFilterComponent#getValue()
+     */
+    Optional<String> getValue();
 
 }

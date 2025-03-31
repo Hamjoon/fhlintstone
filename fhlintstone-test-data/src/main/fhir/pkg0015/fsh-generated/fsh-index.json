@@ -1,0 +1,18 @@
+[
+  {
+    "outputFile": "CodeSystem-fhlintstone-test-hierarchy-cs.json",
+    "fshName": "FhlintstoneTestHierarchyCS",
+    "fshType": "CodeSystem",
+    "fshFile": "codesystem.fsh",
+    "startLine": 1,
+    "endLine": 15
+  },
+  {
+    "outputFile": "ValueSet-fhlintstone-filtered-vs.json",
+    "fshName": "FhlintstoneFilteredVS",
+    "fshType": "ValueSet",
+    "fshFile": "valueset.fsh",
+    "startLine": 1,
+    "endLine": 6
+  }
+]

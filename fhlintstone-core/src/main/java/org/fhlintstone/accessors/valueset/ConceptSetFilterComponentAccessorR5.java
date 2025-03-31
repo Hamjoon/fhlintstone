@@ -21,6 +21,7 @@ package org.fhlintstone.accessors.valueset;
  */
 
 import java.util.Objects;
+import java.util.Optional;
 
 import org.hl7.fhir.r5.model.ValueSet.ConceptSetFilterComponent;
 
@@ -30,26 +31,66 @@ import org.hl7.fhir.r5.model.ValueSet.ConceptSetFilterComponent;
  */
 public final class ConceptSetFilterComponentAccessorR5 implements IConceptSetFilterComponentAccessor {
 
-	private final ConceptSetFilterComponent component;
+	private final ConceptSetFilterComponent filter;
 
 	/**
 	 * Creates a new wrapper
 	 *
-	 * @param component the {@link ConceptSetFilterComponent} to wrap
+	 * @param filter the {@link ConceptSetFilterComponent} to wrap
 	 */
-	public ConceptSetFilterComponentAccessorR5(ConceptSetFilterComponent component) {
+	public ConceptSetFilterComponentAccessorR5(ConceptSetFilterComponent filter) {
 		super();
-		this.component = component;
+		this.filter = filter;
+	}
+
+	@Override
+	public Optional<FilterOperator> getOp() {
+		if (this.filter.hasOp()) {
+			return switch (this.filter.getOp()) {
+				case EQUAL -> Optional.of(FilterOperator.EQUAL);
+				case ISA -> Optional.of(FilterOperator.ISA);
+				case DESCENDENTOF -> Optional.of(FilterOperator.DESCENDENTOF);
+				case ISNOTA -> Optional.of(FilterOperator.ISNOTA);
+				case REGEX -> Optional.of(FilterOperator.REGEX);
+				case IN -> Optional.of(FilterOperator.IN);
+				case NOTIN -> Optional.of(FilterOperator.NOTIN);
+				case GENERALIZES -> Optional.of(FilterOperator.GENERALIZES);
+				case EXISTS -> Optional.of(FilterOperator.EXISTS);
+				case CHILDOF -> Optional.of(FilterOperator.CHILDOF);
+				case DESCENDENTLEAF -> Optional.of(FilterOperator.DESCENDENTLEAF);
+				case NULL -> Optional.empty();
+			};
+		} else {
+			return Optional.empty();
+		}
+	}
+
+	@Override
+	public Optional<String> getProperty() {
+		if (this.filter.hasProperty()) {
+			return Optional.of(this.filter.getProperty());
+		} else {
+			return Optional.empty();
+		}
+	}
+
+	@Override
+	public Optional<String> getValue() {
+		if (this.filter.hasValue()) {
+			return Optional.of(this.filter.getValue());
+		} else {
+			return Optional.empty();
+		}
 	}
 
 	@Override
 	public String toString() {
-		return this.component.toString();
+		return this.filter.toString();
 	}
 
 	@Override
 	public int hashCode() {
-		return Objects.hash(this.component);
+		return Objects.hash(this.filter);
 	}
 
 	@Override
@@ -64,6 +105,6 @@ public final class ConceptSetFilterComponentAccessorR5 implements IConceptSetFil
 			return false;
 		}
 		final ConceptSetFilterComponentAccessorR5 other = (ConceptSetFilterComponentAccessorR5) obj;
-		return Objects.equals(this.component, other.component);
+		return Objects.equals(this.filter, other.filter);
 	}
 }
