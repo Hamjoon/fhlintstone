@@ -62,6 +62,9 @@ class ConstantGeneratorTest {
 	@Mock
 	IAccessorProvider accessorProvider;
 
+	@Mock
+	IFilterCalculator filterCalculator;
+
 	MockitoSession mockito;
 
 	@BeforeEach
@@ -125,7 +128,7 @@ class ConstantGeneratorTest {
 		when(valueSetAccessor.getCodingType()).thenReturn(ClassName.get(Coding.class));
 		when(valueSetAccessor.getCompose()).thenReturn(Optional.of(composeComponent));
 
-		final var generator = new ConstantGenerator(this.packageRegistry, this.accessorProvider);
+		final var generator = new ConstantGenerator(this.packageRegistry, this.accessorProvider, this.filterCalculator);
 		final var constants = generator.generateEnumConstants(valueSetAccessor);
 
 		assertThat(constants).hasSize(3);
@@ -194,7 +197,7 @@ class ConstantGeneratorTest {
 		when(accessor.getCodingType()).thenReturn(ClassName.get(Coding.class));
 		when(accessor.getCompose()).thenReturn(Optional.of(composeComponent));
 
-		final var generator = new ConstantGenerator(this.packageRegistry, this.accessorProvider);
+		final var generator = new ConstantGenerator(this.packageRegistry, this.accessorProvider, this.filterCalculator);
 		final var constants = generator.generateEnumConstants(accessor);
 
 		assertThat(constants).hasSize(5);
@@ -310,7 +313,7 @@ class ConstantGeneratorTest {
 		when(accessor.getCompose()).thenReturn(Optional.of(composeComponent2));
 
 		//TEST
-		final var generator = new ConstantGenerator(this.packageRegistry, this.accessorProvider);
+		final var generator = new ConstantGenerator(this.packageRegistry, this.accessorProvider, this.filterCalculator);
 		final var constants = generator.generateEnumConstants(accessor);
 
 		//VERIFY
@@ -351,6 +354,7 @@ class ConstantGeneratorTest {
 		final var conceptDefinitionComponent1 = mock(IConceptDefinitionComponentAccessor.class);
 		when(conceptDefinitionComponent1.getCode()).thenReturn(Optional.of(code));
 		when(conceptDefinitionComponent1.getDisplay()).thenReturn(Optional.of(display));
+		when(conceptDefinitionComponent1.getChildConcept()).thenReturn(ImmutableList.of());
 		return conceptDefinitionComponent1;
 	}
 

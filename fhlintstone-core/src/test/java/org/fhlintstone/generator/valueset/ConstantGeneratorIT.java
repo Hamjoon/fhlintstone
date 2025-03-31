@@ -41,20 +41,19 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 public class ConstantGeneratorIT {
 
-    private IContextProvider contextProvider;
-    private IResourceUtilities resourceUtilities;
     private IPackageRegistry packageRegistry;
     private IAccessorProvider accessorProvider;
     private IConstantGenerator constantGenerator;
 
     @BeforeEach
     void setUp() {
-        this.contextProvider = new ContextProvider();
-        this.contextProvider.setFhirVersion(FhirVersionEnum.R4);
-        this.resourceUtilities = new ResourceUtilities();
-        this.accessorProvider = new AccessorProvider(this.contextProvider);
-        this.packageRegistry = new PackageRegistry(this.contextProvider, this.accessorProvider, this.resourceUtilities);
-        this.constantGenerator = new ConstantGenerator(this.packageRegistry, this.accessorProvider);
+        final var contextProvider = new ContextProvider();
+        contextProvider.setFhirVersion(FhirVersionEnum.R4);
+        final var resourceUtilities = new ResourceUtilities();
+        this.accessorProvider = new AccessorProvider(contextProvider);
+        this.packageRegistry = new PackageRegistry(contextProvider, this.accessorProvider, resourceUtilities);
+        final var filterCalculator = new FilterCalculator();
+        this.constantGenerator = new ConstantGenerator(this.packageRegistry, this.accessorProvider, filterCalculator);
     }
 
     /*
@@ -74,7 +73,7 @@ public class ConstantGeneratorIT {
         final var generatedConstants = this.constantGenerator.generateEnumConstants(valueSetAccessor);
 
         //VERIFY
-        assertThat(generatedConstants.size()).isEqualTo(26);
+        assertThat(generatedConstants).hasSize(26);
         final var constantCodes = generatedConstants.stream().map(EnumConstant::getCode).toList();
         assertThat(constantCodes).hasSameElementsAs(List.of("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")));
         final var constantNames = generatedConstants.stream().map(EnumConstant::getConstantName).toList();
@@ -102,12 +101,38 @@ public class ConstantGeneratorIT {
         final var generatedConstants = this.constantGenerator.generateEnumConstants(valueSetAccessor);
 
         //VERIFY
-        assertThat(generatedConstants.size()).isEqualTo(2);
+        assertThat(generatedConstants).hasSize(2);
         final var constantCodes = generatedConstants.stream().map(EnumConstant::getCode).toList();
         assertThat(constantCodes).hasSameElementsAs(List.of("C", "D"));
         final var constantNames = generatedConstants.stream().map(EnumConstant::getConstantName).toList();
         assertThat(constantNames).hasSameElementsAs(List.of("C", "D"));
         final var systemNames = generatedConstants.stream().map(EnumConstant::getSystem).toList();
         assertThat(systemNames).hasSameElementsAs(List.of("http://fhlintstone.org/test/pkg0014/cs/letters"));
+    }
+
+    /*
+     * Test usage of test package 0015
+     * The test package contains a hierarchical code system and two filter
+     * The result should be only "Grandchild" because it's the only code matching both filters
+     */
+    @Test
+    void test_GenerateEnumConstants_ValueSetWithFilters() throws Exception {
+        //SETUP
+        this.packageRegistry.register(new File("target/maven-shared-archive-resources/test-data-pkg0015.tgz"));
+        final var valueSetResource = this.packageRegistry
+                .getUniqueResource(new URI("http://fhlintstone.org/test/pkg0015/filtered-value-set"));
+        final var valueSetAccessor = this.accessorProvider.provideValueSetAccessor(valueSetResource.orElseThrow());
+
+        //TEST
+        final var generatedConstants = this.constantGenerator.generateEnumConstants(valueSetAccessor);
+
+        //VERIFY
+        assertThat(generatedConstants).hasSize(1);
+        final var constantCodes = generatedConstants.stream().map(EnumConstant::getCode).toList();
+        assertThat(constantCodes).hasSameElementsAs(List.of("Grandchild"));
+        final var constantNames = generatedConstants.stream().map(EnumConstant::getConstantName).toList();
+        assertThat(constantNames).hasSameElementsAs(List.of("GRANDCHILD"));
+        final var systemNames = generatedConstants.stream().map(EnumConstant::getSystem).toList();
+        assertThat(systemNames).hasSameElementsAs(List.of("http://fhlintstone.org/test/pkg0015/cs/hierarchy"));
     }
 }

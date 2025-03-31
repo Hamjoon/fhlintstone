@@ -20,6 +20,8 @@ package org.fhlintstone.accessors.codesystem;
  * #L%
  */
 
+import com.google.common.collect.ImmutableList;
+
 import java.util.Optional;
 
 /**
@@ -42,4 +44,16 @@ public interface IConceptDefinitionComponentAccessor {
 	 * @see org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent#getCode()
 	 */
 	Optional<String> getCode();
+
+	/**
+	 * @return the properties of the concept, if any
+	 * @see org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent#getProperty()
+	 */
+	ImmutableList<IConceptPropertyComponentAccessor> getProperty();
+
+	/**
+	 * @return the child concepts of the concept, if any
+	 * @see org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent#getConcept()
+	 */
+	ImmutableList<IConceptDefinitionComponentAccessor> getChildConcept();
 }

@@ -33,6 +33,7 @@ class ConceptDefinitionComponentAccessorR4Test {
 	void test_EqualsContract() {
 		EqualsVerifier
 			.forClass(ConceptDefinitionComponentAccessorR4.class)
+			.withIgnoredFields("logger", "propertySupplier", "childConceptSupplier")
 			.withPrefabValues(ConceptDefinitionComponent.class,
 					mock(ConceptDefinitionComponent.class, "ConceptDefinitionComponent 1"),
 					mock(ConceptDefinitionComponent.class, "ConceptDefinitionComponent 2"))
