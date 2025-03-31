@@ -67,11 +67,11 @@ public class ConstantGenerator implements IConstantGenerator {
 	 *
 	 * @param packageRegistry  the {@link IPackageRegistry} to use
 	 * @param accessorProvider the {@link IAccessorProvider} to use
+	 * @param filterCalculator the {@link IFilterCalculator} to use
 	 */
 	@Inject
-	public ConstantGenerator(
-			IPackageRegistry packageRegistry, IAccessorProvider accessorProvider, IFilterCalculator filterCalculator
-	) {
+	public ConstantGenerator(IPackageRegistry packageRegistry, IAccessorProvider accessorProvider,
+			IFilterCalculator filterCalculator) {
 		super();
 		this.packageRegistry = packageRegistry;
 		this.accessorProvider = accessorProvider;
@@ -109,20 +109,22 @@ public class ConstantGenerator implements IConstantGenerator {
 
 	/**
 	 * Processes the include statements and generates the corresponding constants.
-	 * @see <a href="https://www.hl7.org/fhir/valueset.html#compositions">https://www.hl7.org/fhir/valueset.html#compositions</a>
-	 * for the rules implemented.
+	 *
+	 * @see <a href=
+	 *      "https://www.hl7.org/fhir/valueset.html#compositions">https://www.hl7.org/fhir/valueset.html#compositions</a>
+	 *      for the rules implemented.
 	 *
 	 * @param accessor The value set to process
 	 * @param includes The list of includes of the value set
-	 * @throws GeneratorException If referenced code system or value sets cannot be loaded
+	 * @throws GeneratorException If referenced code system or value sets cannot be
+	 *                            loaded
 	 * @return A set of the collected enums
 	 */
 	private Set<EnumConstant> generateEnumConstantsForIncludes(IValueSetAccessor accessor,
-			ImmutableList<IConceptSetComponentAccessor> includes)
-			throws GeneratorException {
+			ImmutableList<IConceptSetComponentAccessor> includes) throws GeneratorException {
 		this.logger.entry();
 		final var valueSetUrl = accessor.getUrl().orElseThrow();
-		var constants = new HashSet<EnumConstant>();
+		final var constants = new HashSet<EnumConstant>();
 
 		for (final var include : includes) {
 			final Set<EnumConstant> includeConstants;
@@ -131,7 +133,8 @@ public class ConstantGenerator implements IConstantGenerator {
 
 			final var valueSetReferences = include.getValueSet();
 			final var codeSystemReference = include.getSystem();
-			//If referenced value sets AND a code system are present, an intersection with the code system must be created
+			// If referenced value sets AND a code system are present, an intersection with
+			// the code system must be created
 			if (!valueSetReferences.isEmpty() && codeSystemReference.isPresent()) {
 				valueSetConstants.retainAll(codeSystemConstants);
 				includeConstants = valueSetConstants;
@@ -147,15 +150,17 @@ public class ConstantGenerator implements IConstantGenerator {
 
 	/**
 	 * Collect all enum constants in a concept set by referenced value sets
-	 * @param valueSetUrl The URI of the value set being processed
-	 * @param conceptSetAccessor The conceptSet (i.e. include/exclude) for the value set
-	 * @return A list of enum constants, empty if no referenced value sets are present
-	 * @throws GeneratorException If at least one referenced value set cannot be loaded from the package registry
+	 *
+	 * @param valueSetUrl        The URI of the value set being processed
+	 * @param conceptSetAccessor The conceptSet (i.e. include/exclude) for the value
+	 *                           set
+	 * @return A list of enum constants, empty if no referenced value sets are
+	 *         present
+	 * @throws GeneratorException If at least one referenced value set cannot be
+	 *                            loaded from the package registry
 	 */
-	private Set<EnumConstant> collectReferencedValueSetConstants(
-			String valueSetUrl,
-			IConceptSetComponentAccessor conceptSetAccessor
-	) throws GeneratorException {
+	private Set<EnumConstant> collectReferencedValueSetConstants(String valueSetUrl,
+			IConceptSetComponentAccessor conceptSetAccessor) throws GeneratorException {
 		this.logger.entry(conceptSetAccessor);
 		Set<EnumConstant> result = new HashSet<>();
 
@@ -165,7 +170,7 @@ public class ConstantGenerator implements IConstantGenerator {
 			for (final var valueSetReference : valueSetReferences) {
 				final var referencedValueSet = loadValueSet(valueSetUrl, valueSetReference.getValue().orElseThrow());
 				final var valueSetEnumConstants = new HashSet<>(generateEnumConstants(referencedValueSet));
-				//If multiple value sets are present, an intersection must be created
+				// If multiple value sets are present, an intersection must be created
 				if (isFirst) {
 					result = valueSetEnumConstants;
 					isFirst = false;
@@ -179,16 +184,19 @@ public class ConstantGenerator implements IConstantGenerator {
 
 	/**
 	 * Collect all enum constants in a concept set by the referenced code system.
-	 * This can either be values defined by filters, concepts, or the whole code system
-	 * @param valueSetUrl The URI of the value set being processed
-	 * @param conceptSetAccessor The conceptSet (i.e. include/exclude) for the value set
-	 * @return A list of enum constants defined by the code system section of the value set
-	 * @throws GeneratorException If the referenced code system cannot be loaded from the package registry
+	 * This can either be values defined by filters, concepts, or the whole code
+	 * system
+	 *
+	 * @param valueSetUrl        The URI of the value set being processed
+	 * @param conceptSetAccessor The conceptSet (i.e. include/exclude) for the value
+	 *                           set
+	 * @return A list of enum constants defined by the code system section of the
+	 *         value set
+	 * @throws GeneratorException If the referenced code system cannot be loaded
+	 *                            from the package registry
 	 */
-	private Set<EnumConstant> collectCodeSystemConstants(
-			String valueSetUrl,
-			IConceptSetComponentAccessor conceptSetAccessor
-	) throws GeneratorException {
+	private Set<EnumConstant> collectCodeSystemConstants(String valueSetUrl,
+			IConceptSetComponentAccessor conceptSetAccessor) throws GeneratorException {
 		this.logger.entry(conceptSetAccessor);
 		Set<EnumConstant> result = new HashSet<>();
 
@@ -196,16 +204,16 @@ public class ConstantGenerator implements IConstantGenerator {
 		if (codeSystemUrl.isPresent()) {
 			final var codeSystem = loadCodeSystem(valueSetUrl, codeSystemUrl.get());
 
-			//Only one filters OR concept can be present
+			// Only one filters OR concept can be present
 			final var filters = conceptSetAccessor.getFilter();
 			if (!filters.isEmpty()) {
 				var isFirst = true;
 				for (final var filter : filters) {
-					final var filteredConcepts = filterCalculator.getMatchingConcepts(
-							valueSetUrl, filter, codeSystem
-					);
-					final var filterEnumConstants = getConstantsFromConcepts(List.of(), filteredConcepts, codeSystemUrl.get());
-					//If multiple filters are present, an intersection must be created
+					final var filteredConcepts = this.filterCalculator
+						.getMatchingConcepts(valueSetUrl, filter, codeSystem);
+					final var filterEnumConstants = getConstantsFromConcepts(List.of(), filteredConcepts,
+							codeSystemUrl.get());
+					// If multiple filters are present, an intersection must be created
 					if (isFirst) {
 						result = filterEnumConstants;
 						isFirst = false;
@@ -235,41 +243,37 @@ public class ConstantGenerator implements IConstantGenerator {
 	/**
 	 * Generate enum constants for all value set and code system concepts provided
 	 *
-	 * @param valueSetConcepts The list of value set concepts
-	 * @param codeSystemConcepts The list of code system concepts. The concepts must be flattened.
-	 * @param codeSystemUrl The URI of the code system of the value set
+	 * @param valueSetConcepts   The list of value set concepts
+	 * @param codeSystemConcepts The list of code system concepts. The concepts must
+	 *                           be flattened.
+	 * @param codeSystemUrl      The URI of the code system of the value set
 	 * @return A set of the collected constants
 	 */
-	private Set<EnumConstant> getConstantsFromConcepts(
-			List<IConceptReferenceComponentAccessor> valueSetConcepts,
-			List<IConceptDefinitionComponentAccessor> codeSystemConcepts,
-			String codeSystemUrl
-	) {
+	private Set<EnumConstant> getConstantsFromConcepts(List<IConceptReferenceComponentAccessor> valueSetConcepts,
+			List<IConceptDefinitionComponentAccessor> codeSystemConcepts, String codeSystemUrl) {
 		this.logger.entry(valueSetConcepts, codeSystemConcepts);
-		Set<EnumConstant> constants = new HashSet<>();
+		final Set<EnumConstant> constants = new HashSet<>();
 
 		for (final var concept : valueSetConcepts) {
 			constants
-					.add(EnumConstant
-							.builder()
-							.withConstantName(convertCodeToConstantName(concept.getCode().orElseThrow()))
-							.withCode(concept.getCode().orElseThrow())
-							.withDisplay(
-									Optional.of(concept.getDisplay().orElse("(no description available)")))
-							.withSystem(codeSystemUrl)
-							.build());
+				.add(EnumConstant
+					.builder()
+					.withConstantName(convertCodeToConstantName(concept.getCode().orElseThrow()))
+					.withCode(concept.getCode().orElseThrow())
+					.withDisplay(Optional.of(concept.getDisplay().orElse("(no description available)")))
+					.withSystem(codeSystemUrl)
+					.build());
 		}
 
 		for (final var concept : codeSystemConcepts) {
 			constants
-					.add(EnumConstant
-							.builder()
-							.withConstantName(convertCodeToConstantName(concept.getCode().orElseThrow()))
-							.withCode(concept.getCode().orElseThrow())
-							.withDisplay(
-									Optional.of(concept.getDisplay().orElse("(no description available)")))
-							.withSystem(codeSystemUrl)
-							.build());
+				.add(EnumConstant
+					.builder()
+					.withConstantName(convertCodeToConstantName(concept.getCode().orElseThrow()))
+					.withCode(concept.getCode().orElseThrow())
+					.withDisplay(Optional.of(concept.getDisplay().orElse("(no description available)")))
+					.withSystem(codeSystemUrl)
+					.build());
 		}
 		return this.logger.exit(constants);
 	}
@@ -277,7 +281,7 @@ public class ConstantGenerator implements IConstantGenerator {
 	/**
 	 * Obtains a code system from the package registry.
 	 *
-	 * @param valueSetUrl The URI of the value set in processing
+	 * @param valueSetUrl   The URI of the value set in processing
 	 * @param codeSystemUrl The URI of the code system to load
 	 * @return The loaded code system
 	 * @throws GeneratorException If the code system cannot be loaded
@@ -291,7 +295,7 @@ public class ConstantGenerator implements IConstantGenerator {
 	/**
 	 * Obtains a value set from the package registry.
 	 *
-	 * @param valueSetUrl The URI of the value set in processing
+	 * @param valueSetUrl           The URI of the value set in processing
 	 * @param referencedValueSetUrl The URI of the referenced value set to load
 	 * @return The loaded value set
 	 * @throws GeneratorException If the referenced value set cannot be loaded
@@ -305,8 +309,8 @@ public class ConstantGenerator implements IConstantGenerator {
 	/**
 	 * Loads a generic resource from the package registry.
 	 *
-	 * @param valueSetUrl The URI of the value set in processing
-	 * @param resourceUrl The URI of the resource to load
+	 * @param valueSetUrl  The URI of the value set in processing
+	 * @param resourceUrl  The URI of the resource to load
 	 * @param resourceType The type of the resource to load
 	 * @return The loaded resource
 	 * @throws GeneratorException If the resource cannot be loaded
@@ -318,19 +322,21 @@ public class ConstantGenerator implements IConstantGenerator {
 			resource = this.packageRegistry.getUniqueResource(resourceType, new URI(resourceUrl));
 			if (resource.isEmpty()) {
 				throw this.logger
-						.throwing(new GeneratorException(String
-								.format("The ValueSet %s references the %s %s which is not available", valueSetUrl,
-										resourceType, resourceUrl)));
+					.throwing(new GeneratorException(String
+						.format("The ValueSet %s references the %s %s which is not available", valueSetUrl,
+								resourceType, resourceUrl)));
 			}
 		} catch (final AmbiguousResourceURIException e) {
 			throw this.logger
-					.throwing(new GeneratorException(String
-							.format("The ValueSet %s references the %s %s which is ambiguous", valueSetUrl, resourceType,
-									resourceUrl), e));
+				.throwing(new GeneratorException(String
+					.format("The ValueSet %s references the %s %s which is ambiguous", valueSetUrl, resourceType,
+							resourceUrl),
+						e));
 		} catch (final URISyntaxException e) {
 			throw this.logger
-					.throwing(new GeneratorException(String
-							.format("The ValueSet %s uses the invalid %s reference %s", valueSetUrl, resourceType, resourceUrl), e));
+				.throwing(new GeneratorException(String
+					.format("The ValueSet %s uses the invalid %s reference %s", valueSetUrl, resourceType, resourceUrl),
+						e));
 		}
 		return this.logger.exit(resource.orElseThrow());
 	}

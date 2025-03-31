@@ -9,9 +9,9 @@ package org.fhlintstone.generator.valueset;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -21,8 +21,6 @@ package org.fhlintstone.generator.valueset;
  */
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -234,21 +232,23 @@ class ConstantGeneratorTest {
 	}
 
 	/*
-	 * Testcase for when a ValueSet's include section only contains a reference to another ValueSet
+	 * Testcase for when a ValueSet's include section only contains a reference to
+	 * another ValueSet
 	 */
 	@Test
 	void test_GenerateEnumConstants_IncludeOnly_WithOneValueSetReference()
 			throws GeneratorException, AmbiguousResourceURIException {
-		//SETUP
-		//Set up the CodeSystem that is returned by the referenced ValueSet
+		// SETUP
+		// Set up the CodeSystem that is returned by the referenced ValueSet
 		final var codeSystemURI = URI.create("http://the.code.system");
 		final var codeSystemResource = mock(IBaseResource.class);
 		when(this.packageRegistry.getUniqueResource(codeSystemURI)).thenReturn(Optional.of(codeSystemResource));
 		when(this.packageRegistry.getUniqueResource(FhirResourceType.CODE_SYSTEM, codeSystemURI))
-				.thenReturn(Optional.of(codeSystemResource));
+			.thenReturn(Optional.of(codeSystemResource));
 
 		final var conceptDefinitionComponent1 = mockConceptDefinitionComponentAccessor("one", "The Number One");
-		final var conceptDefinitionComponent2 = mockConceptDefinitionComponentAccessor("two-with.special", "The Number Two");
+		final var conceptDefinitionComponent2 = mockConceptDefinitionComponentAccessor("two-with.special",
+				"The Number Two");
 		final var conceptDefinitionComponent3 = mockConceptDefinitionComponentAccessor("three", "The Number Three");
 		final var conceptDefinitionComponent4 = mockConceptDefinitionComponentAccessor("four", "The Number Four");
 		final var conceptDefinitionComponent5 = mockConceptDefinitionComponentAccessor("five", "The Number Five");
@@ -258,12 +258,12 @@ class ConstantGeneratorTest {
 		when(codeSystemAccessor.getUrl()).thenReturn(Optional.of(codeSystemURI.toString()));
 		when(codeSystemAccessor.getDescription()).thenReturn(Optional.of("The CodeSystem Description"));
 		when(codeSystemAccessor.getConcept())
-				.thenReturn(ImmutableList
-						.of(conceptDefinitionComponent1, conceptDefinitionComponent2, conceptDefinitionComponent3,
-								conceptDefinitionComponent4, conceptDefinitionComponent5));
+			.thenReturn(ImmutableList
+				.of(conceptDefinitionComponent1, conceptDefinitionComponent2, conceptDefinitionComponent3,
+						conceptDefinitionComponent4, conceptDefinitionComponent5));
 		when(this.accessorProvider.provideCodeSystemAccessor(codeSystemResource)).thenReturn(codeSystemAccessor);
 
-		//Set up the Include and compose section of the referenced ValueSet
+		// Set up the Include and compose section of the referenced ValueSet
 		final var includeConceptSetComponent1 = mock(IConceptSetComponentAccessor.class);
 		when(includeConceptSetComponent1.getSystem()).thenReturn(Optional.of("http://the.code.system"));
 		when(includeConceptSetComponent1.getValueSet()).thenReturn(ImmutableList.of());
@@ -276,12 +276,13 @@ class ConstantGeneratorTest {
 		when(composeComponent.hasExclude()).thenReturn(false);
 		when(composeComponent.getExclude()).thenReturn(ImmutableList.of());
 
-		//Set up the referenced ValueSet
+		// Set up the referenced ValueSet
 		final var referencedValueSetUri = URI.create("http://the.referenced.value.set");
 		final var referencedValueSetResource = mock(IBaseResource.class);
-		when(this.packageRegistry.getUniqueResource(referencedValueSetUri)).thenReturn(Optional.of(referencedValueSetResource));
+		when(this.packageRegistry.getUniqueResource(referencedValueSetUri))
+			.thenReturn(Optional.of(referencedValueSetResource));
 		when(this.packageRegistry.getUniqueResource(FhirResourceType.VALUE_SET, referencedValueSetUri))
-				.thenReturn(Optional.of(referencedValueSetResource));
+			.thenReturn(Optional.of(referencedValueSetResource));
 		final var referencedValueSetTypeAccessor = mock(ICanonicalTypeAccessor.class);
 		when(referencedValueSetTypeAccessor.getValue()).thenReturn(Optional.of(referencedValueSetUri.toString()));
 
@@ -290,9 +291,10 @@ class ConstantGeneratorTest {
 		when(referencedValueSetAccessor.getUrl()).thenReturn(Optional.of(referencedValueSetUri.toString()));
 		when(referencedValueSetAccessor.getDescription()).thenReturn(Optional.of("The ReferencedValueSet Description"));
 		when(referencedValueSetAccessor.getCompose()).thenReturn(Optional.of(composeComponent));
-		when(this.accessorProvider.provideValueSetAccessor(referencedValueSetResource)).thenReturn(referencedValueSetAccessor);
+		when(this.accessorProvider.provideValueSetAccessor(referencedValueSetResource))
+			.thenReturn(referencedValueSetAccessor);
 
-		//Set up the Include and compose section of the base ValueSet
+		// Set up the Include and compose section of the base ValueSet
 		final var includeConceptSetComponent2 = mock(IConceptSetComponentAccessor.class);
 		when(includeConceptSetComponent2.getSystem()).thenReturn(Optional.empty());
 		when(includeConceptSetComponent2.getValueSet()).thenReturn(ImmutableList.of(referencedValueSetTypeAccessor));
@@ -305,18 +307,18 @@ class ConstantGeneratorTest {
 		when(composeComponent2.hasExclude()).thenReturn(false);
 		when(composeComponent2.getExclude()).thenReturn(ImmutableList.of());
 
-		//Set up the base ValueSet
+		// Set up the base ValueSet
 		final var accessor = mock(IValueSetAccessor.class);
 		when(accessor.getName()).thenReturn(Optional.of("TheValueSet"));
 		when(accessor.getUrl()).thenReturn(Optional.of("http://the.value.set"));
 		when(accessor.getDescription()).thenReturn(Optional.of("The ValueSet Description"));
 		when(accessor.getCompose()).thenReturn(Optional.of(composeComponent2));
 
-		//TEST
+		// TEST
 		final var generator = new ConstantGenerator(this.packageRegistry, this.accessorProvider, this.filterCalculator);
 		final var constants = generator.generateEnumConstants(accessor);
 
-		//VERIFY
+		// VERIFY
 		assertThat(constants).hasSize(5);
 
 		final var constant1 = constants.stream().filter(c -> c.getCode().equals("one")).findAny();
