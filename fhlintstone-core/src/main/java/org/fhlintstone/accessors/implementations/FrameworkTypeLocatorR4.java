@@ -1,11 +1,9 @@
-package org.fhlintstone.accessors.implementations;
-
-/*-
- * #%L
+/*
+ *
  * Fhlintstone FHIR implementation generator
- * %%
+ *
  * Copyright (C) 2025 Fhlintstone authors and contributors
- * %%
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,11 +15,14 @@ package org.fhlintstone.accessors.implementations;
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- * #L%
+ *
  */
+package org.fhlintstone.accessors.implementations;
 
+import com.palantir.javapoet.ClassName;
+import com.palantir.javapoet.ParameterizedTypeName;
+import com.palantir.javapoet.TypeName;
 import java.util.Optional;
-
 import org.fhlintstone.process.IContextProvider;
 import org.hl7.fhir.dstu2.model.PositiveIntType;
 import org.hl7.fhir.r4.model.BackboneElement;
@@ -65,137 +66,136 @@ import org.hl7.fhir.r4.model.codesystems.CompositionAttestationMode;
 import org.slf4j.ext.XLogger;
 import org.slf4j.ext.XLoggerFactory;
 
-import com.palantir.javapoet.ClassName;
-import com.palantir.javapoet.ParameterizedTypeName;
-import com.palantir.javapoet.TypeName;
-
 /**
  * Implementation of {@link IFrameworkTypeLocator} for FHIR Release R4.
  */
 public class FrameworkTypeLocatorR4 extends FrameworkTypeLocatorBase {
 
-	private final XLogger logger = XLoggerFactory.getXLogger(FrameworkTypeLocatorR4.class);
+    private final XLogger logger = XLoggerFactory.getXLogger(FrameworkTypeLocatorR4.class);
 
-	/**
-	 * Default constructor
-	 *
-	 * @param contextProvider the {@link IContextProvider} to use
-	 */
-	public FrameworkTypeLocatorR4(IContextProvider contextProvider) {
-		super(contextProvider);
-	}
+    /**
+     * Default constructor
+     *
+     * @param contextProvider the {@link IContextProvider} to use
+     */
+    public FrameworkTypeLocatorR4(IContextProvider contextProvider) {
+        super(contextProvider);
+    }
 
-	@Override
-	protected Optional<TypeName> getWiredImplementation(String resourceURI) {
-		this.logger.entry(resourceURI);
+    @Override
+    protected Optional<TypeName> getWiredImplementation(String resourceURI) {
+        this.logger.entry(resourceURI);
 
-		// This is a manually curated list, built for a specific use case.
-		// TODO #14 find a better way to create this mapping
-		// TODO #15 also provide this for R4B and R5
+        // This is a manually curated list, built for a specific use case.
+        // TODO #14 find a better way to create this mapping
+        // TODO #15 also provide this for R4B and R5
 
-		final TypeName className = switch (resourceURI) {
+        final TypeName className =
+                switch (resourceURI) {
 
-			// HL4 FHIR primitive types
-			// see https://hl7.org/fhir/R4/datatypes.html#primitive
-			// see also
-			// https://hl7.org/fhir/R4/elementdefinition-definitions.html#ElementDefinition.type.code:
-			// "References are URLs that are relative to
-			// http://hl7.org/fhir/StructureDefinition
-			// e.g. "string" is a reference
-			// tohttp://hl7.org/fhir/StructureDefinition/string."
-			case "http://hl7.org/fhir/StructureDefinition/boolean" -> ClassName.get(BooleanType.class);
-			case "http://hl7.org/fhir/StructureDefinition/integer" -> ClassName.get(IntegerType.class);
-			case "http://hl7.org/fhir/StructureDefinition/string" -> ClassName.get(StringType.class);
-			case "http://hl7.org/fhir/StructureDefinition/decimal" -> ClassName.get(DecimalType.class);
-			case "http://hl7.org/fhir/StructureDefinition/uri" -> ClassName.get(UriType.class);
-			case "http://hl7.org/fhir/StructureDefinition/url" -> ClassName.get(UrlType.class);
-			case "http://hl7.org/fhir/StructureDefinition/canonical" -> ClassName.get(CanonicalType.class);
-			case "http://hl7.org/fhir/StructureDefinition/base64Binary" -> ClassName.get(Base64BinaryType.class);
-			case "http://hl7.org/fhir/StructureDefinition/instant" -> ClassName.get(InstantType.class);
-			case "http://hl7.org/fhir/StructureDefinition/date" -> ClassName.get(DateType.class);
-			case "http://hl7.org/fhir/StructureDefinition/dateTime" -> ClassName.get(DateTimeType.class);
-			case "http://hl7.org/fhir/StructureDefinition/time" -> ClassName.get(TimeType.class);
-			case "http://hl7.org/fhir/StructureDefinition/code" -> ClassName.get(CodeType.class);
-			case "http://hl7.org/fhir/StructureDefinition/oid" -> ClassName.get(OidType.class);
-			case "http://hl7.org/fhir/StructureDefinition/id" -> ClassName.get(IdType.class);
-			case "http://hl7.org/fhir/StructureDefinition/markdown" -> ClassName.get(MarkdownType.class);
-			case "http://hl7.org/fhir/StructureDefinition/unsignedInt" -> ClassName.get(UnsignedIntType.class);
-			case "http://hl7.org/fhir/StructureDefinition/positiveInt" -> ClassName.get(PositiveIntType.class);
-			case "http://hl7.org/fhir/StructureDefinition/uuid" -> ClassName.get(UuidType.class);
+                        // HL4 FHIR primitive types
+                        // see https://hl7.org/fhir/R4/datatypes.html#primitive
+                        // see also
+                        // https://hl7.org/fhir/R4/elementdefinition-definitions.html#ElementDefinition.type.code:
+                        // "References are URLs that are relative to
+                        // http://hl7.org/fhir/StructureDefinition
+                        // e.g. "string" is a reference
+                        // tohttp://hl7.org/fhir/StructureDefinition/string."
+                    case "http://hl7.org/fhir/StructureDefinition/boolean" -> ClassName.get(BooleanType.class);
+                    case "http://hl7.org/fhir/StructureDefinition/integer" -> ClassName.get(IntegerType.class);
+                    case "http://hl7.org/fhir/StructureDefinition/string" -> ClassName.get(StringType.class);
+                    case "http://hl7.org/fhir/StructureDefinition/decimal" -> ClassName.get(DecimalType.class);
+                    case "http://hl7.org/fhir/StructureDefinition/uri" -> ClassName.get(UriType.class);
+                    case "http://hl7.org/fhir/StructureDefinition/url" -> ClassName.get(UrlType.class);
+                    case "http://hl7.org/fhir/StructureDefinition/canonical" -> ClassName.get(CanonicalType.class);
+                    case "http://hl7.org/fhir/StructureDefinition/base64Binary" -> ClassName.get(
+                            Base64BinaryType.class);
+                    case "http://hl7.org/fhir/StructureDefinition/instant" -> ClassName.get(InstantType.class);
+                    case "http://hl7.org/fhir/StructureDefinition/date" -> ClassName.get(DateType.class);
+                    case "http://hl7.org/fhir/StructureDefinition/dateTime" -> ClassName.get(DateTimeType.class);
+                    case "http://hl7.org/fhir/StructureDefinition/time" -> ClassName.get(TimeType.class);
+                    case "http://hl7.org/fhir/StructureDefinition/code" -> ClassName.get(CodeType.class);
+                    case "http://hl7.org/fhir/StructureDefinition/oid" -> ClassName.get(OidType.class);
+                    case "http://hl7.org/fhir/StructureDefinition/id" -> ClassName.get(IdType.class);
+                    case "http://hl7.org/fhir/StructureDefinition/markdown" -> ClassName.get(MarkdownType.class);
+                    case "http://hl7.org/fhir/StructureDefinition/unsignedInt" -> ClassName.get(UnsignedIntType.class);
+                    case "http://hl7.org/fhir/StructureDefinition/positiveInt" -> ClassName.get(PositiveIntType.class);
+                    case "http://hl7.org/fhir/StructureDefinition/uuid" -> ClassName.get(UuidType.class);
 
-			// FHIRPath types
-			// see https://build.fhir.org/fhirpath.html#types
-			case "http://hl7.org/fhirpath/System.Boolean" -> ClassName.get(BooleanType.class);
-			case "http://hl7.org/fhirpath/System.String" -> ClassName.get(StringType.class);
-			case "http://hl7.org/fhirpath/System.Integer" -> ClassName.get(IntegerType.class);
-			case "http://hl7.org/fhirpath/System.Decimal" -> ClassName.get(DecimalType.class);
-			case "http://hl7.org/fhirpath/System.DateTime" -> ClassName.get(DateTimeType.class);
-			case "http://hl7.org/fhirpath/System.Time" -> ClassName.get(TimeType.class);
+                        // FHIRPath types
+                        // see https://build.fhir.org/fhirpath.html#types
+                    case "http://hl7.org/fhirpath/System.Boolean" -> ClassName.get(BooleanType.class);
+                    case "http://hl7.org/fhirpath/System.String" -> ClassName.get(StringType.class);
+                    case "http://hl7.org/fhirpath/System.Integer" -> ClassName.get(IntegerType.class);
+                    case "http://hl7.org/fhirpath/System.Decimal" -> ClassName.get(DecimalType.class);
+                    case "http://hl7.org/fhirpath/System.DateTime" -> ClassName.get(DateTimeType.class);
+                    case "http://hl7.org/fhirpath/System.Time" -> ClassName.get(TimeType.class);
 
-			// ===== StructureDefinitions =====
-			case "http://hl7.org/fhir/StructureDefinition/BackboneElement" -> ClassName.get(BackboneElement.class);
-			case "http://hl7.org/fhir/StructureDefinition/Element" -> ClassName.get(Element.class);
-			case "http://hl7.org/fhir/StructureDefinition/Resource" -> ClassName.get(Resource.class);
+                        // ===== StructureDefinitions =====
+                    case "http://hl7.org/fhir/StructureDefinition/BackboneElement" -> ClassName.get(
+                            BackboneElement.class);
+                    case "http://hl7.org/fhir/StructureDefinition/Element" -> ClassName.get(Element.class);
+                    case "http://hl7.org/fhir/StructureDefinition/Resource" -> ClassName.get(Resource.class);
 
-			// ===== ValueSets =====
-			case "http://hl7.org/fhir/ValueSet/administrative-gender" ->
-				ParameterizedTypeName.get(Enumeration.class, AdministrativeGender.class);
-			case "http://hl7.org/fhir/ValueSet/bundle-type" ->
-				ParameterizedTypeName.get(Enumeration.class, BundleType.class);
-			case "http://hl7.org/fhir/ValueSet/composition-attestation-mode" ->
-				ParameterizedTypeName.get(Enumeration.class, CompositionAttestationMode.class);
-			case "http://hl7.org/fhir/ValueSet/composition-status" ->
-				ParameterizedTypeName.get(Enumeration.class, CompositionStatus.class);
-			case "http://hl7.org/fhir/ValueSet/contact-point-system" ->
-				ParameterizedTypeName.get(Enumeration.class, ContactPointSystem.class);
-			case "http://hl7.org/fhir/ValueSet/contact-point-use" ->
-				ParameterizedTypeName.get(Enumeration.class, ContactPointUse.class);
-			// "http://hl7.org/fhir/ValueSet/coverage-class" -> just a CodeableConcept
-			// "http://hl7.org/fhir/ValueSet/coverage-copay-type" -> just a CodeableConcept
-			// "http://hl7.org/fhir/ValueSet/doc-typecodes" -> just a CodeableConcept
-			case "http://hl7.org/fhir/ValueSet/document-relationship-type" ->
-				ParameterizedTypeName.get(Enumeration.class, DocumentRelationshipType.class);
-			case "http://hl7.org/fhir/ValueSet/fm-status" ->
-				ParameterizedTypeName.get(Enumeration.class, CoverageStatus.class);
-			case "http://hl7.org/fhir/ValueSet/http-verb" ->
-				ParameterizedTypeName.get(Enumeration.class, HTTPVerb.class);
-			// "http://hl7.org/fhir/ValueSet/identifier-type" -> just a CodeableConcept
-			case "http://hl7.org/fhir/ValueSet/identifier-use" ->
-				ParameterizedTypeName.get(Enumeration.class, IdentifierUse.class);
-			// "http://hl7.org/fhir/ValueSet/iso3166-1-2" -> apparently not mapped
-			// "http://hl7.org/fhir/ValueSet/languages" -> just a CodeableConcept
-			case "http://hl7.org/fhir/ValueSet/link-type" ->
-				ParameterizedTypeName.get(Enumeration.class, LinkType.class);
-			// "http://hl7.org/fhir/ValueSet/list-empty-reason" -> just a CodeableConcept
-			case "http://hl7.org/fhir/ValueSet/list-mode" ->
-				ParameterizedTypeName.get(Enumeration.class, SectionMode.class);
-			// "http://hl7.org/fhir/ValueSet/list-order" -> just a CodeableConcept
-			// "http://hl7.org/fhir/ValueSet/marital-status" -> just a CodeableConcept
-			// "http://hl7.org/fhir/ValueSet/mimetypes" -> just a CodeType
-			// "http://hl7.org/fhir/ValueSet/name-part-qualifier" -> apparently not mapped
-			case "http://hl7.org/fhir/ValueSet/name-use" -> ParameterizedTypeName.get(Enumeration.class, NameUse.class);
-			// "http://hl7.org/fhir/ValueSet/patient-contactrelationship" -> just a
-			// CodeableConcept
-			case "http://hl7.org/fhir/ValueSet/resource-types" -> ClassName.get(UriType.class);
-			case "http://hl7.org/fhir/ValueSet/search-entry-mode" ->
-				ParameterizedTypeName.get(Enumeration.class, SearchEntryMode.class);
-			// "http://hl7.org/fhir/ValueSet/security-labels" -> just a Coding
-			// "http://hl7.org/fhir/ValueSet/signature-type" -> just a Coding
-			// "http://hl7.org/fhir/ValueSet/subscriber-relationship" -> just a
-			// CodeableConcept
-			case "http://terminology.hl7.org/ValueSet/v3-ConfidentialityClassification" ->
-				ParameterizedTypeName.get(Enumeration.class, DocumentConfidentiality.class);
+                        // ===== ValueSets =====
+                    case "http://hl7.org/fhir/ValueSet/administrative-gender" -> ParameterizedTypeName.get(
+                            Enumeration.class, AdministrativeGender.class);
+                    case "http://hl7.org/fhir/ValueSet/bundle-type" -> ParameterizedTypeName.get(
+                            Enumeration.class, BundleType.class);
+                    case "http://hl7.org/fhir/ValueSet/composition-attestation-mode" -> ParameterizedTypeName.get(
+                            Enumeration.class, CompositionAttestationMode.class);
+                    case "http://hl7.org/fhir/ValueSet/composition-status" -> ParameterizedTypeName.get(
+                            Enumeration.class, CompositionStatus.class);
+                    case "http://hl7.org/fhir/ValueSet/contact-point-system" -> ParameterizedTypeName.get(
+                            Enumeration.class, ContactPointSystem.class);
+                    case "http://hl7.org/fhir/ValueSet/contact-point-use" -> ParameterizedTypeName.get(
+                            Enumeration.class, ContactPointUse.class);
+                        // "http://hl7.org/fhir/ValueSet/coverage-class" -> just a CodeableConcept
+                        // "http://hl7.org/fhir/ValueSet/coverage-copay-type" -> just a CodeableConcept
+                        // "http://hl7.org/fhir/ValueSet/doc-typecodes" -> just a CodeableConcept
+                    case "http://hl7.org/fhir/ValueSet/document-relationship-type" -> ParameterizedTypeName.get(
+                            Enumeration.class, DocumentRelationshipType.class);
+                    case "http://hl7.org/fhir/ValueSet/fm-status" -> ParameterizedTypeName.get(
+                            Enumeration.class, CoverageStatus.class);
+                    case "http://hl7.org/fhir/ValueSet/http-verb" -> ParameterizedTypeName.get(
+                            Enumeration.class, HTTPVerb.class);
+                        // "http://hl7.org/fhir/ValueSet/identifier-type" -> just a CodeableConcept
+                    case "http://hl7.org/fhir/ValueSet/identifier-use" -> ParameterizedTypeName.get(
+                            Enumeration.class, IdentifierUse.class);
+                        // "http://hl7.org/fhir/ValueSet/iso3166-1-2" -> apparently not mapped
+                        // "http://hl7.org/fhir/ValueSet/languages" -> just a CodeableConcept
+                    case "http://hl7.org/fhir/ValueSet/link-type" -> ParameterizedTypeName.get(
+                            Enumeration.class, LinkType.class);
+                        // "http://hl7.org/fhir/ValueSet/list-empty-reason" -> just a CodeableConcept
+                    case "http://hl7.org/fhir/ValueSet/list-mode" -> ParameterizedTypeName.get(
+                            Enumeration.class, SectionMode.class);
+                        // "http://hl7.org/fhir/ValueSet/list-order" -> just a CodeableConcept
+                        // "http://hl7.org/fhir/ValueSet/marital-status" -> just a CodeableConcept
+                        // "http://hl7.org/fhir/ValueSet/mimetypes" -> just a CodeType
+                        // "http://hl7.org/fhir/ValueSet/name-part-qualifier" -> apparently not mapped
+                    case "http://hl7.org/fhir/ValueSet/name-use" -> ParameterizedTypeName.get(
+                            Enumeration.class, NameUse.class);
+                        // "http://hl7.org/fhir/ValueSet/patient-contactrelationship" -> just a
+                        // CodeableConcept
+                    case "http://hl7.org/fhir/ValueSet/resource-types" -> ClassName.get(UriType.class);
+                    case "http://hl7.org/fhir/ValueSet/search-entry-mode" -> ParameterizedTypeName.get(
+                            Enumeration.class, SearchEntryMode.class);
+                        // "http://hl7.org/fhir/ValueSet/security-labels" -> just a Coding
+                        // "http://hl7.org/fhir/ValueSet/signature-type" -> just a Coding
+                        // "http://hl7.org/fhir/ValueSet/subscriber-relationship" -> just a
+                        // CodeableConcept
+                    case "http://terminology.hl7.org/ValueSet/v3-ConfidentialityClassification" -> ParameterizedTypeName
+                            .get(Enumeration.class, DocumentConfidentiality.class);
 
-			// =====
-			default -> null;
-		};
-		final Optional<TypeName> result = className == null ? Optional.empty() : Optional.of(className);
-		return this.logger.exit(result);
-	}
+                        // =====
+                    default -> null;
+                };
+        final Optional<TypeName> result = className == null ? Optional.empty() : Optional.of(className);
+        return this.logger.exit(result);
+    }
 
-	@Override
-	public TypeName determineExtensionFrameworkType() {
-		return ClassName.get(Extension.class);
-	}
-
+    @Override
+    public TypeName determineExtensionFrameworkType() {
+        return ClassName.get(Extension.class);
+    }
 }

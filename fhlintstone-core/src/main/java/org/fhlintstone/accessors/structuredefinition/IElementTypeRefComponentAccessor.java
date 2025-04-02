@@ -1,11 +1,9 @@
-package org.fhlintstone.accessors.structuredefinition;
-
-/*-
- * #%L
+/*
+ *
  * Fhlintstone FHIR implementation generator
- * %%
+ *
  * Copyright (C) 2025 Fhlintstone authors and contributors
- * %%
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,12 +15,12 @@ package org.fhlintstone.accessors.structuredefinition;
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- * #L%
+ *
  */
-
-import java.util.Optional;
+package org.fhlintstone.accessors.structuredefinition;
 
 import com.google.common.collect.ImmutableList;
+import java.util.Optional;
 
 /**
  * Release-independent wrapper for a FHIR ElementDefinition.type instance. This
@@ -32,18 +30,17 @@ import com.google.common.collect.ImmutableList;
  */
 public interface IElementTypeRefComponentAccessor {
 
-	/**
-	 * @return the type code of the ElementDefinition type reference, if set
-	 * @see org.hl7.fhir.r4.model.ElementDefinition.TypeRefComponent#hasCode()
-	 * @see org.hl7.fhir.r4.model.ElementDefinition.TypeRefComponent#getCode()
-	 */
-	Optional<String> getCode();
+    /**
+     * @return the type code of the ElementDefinition type reference, if set
+     * @see org.hl7.fhir.r4.model.ElementDefinition.TypeRefComponent#hasCode()
+     * @see org.hl7.fhir.r4.model.ElementDefinition.TypeRefComponent#getCode()
+     */
+    Optional<String> getCode();
 
-	/**
-	 * @return the profiles of the ElementDefinition type reference, if set
-	 * @see org.hl7.fhir.r4.model.ElementDefinition.TypeRefComponent#hasProfile()
-	 * @see org.hl7.fhir.r4.model.ElementDefinition.TypeRefComponent#getProfile()
-	 */
-	ImmutableList<String> getProfile();
-
+    /**
+     * @return the profiles of the ElementDefinition type reference, if set
+     * @see org.hl7.fhir.r4.model.ElementDefinition.TypeRefComponent#hasProfile()
+     * @see org.hl7.fhir.r4.model.ElementDefinition.TypeRefComponent#getProfile()
+     */
+    ImmutableList<String> getProfile();
 }

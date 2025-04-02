@@ -1,13 +1,9 @@
-package org.fhlintstone.accessors.model;
-
-import java.util.Optional;
-
-/*-
- * #%L
+/*
+ *
  * Fhlintstone FHIR implementation generator
- * %%
+ *
  * Copyright (C) 2025 Fhlintstone authors and contributors
- * %%
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -19,8 +15,11 @@ import java.util.Optional;
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- * #L%
+ *
  */
+package org.fhlintstone.accessors.model;
+
+import java.util.Optional;
 
 /**
  * Release-independent wrapper for the HAPI FHIR general Type model.
@@ -32,7 +31,7 @@ public interface ITypeAccessor {
     /**
      * Helper method to check if the Type is a StringType
      *
-	 * @see org.hl7.fhir.r4.model.StringType
+     * @see org.hl7.fhir.r4.model.StringType
      * @return true if the type is a string, false otherwise.
      */
     boolean isString();

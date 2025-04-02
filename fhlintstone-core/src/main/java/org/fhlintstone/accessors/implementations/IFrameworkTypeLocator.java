@@ -1,11 +1,9 @@
-package org.fhlintstone.accessors.implementations;
-
-/*-
- * #%L
+/*
+ *
  * Fhlintstone FHIR implementation generator
- * %%
+ *
  * Copyright (C) 2025 Fhlintstone authors and contributors
- * %%
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,52 +15,52 @@ package org.fhlintstone.accessors.implementations;
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- * #L%
+ *
  */
+package org.fhlintstone.accessors.implementations;
 
+import com.palantir.javapoet.TypeName;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Optional;
-
-import com.palantir.javapoet.TypeName;
 
 /**
  * Utility to determine the HAPI framework class that represents a resource.
  */
 public interface IFrameworkTypeLocator {
 
-	/**
-	 * Determines the framework type (if any) to represent the resource
-	 *
-	 * @param resourceURI the URI (including the http prefix!)
-	 * @return the framework type
-	 */
-	Optional<TypeName> determineFrameworkType(URI resourceURI);
+    /**
+     * Determines the framework type (if any) to represent the resource
+     *
+     * @param resourceURI the URI (including the http prefix!)
+     * @return the framework type
+     */
+    Optional<TypeName> determineFrameworkType(URI resourceURI);
 
-	/**
-	 * Determines the framework type to be used for a simple extension.
-	 *
-	 * @return the framework type to be used for a simple extension
-	 */
-	TypeName determineExtensionFrameworkType();
+    /**
+     * Determines the framework type to be used for a simple extension.
+     *
+     * @return the framework type to be used for a simple extension
+     */
+    TypeName determineExtensionFrameworkType();
 
-	/**
-	 * Creates a URI for the StructureDefinition reference, adding the prefix for
-	 * FHIR default types if necessary.
-	 *
-	 * @param reference
-	 * @return a URI for the StructureDefinition reference
-	 * @throws URISyntaxException
-	 */
-	URI makeAbsoluteStructureDefinitionReference(String reference) throws URISyntaxException;
+    /**
+     * Creates a URI for the StructureDefinition reference, adding the prefix for
+     * FHIR default types if necessary.
+     *
+     * @param reference
+     * @return a URI for the StructureDefinition reference
+     * @throws URISyntaxException
+     */
+    URI makeAbsoluteStructureDefinitionReference(String reference) throws URISyntaxException;
 
-	/**
-	 * Creates a URI for the ValueSet reference, adding the prefix for FHIR default
-	 * ValueSets if necessary.
-	 *
-	 * @param reference
-	 * @return a URI for the ValueSet reference
-	 * @throws URISyntaxException
-	 */
-	URI makeAbsoluteValueSetReference(String reference) throws URISyntaxException;
+    /**
+     * Creates a URI for the ValueSet reference, adding the prefix for FHIR default
+     * ValueSets if necessary.
+     *
+     * @param reference
+     * @return a URI for the ValueSet reference
+     * @throws URISyntaxException
+     */
+    URI makeAbsoluteValueSetReference(String reference) throws URISyntaxException;
 }

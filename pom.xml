@@ -22,6 +22,7 @@
 		<hapi.fhir.version>7.6.1</hapi.fhir.version>
 		<hl7.fhir.version>6.5.8</hl7.fhir.version>
 		<sisu.version>0.9.0.M3</sisu.version>
+		<spotless.version>2.44.3</spotless.version>
 	</properties>
 
 	<modules>
@@ -272,6 +273,54 @@
 					<groupId>org.codehaus.mojo</groupId>
 					<artifactId>license-maven-plugin</artifactId>
 					<version>2.5.0</version>
+				</plugin>
+				<plugin>
+					<groupId>com.diffplug.spotless</groupId>
+					<artifactId>spotless-maven-plugin</artifactId>
+					<version>${spotless.version}</version>
+					<configuration>
+						<!-- alle datei formatieren <ratchetFrom>NONE</ratchetFrom> -->
+						<ratchetFrom>origin/master</ratchetFrom>
+						<formats>
+							<!-- you can define as many formats as you want, each is independent -->
+							<format>
+								<!-- define the files to apply to -->
+								<includes>
+									<include>.gitattributes</include>
+									<include>.gitignore</include>
+								</includes>
+								<!-- define the steps to apply to those files -->
+								<trimTrailingWhitespace/>
+								<endWithNewline/>
+								<indent>
+									<tabs>true</tabs>
+									<spacesPerTab>4</spacesPerTab>
+								</indent>
+							</format>
+						</formats>
+						<!-- define a language-specific format -->
+						<java>
+							<palantirJavaFormat>
+								<style>PALANTIR</style>                       <!-- or AOSP/GOOGLE (optional) -->
+								<formatJavadoc>false</formatJavadoc>          <!-- defaults to false (optional, requires at least Palantir 2.39.0) -->
+							</palantirJavaFormat>
+
+							<!-- make sure every file has the following copyright header.
+                              optionally, Spotless can set copyright years by digging
+                              through git history (see "license" section below) -->
+							<licenseHeader>
+								<file>${project.basedir}/../LICENSES/header.txt</file> -->
+							</licenseHeader>
+						</java>
+					</configuration>
+					<executions>
+						<execution>
+							<goals>
+								<goal>check</goal>
+							</goals>
+							<phase>compile</phase>
+						</execution>
+					</executions>
 				</plugin>
 			</plugins>
 		</pluginManagement>

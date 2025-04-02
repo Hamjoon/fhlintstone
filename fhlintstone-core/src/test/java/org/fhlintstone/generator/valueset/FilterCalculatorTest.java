@@ -1,11 +1,9 @@
-package org.fhlintstone.generator.valueset;
-
-/*-
- * #%L
+/*
+ *
  * Fhlintstone FHIR implementation generator
- * %%
+ *
  * Copyright (C) 2025 Fhlintstone authors and contributors
- * %%
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,10 +15,18 @@ package org.fhlintstone.generator.valueset;
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- * #L%
+ *
  */
+package org.fhlintstone.generator.valueset;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import com.google.common.collect.ImmutableList;
+import java.util.List;
+import java.util.Optional;
 import org.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
 import org.fhlintstone.accessors.codesystem.IConceptDefinitionComponentAccessor;
 import org.fhlintstone.accessors.codesystem.IConceptPropertyComponentAccessor;
@@ -37,15 +43,6 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoSession;
 import org.mockito.quality.Strictness;
-
-import java.util.List;
-import java.util.Optional;
-
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
-
 
 /**
  * Unit test for processing of value set code system filters
@@ -64,7 +61,10 @@ class FilterCalculatorTest {
 
     @BeforeEach
     void setup() {
-        this.mockito = Mockito.mockitoSession().initMocks(this).strictness(Strictness.LENIENT).startMocking();
+        this.mockito = Mockito.mockitoSession()
+                .initMocks(this)
+                .strictness(Strictness.LENIENT)
+                .startMocking();
     }
 
     @AfterEach
@@ -88,15 +88,12 @@ class FilterCalculatorTest {
         final var unrelatedProperty1 = mockConceptPropertyComponent(propertyName, "unrelated");
         final var unrelatedProperty2 = mockConceptPropertyComponent("unrelated", "unrelated");
 
-        final var concept1 = mockConceptDefinitionComponent(
-                "concept-1", ImmutableList.of(), ImmutableList.of(wantedProperty)
-        );
-        final var concept2 = mockConceptDefinitionComponent(
-                "concept-2", ImmutableList.of(), ImmutableList.of(unrelatedProperty1)
-        );
-        final var concept3 = mockConceptDefinitionComponent(
-                "concept-3", ImmutableList.of(), ImmutableList.of(unrelatedProperty2)
-        );
+        final var concept1 =
+                mockConceptDefinitionComponent("concept-1", ImmutableList.of(), ImmutableList.of(wantedProperty));
+        final var concept2 =
+                mockConceptDefinitionComponent("concept-2", ImmutableList.of(), ImmutableList.of(unrelatedProperty1));
+        final var concept3 =
+                mockConceptDefinitionComponent("concept-3", ImmutableList.of(), ImmutableList.of(unrelatedProperty2));
 
         when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3));
 
@@ -107,8 +104,7 @@ class FilterCalculatorTest {
         final var filterCalculator = new FilterCalculator();
         final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
 
-        assertThat(result).hasSize(1)
-                .hasSameElementsAs(List.of(concept1));
+        assertThat(result).hasSize(1).hasSameElementsAs(List.of(concept1));
     }
 
     /**
@@ -119,22 +115,16 @@ class FilterCalculatorTest {
     void test_GetMatchingConcepts_IsAFilter() throws GeneratorException {
         final var parentCode = "parent";
 
-        final var grandchildConcept = mockConceptDefinitionComponent(
-                "grandchild", ImmutableList.of(), ImmutableList.of()
-        );
-        final var childConcept = mockConceptDefinitionComponent(
-                "child", ImmutableList.of(grandchildConcept), ImmutableList.of()
-        );
-        final var parentConcept = mockConceptDefinitionComponent(
-                parentCode, ImmutableList.of(childConcept), ImmutableList.of()
-        );
-        final var unrelatedConcept = mockConceptDefinitionComponent(
-                "unrelated", ImmutableList.of(), ImmutableList.of()
-        );
+        final var grandchildConcept =
+                mockConceptDefinitionComponent("grandchild", ImmutableList.of(), ImmutableList.of());
+        final var childConcept =
+                mockConceptDefinitionComponent("child", ImmutableList.of(grandchildConcept), ImmutableList.of());
+        final var parentConcept =
+                mockConceptDefinitionComponent(parentCode, ImmutableList.of(childConcept), ImmutableList.of());
+        final var unrelatedConcept =
+                mockConceptDefinitionComponent("unrelated", ImmutableList.of(), ImmutableList.of());
 
-        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(
-                parentConcept, unrelatedConcept
-        ));
+        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(parentConcept, unrelatedConcept));
 
         when(filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.ISA));
         when(filterAccessor.getProperty()).thenReturn(Optional.of("concept"));
@@ -143,8 +133,7 @@ class FilterCalculatorTest {
         final var filterCalculator = new FilterCalculator();
         final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
 
-        assertThat(result).hasSize(3)
-                .hasSameElementsAs(List.of(parentConcept, childConcept, grandchildConcept));
+        assertThat(result).hasSize(3).hasSameElementsAs(List.of(parentConcept, childConcept, grandchildConcept));
     }
 
     /**
@@ -155,22 +144,16 @@ class FilterCalculatorTest {
     void test_GetMatchingConcepts_DescendentOfFilter() throws GeneratorException {
         final var parentCode = "parent";
 
-        final var grandchildConcept = mockConceptDefinitionComponent(
-                "grandchild", ImmutableList.of(), ImmutableList.of()
-        );
-        final var childConcept = mockConceptDefinitionComponent(
-                "child", ImmutableList.of(grandchildConcept), ImmutableList.of()
-        );
-        final var parentConcept = mockConceptDefinitionComponent(
-                parentCode, ImmutableList.of(childConcept), ImmutableList.of()
-        );
-        final var unrelatedConcept = mockConceptDefinitionComponent(
-                "unrelated", ImmutableList.of(), ImmutableList.of()
-        );
+        final var grandchildConcept =
+                mockConceptDefinitionComponent("grandchild", ImmutableList.of(), ImmutableList.of());
+        final var childConcept =
+                mockConceptDefinitionComponent("child", ImmutableList.of(grandchildConcept), ImmutableList.of());
+        final var parentConcept =
+                mockConceptDefinitionComponent(parentCode, ImmutableList.of(childConcept), ImmutableList.of());
+        final var unrelatedConcept =
+                mockConceptDefinitionComponent("unrelated", ImmutableList.of(), ImmutableList.of());
 
-        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(
-                parentConcept, unrelatedConcept
-        ));
+        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(parentConcept, unrelatedConcept));
 
         when(filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.DESCENDENTOF));
         when(filterAccessor.getProperty()).thenReturn(Optional.of("concept"));
@@ -179,8 +162,7 @@ class FilterCalculatorTest {
         final var filterCalculator = new FilterCalculator();
         final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
 
-        assertThat(result).hasSize(2)
-                .hasSameElementsAs(List.of(childConcept, grandchildConcept));
+        assertThat(result).hasSize(2).hasSameElementsAs(List.of(childConcept, grandchildConcept));
     }
 
     /**
@@ -191,22 +173,16 @@ class FilterCalculatorTest {
     void test_GetMatchingConcepts_IsNotAFilter() throws GeneratorException {
         final var parentCode = "parent";
 
-        final var grandchildConcept = mockConceptDefinitionComponent(
-                "grandchild", ImmutableList.of(), ImmutableList.of()
-        );
-        final var childConcept = mockConceptDefinitionComponent(
-                "child", ImmutableList.of(grandchildConcept), ImmutableList.of()
-        );
-        final var parentConcept = mockConceptDefinitionComponent(
-                parentCode, ImmutableList.of(childConcept), ImmutableList.of()
-        );
-        final var unrelatedConcept = mockConceptDefinitionComponent(
-                "unrelated", ImmutableList.of(), ImmutableList.of()
-        );
+        final var grandchildConcept =
+                mockConceptDefinitionComponent("grandchild", ImmutableList.of(), ImmutableList.of());
+        final var childConcept =
+                mockConceptDefinitionComponent("child", ImmutableList.of(grandchildConcept), ImmutableList.of());
+        final var parentConcept =
+                mockConceptDefinitionComponent(parentCode, ImmutableList.of(childConcept), ImmutableList.of());
+        final var unrelatedConcept =
+                mockConceptDefinitionComponent("unrelated", ImmutableList.of(), ImmutableList.of());
 
-        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(
-                parentConcept, unrelatedConcept
-        ));
+        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(parentConcept, unrelatedConcept));
 
         when(filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.ISNOTA));
         when(filterAccessor.getProperty()).thenReturn(Optional.of("concept"));
@@ -215,8 +191,7 @@ class FilterCalculatorTest {
         final var filterCalculator = new FilterCalculator();
         final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
 
-        assertThat(result).hasSize(1)
-                .hasSameElementsAs(List.of(unrelatedConcept));
+        assertThat(result).hasSize(1).hasSameElementsAs(List.of(unrelatedConcept));
     }
 
     /**
@@ -231,15 +206,12 @@ class FilterCalculatorTest {
         final var unrelatedProperty1 = mockConceptPropertyComponent(propertyName, "unrelated");
         final var unrelatedProperty2 = mockConceptPropertyComponent("unrelated", "unrelated");
 
-        final var concept1 = mockConceptDefinitionComponent(
-                "concept-1", ImmutableList.of(), ImmutableList.of(wantedProperty)
-        );
-        final var concept2 = mockConceptDefinitionComponent(
-                "concept-2", ImmutableList.of(), ImmutableList.of(unrelatedProperty1)
-        );
-        final var concept3 = mockConceptDefinitionComponent(
-                "concept-3", ImmutableList.of(), ImmutableList.of(unrelatedProperty2)
-        );
+        final var concept1 =
+                mockConceptDefinitionComponent("concept-1", ImmutableList.of(), ImmutableList.of(wantedProperty));
+        final var concept2 =
+                mockConceptDefinitionComponent("concept-2", ImmutableList.of(), ImmutableList.of(unrelatedProperty1));
+        final var concept3 =
+                mockConceptDefinitionComponent("concept-3", ImmutableList.of(), ImmutableList.of(unrelatedProperty2));
 
         when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3));
 
@@ -250,8 +222,7 @@ class FilterCalculatorTest {
         final var filterCalculator = new FilterCalculator();
         final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
 
-        assertThat(result).hasSize(1)
-                .hasSameElementsAs(List.of(concept1));
+        assertThat(result).hasSize(1).hasSameElementsAs(List.of(concept1));
     }
 
     /**
@@ -260,15 +231,9 @@ class FilterCalculatorTest {
      */
     @Test
     void test_GetMatchingConcepts_RegexFilter_Code() throws GeneratorException {
-        final var concept1 = mockConceptDefinitionComponent(
-                "concept-1", ImmutableList.of(), ImmutableList.of()
-        );
-        final var concept2 = mockConceptDefinitionComponent(
-                "concept-2", ImmutableList.of(), ImmutableList.of()
-        );
-        final var concept3 = mockConceptDefinitionComponent(
-                "concept-3", ImmutableList.of(), ImmutableList.of()
-        );
+        final var concept1 = mockConceptDefinitionComponent("concept-1", ImmutableList.of(), ImmutableList.of());
+        final var concept2 = mockConceptDefinitionComponent("concept-2", ImmutableList.of(), ImmutableList.of());
+        final var concept3 = mockConceptDefinitionComponent("concept-3", ImmutableList.of(), ImmutableList.of());
 
         when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3));
 
@@ -279,8 +244,7 @@ class FilterCalculatorTest {
         final var filterCalculator = new FilterCalculator();
         final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
 
-        assertThat(result).hasSize(2)
-                .hasSameElementsAs(List.of(concept1, concept2));
+        assertThat(result).hasSize(2).hasSameElementsAs(List.of(concept1, concept2));
     }
 
     /**
@@ -296,18 +260,14 @@ class FilterCalculatorTest {
         final var unrelatedProperty1 = mockConceptPropertyComponent(propertyName, "value4");
         final var unrelatedProperty2 = mockConceptPropertyComponent("unrelated", "unrelated");
 
-        final var concept1 = mockConceptDefinitionComponent(
-                "concept-1", ImmutableList.of(), ImmutableList.of(wantedProperty1)
-        );
-        final var concept2 = mockConceptDefinitionComponent(
-                "concept-2", ImmutableList.of(), ImmutableList.of(wantedProperty2)
-        );
-        final var concept3 = mockConceptDefinitionComponent(
-                "concept-3", ImmutableList.of(), ImmutableList.of(unrelatedProperty1)
-        );
-        final var concept4 = mockConceptDefinitionComponent(
-                "concept-4", ImmutableList.of(), ImmutableList.of(unrelatedProperty2)
-        );
+        final var concept1 =
+                mockConceptDefinitionComponent("concept-1", ImmutableList.of(), ImmutableList.of(wantedProperty1));
+        final var concept2 =
+                mockConceptDefinitionComponent("concept-2", ImmutableList.of(), ImmutableList.of(wantedProperty2));
+        final var concept3 =
+                mockConceptDefinitionComponent("concept-3", ImmutableList.of(), ImmutableList.of(unrelatedProperty1));
+        final var concept4 =
+                mockConceptDefinitionComponent("concept-4", ImmutableList.of(), ImmutableList.of(unrelatedProperty2));
 
         when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3, concept4));
 
@@ -318,8 +278,7 @@ class FilterCalculatorTest {
         final var filterCalculator = new FilterCalculator();
         final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
 
-        assertThat(result).hasSize(2)
-                .hasSameElementsAs(List.of(concept1, concept2));
+        assertThat(result).hasSize(2).hasSameElementsAs(List.of(concept1, concept2));
     }
 
     /**
@@ -335,18 +294,14 @@ class FilterCalculatorTest {
         final var unrelatedProperty1 = mockConceptPropertyComponent(propertyName, "value4");
         final var unrelatedProperty2 = mockConceptPropertyComponent("unrelated", "value2");
 
-        final var concept1 = mockConceptDefinitionComponent(
-                "concept-1", ImmutableList.of(), ImmutableList.of(wantedProperty1)
-        );
-        final var concept2 = mockConceptDefinitionComponent(
-                "concept-2", ImmutableList.of(), ImmutableList.of(wantedProperty2)
-        );
-        final var concept3 = mockConceptDefinitionComponent(
-                "concept-3", ImmutableList.of(), ImmutableList.of(unrelatedProperty1)
-        );
-        final var concept4 = mockConceptDefinitionComponent(
-                "concept-4", ImmutableList.of(), ImmutableList.of(unrelatedProperty2)
-        );
+        final var concept1 =
+                mockConceptDefinitionComponent("concept-1", ImmutableList.of(), ImmutableList.of(wantedProperty1));
+        final var concept2 =
+                mockConceptDefinitionComponent("concept-2", ImmutableList.of(), ImmutableList.of(wantedProperty2));
+        final var concept3 =
+                mockConceptDefinitionComponent("concept-3", ImmutableList.of(), ImmutableList.of(unrelatedProperty1));
+        final var concept4 =
+                mockConceptDefinitionComponent("concept-4", ImmutableList.of(), ImmutableList.of(unrelatedProperty2));
 
         when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3, concept4));
 
@@ -357,8 +312,7 @@ class FilterCalculatorTest {
         final var filterCalculator = new FilterCalculator();
         final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
 
-        assertThat(result).hasSize(2)
-                .hasSameElementsAs(List.of(concept1, concept4));
+        assertThat(result).hasSize(2).hasSameElementsAs(List.of(concept1, concept4));
     }
 
     /**
@@ -369,22 +323,16 @@ class FilterCalculatorTest {
     void test_GetMatchingConcepts_GeneralizesFilter() throws GeneratorException {
         final var grandchildCode = "grandchild";
 
-        final var grandchildConcept = mockConceptDefinitionComponent(
-                grandchildCode, ImmutableList.of(), ImmutableList.of()
-        );
-        final var childConcept = mockConceptDefinitionComponent(
-                "child", ImmutableList.of(grandchildConcept), ImmutableList.of()
-        );
-        final var parentConcept = mockConceptDefinitionComponent(
-                "parent", ImmutableList.of(childConcept), ImmutableList.of()
-        );
-        final var unrelatedConcept = mockConceptDefinitionComponent(
-                "unrelated", ImmutableList.of(), ImmutableList.of()
-        );
+        final var grandchildConcept =
+                mockConceptDefinitionComponent(grandchildCode, ImmutableList.of(), ImmutableList.of());
+        final var childConcept =
+                mockConceptDefinitionComponent("child", ImmutableList.of(grandchildConcept), ImmutableList.of());
+        final var parentConcept =
+                mockConceptDefinitionComponent("parent", ImmutableList.of(childConcept), ImmutableList.of());
+        final var unrelatedConcept =
+                mockConceptDefinitionComponent("unrelated", ImmutableList.of(), ImmutableList.of());
 
-        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(
-                parentConcept, unrelatedConcept
-        ));
+        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(parentConcept, unrelatedConcept));
 
         when(filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.GENERALIZES));
         when(filterAccessor.getProperty()).thenReturn(Optional.of("concept"));
@@ -393,8 +341,7 @@ class FilterCalculatorTest {
         final var filterCalculator = new FilterCalculator();
         final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
 
-        assertThat(result).hasSize(3)
-                .hasSameElementsAs(List.of(parentConcept, childConcept, grandchildConcept));
+        assertThat(result).hasSize(3).hasSameElementsAs(List.of(parentConcept, childConcept, grandchildConcept));
     }
 
     /**
@@ -408,18 +355,14 @@ class FilterCalculatorTest {
         final var wantedProperty = mockConceptPropertyComponent(propertyName, "unused");
         final var unrelatedProperty = mockConceptPropertyComponent("unrelated", "unused");
 
-        final var concept1 = mockConceptDefinitionComponent(
-                "concept-1", ImmutableList.of(), ImmutableList.of(wantedProperty)
-        );
-        final var concept2 = mockConceptDefinitionComponent(
-                "concept-2", ImmutableList.of(), ImmutableList.of(wantedProperty)
-        );
-        final var concept3 = mockConceptDefinitionComponent(
-                "concept-3", ImmutableList.of(), ImmutableList.of(unrelatedProperty)
-        );
-        final var concept4 = mockConceptDefinitionComponent(
-                "concept-4", ImmutableList.of(), ImmutableList.of(unrelatedProperty)
-        );
+        final var concept1 =
+                mockConceptDefinitionComponent("concept-1", ImmutableList.of(), ImmutableList.of(wantedProperty));
+        final var concept2 =
+                mockConceptDefinitionComponent("concept-2", ImmutableList.of(), ImmutableList.of(wantedProperty));
+        final var concept3 =
+                mockConceptDefinitionComponent("concept-3", ImmutableList.of(), ImmutableList.of(unrelatedProperty));
+        final var concept4 =
+                mockConceptDefinitionComponent("concept-4", ImmutableList.of(), ImmutableList.of(unrelatedProperty));
 
         when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3, concept4));
 
@@ -430,8 +373,7 @@ class FilterCalculatorTest {
         final var filterCalculator = new FilterCalculator();
         final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
 
-        assertThat(result).hasSize(2)
-                .hasSameElementsAs(List.of(concept1, concept2));
+        assertThat(result).hasSize(2).hasSameElementsAs(List.of(concept1, concept2));
     }
 
     /**
@@ -445,18 +387,14 @@ class FilterCalculatorTest {
         final var unwantedProperty = mockConceptPropertyComponent(propertyName, "unused");
         final var unrelatedProperty = mockConceptPropertyComponent("unrelated", "unused");
 
-        final var concept1 = mockConceptDefinitionComponent(
-                "concept-1", ImmutableList.of(), ImmutableList.of(unwantedProperty)
-        );
-        final var concept2 = mockConceptDefinitionComponent(
-                "concept-2", ImmutableList.of(), ImmutableList.of(unwantedProperty)
-        );
-        final var concept3 = mockConceptDefinitionComponent(
-                "concept-3", ImmutableList.of(), ImmutableList.of(unrelatedProperty)
-        );
-        final var concept4 = mockConceptDefinitionComponent(
-                "concept-4", ImmutableList.of(), ImmutableList.of(unrelatedProperty)
-        );
+        final var concept1 =
+                mockConceptDefinitionComponent("concept-1", ImmutableList.of(), ImmutableList.of(unwantedProperty));
+        final var concept2 =
+                mockConceptDefinitionComponent("concept-2", ImmutableList.of(), ImmutableList.of(unwantedProperty));
+        final var concept3 =
+                mockConceptDefinitionComponent("concept-3", ImmutableList.of(), ImmutableList.of(unrelatedProperty));
+        final var concept4 =
+                mockConceptDefinitionComponent("concept-4", ImmutableList.of(), ImmutableList.of(unrelatedProperty));
 
         when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3, concept4));
 
@@ -467,8 +405,7 @@ class FilterCalculatorTest {
         final var filterCalculator = new FilterCalculator();
         final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
 
-        assertThat(result).hasSize(2)
-                .hasSameElementsAs(List.of(concept3, concept4));
+        assertThat(result).hasSize(2).hasSameElementsAs(List.of(concept3, concept4));
     }
 
     /**
@@ -479,22 +416,16 @@ class FilterCalculatorTest {
     void test_GetMatchingConcepts_ChildOfFilter() throws GeneratorException {
         final var parentCode = "parent";
 
-        final var grandchildConcept = mockConceptDefinitionComponent(
-                "grandchild", ImmutableList.of(), ImmutableList.of()
-        );
-        final var childConcept = mockConceptDefinitionComponent(
-                "child", ImmutableList.of(grandchildConcept), ImmutableList.of()
-        );
-        final var parentConcept = mockConceptDefinitionComponent(
-                parentCode, ImmutableList.of(childConcept), ImmutableList.of()
-        );
-        final var unrelatedConcept = mockConceptDefinitionComponent(
-                "unrelated", ImmutableList.of(), ImmutableList.of()
-        );
+        final var grandchildConcept =
+                mockConceptDefinitionComponent("grandchild", ImmutableList.of(), ImmutableList.of());
+        final var childConcept =
+                mockConceptDefinitionComponent("child", ImmutableList.of(grandchildConcept), ImmutableList.of());
+        final var parentConcept =
+                mockConceptDefinitionComponent(parentCode, ImmutableList.of(childConcept), ImmutableList.of());
+        final var unrelatedConcept =
+                mockConceptDefinitionComponent("unrelated", ImmutableList.of(), ImmutableList.of());
 
-        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(
-                parentConcept, unrelatedConcept
-        ));
+        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(parentConcept, unrelatedConcept));
 
         when(filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.CHILDOF));
         when(filterAccessor.getProperty()).thenReturn(Optional.of("concept"));
@@ -503,8 +434,7 @@ class FilterCalculatorTest {
         final var filterCalculator = new FilterCalculator();
         final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
 
-        assertThat(result).hasSize(1)
-                .hasSameElementsAs(List.of(childConcept));
+        assertThat(result).hasSize(1).hasSameElementsAs(List.of(childConcept));
     }
 
     /**
@@ -516,22 +446,16 @@ class FilterCalculatorTest {
     void test_GetMatchingConcepts_DescendentLeafFilter() throws GeneratorException {
         final var parentCode = "parent";
 
-        final var grandchildConcept = mockConceptDefinitionComponent(
-                "grandchild", ImmutableList.of(), ImmutableList.of()
-        );
-        final var childConcept = mockConceptDefinitionComponent(
-                "child", ImmutableList.of(grandchildConcept), ImmutableList.of()
-        );
-        final var parentConcept = mockConceptDefinitionComponent(
-                parentCode, ImmutableList.of(childConcept), ImmutableList.of()
-        );
-        final var unrelatedConcept = mockConceptDefinitionComponent(
-                "unrelated", ImmutableList.of(), ImmutableList.of()
-        );
+        final var grandchildConcept =
+                mockConceptDefinitionComponent("grandchild", ImmutableList.of(), ImmutableList.of());
+        final var childConcept =
+                mockConceptDefinitionComponent("child", ImmutableList.of(grandchildConcept), ImmutableList.of());
+        final var parentConcept =
+                mockConceptDefinitionComponent(parentCode, ImmutableList.of(childConcept), ImmutableList.of());
+        final var unrelatedConcept =
+                mockConceptDefinitionComponent("unrelated", ImmutableList.of(), ImmutableList.of());
 
-        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(
-                parentConcept, unrelatedConcept
-        ));
+        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(parentConcept, unrelatedConcept));
 
         when(filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.DESCENDENTLEAF));
         when(filterAccessor.getProperty()).thenReturn(Optional.of("concept"));
@@ -540,8 +464,7 @@ class FilterCalculatorTest {
         final var filterCalculator = new FilterCalculator();
         final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
 
-        assertThat(result).hasSize(1)
-                .hasSameElementsAs(List.of(grandchildConcept));
+        assertThat(result).hasSize(1).hasSameElementsAs(List.of(grandchildConcept));
     }
 
     /*
@@ -554,20 +477,16 @@ class FilterCalculatorTest {
         when(filterAccessor.getValue()).thenReturn(Optional.empty());
 
         final var filterCalculator = new FilterCalculator();
-        assertThatThrownBy(() -> filterCalculator.getMatchingConcepts(
-                        "my-value-set", filterAccessor, codeSystemAccessor
-                )
-        ).isInstanceOf(GeneratorException.class).hasMessage(
-                "Filter filterAccessor on value set my-value-set is invalid"
-        );
-
+        assertThatThrownBy(
+                        () -> filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor))
+                .isInstanceOf(GeneratorException.class)
+                .hasMessage("Filter filterAccessor on value set my-value-set is invalid");
     }
 
     @ParameterizedTest
     @EnumSource(
             value = FilterOperator.class,
-            names = {"ISA", "DESCENDENTOF", "ISNOTA", "GENERALIZES", "CHILDOF", "DESCENDENTLEAF"}
-    )
+            names = {"ISA", "DESCENDENTOF", "ISNOTA", "GENERALIZES", "CHILDOF", "DESCENDENTLEAF"})
     void test_GetMatchingConcepts_NotAConcept_WhenOnlyConceptAllowed(FilterOperator filterOperator) {
         when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of());
 
@@ -576,15 +495,12 @@ class FilterCalculatorTest {
         when(filterAccessor.getValue()).thenReturn(Optional.of("parent"));
 
         final var filterCalculator = new FilterCalculator();
-        assertThatThrownBy(() -> filterCalculator.getMatchingConcepts(
-                "my-value-set", filterAccessor, codeSystemAccessor
-                )
-        ).isInstanceOf(GeneratorException.class).hasMessage(
-                String.format(
+        assertThatThrownBy(
+                        () -> filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor))
+                .isInstanceOf(GeneratorException.class)
+                .hasMessage(String.format(
                         "Value set my-value-set: %s filter are only allowed for property 'concept', but provided 'my-property'",
-                        filterOperator
-                )
-        );
+                        filterOperator));
     }
 
     @Test
@@ -596,12 +512,11 @@ class FilterCalculatorTest {
         when(filterAccessor.getValue()).thenReturn(Optional.of("\\"));
 
         final var filterCalculator = new FilterCalculator();
-        assertThatThrownBy(() -> filterCalculator.getMatchingConcepts(
-                        "my-value-set", filterAccessor, codeSystemAccessor
-                )
-        ).isInstanceOf(GeneratorException.class).hasMessage(
-                "Value set my-value-set: The provided value \\ for the regex filter on code is not a valid regex"
-        );
+        assertThatThrownBy(
+                        () -> filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor))
+                .isInstanceOf(GeneratorException.class)
+                .hasMessage(
+                        "Value set my-value-set: The provided value \\ for the regex filter on code is not a valid regex");
     }
 
     @Test
@@ -611,18 +526,14 @@ class FilterCalculatorTest {
         final var wantedProperty = mockConceptPropertyComponent(propertyName, "unused");
         final var unrelatedProperty = mockConceptPropertyComponent("unrelated", "unused");
 
-        final var concept1 = mockConceptDefinitionComponent(
-                "concept-1", ImmutableList.of(), ImmutableList.of(wantedProperty)
-        );
-        final var concept2 = mockConceptDefinitionComponent(
-                "concept-2", ImmutableList.of(), ImmutableList.of(wantedProperty)
-        );
-        final var concept3 = mockConceptDefinitionComponent(
-                "concept-3", ImmutableList.of(), ImmutableList.of(unrelatedProperty)
-        );
-        final var concept4 = mockConceptDefinitionComponent(
-                "concept-4", ImmutableList.of(), ImmutableList.of(unrelatedProperty)
-        );
+        final var concept1 =
+                mockConceptDefinitionComponent("concept-1", ImmutableList.of(), ImmutableList.of(wantedProperty));
+        final var concept2 =
+                mockConceptDefinitionComponent("concept-2", ImmutableList.of(), ImmutableList.of(wantedProperty));
+        final var concept3 =
+                mockConceptDefinitionComponent("concept-3", ImmutableList.of(), ImmutableList.of(unrelatedProperty));
+        final var concept4 =
+                mockConceptDefinitionComponent("concept-4", ImmutableList.of(), ImmutableList.of(unrelatedProperty));
 
         when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3, concept4));
 
@@ -631,18 +542,17 @@ class FilterCalculatorTest {
         when(filterAccessor.getValue()).thenReturn(Optional.of("invalid"));
 
         final var filterCalculator = new FilterCalculator();
-        assertThatThrownBy(() -> filterCalculator.getMatchingConcepts(
-                        "my-value-set", filterAccessor, codeSystemAccessor
-                )
-        ).isInstanceOf(GeneratorException.class).hasMessage(
-                "Value set my-value-set: The provided value for the exists filter on my-wanted-property must be 'true' or 'false', was 'invalid'"
-        );
+        assertThatThrownBy(
+                        () -> filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor))
+                .isInstanceOf(GeneratorException.class)
+                .hasMessage(
+                        "Value set my-value-set: The provided value for the exists filter on my-wanted-property must be 'true' or 'false', was 'invalid'");
     }
 
     private IConceptDefinitionComponentAccessor mockConceptDefinitionComponent(
-            String code, ImmutableList<IConceptDefinitionComponentAccessor> children,
-            ImmutableList<IConceptPropertyComponentAccessor> properties
-    ) {
+            String code,
+            ImmutableList<IConceptDefinitionComponentAccessor> children,
+            ImmutableList<IConceptPropertyComponentAccessor> properties) {
         final var conceptDefinitionComponent = mock(IConceptDefinitionComponentAccessor.class);
         when(conceptDefinitionComponent.getCode()).thenReturn(Optional.of(code));
         when(conceptDefinitionComponent.getChildConcept()).thenReturn(children);

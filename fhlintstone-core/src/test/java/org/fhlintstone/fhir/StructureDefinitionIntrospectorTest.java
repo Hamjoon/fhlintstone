@@ -1,11 +1,9 @@
-package org.fhlintstone.fhir;
-
-/*-
- * #%L
+/*
+ *
  * Fhlintstone FHIR implementation generator
- * %%
+ *
  * Copyright (C) 2025 Fhlintstone authors and contributors
- * %%
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,13 +15,14 @@ package org.fhlintstone.fhir;
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- * #L%
+ *
  */
+package org.fhlintstone.fhir;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.palantir.javapoet.ClassName;
 import java.util.Optional;
-
 import org.fhlintstone.accessors.IAccessorProvider;
 import org.fhlintstone.packages.IPackageRegistry;
 import org.hl7.fhir.r4.model.Address;
@@ -38,58 +37,58 @@ import org.mockito.Mockito;
 import org.mockito.MockitoSession;
 import org.mockito.quality.Strictness;
 
-import com.palantir.javapoet.ClassName;
-
 class StructureDefinitionIntrospectorTest {
 
-	// note: getExtensionType(IStructureDefinitionAccessor) and
-	// getClassAnnotation(IStructureDefinitionAccessor) are tested by
-	// StructureDefinitionIntrospectorIT
+    // note: getExtensionType(IStructureDefinitionAccessor) and
+    // getClassAnnotation(IStructureDefinitionAccessor) are tested by
+    // StructureDefinitionIntrospectorIT
 
-	@Mock
-	IAccessorProvider accessorProvider;
+    @Mock
+    IAccessorProvider accessorProvider;
 
-	@Mock
-	IPackageRegistry packageRegistry;
+    @Mock
+    IPackageRegistry packageRegistry;
 
-	MockitoSession mockito;
+    MockitoSession mockito;
 
-	StructureDefinitionIntrospector introspector;
+    StructureDefinitionIntrospector introspector;
 
-	@BeforeEach
-	public void setup() {
-		this.mockito = Mockito.mockitoSession().initMocks(this).strictness(Strictness.STRICT_STUBS).startMocking();
-		this.introspector = new StructureDefinitionIntrospector(this.accessorProvider, this.packageRegistry);
-	}
+    @BeforeEach
+    public void setup() {
+        this.mockito = Mockito.mockitoSession()
+                .initMocks(this)
+                .strictness(Strictness.STRICT_STUBS)
+                .startMocking();
+        this.introspector = new StructureDefinitionIntrospector(this.accessorProvider, this.packageRegistry);
+    }
 
-	@AfterEach
-	public void tearDown() {
-		this.mockito.finishMocking();
-	}
+    @AfterEach
+    public void tearDown() {
+        this.mockito.finishMocking();
+    }
 
-	@Test
-	void test_determineClassAnnotationForFrameworkType_ForResource() {
-		final var annotation = this.introspector.getClassAnnotationForFrameworkType(ClassName.get(Patient.class));
-		assertThat(annotation.orElseThrow()).isEqualTo(ClassAnnotation.RESOURCE);
-	}
+    @Test
+    void test_determineClassAnnotationForFrameworkType_ForResource() {
+        final var annotation = this.introspector.getClassAnnotationForFrameworkType(ClassName.get(Patient.class));
+        assertThat(annotation.orElseThrow()).isEqualTo(ClassAnnotation.RESOURCE);
+    }
 
-	@Test
-	void test_determineClassAnnotationForFrameworkType_ForDatatype() {
-		final var annotation = this.introspector.getClassAnnotationForFrameworkType(ClassName.get(Address.class));
-		assertThat(annotation.orElseThrow()).isEqualTo(ClassAnnotation.DATATYPE);
-	}
+    @Test
+    void test_determineClassAnnotationForFrameworkType_ForDatatype() {
+        final var annotation = this.introspector.getClassAnnotationForFrameworkType(ClassName.get(Address.class));
+        assertThat(annotation.orElseThrow()).isEqualTo(ClassAnnotation.DATATYPE);
+    }
 
-	@Test
-	void test_determineClassAnnotationForFrameworkType_ForBlock() {
-		final var annotation = this.introspector
-			.getClassAnnotationForFrameworkType(ClassName.get(PatientCommunicationComponent.class));
-		assertThat(annotation.orElseThrow()).isEqualTo(ClassAnnotation.BLOCK);
-	}
+    @Test
+    void test_determineClassAnnotationForFrameworkType_ForBlock() {
+        final var annotation = this.introspector.getClassAnnotationForFrameworkType(
+                ClassName.get(PatientCommunicationComponent.class));
+        assertThat(annotation.orElseThrow()).isEqualTo(ClassAnnotation.BLOCK);
+    }
 
-	@Test
-	void test_determineClassAnnotationForFrameworkType_ForOtherType() {
-		final var annotation = this.introspector.getClassAnnotationForFrameworkType(ClassName.get(Base.class));
-		assertThat(annotation).isEqualTo(Optional.empty());
-	}
-
+    @Test
+    void test_determineClassAnnotationForFrameworkType_ForOtherType() {
+        final var annotation = this.introspector.getClassAnnotationForFrameworkType(ClassName.get(Base.class));
+        assertThat(annotation).isEqualTo(Optional.empty());
+    }
 }

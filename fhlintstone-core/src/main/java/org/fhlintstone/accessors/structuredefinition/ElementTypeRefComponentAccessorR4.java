@@ -1,11 +1,9 @@
-package org.fhlintstone.accessors.structuredefinition;
-
-/*-
- * #%L
+/*
+ *
  * Fhlintstone FHIR implementation generator
- * %%
+ *
  * Copyright (C) 2025 Fhlintstone authors and contributors
- * %%
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
@@ -17,16 +15,15 @@ package org.fhlintstone.accessors.structuredefinition;
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- * #L%
+ *
  */
-
-import java.util.Objects;
-import java.util.Optional;
-
-import org.hl7.fhir.r4.model.CanonicalType;
-import org.hl7.fhir.r4.model.ElementDefinition.TypeRefComponent;
+package org.fhlintstone.accessors.structuredefinition;
 
 import com.google.common.collect.ImmutableList;
+import java.util.Objects;
+import java.util.Optional;
+import org.hl7.fhir.r4.model.CanonicalType;
+import org.hl7.fhir.r4.model.ElementDefinition.TypeRefComponent;
 
 /**
  * Implementation of {@link IElementTypeRefComponentAccessor} for FHIR Release
@@ -34,54 +31,54 @@ import com.google.common.collect.ImmutableList;
  */
 public final class ElementTypeRefComponentAccessorR4 implements IElementTypeRefComponentAccessor {
 
-	private final TypeRefComponent typeRefComponent;
+    private final TypeRefComponent typeRefComponent;
 
-	ElementTypeRefComponentAccessorR4(TypeRefComponent typeRefComponent) {
-		this.typeRefComponent = typeRefComponent;
-	}
+    ElementTypeRefComponentAccessorR4(TypeRefComponent typeRefComponent) {
+        this.typeRefComponent = typeRefComponent;
+    }
 
-	@Override
-	public Optional<String> getCode() {
-		if (this.typeRefComponent.hasCode()) {
-			return Optional.of(this.typeRefComponent.getCode());
-		} else {
-			return Optional.empty();
-		}
-	}
+    @Override
+    public Optional<String> getCode() {
+        if (this.typeRefComponent.hasCode()) {
+            return Optional.of(this.typeRefComponent.getCode());
+        } else {
+            return Optional.empty();
+        }
+    }
 
-	@Override
-	public ImmutableList<String> getProfile() {
-		if (this.typeRefComponent.hasProfile()) {
-			return ImmutableList
-				.copyOf(this.typeRefComponent.getProfile().stream().map(CanonicalType::asStringValue).toList());
-		} else {
-			return ImmutableList.of();
-		}
-	}
+    @Override
+    public ImmutableList<String> getProfile() {
+        if (this.typeRefComponent.hasProfile()) {
+            return ImmutableList.copyOf(this.typeRefComponent.getProfile().stream()
+                    .map(CanonicalType::asStringValue)
+                    .toList());
+        } else {
+            return ImmutableList.of();
+        }
+    }
 
-	@Override
-	public String toString() {
-		return this.typeRefComponent.toString();
-	}
+    @Override
+    public String toString() {
+        return this.typeRefComponent.toString();
+    }
 
-	@Override
-	public int hashCode() {
-		return Objects.hash(this.typeRefComponent);
-	}
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.typeRefComponent);
+    }
 
-	@Override
-	public boolean equals(Object obj) {
-		if (this == obj) {
-			return true;
-		}
-		if (obj == null) {
-			return false;
-		}
-		if (getClass() != obj.getClass()) {
-			return false;
-		}
-		final ElementTypeRefComponentAccessorR4 other = (ElementTypeRefComponentAccessorR4) obj;
-		return Objects.equals(this.typeRefComponent, other.typeRefComponent);
-	}
-
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        final ElementTypeRefComponentAccessorR4 other = (ElementTypeRefComponentAccessorR4) obj;
+        return Objects.equals(this.typeRefComponent, other.typeRefComponent);
+    }
 }

@@ -1,82 +1,76 @@
-package org.fhlintstone.accessors.structuredefinition;
-
-/*-
- * #%L
+/*
+ *
  * Fhlintstone FHIR implementation generator
- * %%
+ *
  * Copyright (C) 2025 Fhlintstone authors and contributors
- * %%
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- * #L%
+ *
  */
-
-import java.util.Objects;
-import java.util.stream.Collectors;
-
-import org.hl7.fhir.r4b.model.StructureDefinition;
+package org.fhlintstone.accessors.structuredefinition;
 
 import com.google.common.collect.ImmutableList;
+import java.util.Objects;
+import java.util.stream.Collectors;
+import org.hl7.fhir.r4b.model.StructureDefinition;
 
 /**
  * Implementation of {@link IStructureDefinitionDifferentialComponentAccessor}
  * for FHIR Release R4B.
  */
 public final class StructureDefinitionDifferentialComponentAccessorR4B
-		implements IStructureDefinitionDifferentialComponentAccessor {
+        implements IStructureDefinitionDifferentialComponentAccessor {
 
-	private final StructureDefinition structureDefinition;
+    private final StructureDefinition structureDefinition;
 
-	StructureDefinitionDifferentialComponentAccessorR4B(StructureDefinition structureDefinition) {
-		this.structureDefinition = structureDefinition;
-	}
+    StructureDefinitionDifferentialComponentAccessorR4B(StructureDefinition structureDefinition) {
+        this.structureDefinition = structureDefinition;
+    }
 
-	@Override
-	public ImmutableList<IElementDefinitionAccessor> getElement() {
-		if (this.structureDefinition.getDifferential().hasElement()) {
-			return ImmutableList
-				.copyOf(this.structureDefinition
-					.getDifferential()
-					.getElement()
-					.stream()
-					.map(ElementDefinitionAccessorR4B::new)
-					.collect(Collectors.toList()));
-		} else {
-			return ImmutableList.of();
-		}
-	}
+    @Override
+    public ImmutableList<IElementDefinitionAccessor> getElement() {
+        if (this.structureDefinition.getDifferential().hasElement()) {
+            return ImmutableList.copyOf(this.structureDefinition.getDifferential().getElement().stream()
+                    .map(ElementDefinitionAccessorR4B::new)
+                    .collect(Collectors.toList()));
+        } else {
+            return ImmutableList.of();
+        }
+    }
 
-	@Override
-	public String toString() {
-		return this.structureDefinition.getSnapshot().toString();
-	}
+    @Override
+    public String toString() {
+        return this.structureDefinition.getSnapshot().toString();
+    }
 
-	@Override
-	public int hashCode() {
-		return Objects.hash(this.structureDefinition);
-	}
+    @Override
+    public int hashCode() {
+        return Objects.hash(this.structureDefinition);
+    }
 
-	@Override
-	public boolean equals(Object obj) {
-		if (this == obj) {
-			return true;
-		}
-		if (obj == null) {
-			return false;
-		}
-		if (getClass() != obj.getClass()) {
-			return false;
-		}
-		final StructureDefinitionDifferentialComponentAccessorR4B other = (StructureDefinitionDifferentialComponentAccessorR4B) obj;
-		return Objects.equals(this.structureDefinition, other.structureDefinition);
-	}
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        final StructureDefinitionDifferentialComponentAccessorR4B other =
+                (StructureDefinitionDifferentialComponentAccessorR4B) obj;
+        return Objects.equals(this.structureDefinition, other.structureDefinition);
+    }
 }

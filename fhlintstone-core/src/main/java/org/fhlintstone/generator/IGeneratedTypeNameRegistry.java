@@ -1,31 +1,28 @@
-package org.fhlintstone.generator;
-
-/*-
- * #%L
+/*
+ *
  * Fhlintstone FHIR implementation generator
- * %%
+ *
  * Copyright (C) 2025 Fhlintstone authors and contributors
- * %%
+ *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
  * See the License for the specific language governing permissions and
  * limitations under the License.
- * #L%
+ *
  */
-
-import java.net.URI;
-import java.util.Optional;
-
-import org.fhlintstone.process.config.ProcessConfiguration;
+package org.fhlintstone.generator;
 
 import com.palantir.javapoet.ClassName;
+import java.net.URI;
+import java.util.Optional;
+import org.fhlintstone.process.config.ProcessConfiguration;
 
 /**
  * Provides central access to the fully qualified type names that are generated
@@ -33,30 +30,29 @@ import com.palantir.javapoet.ClassName;
  */
 public interface IGeneratedTypeNameRegistry {
 
-	/**
-	 * Resets the registry to use the configuration provided.
-	 *
-	 * @param configuration
-	 * @throws GeneratorException
-	 */
-	void setConfiguration(ProcessConfiguration configuration) throws GeneratorException;
+    /**
+     * Resets the registry to use the configuration provided.
+     *
+     * @param configuration
+     * @throws GeneratorException
+     */
+    void setConfiguration(ProcessConfiguration configuration) throws GeneratorException;
 
-	/**
-	 * Returns the name of the enum generated for a ValueSet with the given URI.
-	 *
-	 * @param valueSetURI the URI of the ValueSet
-	 * @return the name of the enum generated for a ValueSet with the given URI
-	 */
-	Optional<ClassName> getEnumName(URI valueSetURI);
+    /**
+     * Returns the name of the enum generated for a ValueSet with the given URI.
+     *
+     * @param valueSetURI the URI of the ValueSet
+     * @return the name of the enum generated for a ValueSet with the given URI
+     */
+    Optional<ClassName> getEnumName(URI valueSetURI);
 
-	/**
-	 * Returns the name of the class generated for a StructureDefinition Set with
-	 * the given URI.
-	 *
-	 * @param structureDefinitionURI the URI of the StructureDefinition
-	 * @return the name of the class generated for a StructureDefinition with the
-	 *         given URI
-	 */
-	Optional<ClassName> getClassName(URI structureDefinitionURI);
-
+    /**
+     * Returns the name of the class generated for a StructureDefinition Set with
+     * the given URI.
+     *
+     * @param structureDefinitionURI the URI of the StructureDefinition
+     * @return the name of the class generated for a StructureDefinition with the
+     *         given URI
+     */
+    Optional<ClassName> getClassName(URI structureDefinitionURI);
 }
