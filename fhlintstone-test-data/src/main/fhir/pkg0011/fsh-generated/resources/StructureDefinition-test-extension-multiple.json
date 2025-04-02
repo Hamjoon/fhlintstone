@@ -171,9 +171,9 @@
         "id": "Extension.extension:fieldFive",
         "path": "Extension.extension",
         "sliceName": "fieldFive",
-        "short": "Additional content defined by implementations",
-        "definition": "May be used to represent additional information that is not part of the basic definition of the element. To make the use of extensions safe and manageable, there is a strict set of governance  applied to the definition and use of extensions. Though any implementer can define an extension, there is a set of requirements that SHALL be met as part of the definition of the extension.",
-        "comment": "There can be no stigma associated with the use of extensions by any application, project, or standard - regardless of the institution or jurisdiction that uses or defines the extensions.  The use of extensions is what allows the FHIR specification to retain a core level of simplicity for everyone.",
+        "short": "Field: Five",
+        "definition": "The formal definition of fieldFive.",
+        "comment": "A comment on a fieldFive.",
         "alias": [
           "extensions",
           "user content"
@@ -402,9 +402,9 @@
         "id": "Extension.extension:fieldSix",
         "path": "Extension.extension",
         "sliceName": "fieldSix",
-        "short": "Additional content defined by implementations",
-        "definition": "May be used to represent additional information that is not part of the basic definition of the element. To make the use of extensions safe and manageable, there is a strict set of governance  applied to the definition and use of extensions. Though any implementer can define an extension, there is a set of requirements that SHALL be met as part of the definition of the extension.",
-        "comment": "There can be no stigma associated with the use of extensions by any application, project, or standard - regardless of the institution or jurisdiction that uses or defines the extensions.  The use of extensions is what allows the FHIR specification to retain a core level of simplicity for everyone.",
+        "short": "Field: Six",
+        "definition": "The formal definition of fieldSix.",
+        "comment": "A comment on a fieldSix.",
         "alias": [
           "extensions",
           "user content"
@@ -633,9 +633,9 @@
         "id": "Extension.extension:fieldSeven",
         "path": "Extension.extension",
         "sliceName": "fieldSeven",
-        "short": "Additional content defined by implementations",
-        "definition": "May be used to represent additional information that is not part of the basic definition of the element. To make the use of extensions safe and manageable, there is a strict set of governance  applied to the definition and use of extensions. Though any implementer can define an extension, there is a set of requirements that SHALL be met as part of the definition of the extension.",
-        "comment": "There can be no stigma associated with the use of extensions by any application, project, or standard - regardless of the institution or jurisdiction that uses or defines the extensions.  The use of extensions is what allows the FHIR specification to retain a core level of simplicity for everyone.",
+        "short": "Field: Seven",
+        "definition": "The formal definition of fieldSeven.",
+        "comment": "A comment on a fieldSeven.",
         "alias": [
           "extensions",
           "user content"
@@ -864,9 +864,9 @@
         "id": "Extension.extension:fieldEight",
         "path": "Extension.extension",
         "sliceName": "fieldEight",
-        "short": "Additional content defined by implementations",
-        "definition": "May be used to represent additional information that is not part of the basic definition of the element. To make the use of extensions safe and manageable, there is a strict set of governance  applied to the definition and use of extensions. Though any implementer can define an extension, there is a set of requirements that SHALL be met as part of the definition of the extension.",
-        "comment": "There can be no stigma associated with the use of extensions by any application, project, or standard - regardless of the institution or jurisdiction that uses or defines the extensions.  The use of extensions is what allows the FHIR specification to retain a core level of simplicity for everyone.",
+        "short": "Field: Eight",
+        "definition": "The formal definition of fieldEight.",
+        "comment": "A comment on a fieldEight.",
         "alias": [
           "extensions",
           "user content"
@@ -1344,6 +1344,9 @@
         "id": "Extension.extension:fieldFive",
         "path": "Extension.extension",
         "sliceName": "fieldFive",
+        "short": "Field: Five",
+        "definition": "The formal definition of fieldFive.",
+        "comment": "A comment on a fieldFive.",
         "min": 0,
         "max": "*"
       },
@@ -1370,6 +1373,9 @@
         "id": "Extension.extension:fieldSix",
         "path": "Extension.extension",
         "sliceName": "fieldSix",
+        "short": "Field: Six",
+        "definition": "The formal definition of fieldSix.",
+        "comment": "A comment on a fieldSix.",
         "min": 0,
         "max": "1"
       },
@@ -1396,6 +1402,9 @@
         "id": "Extension.extension:fieldSeven",
         "path": "Extension.extension",
         "sliceName": "fieldSeven",
+        "short": "Field: Seven",
+        "definition": "The formal definition of fieldSeven.",
+        "comment": "A comment on a fieldSeven.",
         "min": 1,
         "max": "*"
       },
@@ -1422,6 +1431,9 @@
         "id": "Extension.extension:fieldEight",
         "path": "Extension.extension",
         "sliceName": "fieldEight",
+        "short": "Field: Eight",
+        "definition": "The formal definition of fieldEight.",
+        "comment": "A comment on a fieldEight.",
         "min": 1,
         "max": "1"
       },

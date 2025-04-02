@@ -9,9 +9,9 @@ package org.fhlintstone.fhir.dependencies;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -24,6 +24,7 @@ import java.net.URI;
 import java.util.Objects;
 import java.util.Optional;
 
+import org.fhlintstone.packages.FhirResourceType;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 
 import com.palantir.javapoet.TypeName;
@@ -35,20 +36,17 @@ import jakarta.annotation.Generated;
  */
 public final class DependencyNode implements IDependencyNode {
 
-	private final Optional<IBaseResource> resource;
 	private final URI resourceURI;
+	private final Optional<IBaseResource> resource;
+	private final Optional<FhirResourceType> resourceType;
 	private final Optional<TypeName> frameworkType;
 
 	@Generated("SparkTools")
 	private DependencyNode(Builder builder) {
-		this.resource = builder.resource;
 		this.resourceURI = builder.resourceURI;
+		this.resource = builder.resource;
+		this.resourceType = builder.resourceType;
 		this.frameworkType = builder.frameworkType;
-	}
-
-	@Override
-	public Optional<IBaseResource> getResource() {
-		return this.resource;
 	}
 
 	@Override
@@ -57,8 +55,50 @@ public final class DependencyNode implements IDependencyNode {
 	}
 
 	@Override
+	public Optional<IBaseResource> getResource() {
+		return this.resource;
+	}
+
+	@Override
+	public Optional<FhirResourceType> getResourceType() {
+		return this.resourceType;
+	}
+
+	@Override
 	public Optional<TypeName> getFrameworkType() {
 		return this.frameworkType;
+	}
+
+	@Override
+	public String toString() {
+		if (this.frameworkType.isPresent()) {
+			return "DependencyNode [resourceURI=" + this.resourceURI + ", frameworkType" + this.frameworkType.get()
+					+ "]";
+		} else {
+			return "DependencyNode [resourceURI=" + this.resourceURI + "]";
+		}
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(this.frameworkType, this.resource, this.resourceType, this.resourceURI);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final DependencyNode other = (DependencyNode) obj;
+		return Objects.equals(this.frameworkType, other.frameworkType) && Objects.equals(this.resource, other.resource)
+				&& Objects.equals(this.resourceType, other.resourceType)
+				&& Objects.equals(this.resourceURI, other.resourceURI);
 	}
 
 	/**
@@ -76,11 +116,23 @@ public final class DependencyNode implements IDependencyNode {
 	 */
 	@Generated("SparkTools")
 	public static final class Builder {
-		private Optional<IBaseResource> resource = Optional.empty();
 		private URI resourceURI;
+		private Optional<IBaseResource> resource = Optional.empty();
+		private Optional<FhirResourceType> resourceType = Optional.empty();
 		private Optional<TypeName> frameworkType = Optional.empty();
 
 		private Builder() {
+		}
+
+		/**
+		 * Builder method for resourceURI parameter.
+		 *
+		 * @param resourceURI field to set
+		 * @return builder
+		 */
+		public Builder withResourceURI(URI resourceURI) {
+			this.resourceURI = resourceURI;
+			return this;
 		}
 
 		/**
@@ -95,13 +147,13 @@ public final class DependencyNode implements IDependencyNode {
 		}
 
 		/**
-		 * Builder method for resourceURI parameter.
+		 * Builder method for resourceType parameter.
 		 *
-		 * @param resourceURI field to set
+		 * @param resourceType field to set
 		 * @return builder
 		 */
-		public Builder withResourceURI(URI resourceURI) {
-			this.resourceURI = resourceURI;
+		public Builder withResourceType(Optional<FhirResourceType> resourceType) {
+			this.resourceType = resourceType;
 			return this;
 		}
 
@@ -124,36 +176,6 @@ public final class DependencyNode implements IDependencyNode {
 		public DependencyNode build() {
 			return new DependencyNode(this);
 		}
-	}
-
-	@Override
-	public String toString() {
-		if (this.frameworkType.isPresent()) {
-			return "DependencyNode [resourceURI=" + this.resourceURI + ", frameworkType" + this.frameworkType.get() + "]";
-		} else {
-			return "DependencyNode [resourceURI=" + this.resourceURI + "]";
-		}
-	}
-
-	@Override
-	public int hashCode() {
-		return Objects.hash(this.frameworkType, this.resource, this.resourceURI);
-	}
-
-	@Override
-	public boolean equals(Object obj) {
-		if (this == obj) {
-			return true;
-		}
-		if (obj == null) {
-			return false;
-		}
-		if (getClass() != obj.getClass()) {
-			return false;
-		}
-		final DependencyNode other = (DependencyNode) obj;
-		return Objects.equals(this.frameworkType, other.frameworkType) && Objects.equals(this.resource, other.resource)
-				&& Objects.equals(this.resourceURI, other.resourceURI);
 	}
 
 }

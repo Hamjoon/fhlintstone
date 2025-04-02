@@ -770,9 +770,9 @@
         "id": "Patient.extension:phonetic",
         "path": "Patient.extension",
         "sliceName": "phonetic",
-        "short": "Additional content defined by implementations",
-        "definition": "May be used to represent additional information that is not part of the basic definition of the resource. To make the use of extensions safe and manageable, there is a strict set of governance  applied to the definition and use of extensions. Though any implementer can define an extension, there is a set of requirements that SHALL be met as part of the definition of the extension.",
-        "comment": "There can be no stigma associated with the use of extensions by any application, project, or standard - regardless of the institution or jurisdiction that uses or defines the extensions.  The use of extensions is what allows the FHIR specification to retain a core level of simplicity for everyone.",
+        "short": "Phonetic Letter",
+        "definition": "The formal definition of the PhoneticLetter Extension.",
+        "comment": "A comment on the PhoneticLetter Extension.",
         "alias": [
           "extensions",
           "user content"
@@ -823,9 +823,9 @@
         "id": "Patient.extension:color",
         "path": "Patient.extension",
         "sliceName": "color",
-        "short": "Additional content defined by implementations",
-        "definition": "May be used to represent additional information that is not part of the basic definition of the resource. To make the use of extensions safe and manageable, there is a strict set of governance  applied to the definition and use of extensions. Though any implementer can define an extension, there is a set of requirements that SHALL be met as part of the definition of the extension.",
-        "comment": "There can be no stigma associated with the use of extensions by any application, project, or standard - regardless of the institution or jurisdiction that uses or defines the extensions.  The use of extensions is what allows the FHIR specification to retain a core level of simplicity for everyone.",
+        "short": "Color choices",
+        "definition": "The formal definition of the Color Extension.",
+        "comment": "A comment on the Color Extension.",
         "alias": [
           "extensions",
           "user content"
@@ -3303,6 +3303,9 @@
         "id": "Patient.extension:color",
         "path": "Patient.extension",
         "sliceName": "color",
+        "short": "Color choices",
+        "definition": "The formal definition of the Color Extension.",
+        "comment": "A comment on the Color Extension.",
         "min": 0,
         "max": "1",
         "type": [

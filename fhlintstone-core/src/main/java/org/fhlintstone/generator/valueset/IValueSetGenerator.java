@@ -1,9 +1,5 @@
 package org.fhlintstone.generator.valueset;
 
-import org.fhlintstone.generator.GeneratorException;
-import org.fhlintstone.process.config.ProcessConfiguration;
-import org.fhlintstone.process.config.ValueSetEnumConfiguration;
-
 /*-
  * #%L
  * Fhlintstone FHIR implementation generator
@@ -24,7 +20,9 @@ import org.fhlintstone.process.config.ValueSetEnumConfiguration;
  * #L%
  */
 
-import com.palantir.javapoet.TypeName;
+import org.fhlintstone.generator.GeneratorException;
+import org.fhlintstone.process.config.ProcessConfiguration;
+import org.fhlintstone.process.config.ValueSetEnumConfiguration;
 
 /**
  * Interface of the generator that creates a Java enum to represent a FHIR
@@ -37,10 +35,9 @@ public interface IValueSetGenerator {
 	 *
 	 * @param globalConfiguration       the overall configuration
 	 * @param valueSetEnumConfiguration the configuration of the enum to generate
-	 * @return the name of the generated type
 	 * @throws GeneratorException in case of errors
 	 */
-	TypeName generate(ProcessConfiguration globalConfiguration, ValueSetEnumConfiguration valueSetEnumConfiguration)
+	void generate(ProcessConfiguration globalConfiguration, ValueSetEnumConfiguration valueSetEnumConfiguration)
 			throws GeneratorException;
 
 }

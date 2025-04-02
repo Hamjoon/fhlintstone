@@ -9,9 +9,9 @@ package org.fhlintstone.accessors.implementations;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -21,6 +21,7 @@ package org.fhlintstone.accessors.implementations;
  */
 
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.Optional;
 
 import org.fhlintstone.process.IContextProvider;
@@ -95,5 +96,25 @@ public abstract class FrameworkTypeLocatorBase implements IFrameworkTypeLocator 
 	 * @return the framework type, if mapped
 	 */
 	protected abstract Optional<TypeName> getWiredImplementation(String resourceURI);
+
+	@Override
+	public URI makeAbsoluteStructureDefinitionReference(String reference) throws URISyntaxException {
+		this.logger.entry(reference);
+		var typeCodeURI = new URI(reference);
+		if (!typeCodeURI.isAbsolute()) {
+			typeCodeURI = new URI(HL7_STRUCTURE_DEFINITION_PREFIX + reference);
+		}
+		return this.logger.exit(typeCodeURI);
+	}
+
+	@Override
+	public URI makeAbsoluteValueSetReference(String reference) throws URISyntaxException {
+		this.logger.entry(reference);
+		var typeCodeURI = new URI(reference);
+		if (!typeCodeURI.isAbsolute()) {
+			typeCodeURI = new URI(HL7_VALUE_SET_PREFIX + reference);
+		}
+		return this.logger.exit(typeCodeURI);
+	}
 
 }

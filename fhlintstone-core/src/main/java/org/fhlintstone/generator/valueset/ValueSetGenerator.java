@@ -9,9 +9,9 @@ package org.fhlintstone.generator.valueset;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -24,11 +24,11 @@ import java.net.URI;
 
 import javax.inject.Inject;
 import javax.inject.Named;
-import javax.lang.model.SourceVersion;
 
 import org.fhlintstone.accessors.IAccessorProvider;
 import org.fhlintstone.accessors.valueset.IValueSetAccessor;
 import org.fhlintstone.generator.GeneratorException;
+import org.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import org.fhlintstone.packages.AmbiguousResourceURIException;
 import org.fhlintstone.packages.FhirResourceType;
 import org.fhlintstone.packages.IPackageRegistry;
@@ -36,10 +36,6 @@ import org.fhlintstone.process.config.ProcessConfiguration;
 import org.fhlintstone.process.config.ValueSetEnumConfiguration;
 import org.slf4j.ext.XLogger;
 import org.slf4j.ext.XLoggerFactory;
-
-import com.google.common.base.Strings;
-import com.palantir.javapoet.ClassName;
-import com.palantir.javapoet.TypeName;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
 
@@ -53,48 +49,58 @@ public class ValueSetGenerator implements IValueSetGenerator {
 
 	private final IPackageRegistry packageRegistry;
 	private final IAccessorProvider accessorProvider;
+	private final IGeneratedTypeNameRegistry generatedTypeNameRegistry;
 	private final IConstantGenerator constantGenerator;
 	private final ICodeEmitter codeEmitter;
 
 	/**
 	 * Constructor for dependency injection.
 	 *
-	 * @param packageRegistry   the {@link IPackageRegistry} to use
-	 * @param accessorProvider  the {@link IAccessorProvider} to use
-	 * @param constantGenerator the {@link IConstantGenerator} to use
-	 * @param codeEmitter       the {@link ICodeEmitter} to use
+	 * @param packageRegistry           the {@link IPackageRegistry} to use
+	 * @param accessorProvider          the {@link IAccessorProvider} to use
+	 * @param generatedTypeNameRegistry the {@link IGeneratedTypeNameRegistry} to
+	 *                                  use
+	 * @param constantGenerator         the {@link IConstantGenerator} to use
+	 * @param codeEmitter               the {@link ICodeEmitter} to use
 	 */
 	@Inject
 	public ValueSetGenerator(IPackageRegistry packageRegistry, IAccessorProvider accessorProvider,
-			IConstantGenerator constantGenerator, ICodeEmitter codeEmitter) {
+			IGeneratedTypeNameRegistry generatedTypeNameRegistry, IConstantGenerator constantGenerator,
+			ICodeEmitter codeEmitter) {
 		super();
 		this.packageRegistry = packageRegistry;
 		this.accessorProvider = accessorProvider;
+		this.generatedTypeNameRegistry = generatedTypeNameRegistry;
 		this.constantGenerator = constantGenerator;
 		this.codeEmitter = codeEmitter;
 	}
 
 	@Override
-	public TypeName generate(ProcessConfiguration globalConfiguration, ValueSetEnumConfiguration vsConfiguration)
+	public void generate(ProcessConfiguration globalConfiguration, ValueSetEnumConfiguration vsConfiguration)
 			throws GeneratorException {
 		this.logger.entry(vsConfiguration);
-		final var accessor = createValueSetAccessor(globalConfiguration.getFhirVersion(),
-				vsConfiguration.getValueSet());
-		final var qualifiedName = determineEnumName(globalConfiguration, vsConfiguration);
-		this.logger
-			.info("Generating enum {} for ValueSet {}", qualifiedName.canonicalName(), vsConfiguration.getValueSet());
-		final var enumData = EnumData
-			.builder()
-			.withClassName(qualifiedName)
-			.withValueSetName(accessor.getName().orElseThrow())
-			.withValueSetURL(accessor.getUrl().orElseThrow())
-			.withDescription(accessor.getDescription())
-			.withCodingType(accessor.getCodingType())
-			.withOutputPath(globalConfiguration.getOutputPath())
-			.withEnumConstants(this.constantGenerator.generateEnumConstants(accessor))
-			.build();
-		this.codeEmitter.generate(enumData);
-		return this.logger.exit(qualifiedName);
+		final var qualifiedName = this.generatedTypeNameRegistry.getEnumName(vsConfiguration.getValueSet());
+		if (qualifiedName.isPresent()) {
+			final var accessor = createValueSetAccessor(globalConfiguration.getFhirVersion(),
+					vsConfiguration.getValueSet());
+			this.logger
+				.info("Generating enum {} for ValueSet {}", qualifiedName.get().canonicalName(),
+						vsConfiguration.getValueSet());
+			final var enumData = EnumData
+				.builder()
+				.withClassName(qualifiedName.get())
+				.withValueSetName(accessor.getName().orElseThrow())
+				.withValueSetURL(accessor.getUrl().orElseThrow())
+				.withDescription(accessor.getDescription())
+				.withCodingType(accessor.getCodingType())
+				.withOutputPath(globalConfiguration.getOutputPath())
+				.withEnumConstants(this.constantGenerator.generateEnumConstants(accessor))
+				.build();
+			this.codeEmitter.generate(enumData);
+		} else {
+			this.logger.info("No configuration to generate an enum for ValueSet {}", vsConfiguration.getValueSet());
+		}
+		this.logger.exit();
 	}
 
 	/**
@@ -128,44 +134,6 @@ public class ValueSetGenerator implements IValueSetGenerator {
 			throw this.logger
 				.throwing(new GeneratorException(String.format("The ValueSet URI %s is ambiguous", valueSetURI), e));
 		}
-	}
-
-	/**
-	 * Determines the fully-qualified target enum name.
-	 *
-	 * @param globalConfiguration
-	 * @param vsConfiguration
-	 * @return
-	 * @throws GeneratorException
-	 */
-	private ClassName determineEnumName(ProcessConfiguration globalConfiguration,
-			ValueSetEnumConfiguration vsConfiguration) throws GeneratorException {
-		this.logger.entry(vsConfiguration);
-		var namespace = "";
-		final var localNamespace = vsConfiguration.getTargetNamespace();
-		if (localNamespace.isPresent()) {
-			namespace = localNamespace.get();
-		} else {
-			final var globalNamespace = globalConfiguration.getDefaultNamespace();
-			if (globalNamespace.isPresent()) {
-				namespace = globalNamespace.get();
-			} else {
-				throw this.logger
-					.throwing(new GeneratorException(
-							"The target namespace must be specified (either as global default or for each ValueSet individually."));
-			}
-		}
-		final var name = vsConfiguration.getEnumName();
-		if (Strings.isNullOrEmpty(name)) {
-			throw this.logger.throwing(new GeneratorException("The target enum name must be specified."));
-		} else {
-			if (!SourceVersion.isName(name)) {
-				throw this.logger
-					.throwing(new GeneratorException(
-							String.format("The target enum name %s is not a valid Java type name.", name)));
-			}
-		}
-		return this.logger.exit(ClassName.get(namespace, name));
 	}
 
 }

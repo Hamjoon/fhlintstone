@@ -357,6 +357,34 @@
             "source": "http://hl7.org/fhir/StructureDefinition/Element"
           }
         ]
+      },
+      {
+        "id": "test-model.FieldEight",
+        "path": "test-model.FieldEight",
+        "short": "with complex sub-structure",
+        "definition": "with complex sub-structure",
+        "min": 0,
+        "max": "*",
+        "base": {
+          "path": "test-model.FieldEight",
+          "min": 0,
+          "max": "*"
+        },
+        "type": [
+          {
+            "code": "http://fhlintstone.org/test/pkg0008/test-submodel"
+          }
+        ],
+        "constraint": [
+          {
+            "key": "ele-1",
+            "severity": "error",
+            "human": "All FHIR elements must have a @value or children",
+            "expression": "hasValue() or (children().count() > id.count())",
+            "xpath": "@value|f:*|h:div",
+            "source": "http://hl7.org/fhir/StructureDefinition/Element"
+          }
+        ]
       }
     ]
   },
@@ -456,6 +484,19 @@
         "type": [
           {
             "code": "string"
+          }
+        ]
+      },
+      {
+        "id": "test-model.FieldEight",
+        "path": "test-model.FieldEight",
+        "short": "with complex sub-structure",
+        "definition": "with complex sub-structure",
+        "min": 0,
+        "max": "*",
+        "type": [
+          {
+            "code": "http://fhlintstone.org/test/pkg0008/test-submodel"
           }
         ]
       }

@@ -55,7 +55,7 @@ public class CodeEmitter implements ICodeEmitter {
 	public void generate(IClassData classData) throws GeneratorException {
 		final var qualifiedName = classData.getClassName();
 		this.logger
-			.info("Generating class {} for StructureDefinition {}", qualifiedName.canonicalName(),
+			.info("Generating code of class {} for StructureDefinition {}", qualifiedName.canonicalName(),
 					classData.getStructureDefinitionName());
 		final var classBuilder = initializeBuilder(classData);
 		addAttributes(classBuilder, classData);
@@ -137,7 +137,12 @@ public class CodeEmitter implements ICodeEmitter {
 			for (final var annotation : attribute.getAnnotations()) {
 				final var annotationBuilder = AnnotationSpec.builder(annotation.getAnnotation());
 				for (final var parameter : annotation.getParameters().entrySet()) {
-					annotationBuilder.addMember(parameter.getKey(), "$S", parameter.getValue());
+					final var value = parameter.getValue();
+					if (value instanceof String) {
+						annotationBuilder.addMember(parameter.getKey(), "$S", value);
+					} else {
+						annotationBuilder.addMember(parameter.getKey(), "$L", value);
+					}
 				}
 				attributeBuilder.addAnnotation(annotationBuilder.build());
 			}

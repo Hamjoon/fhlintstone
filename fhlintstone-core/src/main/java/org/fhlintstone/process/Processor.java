@@ -24,7 +24,6 @@ import java.io.File;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Optional;
 
@@ -38,11 +37,13 @@ import org.fhlintstone.fhir.dependencies.IDependencyGraph;
 import org.fhlintstone.fhir.dependencies.IDependencyGraphBuilder;
 import org.fhlintstone.fhir.dependencies.IDependencyNode;
 import org.fhlintstone.generator.GeneratorException;
+import org.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import org.fhlintstone.generator.structuredefinition.IStructureDefinitionGenerator;
 import org.fhlintstone.generator.structuredefinition.intermediate.ITypeInformation;
 import org.fhlintstone.generator.structuredefinition.intermediate.ITypeInformationBuilder;
 import org.fhlintstone.generator.valueset.IValueSetGenerator;
 import org.fhlintstone.packages.AmbiguousResourceURIException;
+import org.fhlintstone.packages.FhirResourceType;
 import org.fhlintstone.packages.IPackageRegistry;
 import org.fhlintstone.packages.PackageFileException;
 import org.fhlintstone.process.config.ProcessConfiguration;
@@ -50,10 +51,7 @@ import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.slf4j.ext.XLogger;
 import org.slf4j.ext.XLoggerFactory;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
-import com.palantir.javapoet.TypeName;
 
 /**
  * Default implementation of {@link IProcessor}.
@@ -66,6 +64,7 @@ public class Processor implements IProcessor {
 	private final IContextProvider contextProvider;
 	private final IPackageRegistry packageRegistry;
 	private final IDependencyGraphBuilder dependencyGraphBuilder;
+	private final IGeneratedTypeNameRegistry generatedTypeNameRegistry;
 	private final IValueSetGenerator valueSetGenerator;
 	private final ITypeInformationBuilder typeInformationBuilder;
 	private final IStructureDefinitionGenerator structureDefinitionGenerator;
@@ -77,6 +76,8 @@ public class Processor implements IProcessor {
 	 * @param packageRegistry              the {@link IPackageRegistry} to use
 	 * @param dependencyGraphBuilder       the {@link IDependencyGraphBuilder} to
 	 *                                     use
+	 * @param generatedTypeNameRegistry    the {@link IGeneratedTypeNameRegistry} to
+	 *                                     use
 	 * @param valueSetGenerator            the {@link IValueSetGenerator} to use
 	 * @param typeInformationBuilder       the {@link ITypeInformationBuilder} to
 	 *                                     use
@@ -85,12 +86,13 @@ public class Processor implements IProcessor {
 	 */
 	@Inject
 	public Processor(IContextProvider contextProvider, IPackageRegistry packageRegistry,
-			IDependencyGraphBuilder dependencyGraphBuilder, IValueSetGenerator valueSetGenerator,
-			ITypeInformationBuilder typeInformationBuilder,
+			IDependencyGraphBuilder dependencyGraphBuilder, IGeneratedTypeNameRegistry generatedTypeNameRegistry,
+			IValueSetGenerator valueSetGenerator, ITypeInformationBuilder typeInformationBuilder,
 			IStructureDefinitionGenerator structureDefinitionGenerator) {
 		this.contextProvider = contextProvider;
 		this.packageRegistry = packageRegistry;
 		this.dependencyGraphBuilder = dependencyGraphBuilder;
+		this.generatedTypeNameRegistry = generatedTypeNameRegistry;
 		this.valueSetGenerator = valueSetGenerator;
 		this.typeInformationBuilder = typeInformationBuilder;
 		this.structureDefinitionGenerator = structureDefinitionGenerator;
@@ -101,9 +103,10 @@ public class Processor implements IProcessor {
 		this.logger.entry(configuration);
 		configureFhirVersion(configuration);
 		registerPackages(configuration);
+		generateTypeNames(configuration);
 		final var dependencyGraph = checkDependencies(configuration);
-		final var enumNames = generateEnums(configuration);
-		generateClasses(configuration, dependencyGraph, enumNames);
+		generateEnums(configuration);
+		generateClasses(configuration, dependencyGraph);
 		this.logger.exit();
 	}
 
@@ -162,6 +165,23 @@ public class Processor implements IProcessor {
 						String.join(", ", unmetDependencies));
 		}
 		this.logger.exit();
+	}
+
+	/**
+	 * Ensures that the {@link IGeneratedTypeNameRegistry} has the current
+	 * configuration set and that the name settings are all valid.
+	 *
+	 * @param configuration
+	 * @throws ProcessException
+	 */
+	private void generateTypeNames(ProcessConfiguration configuration) throws ProcessException {
+		try {
+			this.generatedTypeNameRegistry.setConfiguration(configuration);
+		} catch (final GeneratorException e) {
+			throw this.logger
+				.throwing(new ProcessException("The configuration contains invalid namespace or target name settings",
+						e));
+		}
 	}
 
 	/**
@@ -297,17 +317,15 @@ public class Processor implements IProcessor {
 	 * @param configuration
 	 * @throws ProcessException
 	 */
-	private ImmutableMap<URI, TypeName> generateEnums(ProcessConfiguration configuration) throws ProcessException {
+	private void generateEnums(ProcessConfiguration configuration) throws ProcessException {
 		this.logger.entry(configuration);
-		final var nameMap = new HashMap<URI, TypeName>();
 		final var valueSetEnumConfigurations = configuration.getValueSetEnums();
 		if (valueSetEnumConfigurations.isEmpty()) {
 			this.logger.info("No ValueSet / enum generation rules configured.");
 		} else {
 			for (final var valueSetEnumConfiguration : valueSetEnumConfigurations) {
 				try {
-					final var typeName = this.valueSetGenerator.generate(configuration, valueSetEnumConfiguration);
-					nameMap.put(valueSetEnumConfiguration.getValueSet(), typeName);
+					this.valueSetGenerator.generate(configuration, valueSetEnumConfiguration);
 				} catch (final GeneratorException e) {
 					throw this.logger
 						.throwing(new ProcessException(String
@@ -317,7 +335,7 @@ public class Processor implements IProcessor {
 				}
 			}
 		}
-		return this.logger.exit(ImmutableMap.copyOf(nameMap));
+		this.logger.exit();
 	}
 
 	/**
@@ -331,25 +349,31 @@ public class Processor implements IProcessor {
 	 * @throws ProcessException
 	 * @throws GeneratorException
 	 */
-	private void generateClasses(ProcessConfiguration configuration, IDependencyGraph dependencyGraph,
-			ImmutableMap<URI, TypeName> enumNames) throws ProcessException {
+	private void generateClasses(ProcessConfiguration configuration, IDependencyGraph dependencyGraph)
+			throws ProcessException {
 		this.logger.entry();
-		ImmutableList<ITypeInformation> typeInformations;
-		try {
-			typeInformations = this.typeInformationBuilder
-				.buildTypeInformation(configuration, dependencyGraph, enumNames);
-		} catch (final GeneratorException e) {
-			throw this.logger
-				.throwing(new ProcessException("Unable to generate StructureDefinition type information", e));
-		}
-		for (final var typeInformation : typeInformations) {
-			if (typeInformation.isGenerated()) {
+		final var structureDefinitionNodes = dependencyGraph
+			.getOrderedNodeList()
+			.stream()
+			.filter(n -> n.getResourceType().isPresent()
+					&& n.getResourceType().get().equals(FhirResourceType.STRUCTURE_DEFINITION))
+			.toList();
+		for (final var node : structureDefinitionNodes) {
+			Optional<ITypeInformation> typeInformation = Optional.empty();
+			try {
+				typeInformation = this.typeInformationBuilder.buildTypeInformation(configuration, node);
+			} catch (final GeneratorException e) {
+				throw this.logger
+					.throwing(new ProcessException("Unable to generate StructureDefinition type information", e));
+			}
+			if (typeInformation.isPresent() && typeInformation.get().isGenerated()) {
 				try {
-					this.structureDefinitionGenerator.generate(configuration, typeInformation);
+					this.structureDefinitionGenerator.generate(configuration, typeInformation.get());
 				} catch (final GeneratorException e) {
 					throw this.logger
 						.throwing(new ProcessException(String
-							.format("Unable to generate StructureDefinition class %s", typeInformation.getTypeName()),
+							.format("Unable to generate StructureDefinition class %s",
+									typeInformation.get().getTypeName()),
 								e));
 				}
 			}

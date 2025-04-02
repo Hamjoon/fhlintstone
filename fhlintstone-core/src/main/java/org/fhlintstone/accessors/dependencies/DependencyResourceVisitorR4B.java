@@ -427,6 +427,7 @@ public class DependencyResourceVisitorR4B implements IDependencyResourceVisitor 
 
 	private String makeAbsoluteTypeReference(final String typeReference) throws URISyntaxException {
 		this.logger.entry(typeReference);
+		// TODO #38 replace with FrameworkTypeLocator method
 		var typeCodeURI = new URI(typeReference);
 		if (!typeCodeURI.isAbsolute()) {
 			typeCodeURI = new URI("http://hl7.org/fhir/StructureDefinition/" + typeReference);

@@ -58,8 +58,8 @@ import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
 
 import ca.uhn.fhir.model.api.annotation.Block;
+import ca.uhn.fhir.model.api.annotation.Child;
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
-import ca.uhn.fhir.model.api.annotation.Description;
 import ca.uhn.fhir.model.api.annotation.ResourceDef;
 
 class CodeEmitterTest {
@@ -261,8 +261,8 @@ class CodeEmitterTest {
 		when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
 
 		final var inputAnnotation = mock(IClassAttributeAnnotation.class);
-		when(inputAnnotation.getAnnotation()).thenReturn(ClassName.get(Description.class));
-		when(inputAnnotation.getParameters()).thenReturn(ImmutableMap.of("value", "foobar"));
+		when(inputAnnotation.getAnnotation()).thenReturn(ClassName.get(Child.class));
+		when(inputAnnotation.getParameters()).thenReturn(ImmutableMap.of("name", "foobar", "max", 42));
 
 		final var inputAttribute = mock(IClassAttribute.class);
 		when(inputAttribute.getName()).thenReturn("name1");
@@ -278,7 +278,10 @@ class CodeEmitterTest {
 
 		final var outputAttribute = generatedClass.getDeclaredField("name1");
 		assertEquals(1, outputAttribute.getAnnotations().length);
-		assertEquals(Description.class, outputAttribute.getAnnotations()[0].annotationType());
+		assertEquals(Child.class, outputAttribute.getAnnotations()[0].annotationType());
+		final var childAnnotation = outputAttribute.getAnnotation(Child.class);
+		assertEquals("foobar", childAnnotation.name());
+		assertEquals(42, childAnnotation.max());
 	}
 
 	private Class<?> compileSourceFile(ClassName className) {

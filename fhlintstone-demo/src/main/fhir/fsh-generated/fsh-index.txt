@@ -1,10 +1,10 @@
 Output File                                        Name                     Type        FSH File         Lines
 CodeSystem-cs-named-colors.json                    NamedColorsCS            CodeSystem  codesystems.fsh  34 - 179
 CodeSystem-cs-phonetic-alphabet.json               PhoneticAlphabetCS       CodeSystem  codesystems.fsh  1 - 32
-StructureDefinition-ext-color.json                 ColorExtension           Extension   extensions.fsh   11 - 28
+StructureDefinition-ext-color.json                 ColorExtension           Extension   extensions.fsh   11 - 47
 StructureDefinition-ext-phonetic-letter.json       PhoneticLetterExtension  Extension   extensions.fsh   1 - 9
-StructureDefinition-prof-general-patient.json      GeneralPatient           Profile     profiles.fsh     1 - 10
-StructureDefinition-prof-specialized-patient.json  SpecializedPatient       Profile     profiles.fsh     12 - 24
+StructureDefinition-prof-general-patient.json      GeneralPatient           Profile     profiles.fsh     1 - 14
+StructureDefinition-prof-specialized-patient.json  SpecializedPatient       Profile     profiles.fsh     16 - 32
 ValueSet-vs-basic-colors.json                      BasicColorsVS            ValueSet    valuesets.fsh    13 - 24
 ValueSet-vs-color-absent-reason.json               ColorAbsentReasonVS      ValueSet    valuesets.fsh    26 - 32
 ValueSet-vs-named-colors.json                      NamedColorsVS            ValueSet    valuesets.fsh    7 - 11

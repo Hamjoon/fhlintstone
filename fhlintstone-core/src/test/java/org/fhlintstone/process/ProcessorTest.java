@@ -24,7 +24,6 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -38,7 +37,9 @@ import org.fhlintstone.accessors.UnsupportedFHIRVersionException;
 import org.fhlintstone.fhir.dependencies.DependencyException;
 import org.fhlintstone.fhir.dependencies.IDependencyGraph;
 import org.fhlintstone.fhir.dependencies.IDependencyGraphBuilder;
+import org.fhlintstone.fhir.dependencies.IDependencyNode;
 import org.fhlintstone.generator.GeneratorException;
+import org.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import org.fhlintstone.generator.structuredefinition.IStructureDefinitionGenerator;
 import org.fhlintstone.generator.structuredefinition.intermediate.ITypeInformationBuilder;
 import org.fhlintstone.generator.valueset.IValueSetGenerator;
@@ -61,7 +62,7 @@ import org.mockito.MockitoSession;
 import org.mockito.quality.Strictness;
 
 import com.google.common.collect.ImmutableList;
-import com.palantir.javapoet.TypeName;
+import com.google.common.collect.ImmutableSet;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
 
@@ -80,7 +81,13 @@ class ProcessorTest {
 	IDependencyGraphBuilder dependencyGraphBuilder;
 
 	@Mock
+	IGeneratedTypeNameRegistry generatedTypeNameRegistry;
+
+	@Mock
 	IDependencyGraph dependencyGraph;
+
+	@Mock
+	IDependencyNode dependencyNode;
 
 	@Mock
 	ITypeInformationBuilder typeInformationBuilder;
@@ -96,7 +103,8 @@ class ProcessorTest {
 	public void setup() {
 		this.mockito = Mockito.mockitoSession().initMocks(this).strictness(Strictness.LENIENT).startMocking();
 		this.processor = new Processor(this.contextProvider, this.packageRegistry, this.dependencyGraphBuilder,
-				this.valueSetGenerator, this.typeInformationBuilder, this.structureDefinitionGenerator);
+				this.generatedTypeNameRegistry, this.valueSetGenerator, this.typeInformationBuilder,
+				this.structureDefinitionGenerator);
 	}
 
 	@AfterEach
@@ -122,9 +130,9 @@ class ProcessorTest {
 		when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
 		when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
 		when(this.dependencyGraphBuilder.build()).thenReturn(this.dependencyGraph);
-		when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of());
-		when(this.typeInformationBuilder.buildTypeInformation(eq(configuration), eq(this.dependencyGraph), any()))
-			.thenReturn(ImmutableList.of());
+		when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of(this.dependencyNode));
+		when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of(this.dependencyNode));
+		when(this.dependencyGraph.getDependentOrigins(any())).thenReturn(ImmutableSet.of());
 		this.processor.execute(configuration);
 		verify(this.contextProvider).setFhirVersion(theVersion);
 	}
@@ -191,10 +199,8 @@ class ProcessorTest {
 		when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
 		when(this.dependencyGraphBuilder.build()).thenReturn(this.dependencyGraph);
 		when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of());
-
-		when(this.typeInformationBuilder.buildTypeInformation(eq(configuration), eq(this.dependencyGraph), any()))
-			.thenReturn(ImmutableList.of());
-
+		when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of());
+		when(this.dependencyGraph.getDependentOrigins(any())).thenReturn(ImmutableSet.of());
 		this.processor.execute(configuration);
 		verify(this.packageRegistry).register(sourceFile);
 	}
@@ -273,13 +279,8 @@ class ProcessorTest {
 		when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
 		when(this.dependencyGraphBuilder.build()).thenReturn(this.dependencyGraph);
 		when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of());
-
-		final var generatedTypeName = mock(TypeName.class);
-		when(this.valueSetGenerator.generate(configuration, valueSetConfig)).thenReturn(generatedTypeName);
-
-		when(this.typeInformationBuilder.buildTypeInformation(eq(configuration), eq(this.dependencyGraph), any()))
-			.thenReturn(ImmutableList.of());
-
+		when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of());
+		when(this.dependencyGraph.getDependentOrigins(any())).thenReturn(ImmutableSet.of());
 		this.processor.execute(configuration);
 		verify(this.dependencyGraphBuilder).addResource(valueSet);
 		verify(this.dependencyGraphBuilder).build();
@@ -308,10 +309,8 @@ class ProcessorTest {
 		when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
 		when(this.dependencyGraphBuilder.build()).thenReturn(this.dependencyGraph);
 		when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of());
-
-		when(this.typeInformationBuilder.buildTypeInformation(eq(configuration), eq(this.dependencyGraph), any()))
-			.thenReturn(ImmutableList.of());
-
+		when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of());
+		when(this.dependencyGraph.getDependentOrigins(any())).thenReturn(ImmutableSet.of());
 		this.processor.execute(configuration);
 		verify(this.dependencyGraphBuilder).addResource(structureDefinition);
 		verify(this.dependencyGraphBuilder).build();
@@ -425,13 +424,9 @@ class ProcessorTest {
 		when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
 		when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
 		when(this.dependencyGraphBuilder.build()).thenReturn(this.dependencyGraph);
-		when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of());
-
-		final var generatedTypeName = mock(TypeName.class);
-		when(this.valueSetGenerator.generate(configuration, valueSetConfig)).thenReturn(generatedTypeName);
-
-		when(this.typeInformationBuilder.buildTypeInformation(eq(configuration), eq(this.dependencyGraph), any()))
-			.thenReturn(ImmutableList.of());
+		when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of(this.dependencyNode));
+		when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of(this.dependencyNode));
+		when(this.dependencyGraph.getDependentOrigins(any())).thenReturn(ImmutableSet.of());
 
 		this.processor.execute(configuration);
 
@@ -459,7 +454,8 @@ class ProcessorTest {
 		when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
 		when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
 		when(this.dependencyGraphBuilder.build()).thenReturn(this.dependencyGraph);
-		when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of());
+		when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of(this.dependencyNode));
+		when(this.dependencyGraph.getDependentOrigins(any())).thenReturn(ImmutableSet.of());
 
 		doThrow(GeneratorException.class).when(this.valueSetGenerator).generate(configuration, valueSetConfig);
 

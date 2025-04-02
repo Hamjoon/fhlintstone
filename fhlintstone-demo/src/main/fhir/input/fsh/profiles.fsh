@@ -8,6 +8,10 @@ Description: "Profile of the standard Patient to demonstrate some capabilities."
 * name 1..1                                     // restrict then name to exactly one entry
 * extension contains
     PhoneticLetterExtension named phonetic 0..* // add an extension to hold a number of phonetic letters
+* extension[PhoneticLetterExtension]
+  * ^definition = "The formal definition of the PhoneticLetter Extension."
+  * ^short = "Phonetic Letter"
+  * ^comment = "A comment on the PhoneticLetter Extension."
 
 Profile: SpecializedPatient
 Id: prof-specialized-patient
@@ -22,3 +26,7 @@ Description: "Profile of the General Patient to demonstrate some more capabiliti
 * photo 0..0                         // suppress the photo entirely
 * extension contains
     ColorExtension named color 0..1  // add an extension to hold some color information
+* extension[ColorExtension]
+  * ^definition = "The formal definition of the Color Extension."
+  * ^short = "Color choices"
+  * ^comment = "A comment on the Color Extension."

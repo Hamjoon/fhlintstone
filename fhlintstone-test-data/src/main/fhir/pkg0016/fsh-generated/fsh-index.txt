@@ -1,0 +1,5 @@
+Output File                                      Name                  Type       FSH File        Lines
+StructureDefinition-test-extension-complex.json  TestExtensionComplex  Extension  extensions.fsh  10 - 20
+StructureDefinition-test-extension-simple.json   TestExtensionSimple   Extension  extensions.fsh  1 - 8
+StructureDefinition-test-patient.json            TestPatient           Profile    profile.fsh     1 - 6
+StructureDefinition-test-sub-patient.json        TestSubPatient        Profile    profile.fsh     8 - 13
