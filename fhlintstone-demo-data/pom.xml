@@ -1,0 +1,58 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>org.fhlintstone</groupId>
+		<artifactId>fhlintstone</artifactId>
+		<version>0.0.1-SNAPSHOT</version>
+	</parent>
+
+	<artifactId>fhlintstone-demo-data</artifactId>
+	<name>Fhlintstone Demonstration Source Data</name>
+
+	<build>
+		<plugins>
+			<!--  generate the package files (see https://hl7.org/fhir/packages.html) -->
+			<plugin>
+				<artifactId>maven-assembly-plugin</artifactId>
+				<configuration>
+					<finalName>demo-data</finalName>
+					<appendAssemblyId>false</appendAssemblyId>
+					<outputDirectory>${project.build.outputDirectory}</outputDirectory>
+					<descriptorSourceDirectory>src/main/fhir/</descriptorSourceDirectory>
+				</configuration>
+				<executions>
+					<execution>
+						<id>make-assembly</id>
+						<phase>generate-resources</phase>
+						<goals>
+							<goal>single</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- provision files to dependent packages -->
+			<plugin>
+				<artifactId>maven-remote-resources-plugin</artifactId>
+				<configuration>
+					<resourcesDirectory>${project.build.outputDirectory}</resourcesDirectory>
+					<includes>
+						<include>*.tgz</include>
+					</includes>
+				</configuration>
+				<executions>
+					<execution>
+						<phase>prepare-package</phase>
+						<goals>
+							<goal>bundle</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+		</plugins>
+	</build>
+</project>

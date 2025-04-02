@@ -1,0 +1,46 @@
+{
+  "resourceType": "CodeSystem",
+  "status": "draft",
+  "content": "complete",
+  "name": "NamedColorsBasicCS",
+  "id": "cs-named-colors-basic",
+  "title": "Basic named colors available in a variety of UI frameworks",
+  "version": "0.1.0",
+  "url": "http://fhlintstone.org/demo/CodeSystem/NamedColorsBasic",
+  "concept": [
+    {
+      "code": "Black",
+      "display": "Black (#000000FF)"
+    },
+    {
+      "code": "Blue",
+      "display": "Blue (#0000FFFF)"
+    },
+    {
+      "code": "Cyan",
+      "display": "Cyan (#00FFFFFF)"
+    },
+    {
+      "code": "Dark_Red",
+      "display": "DarkRed (#8B0000FF)"
+    },
+    {
+      "code": "Lime",
+      "display": "Lime (#00FF00FF)"
+    },
+    {
+      "code": "Magenta",
+      "display": "Magenta (#FF00FFFF)"
+    },
+    {
+      "code": "White",
+      "display": "White (#FFFFFFFF)"
+    },
+    {
+      "code": "Yellow",
+      "display": "Yellow (#FFFF00FF)"
+    }
+  ],
+  "caseSensitive": false,
+  "count": 8
+}

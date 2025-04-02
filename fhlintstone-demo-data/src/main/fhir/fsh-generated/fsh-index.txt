@@ -1,0 +1,17 @@
+Output File                                             Name                             Type        FSH File                                       Lines
+CodeSystem-cs-named-colors-basic.json                   NamedColorsBasicCS               CodeSystem  CodeSystem/NamedColorsBasicCS.fsh              4 - 17
+CodeSystem-cs-named-colors-extended.json                NamedColorsExtendedCS            CodeSystem  CodeSystem/NamedColorsExtendedCS.fsh           4 - 142
+CodeSystem-cs-phonetic-alphabet.json                    PhoneticAlphabetCS               CodeSystem  CodeSystem/PhoneticAlphabetCS.fsh              4 - 36
+StructureDefinition-ext-address-line-house-number.json  AddressLineHouseNumberExtension  Extension   Extension/AddressLineHouseNumberExtension.fsh  4 - 12
+StructureDefinition-ext-address-line-street.json        AddressLineStreetExtension       Extension   Extension/AddressLineStreetExtension.fsh       4 - 12
+StructureDefinition-ext-color.json                      ColorExtension                   Extension   Extension/ColorExtension.fsh                   4 - 43
+StructureDefinition-ext-phonetic-letter.json            PhoneticLetterExtension          Extension   Extension/PhoneticLetterExtension.fsh          4 - 13
+StructureDefinition-prof-contact-point-phone.json       ContactPointPhone                Profile     Profile/ContactPointPhone.fsh                  5 - 14
+StructureDefinition-prof-custom-address.json            CustomAddress                    Profile     Profile/CustomAddress.fsh                      4 - 20
+StructureDefinition-prof-general-patient.json           GeneralPatient                   Profile     Profile/GeneralPatient.fsh                     5 - 39
+StructureDefinition-prof-specialized-patient.json       SpecializedPatient               Profile     Profile/SpecializedPatient.fsh                 5 - 50
+ValueSet-vs-basic-colors.json                           BasicColorsVS                    ValueSet    ValueSet/BasicColorsVS.fsh                     4 - 9
+ValueSet-vs-color-absent-reason.json                    ColorAbsentReasonVS              ValueSet    ValueSet/ColorAbsentReasonVS.fsh               4 - 11
+ValueSet-vs-gray-colors.json                            GrayColorsVS                     ValueSet    ValueSet/GrayColorsVS.fsh                      4 - 17
+ValueSet-vs-named-colors.json                           NamedColorsVS                    ValueSet    ValueSet/NamedColorsVS.fsh                     4 - 10
+ValueSet-vs-phonetic-alphabet.json                      PhoneticAlphabetVS               ValueSet    ValueSet/PhoneticAlphabetVS.fsh                4 - 9

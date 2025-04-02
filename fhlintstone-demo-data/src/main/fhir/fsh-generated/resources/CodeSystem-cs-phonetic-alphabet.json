@@ -113,6 +113,6 @@
       "display": "Zulu"
     }
   ],
-  "caseSensitive": false,
+  "caseSensitive": true,
   "count": 26
 }

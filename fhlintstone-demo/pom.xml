@@ -15,8 +15,18 @@
 	<dependencies>
 		<dependency>
 			<groupId>org.fhlintstone</groupId>
+			<artifactId>hl7-fhir-core-data</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.fhlintstone</groupId>
+			<artifactId>fhlintstone-demo-data</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.fhlintstone</groupId>
 			<artifactId>fhlintstone-maven-plugin</artifactId>
-			<version>0.0.1-SNAPSHOT</version>
+			<version>${project.version}</version>
 		</dependency>
 	</dependencies>
 
@@ -43,44 +53,22 @@
 				</executions>
 			</plugin>
 
-			<!--  fetch the HL7 Core package -->
+			<!--  fetch the FHIR NPM packages -->
 			<plugin>
 				<artifactId>maven-remote-resources-plugin</artifactId>
 				<configuration>
 					<resourcesDirectory>${project.build.directory}</resourcesDirectory>
 					<resourceBundles>
-						<resourceBundle>
-							org.fhlintstone:fhlintstone-test-data:${project.version}</resourceBundle>
+						<resourceBundle>org.fhlintstone:hl7-fhir-core-data:${project.version}</resourceBundle>
+						<resourceBundle>org.fhlintstone:fhlintstone-demo-data:${project.version}</resourceBundle>
 					</resourceBundles>
 				</configuration>
-				<!-- the test-data-pkg*.tgz files are not required, but there doesn't seem to be an 
-					 easy way to copy a single file or exclude some others, so we'll just leave it at that... -->
 				<executions>
 					<execution>
+						<!-- moved forward so that the resources are present when the following plug-in is executed -->
+						<phase>initialize</phase>
 						<goals>
 							<goal>process</goal>
-						</goals>
-					</execution>
-				</executions>
-			</plugin>
-
-			<!--  generate the package file (see https://hl7.org/fhir/packages.html) -->
-			<plugin>
-				<artifactId>maven-assembly-plugin</artifactId>
-				<configuration>
-					<finalName>demo-data</finalName>
-					<appendAssemblyId>false</appendAssemblyId>
-					<outputDirectory>${project.build.outputDirectory}</outputDirectory>
-					<descriptors>
-						<descriptor>src/main/fhir/assembly.xml</descriptor>
-					</descriptors>
-				</configuration>
-				<executions>
-					<execution>
-						<id>make-assembly</id>
-						<phase>generate-resources</phase>
-						<goals>
-							<goal>single</goal>
 						</goals>
 					</execution>
 				</executions>
@@ -98,24 +86,13 @@
 					<packageSources>
 						<packageSource>
 							<!-- TODO #24 support variables here - ${project.build} does not seem to work -->
-							<sourceFile>
-								target/classes/hl7.fhir.r4.core-4.0.1.tgz</sourceFile>
+							<sourceFile>target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz</sourceFile>
 						</packageSource>
 						<packageSource>
-							<sourceFile>target/classes/demo-data.tgz</sourceFile>
+							<sourceFile>target/maven-shared-archive-resources/demo-data.tgz</sourceFile>
 						</packageSource>
 					</packageSources>
 					<valueSetEnums>
-						<valueSetEnum>
-							<valueSet>
-								http://fhlintstone.org/demo/ValueSet/PhoneticAlphabet</valueSet>
-							<enumName>PhoneticAlphabet</enumName>
-						</valueSetEnum>
-						<valueSetEnum>
-							<valueSet>
-								http://fhlintstone.org/demo/ValueSet/NamedColors</valueSet>
-							<enumName>NamedColors</enumName>
-						</valueSetEnum>
 						<valueSetEnum>
 							<valueSet>
 								http://fhlintstone.org/demo/ValueSet/BasicColors</valueSet>
@@ -125,6 +102,21 @@
 							<valueSet>
 								http://fhlintstone.org/demo/ValueSet/ColorAbsentReason</valueSet>
 							<enumName>ColorAbsentReason</enumName>
+						</valueSetEnum>
+						<valueSetEnum>
+							<valueSet>
+								http://fhlintstone.org/demo/ValueSet/GrayColors</valueSet>
+							<enumName>GrayColors</enumName>
+						</valueSetEnum>
+						<valueSetEnum>
+							<valueSet>
+								http://fhlintstone.org/demo/ValueSet/NamedColors</valueSet>
+							<enumName>NamedColors</enumName>
+						</valueSetEnum>
+						<valueSetEnum>
+							<valueSet>
+								http://fhlintstone.org/demo/ValueSet/PhoneticAlphabet</valueSet>
+							<enumName>PhoneticAlphabet</enumName>
 						</valueSetEnum>
 					</valueSetEnums>
 					<structureDefinitionClasses>
@@ -147,10 +139,6 @@
 				</configuration>
 				<executions>
 					<execution>
-						<!-- defaults to generate-sources, but that would run
-						BEFORE generate-resources, 
-					     so that the packages assembled above would not be available -->
-						<phase>process-resources</phase>
 						<goals>
 							<goal>generate-code</goal>
 						</goals>

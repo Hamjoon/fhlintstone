@@ -1,24 +1,20 @@
-Extension: PhoneticLetterExtension
-Id: ext-phonetic-letter
-Context: Patient
-Title: "Phonetic Letters"
-Description: "Phonetic letters assigned to a Patient"
-* ^url = "http://fhlintstone.org/StructureDefinition/PhoneticLetterExtension"
-* value[x] 1..1
-* value[x] only string
-* value[x] from PhoneticAlphabetVS (required)
-
+//
+// Demonstration of a Complex Extension attached to a SpecializedPatient.
+//
 Extension: ColorExtension
 Id: ext-color
 Context: SpecializedPatient
 Title: "Color Information"
 Description: "Color values assigned to a Patient"
 * ^url = "http://fhlintstone.org/StructureDefinition/ColorExtension"
+
+// define four elements within the extension
 * extension contains
     basicColor 0..1 and
     fullColor 0..1 and
     colorMissingReason 0..1 and
     validity 1..1
+
 * extension[basicColor]
   * ^definition = "The formal definition of the basic color choice."
   * ^short = "Basic color choice"

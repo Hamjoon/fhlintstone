@@ -87,7 +87,14 @@
 			<groupId>com.google.guava</groupId>
 			<artifactId>guava</artifactId>
 		</dependency>
+		
 		<!-- test-only dependencies -->
+		<dependency>
+			<groupId>org.fhlintstone</groupId>
+			<artifactId>hl7-fhir-core-data</artifactId>
+			<version>0.0.1-SNAPSHOT</version>
+			<scope>test</scope>
+		</dependency>
 		<dependency>
 			<groupId>org.fhlintstone</groupId>
 			<artifactId>fhlintstone-test-data</artifactId>
@@ -139,8 +146,8 @@
 				<configuration>
 					<resourcesDirectory>${project.build.directory}</resourcesDirectory>
 					<resourceBundles>
-						<resourceBundle>
-							org.fhlintstone:fhlintstone-test-data:${project.version}</resourceBundle>
+						<resourceBundle>org.fhlintstone:hl7-fhir-core-data:${project.version}</resourceBundle>
+						<resourceBundle>org.fhlintstone:fhlintstone-test-data:${project.version}</resourceBundle>
 					</resourceBundles>
 				</configuration>
 				<executions>

@@ -2,11 +2,11 @@
   "resourceType": "CodeSystem",
   "status": "draft",
   "content": "complete",
-  "name": "NamedColorsCS",
-  "id": "cs-named-colors",
-  "title": "Named colors available in a variety of UI frameworks",
+  "name": "NamedColorsExtendedCS",
+  "id": "cs-named-colors-extended",
+  "title": "Extended named colors available in a variety of UI frameworks",
   "version": "0.1.0",
-  "url": "http://fhlintstone.org/demo/CodeSystem/NamedColors",
+  "url": "http://fhlintstone.org/demo/CodeSystem/NamedColorsExtended",
   "concept": [
     {
       "code": "Alice_Blue",
@@ -37,16 +37,8 @@
       "display": "Bisque (#FFE4C4FF)"
     },
     {
-      "code": "Black",
-      "display": "Black (#000000FF)"
-    },
-    {
       "code": "Blanched_Almond",
       "display": "BlanchedAlmond (#FFEBCDFF)"
-    },
-    {
-      "code": "Blue",
-      "display": "Blue (#0000FFFF)"
     },
     {
       "code": "Blue_Violet",
@@ -89,10 +81,6 @@
       "display": "Crimson (#DC143CFF)"
     },
     {
-      "code": "Cyan",
-      "display": "Cyan (#00FFFFFF)"
-    },
-    {
       "code": "Dark_Blue",
       "display": "DarkBlue (#00008BFF)"
     },
@@ -131,10 +119,6 @@
     {
       "code": "Dark_Orchid",
       "display": "DarkOrchid (#9932CCFF)"
-    },
-    {
-      "code": "Dark_Red",
-      "display": "DarkRed (#8B0000FF)"
     },
     {
       "code": "Dark_Salmon",
@@ -313,20 +297,12 @@
       "display": "LightYellow (#FFFFE0FF)"
     },
     {
-      "code": "Lime",
-      "display": "Lime (#00FF00FF)"
-    },
-    {
       "code": "Lime_Green",
       "display": "LimeGreen (#32CD32FF)"
     },
     {
       "code": "Linen",
       "display": "Linen (#FAF0E6FF)"
-    },
-    {
-      "code": "Magenta",
-      "display": "Magenta (#FF00FFFF)"
     },
     {
       "code": "Maroon",
@@ -557,16 +533,8 @@
       "display": "Wheat (#F5DEB3FF)"
     },
     {
-      "code": "White",
-      "display": "White (#FFFFFFFF)"
-    },
-    {
       "code": "White_Smoke",
       "display": "WhiteSmoke (#F5F5F5FF)"
-    },
-    {
-      "code": "Yellow",
-      "display": "Yellow (#FFFF00FF)"
     },
     {
       "code": "Yellow_Green",
@@ -574,5 +542,5 @@
     }
   ],
   "caseSensitive": false,
-  "count": 141
+  "count": 133
 }

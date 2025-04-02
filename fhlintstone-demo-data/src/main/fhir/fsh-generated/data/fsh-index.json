@@ -1,0 +1,130 @@
+[
+  {
+    "outputFile": "CodeSystem-cs-named-colors-basic.json",
+    "fshName": "NamedColorsBasicCS",
+    "fshType": "CodeSystem",
+    "fshFile": "CodeSystem/NamedColorsBasicCS.fsh",
+    "startLine": 4,
+    "endLine": 17
+  },
+  {
+    "outputFile": "CodeSystem-cs-named-colors-extended.json",
+    "fshName": "NamedColorsExtendedCS",
+    "fshType": "CodeSystem",
+    "fshFile": "CodeSystem/NamedColorsExtendedCS.fsh",
+    "startLine": 4,
+    "endLine": 142
+  },
+  {
+    "outputFile": "CodeSystem-cs-phonetic-alphabet.json",
+    "fshName": "PhoneticAlphabetCS",
+    "fshType": "CodeSystem",
+    "fshFile": "CodeSystem/PhoneticAlphabetCS.fsh",
+    "startLine": 4,
+    "endLine": 36
+  },
+  {
+    "outputFile": "StructureDefinition-ext-address-line-house-number.json",
+    "fshName": "AddressLineHouseNumberExtension",
+    "fshType": "Extension",
+    "fshFile": "Extension/AddressLineHouseNumberExtension.fsh",
+    "startLine": 4,
+    "endLine": 12
+  },
+  {
+    "outputFile": "StructureDefinition-ext-address-line-street.json",
+    "fshName": "AddressLineStreetExtension",
+    "fshType": "Extension",
+    "fshFile": "Extension/AddressLineStreetExtension.fsh",
+    "startLine": 4,
+    "endLine": 12
+  },
+  {
+    "outputFile": "StructureDefinition-ext-color.json",
+    "fshName": "ColorExtension",
+    "fshType": "Extension",
+    "fshFile": "Extension/ColorExtension.fsh",
+    "startLine": 4,
+    "endLine": 43
+  },
+  {
+    "outputFile": "StructureDefinition-ext-phonetic-letter.json",
+    "fshName": "PhoneticLetterExtension",
+    "fshType": "Extension",
+    "fshFile": "Extension/PhoneticLetterExtension.fsh",
+    "startLine": 4,
+    "endLine": 13
+  },
+  {
+    "outputFile": "StructureDefinition-prof-contact-point-phone.json",
+    "fshName": "ContactPointPhone",
+    "fshType": "Profile",
+    "fshFile": "Profile/ContactPointPhone.fsh",
+    "startLine": 5,
+    "endLine": 14
+  },
+  {
+    "outputFile": "StructureDefinition-prof-custom-address.json",
+    "fshName": "CustomAddress",
+    "fshType": "Profile",
+    "fshFile": "Profile/CustomAddress.fsh",
+    "startLine": 4,
+    "endLine": 20
+  },
+  {
+    "outputFile": "StructureDefinition-prof-general-patient.json",
+    "fshName": "GeneralPatient",
+    "fshType": "Profile",
+    "fshFile": "Profile/GeneralPatient.fsh",
+    "startLine": 5,
+    "endLine": 39
+  },
+  {
+    "outputFile": "StructureDefinition-prof-specialized-patient.json",
+    "fshName": "SpecializedPatient",
+    "fshType": "Profile",
+    "fshFile": "Profile/SpecializedPatient.fsh",
+    "startLine": 5,
+    "endLine": 50
+  },
+  {
+    "outputFile": "ValueSet-vs-basic-colors.json",
+    "fshName": "BasicColorsVS",
+    "fshType": "ValueSet",
+    "fshFile": "ValueSet/BasicColorsVS.fsh",
+    "startLine": 4,
+    "endLine": 9
+  },
+  {
+    "outputFile": "ValueSet-vs-color-absent-reason.json",
+    "fshName": "ColorAbsentReasonVS",
+    "fshType": "ValueSet",
+    "fshFile": "ValueSet/ColorAbsentReasonVS.fsh",
+    "startLine": 4,
+    "endLine": 11
+  },
+  {
+    "outputFile": "ValueSet-vs-gray-colors.json",
+    "fshName": "GrayColorsVS",
+    "fshType": "ValueSet",
+    "fshFile": "ValueSet/GrayColorsVS.fsh",
+    "startLine": 4,
+    "endLine": 17
+  },
+  {
+    "outputFile": "ValueSet-vs-named-colors.json",
+    "fshName": "NamedColorsVS",
+    "fshType": "ValueSet",
+    "fshFile": "ValueSet/NamedColorsVS.fsh",
+    "startLine": 4,
+    "endLine": 10
+  },
+  {
+    "outputFile": "ValueSet-vs-phonetic-alphabet.json",
+    "fshName": "PhoneticAlphabetVS",
+    "fshType": "ValueSet",
+    "fshFile": "ValueSet/PhoneticAlphabetVS.fsh",
+    "startLine": 4,
+    "endLine": 9
+  }
+]

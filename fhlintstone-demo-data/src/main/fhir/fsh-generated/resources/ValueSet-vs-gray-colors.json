@@ -1,0 +1,50 @@
+{
+  "resourceType": "ValueSet",
+  "status": "draft",
+  "name": "GrayColorsVS",
+  "id": "vs-gray-colors",
+  "title": "Shades of gray available in a variety of UI frameworks",
+  "version": "0.1.0",
+  "url": "http://fhlintstone.org/demo/ValueSet/GrayColors",
+  "compose": {
+    "include": [
+      {
+        "system": "http://fhlintstone.org/demo/CodeSystem/NamedColorsBasic",
+        "concept": [
+          {
+            "code": "Black"
+          },
+          {
+            "code": "White"
+          }
+        ]
+      },
+      {
+        "system": "http://fhlintstone.org/demo/CodeSystem/NamedColorsExtended",
+        "concept": [
+          {
+            "code": "Dark_Gray"
+          },
+          {
+            "code": "Dark_Slate_Gray"
+          },
+          {
+            "code": "Dim_Gray"
+          },
+          {
+            "code": "Gainsboro"
+          },
+          {
+            "code": "Gray"
+          },
+          {
+            "code": "Silver"
+          },
+          {
+            "code": "White_Smoke"
+          }
+        ]
+      }
+    ]
+  }
+}
