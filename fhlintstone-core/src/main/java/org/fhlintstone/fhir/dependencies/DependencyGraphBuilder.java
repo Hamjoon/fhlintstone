@@ -9,9 +9,9 @@ package org.fhlintstone.fhir.dependencies;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -38,6 +38,7 @@ import org.fhlintstone.accessors.IAccessorProvider;
 import org.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import org.fhlintstone.fhir.dependencies.IDependency.Origin;
 import org.fhlintstone.packages.AmbiguousResourceURIException;
+import org.fhlintstone.packages.FhirResourceType;
 import org.fhlintstone.packages.IPackageRegistry;
 import org.fhlintstone.utilities.IResourceUtilities;
 import org.hl7.fhir.instance.model.api.IBaseResource;
@@ -100,7 +101,8 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 	private IDependencyNode createNode(URI resourceURI) {
 		this.logger.entry(resourceURI);
 		final var frameworkType = this.locatorSupplier.get().determineFrameworkType(resourceURI);
-		return this.logger.exit(DependencyNode.builder().withResourceURI(resourceURI).withFrameworkType(frameworkType).build());
+		return this.logger
+			.exit(DependencyNode.builder().withResourceURI(resourceURI).withFrameworkType(frameworkType).build());
 	}
 
 	private IDependencyNode createNode(IBaseResource resource) throws DependencyException {
@@ -115,6 +117,7 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 				.exit(DependencyNode
 					.builder()
 					.withResource(Optional.of(resource))
+					.withResourceType(Optional.of(FhirResourceType.fromResource(resource)))
 					.withResourceURI(uriContents.uri().orElseThrow())
 					.withFrameworkType(frameworkType)
 					.build());

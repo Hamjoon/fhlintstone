@@ -40,7 +40,6 @@ import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
 
-import org.fhlintstone.accessors.IAccessorProvider;
 import org.fhlintstone.process.IContextProvider;
 import org.fhlintstone.utilities.IResourceUtilities;
 import org.hl7.fhir.instance.model.api.IBaseResource;
@@ -75,7 +74,6 @@ public class PackageRegistry implements IPackageRegistry {
 	final XLogger logger = XLoggerFactory.getXLogger(PackageRegistry.class);
 
 	private final IContextProvider contextProvider;
-	private final IAccessorProvider accessorProvider;
 	private final IResourceUtilities resourceUtilities;
 
 	final Collection<IFhirPackage> packages = new ArrayList<>();
@@ -94,14 +92,11 @@ public class PackageRegistry implements IPackageRegistry {
 	 * Constructor for dependency injection
 	 *
 	 * @param contextProvider   the {@link IContextProvider} to use
-	 * @param accessorProvider  the {@link IAccessorProvider} to use
 	 * @param resourceUtilities the {@link IResourceUtilities} to use
 	 */
 	@Inject
-	public PackageRegistry(IContextProvider contextProvider, IAccessorProvider accessorProvider,
-			IResourceUtilities resourceUtilities) {
+	public PackageRegistry(IContextProvider contextProvider, IResourceUtilities resourceUtilities) {
 		this.contextProvider = contextProvider;
-		this.accessorProvider = accessorProvider;
 		this.resourceUtilities = resourceUtilities;
 	}
 

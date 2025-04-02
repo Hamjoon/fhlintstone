@@ -21,7 +21,7 @@
     "fshType": "Extension",
     "fshFile": "extensions.fsh",
     "startLine": 11,
-    "endLine": 28
+    "endLine": 47
   },
   {
     "outputFile": "StructureDefinition-ext-phonetic-letter.json",
@@ -37,15 +37,15 @@
     "fshType": "Profile",
     "fshFile": "profiles.fsh",
     "startLine": 1,
-    "endLine": 10
+    "endLine": 14
   },
   {
     "outputFile": "StructureDefinition-prof-specialized-patient.json",
     "fshName": "SpecializedPatient",
     "fshType": "Profile",
     "fshFile": "profiles.fsh",
-    "startLine": 12,
-    "endLine": 24
+    "startLine": 16,
+    "endLine": 32
   },
   {
     "outputFile": "ValueSet-vs-basic-colors.json",

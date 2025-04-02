@@ -26,7 +26,6 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 
-import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
 import org.fhlintstone.fhir.ClassAnnotation;
 import org.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 import org.hl7.fhir.instance.model.api.IBaseResource;
@@ -44,24 +43,26 @@ public final class TypeInformation implements ITypeInformation {
 
 	private final URI resourceURI;
 	private final IBaseResource resource;
-	private final IStructureDefinitionAccessor accessor;
 	private final boolean generated;
 	private final TypeName typeName;
+	private final String definitionName;
+	private final Optional<String> description;
 	private final Optional<ClassAnnotation> classAnnotation;
 	private final Optional<StructureDefinitionClassConfiguration> configuration;
-	private final Optional<ITypeInformation> parentType;
+	private final Optional<TypeName> parentTypeName;
 	private final List<ITypeAttribute> attributes = new ArrayList<>();
 
 	@Generated("SparkTools")
 	private TypeInformation(Builder builder) {
 		this.resourceURI = builder.resourceURI;
 		this.resource = builder.resource;
-		this.accessor = builder.accessor;
 		this.generated = builder.generated;
 		this.typeName = builder.typeName;
+		this.definitionName = builder.definitionName;
+		this.description = builder.description;
 		this.classAnnotation = builder.classAnnotation;
 		this.configuration = builder.configuration;
-		this.parentType = builder.parentType;
+		this.parentTypeName = builder.parentTypeName;
 	}
 
 	@Override
@@ -75,13 +76,18 @@ public final class TypeInformation implements ITypeInformation {
 	}
 
 	@Override
-	public IStructureDefinitionAccessor getAccessor() {
-		return this.accessor;
+	public boolean isGenerated() {
+		return this.generated;
 	}
 
 	@Override
-	public boolean isGenerated() {
-		return this.generated;
+	public String getDefinitionName() {
+		return this.definitionName;
+	}
+
+	@Override
+	public Optional<String> getDescription() {
+		return this.description;
 	}
 
 	@Override
@@ -100,8 +106,8 @@ public final class TypeInformation implements ITypeInformation {
 	}
 
 	@Override
-	public Optional<ITypeInformation> getParentType() {
-		return this.parentType;
+	public Optional<TypeName> getParentTypeName() {
+		return this.parentTypeName;
 	}
 
 	@Override
@@ -116,6 +122,35 @@ public final class TypeInformation implements ITypeInformation {
 	 */
 	public void addAttribute(ITypeAttribute attribute) {
 		this.attributes.add(attribute);
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects
+			.hash(this.attributes, this.classAnnotation, this.configuration, this.definitionName, this.description,
+					this.generated, this.parentTypeName, this.resource, this.resourceURI, this.typeName);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (obj == null) {
+			return false;
+		}
+		if (getClass() != obj.getClass()) {
+			return false;
+		}
+		final TypeInformation other = (TypeInformation) obj;
+		return Objects.equals(this.attributes, other.attributes)
+				&& Objects.equals(this.classAnnotation, other.classAnnotation)
+				&& Objects.equals(this.configuration, other.configuration)
+				&& Objects.equals(this.definitionName, other.definitionName)
+				&& Objects.equals(this.description, other.description) && this.generated == other.generated
+				&& Objects.equals(this.parentTypeName, other.parentTypeName)
+				&& Objects.equals(this.resource, other.resource) && Objects.equals(this.resourceURI, other.resourceURI)
+				&& Objects.equals(this.typeName, other.typeName);
 	}
 
 	/**
@@ -135,12 +170,13 @@ public final class TypeInformation implements ITypeInformation {
 	public static final class Builder {
 		private URI resourceURI;
 		private IBaseResource resource;
-		private IStructureDefinitionAccessor accessor;
 		private boolean generated;
 		private TypeName typeName;
+		private String definitionName;
+		private Optional<String> description = Optional.empty();
 		private Optional<ClassAnnotation> classAnnotation = Optional.empty();
 		private Optional<StructureDefinitionClassConfiguration> configuration = Optional.empty();
-		private Optional<ITypeInformation> parentType = Optional.empty();
+		private Optional<TypeName> parentTypeName = Optional.empty();
 
 		private Builder() {
 		}
@@ -168,17 +204,6 @@ public final class TypeInformation implements ITypeInformation {
 		}
 
 		/**
-		 * Builder method for accessor parameter.
-		 *
-		 * @param accessor field to set
-		 * @return builder
-		 */
-		public Builder withAccessor(IStructureDefinitionAccessor accessor) {
-			this.accessor = accessor;
-			return this;
-		}
-
-		/**
 		 * Builder method for generated parameter.
 		 *
 		 * @param generated field to set
@@ -197,6 +222,28 @@ public final class TypeInformation implements ITypeInformation {
 		 */
 		public Builder withTypeName(TypeName typeName) {
 			this.typeName = typeName;
+			return this;
+		}
+
+		/**
+		 * Builder method for definitionName parameter.
+		 *
+		 * @param definitionName field to set
+		 * @return builder
+		 */
+		public Builder withDefinitionName(String definitionName) {
+			this.definitionName = definitionName;
+			return this;
+		}
+
+		/**
+		 * Builder method for description parameter.
+		 *
+		 * @param description field to set
+		 * @return builder
+		 */
+		public Builder withDescription(Optional<String> description) {
+			this.description = description;
 			return this;
 		}
 
@@ -223,13 +270,13 @@ public final class TypeInformation implements ITypeInformation {
 		}
 
 		/**
-		 * Builder method for parentType parameter.
+		 * Builder method for parentTypeName parameter.
 		 *
-		 * @param parentType field to set
+		 * @param parentTypeName field to set
 		 * @return builder
 		 */
-		public Builder withParentType(Optional<ITypeInformation> parentType) {
-			this.parentType = parentType;
+		public Builder withParentTypeName(Optional<TypeName> parentTypeName) {
+			this.parentTypeName = parentTypeName;
 			return this;
 		}
 
@@ -241,32 +288,6 @@ public final class TypeInformation implements ITypeInformation {
 		public TypeInformation build() {
 			return new TypeInformation(this);
 		}
-	}
-
-	@Override
-	public int hashCode() {
-		return Objects
-			.hash(this.accessor, this.attributes, this.classAnnotation, this.configuration, this.generated,
-					this.parentType, this.resource, this.resourceURI, this.typeName);
-	}
-
-	@Override
-	public boolean equals(Object obj) {
-		if (this == obj) {
-			return true;
-		}
-		if (obj == null) {
-			return false;
-		}
-		if (getClass() != obj.getClass()) {
-			return false;
-		}
-		final TypeInformation other = (TypeInformation) obj;
-		return Objects.equals(this.accessor, other.accessor) && Objects.equals(this.attributes, other.attributes)
-				&& Objects.equals(this.classAnnotation, other.classAnnotation)
-				&& Objects.equals(this.configuration, other.configuration) && this.generated == other.generated
-				&& Objects.equals(this.parentType, other.parentType) && Objects.equals(this.resource, other.resource)
-				&& Objects.equals(this.resourceURI, other.resourceURI) && Objects.equals(this.typeName, other.typeName);
 	}
 
 }

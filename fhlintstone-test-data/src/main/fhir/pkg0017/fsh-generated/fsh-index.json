@@ -1,0 +1,34 @@
+[
+  {
+    "outputFile": "CodeSystem-fhlintstone-test-letters-cs.json",
+    "fshName": "FhlintstoneTestLettersCS",
+    "fshType": "CodeSystem",
+    "fshFile": "codesystem.fsh",
+    "startLine": 1,
+    "endLine": 32
+  },
+  {
+    "outputFile": "StructureDefinition-test-extension.json",
+    "fshName": "TestExtension",
+    "fshType": "Extension",
+    "fshFile": "extensions.fsh",
+    "startLine": 1,
+    "endLine": 27
+  },
+  {
+    "outputFile": "StructureDefinition-test-patient.json",
+    "fshName": "TestPatient",
+    "fshType": "Profile",
+    "fshFile": "profile.fsh",
+    "startLine": 1,
+    "endLine": 13
+  },
+  {
+    "outputFile": "ValueSet-fhlintstone-test-letters-vs.json",
+    "fshName": "FhlintstoneTestLettersVS",
+    "fshType": "ValueSet",
+    "fshFile": "valueset.fsh",
+    "startLine": 1,
+    "endLine": 5
+  }
+]

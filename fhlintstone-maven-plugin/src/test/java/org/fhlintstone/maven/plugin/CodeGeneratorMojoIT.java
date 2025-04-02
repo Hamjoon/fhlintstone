@@ -21,11 +21,14 @@ package org.fhlintstone.maven.plugin;
  */
 
 import java.io.File;
+import java.io.IOException;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLClassLoader;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import javax.tools.DiagnosticCollector;
@@ -38,7 +41,6 @@ import org.apache.maven.plugin.testing.AbstractMojoTestCase;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
@@ -76,13 +78,13 @@ class CodeGeneratorMojoIT extends AbstractMojoTestCase {
 		compileSourceFile("target/src-gen/" + folderName, className);
 	}
 
-	@Disabled("Structure generation is currently under development (read: broken)")
 	@ParameterizedTest
 	@CsvSource({
-			"StructureDefinition01, foo.bar.TheFirstClass",
-//			"StructureDefinition02, boo.far.TheSecondClass", // TODO #2 re-enable once class generation is complete (missing copy method)
-//			"StructureDefinition03, bar.baz.ThirdClass", // TODO #2 re-enable once class generation is complete (missing copy method)
-//			"StructureDefinition04, foo.bar.TheFirstClass", // TODO #2 re-enable once class generation is complete (missing copy method)
+	// TODO #46 custom structure classes are still incomplete
+//			"StructureDefinition01, foo.bar.TheFirstClass",
+//			"StructureDefinition02, boo.far.TheSecondClass",
+//			"StructureDefinition03, bar.baz.ThirdClass",
+			"StructureDefinition04, foo.bar.TheFirstClass",
 			"StructureDefinition05, boo.far.TheSecondClass",
 			"StructureDefinition06, bar.baz.ThirdClass",
 			"StructureDefinition07, foo.bar.TestPatient",
@@ -103,15 +105,19 @@ class CodeGeneratorMojoIT extends AbstractMojoTestCase {
 		compileSourceFile("target/src-gen/" + folderName, className);
 	}
 
-	private Class<?> compileSourceFile(String outputPath, String className) {
-		final var generatedFile = new File(outputPath + "/" + className.replaceAll("\\.", "/") + ".java");
-		assertTrue(String.format("Generated source file %s is not readable", generatedFile.toString()),
-				generatedFile.canRead());
+	private Class<?> compileSourceFile(String outputPath, String className) throws IOException {
+		final var maxDepth = 100;
+		final var searchPath = Paths.get(outputPath);
+		final var generatedFiles = Files
+			.find(searchPath, maxDepth, (path, attrib) -> (attrib.isRegularFile()))
+			.map(Path::toFile)
+			.filter(file -> file.getName().endsWith("java"))
+			.toList();
 		final DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<JavaFileObject>();
 		final List<String> optionList = new ArrayList<String>();
 		final JavaCompiler.CompilationTask task = this.compiler
 			.getTask(null, this.fileManager, diagnostics, optionList, null,
-					this.fileManager.getJavaFileObjectsFromFiles(Arrays.asList(generatedFile)));
+					this.fileManager.getJavaFileObjectsFromFiles(generatedFiles));
 		if (!task.call()) {
 			fail("Compilation Error: " + diagnostics.getDiagnostics());
 		}

@@ -1,5 +1,7 @@
 package org.fhlintstone.fhir;
 
+import java.net.URI;
+
 /*-
  * #%L
  * Fhlintstone FHIR implementation generator
@@ -23,13 +25,21 @@ package org.fhlintstone.fhir;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 
+import javax.inject.Inject;
 import javax.inject.Named;
 
+import org.fhlintstone.accessors.IAccessorProvider;
+import org.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
 import org.fhlintstone.generator.GeneratorException;
+import org.fhlintstone.packages.AmbiguousResourceURIException;
+import org.fhlintstone.packages.FhirResourceType;
+import org.fhlintstone.packages.IPackageRegistry;
 import org.slf4j.ext.XLogger;
 import org.slf4j.ext.XLoggerFactory;
 
+import com.google.common.base.Supplier;
+import com.google.common.base.Suppliers;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
@@ -47,6 +57,26 @@ import ca.uhn.fhir.model.api.annotation.ResourceDef;
 public class StructureDefinitionIntrospector implements IStructureDefinitionIntrospector {
 
 	final XLogger logger = XLoggerFactory.getXLogger(StructureDefinitionIntrospector.class);
+
+	private final IAccessorProvider accessorProvider;
+	private final IPackageRegistry packageRegistry;
+
+	/**
+	 * Constructor for dependency injection.
+	 *
+	 * @param accessorProvider the {@link IAccessorProvider} to use
+	 * @param packageRegistry  the {@link IPackageRegistry} to use
+	 */
+	@Inject
+	public StructureDefinitionIntrospector(IAccessorProvider accessorProvider, IPackageRegistry packageRegistry) {
+		super();
+		this.accessorProvider = accessorProvider;
+		this.packageRegistry = packageRegistry;
+	}
+
+	private IAccessorProvider getAccessorProvider() {
+		return this.accessorProvider;
+	}
 
 	private final LoadingCache<IStructureDefinitionAccessor, ExtensionType> extensionTypeCache = CacheBuilder
 		.newBuilder()
@@ -205,6 +235,79 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
 
 		}
 		return this.logger.exit(classAnnotation);
+	}
+
+	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
+	private final Supplier<IFrameworkTypeLocator> frameworkTypeLocatorSupplier = Suppliers.memoize(() -> {
+		return this.getAccessorProvider().provideFrameworkTypeLocator();
+	});
+
+	@Override
+	public Optional<ClassAnnotation> getClassAnnotation(IStructureDefinitionAccessor structureDefinition)
+			throws GeneratorException {
+		this.logger.entry(structureDefinition);
+		if (getExtensionType(structureDefinition) != ExtensionType.NONE) {
+			// If this element is an extension, for now always generate a @Block annotation.
+			return this.logger.exit(Optional.of(ClassAnnotation.BLOCK));
+		} else {
+			// Inherit the annotation type from the parent type. In order to do so, we need
+			// to trace back (possibly through multiple levels of derivation) to its
+			// framework type.
+			return this.logger.exit(getClassAnnotationRecursively(structureDefinition));
+		}
+	}
+
+	private Optional<ClassAnnotation> getClassAnnotationRecursively(IStructureDefinitionAccessor structureDefinition)
+			throws GeneratorException {
+		this.logger.entry(structureDefinition);
+		// check whether the StructureDefinition is represented by a framework type
+		final var structureDefinitionURI = URI.create(structureDefinition.getUrl().orElseThrow());
+		final var frameworkType = this.frameworkTypeLocatorSupplier
+			.get()
+			.determineFrameworkType(structureDefinitionURI);
+		if (frameworkType.isPresent()) {
+			return this.logger.exit(getClassAnnotationForFrameworkType(frameworkType.get()));
+		} else {
+			// not a framework type - check the base definition
+			final var baseDefinition = structureDefinition.getBaseDefinition();
+			if (baseDefinition.isEmpty()) {
+				this.logger
+					.warn("Unable to determine class annotation for {} because the StructureDefinition does not have a baseDefinition",
+							structureDefinition.getUrl().orElse("(unknown)"));
+				return this.logger.exit(Optional.empty());
+			} else {
+				// check whether the base type is a framework type
+				final var baseDefinitionURI = URI.create(baseDefinition.get());
+				final var baseFrameworkType = this.frameworkTypeLocatorSupplier
+					.get()
+					.determineFrameworkType(baseDefinitionURI);
+				if (baseFrameworkType.isPresent()) {
+					return this.logger.exit(getClassAnnotationForFrameworkType(baseFrameworkType.get()));
+				} else {
+					// nope - get the accessor for the base and move on to the next iteration
+					try {
+						final var baseResource = this.packageRegistry
+							.getUniqueResource(FhirResourceType.STRUCTURE_DEFINITION, baseDefinitionURI);
+						if (baseResource.isPresent()) {
+							final var baseAccessor = this.accessorProvider
+								.provideStructureDefinitionAccessor(baseResource.get());
+							return this.logger.exit(getClassAnnotationRecursively(baseAccessor));
+						} else {
+							this.logger
+								.warn("Unable to determine class annotation for {} because {} cannot be resolved",
+										structureDefinition.getUrl().orElse("(unknown)"), baseDefinitionURI);
+							return this.logger.exit(Optional.empty());
+						}
+					} catch (final AmbiguousResourceURIException e) {
+						throw this.logger
+							.throwing(new GeneratorException(String
+								.format("Ambiguous resource encountered when resolving bases of StructureDefinition %s",
+										structureDefinition.getUrl().orElse("(unknown)")),
+									e));
+					}
+				}
+			}
+		}
 	}
 
 }

@@ -137,6 +137,7 @@ public final class AccessorProvider implements IAccessorProvider {
 	@Override
 	public IDependencyResourceVisitor provideDependencyResourceVisitor() {
 		this.logger.entry();
+		// TODO #37 cache these instances - do not create a new instance every time
 		IDependencyResourceVisitor result;
 		final FhirVersionEnum fhirVersion = this.contextProvider.getFhirVersion().orElseThrow();
 		switch (fhirVersion) {
@@ -159,6 +160,7 @@ public final class AccessorProvider implements IAccessorProvider {
 	public IFrameworkTypeLocator provideFrameworkTypeLocator() {
 		this.logger.entry();
 		IFrameworkTypeLocator result;
+		// TODO #37 cache these instances - do not create a new instance every time
 		final FhirVersionEnum fhirVersion = this.contextProvider.getFhirVersion().orElseThrow();
 		switch (fhirVersion) {
 			case R4:

@@ -9,9 +9,9 @@ package org.fhlintstone.accessors.structuredefinition;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -25,6 +25,10 @@ import java.util.Optional;
 
 import org.hl7.fhir.r4b.model.ElementDefinition;
 
+import com.google.common.base.Supplier;
+import com.google.common.base.Suppliers;
+import com.google.common.collect.ImmutableList;
+
 /**
  * Implementation of {@link IElementDefinitionAccessor} for FHIR Release R4B.
  */
@@ -34,6 +38,10 @@ public final class ElementDefinitionAccessorR4B implements IElementDefinitionAcc
 
 	ElementDefinitionAccessorR4B(ElementDefinition elementDefinition) {
 		this.elementDefinition = elementDefinition;
+	}
+
+	private ElementDefinition getElementDefinition() {
+		return this.elementDefinition;
 	}
 
 	@Override
@@ -61,6 +69,60 @@ public final class ElementDefinitionAccessorR4B implements IElementDefinitionAcc
 		} else {
 			return Optional.empty();
 		}
+	}
+
+	@Override
+	public Optional<String> getDefinition() {
+		if (this.elementDefinition.hasDefinition()) {
+			return Optional.of(this.elementDefinition.getDefinition());
+		} else {
+			return Optional.empty();
+		}
+	}
+
+	@Override
+	public Optional<String> getShort() {
+		if (this.elementDefinition.hasShort()) {
+			return Optional.of(this.elementDefinition.getShort());
+		} else {
+			return Optional.empty();
+		}
+	}
+
+	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
+	private final Supplier<Optional<IElementDefinitionBindingComponentAccessor>> bindingSupplier = Suppliers
+		.memoize(() -> {
+			if (this.getElementDefinition().hasBinding()) {
+				return Optional
+					.of(new ElementDefinitionBindingComponentAccessorR4B(this.getElementDefinition().getBinding()));
+			} else {
+				return Optional.empty();
+			}
+		});
+
+	@Override
+	public Optional<IElementDefinitionBindingComponentAccessor> getBinding() {
+		return this.bindingSupplier.get();
+	}
+
+	@SuppressWarnings("java:S4738") // Java supplier does not support memoization
+	private final Supplier<ImmutableList<IElementTypeRefComponentAccessor>> typeSupplier = Suppliers.memoize(() -> {
+		if (this.getElementDefinition().hasType()) {
+			return ImmutableList
+				.copyOf(this
+					.getElementDefinition()
+					.getType()
+					.stream()
+					.map(ElementTypeRefComponentAccessorR4B::new)
+					.toList());
+		} else {
+			return ImmutableList.of();
+		}
+	});
+
+	@Override
+	public ImmutableList<IElementTypeRefComponentAccessor> getType() {
+		return this.typeSupplier.get();
 	}
 
 	@Override

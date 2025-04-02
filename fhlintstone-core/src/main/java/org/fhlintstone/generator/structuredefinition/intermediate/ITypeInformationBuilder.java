@@ -1,5 +1,7 @@
 package org.fhlintstone.generator.structuredefinition.intermediate;
 
+import java.util.Optional;
+
 /*-
  * #%L
  * Fhlintstone FHIR implementation generator
@@ -9,9 +11,9 @@ package org.fhlintstone.generator.structuredefinition.intermediate;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -20,34 +22,29 @@ package org.fhlintstone.generator.structuredefinition.intermediate;
  * #L%
  */
 
-import java.net.URI;
-
 import org.fhlintstone.fhir.dependencies.IDependencyGraph;
+import org.fhlintstone.fhir.dependencies.IDependencyNode;
 import org.fhlintstone.generator.GeneratorException;
 import org.fhlintstone.process.config.ProcessConfiguration;
 
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
-import com.palantir.javapoet.TypeName;
-
 /**
- * Component that takes an {@link IDependencyGraph} and turns it into a list of
- * {@link ITypeInformation}s to generate classes to represent
- * StructureDefinitions.
+ * Component that takes a node of an {@link IDependencyGraph} and turns it into
+ * an instance of {@link ITypeInformation}s to generate a class to represent the
+ * StructureDefinitions described by the node.
  */
 public interface ITypeInformationBuilder {
 
 	/**
-	 * Creates a list of {@link ITypeInformation} items to generate structures
-	 * contained in the {@link IDependencyGraph}.
+	 * Creates an {@link ITypeInformation} instance to generate the structure
+	 * contained in a {@link IDependencyNode}. May return an empty object if no type
+	 * needs to be generated.
 	 *
 	 * @param configuration
-	 * @param dependencyGraph
-	 * @param enumNames
-	 * @return a list of {@link ITypeInformation} items
+	 * @param dependencyNode
+	 * @return the {@link ITypeInformation} corresponding to the node
 	 * @throws GeneratorException
 	 */
-	ImmutableList<ITypeInformation> buildTypeInformation(ProcessConfiguration configuration,
-			IDependencyGraph dependencyGraph, ImmutableMap<URI, TypeName> enumNames) throws GeneratorException;
+	Optional<ITypeInformation> buildTypeInformation(ProcessConfiguration configuration, IDependencyNode dependencyNode)
+			throws GeneratorException;
 
 }

@@ -1,0 +1,203 @@
+package org.fhlintstone.generator.structuredefinition;
+
+/*-
+ * #%L
+ * Fhlintstone FHIR implementation generator
+ * %%
+ * Copyright (C) 2025 Fhlintstone authors and contributors
+ * %%
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ * 
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ * 
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ * #L%
+ */
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.times;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+import java.net.URI;
+import java.util.Optional;
+
+import org.fhlintstone.fhir.ClassAnnotation;
+import org.fhlintstone.generator.GeneratorException;
+import org.fhlintstone.generator.structuredefinition.code.IClassData;
+import org.fhlintstone.generator.structuredefinition.code.ICodeEmitter;
+import org.fhlintstone.generator.structuredefinition.intermediate.ITypeAttribute;
+import org.fhlintstone.generator.structuredefinition.intermediate.ITypeInformation;
+import org.fhlintstone.process.config.ProcessConfiguration;
+import org.fhlintstone.process.config.StructureClassInstantiation;
+import org.fhlintstone.process.config.StructureDefinitionClassConfiguration;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoSession;
+import org.mockito.quality.Strictness;
+
+import com.google.common.collect.ImmutableList;
+import com.palantir.javapoet.ClassName;
+import com.palantir.javapoet.TypeName;
+
+class StructureDefinitionGeneratorTest {
+
+	@Mock
+	ICodeEmitter codeEmitter;
+
+	@Mock
+	ProcessConfiguration processConfiguration;
+
+	@Mock
+	StructureDefinitionClassConfiguration classConfiguration;
+
+	@Mock
+	ITypeInformation typeInformation;
+
+	MockitoSession mockito;
+
+	private StructureDefinitionGenerator generator;
+
+	@BeforeEach
+	public void setup() {
+		this.mockito = Mockito.mockitoSession().initMocks(this).strictness(Strictness.STRICT_STUBS).startMocking();
+		when(this.typeInformation.getConfiguration()).thenReturn(Optional.of(this.classConfiguration));
+		this.generator = new StructureDefinitionGenerator(this.codeEmitter);
+	}
+
+	@AfterEach
+	public void tearDown() {
+		this.mockito.finishMocking();
+	}
+
+	@Test
+	void test_MustTransferClassHeaderInformation() throws GeneratorException {
+		final var outputPath = "the/path";
+		when(this.processConfiguration.getOutputPath()).thenReturn(outputPath);
+
+		final var uri = "http://foo.bar";
+		final var resourceURI = URI.create(uri);
+		when(this.typeInformation.getResourceURI()).thenReturn(resourceURI);
+
+		final var definitionName = "TheDefinition";
+		when(this.typeInformation.getDefinitionName()).thenReturn(definitionName);
+
+		final var className = mock(ClassName.class);
+		when(this.typeInformation.getTypeName()).thenReturn(className);
+
+		final var parentClassName = mock(ClassName.class);
+		when(this.typeInformation.getParentTypeName()).thenReturn(Optional.of(parentClassName));
+
+		when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
+
+		final var argument = ArgumentCaptor.forClass(IClassData.class);
+		this.generator.generate(this.processConfiguration, this.typeInformation);
+		verify(this.codeEmitter, times(1)).generate(argument.capture());
+		final var classData = argument.getValue();
+		assertThat(classData.getOutputPath()).isEqualTo(outputPath);
+		assertThat(classData.getClassName()).isEqualTo(className);
+		assertThat(classData.getSuperclassName()).isEqualTo(parentClassName);
+		assertThat(classData.getStructureDefinitionURL()).isEqualTo(uri);
+		assertThat(classData.getStructureDefinitionName()).isEqualTo(definitionName);
+		assertThat(classData.isAbstractClasss()).isFalse();
+	}
+
+	@Test
+	void test_MustFlagClassAsAbstract() throws GeneratorException {
+		mockDefaultClassHeader();
+		when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
+		when(this.classConfiguration.getInstantiation()).thenReturn(StructureClassInstantiation.ABSTRACT);
+
+		final var argument = ArgumentCaptor.forClass(IClassData.class);
+		this.generator.generate(this.processConfiguration, this.typeInformation);
+		verify(this.codeEmitter, times(1)).generate(argument.capture());
+		final var classData = argument.getValue();
+		assertThat(classData.isAbstractClasss()).isTrue();
+	}
+
+	@Test
+	void test_MustTransferClassAnnotation() throws GeneratorException {
+		mockDefaultClassHeader();
+		when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
+		when(this.typeInformation.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.RESOURCE));
+
+		final var argument = ArgumentCaptor.forClass(IClassData.class);
+		this.generator.generate(this.processConfiguration, this.typeInformation);
+		verify(this.codeEmitter, times(1)).generate(argument.capture());
+		final var classData = argument.getValue();
+		assertThat(classData.getClassAnnotation()).contains(ClassAnnotation.RESOURCE);
+	}
+
+	@Test
+	void test_MustCreateAttribute() throws GeneratorException {
+		final var attributeType = mock(TypeName.class);
+		final var typeAttribute = mock(ITypeAttribute.class);
+		when(typeAttribute.getJavaName()).thenReturn("attribName");
+		when(typeAttribute.getFhirName()).thenReturn("fhirName");
+		when(typeAttribute.getAttributeType()).thenReturn(attributeType);
+		when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(attributeType));
+
+		mockDefaultClassHeader();
+		when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+
+		final var argument = ArgumentCaptor.forClass(IClassData.class);
+		this.generator.generate(this.processConfiguration, this.typeInformation);
+		verify(this.codeEmitter, times(1)).generate(argument.capture());
+		final var classData = argument.getValue();
+
+		assertThat(classData.getAttributes())
+			.filteredOn(at -> at.getName().equals("attribName"))
+			.hasSize(1)
+			.allSatisfy(classAttribute -> {
+				assertThat(classAttribute.getAttributeType()).isEqualTo(attributeType);
+			});
+	}
+
+	@Test
+	void test_MustTransferAttributeDescription() throws GeneratorException {
+		final var attributeType = mock(TypeName.class);
+		final var typeAttribute = mock(ITypeAttribute.class);
+		when(typeAttribute.getJavaName()).thenReturn("attribName");
+		when(typeAttribute.getFhirName()).thenReturn("fhirName");
+		when(typeAttribute.getAttributeType()).thenReturn(attributeType);
+		when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(attributeType));
+		when(typeAttribute.getDefinition()).thenReturn(Optional.of("defText"));
+		when(typeAttribute.getShortDefinition()).thenReturn(Optional.of("shortText"));
+
+		mockDefaultClassHeader();
+		when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+
+		final var argument = ArgumentCaptor.forClass(IClassData.class);
+		this.generator.generate(this.processConfiguration, this.typeInformation);
+		verify(this.codeEmitter, times(1)).generate(argument.capture());
+		final var classData = argument.getValue();
+
+		assertThat(classData.getAttributes())
+			.filteredOn(a -> a.getName().equals("attribName"))
+			.hasSize(1)
+			.allSatisfy(classAttribute -> {
+				assertThat(classAttribute.getDescription()).hasValueSatisfying(s -> s.contains("defText"));
+				assertThat(classAttribute.getDescription()).hasValueSatisfying(s -> s.contains("shortText"));
+			});
+	}
+
+	private void mockDefaultClassHeader() {
+		when(this.processConfiguration.getOutputPath()).thenReturn("the/path");
+		when(this.typeInformation.getResourceURI()).thenReturn(URI.create("http://foo.bar"));
+		when(this.typeInformation.getDefinitionName()).thenReturn("TheDefinition");
+		when(this.typeInformation.getTypeName()).thenReturn(mock(ClassName.class));
+		when(this.typeInformation.getParentTypeName()).thenReturn(Optional.of(mock(ClassName.class)));
+	}
+
+}

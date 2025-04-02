@@ -23,7 +23,6 @@ package org.fhlintstone.generator.structuredefinition.intermediate;
 import java.net.URI;
 import java.util.Optional;
 
-import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
 import org.fhlintstone.fhir.ClassAnnotation;
 import org.fhlintstone.fhir.dependencies.IDependencyGraph;
 import org.fhlintstone.process.config.StructureDefinitionClassConfiguration;
@@ -55,13 +54,6 @@ public interface ITypeInformation {
 	IBaseResource getResource();
 
 	/**
-	 * Returns a wrapper to access the StructureDefinition contents.
-	 *
-	 * @return a wrapper to access the StructureDefinition contents
-	 */
-	IStructureDefinitionAccessor getAccessor();
-
-	/**
 	 * Returns <code>true</code> if the generator is supposed to produce code for
 	 * this type, <code>false</code> for an existing framework type.
 	 *
@@ -69,6 +61,20 @@ public interface ITypeInformation {
 	 *         this type, <code>false</code> for an existing framework type
 	 */
 	boolean isGenerated();
+
+	/**
+	 * Returns the name of the underlying FHIR definition, e.g. Patient.
+	 *
+	 * @return the name of the underlying FHIR definition
+	 */
+	String getDefinitionName();
+
+	/**
+	 * Returns the description of the underlying FHIR definition.
+	 *
+	 * @return the description of the underlying FHIR definition
+	 */
+	Optional<String> getDescription();
 
 	/**
 	 * Determines the type name (either generated or provided by the HAPI framework)
@@ -94,11 +100,11 @@ public interface ITypeInformation {
 	Optional<StructureDefinitionClassConfiguration> getConfiguration();
 
 	/**
-	 * Returns the parent type this type is derived from.
+	 * Returns the name of the parent type this type is derived from.
 	 *
-	 * @return the parent type this type is derived from
+	 * @return the name of the parent type this type is derived from
 	 */
-	Optional<ITypeInformation> getParentType();
+	Optional<TypeName> getParentTypeName();
 
 	/**
 	 * Returns the list of attributes that have to be generated for this type. Note

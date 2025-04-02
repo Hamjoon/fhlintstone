@@ -235,7 +235,7 @@ public final class ClassData implements IClassData {
 		 *
 		 * @return built class
 		 */
-		public IClassData build() {
+		public ClassData build() {
 			return new ClassData(this);
 		}
 	}

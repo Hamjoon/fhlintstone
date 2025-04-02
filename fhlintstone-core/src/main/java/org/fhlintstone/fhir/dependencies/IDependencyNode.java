@@ -9,9 +9,9 @@ package org.fhlintstone.fhir.dependencies;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -23,6 +23,7 @@ package org.fhlintstone.fhir.dependencies;
 import java.net.URI;
 import java.util.Optional;
 
+import org.fhlintstone.packages.FhirResourceType;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 
 import com.palantir.javapoet.TypeName;
@@ -46,6 +47,15 @@ public interface IDependencyNode {
 	 * @return the FHIR resource represented by the node
 	 */
 	Optional<IBaseResource> getResource();
+
+	/**
+	 * Returns the {@link FhirResourceType} of the resource represented by the node,
+	 * if it can be resolved.
+	 *
+	 * @return the {@link FhirResourceType} of the resource represented by the node,
+	 *         if it can be resolved
+	 */
+	Optional<FhirResourceType> getResourceType();
 
 	/**
 	 * Returns the name of the HAPI FHIR type that implements the resource, if it

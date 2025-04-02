@@ -138,16 +138,18 @@ public interface ITypeAttribute {
 	Optional<String> getExtensionUrl();
 
 	/**
-	 * Returns a description of the attribute. Can be used to supply
-	 * {@link Description#value()}.
+	 * Returns a definition of the attribute that can be used to supply
+	 * {@link Description#value()}. This corresponds to the FHIR element
+	 * ElementDefinition.definition.
 	 *
 	 * @return a description of the attribute
 	 */
-	Optional<String> getDescription();
+	Optional<String> getDefinition();
 
 	/**
-	 * Returns a short definition of the attribute. Can be used to supply
-	 * {@link Description#shortDefinition()}.
+	 * Returns a short definition of the attribute that can be used to supply
+	 * {@link Description#shortDefinition()}. This corresponds to the FHIR element
+	 * ElementDefinition.short.
 	 *
 	 * @return a short definition of the attribute
 	 */

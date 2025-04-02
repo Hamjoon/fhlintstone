@@ -127,7 +127,6 @@
 							<enumName>ColorAbsentReason</enumName>
 						</valueSetEnum>
 					</valueSetEnums>
-					<!-- disabled because structure generation is currently broken
 					<structureDefinitionClasses>
 						<structureDefinitionClass>
 							<structureDefinition>http://fhlintstone.org/StructureDefinition/ColorExtension</structureDefinition>
@@ -145,7 +144,6 @@
 							<instantiation>builder</instantiation>
 						</structureDefinitionClass>
 					</structureDefinitionClasses>
-					-->
 				</configuration>
 				<executions>
 					<execution>

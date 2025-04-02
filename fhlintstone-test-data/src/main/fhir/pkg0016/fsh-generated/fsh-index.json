@@ -1,0 +1,34 @@
+[
+  {
+    "outputFile": "StructureDefinition-test-extension-complex.json",
+    "fshName": "TestExtensionComplex",
+    "fshType": "Extension",
+    "fshFile": "extensions.fsh",
+    "startLine": 10,
+    "endLine": 20
+  },
+  {
+    "outputFile": "StructureDefinition-test-extension-simple.json",
+    "fshName": "TestExtensionSimple",
+    "fshType": "Extension",
+    "fshFile": "extensions.fsh",
+    "startLine": 1,
+    "endLine": 8
+  },
+  {
+    "outputFile": "StructureDefinition-test-patient.json",
+    "fshName": "TestPatient",
+    "fshType": "Profile",
+    "fshFile": "profile.fsh",
+    "startLine": 1,
+    "endLine": 6
+  },
+  {
+    "outputFile": "StructureDefinition-test-sub-patient.json",
+    "fshName": "TestSubPatient",
+    "fshType": "Profile",
+    "fshFile": "profile.fsh",
+    "startLine": 8,
+    "endLine": 13
+  }
+]

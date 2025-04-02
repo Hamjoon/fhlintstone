@@ -4,7 +4,15 @@
     "fshName": "TestModel",
     "fshType": "Logical",
     "fshFile": "model.fsh",
+    "startLine": 10,
+    "endLine": 23
+  },
+  {
+    "outputFile": "StructureDefinition-test-submodel.json",
+    "fshName": "TestSubModel",
+    "fshType": "Logical",
+    "fshFile": "model.fsh",
     "startLine": 1,
-    "endLine": 13
+    "endLine": 8
   }
 ]

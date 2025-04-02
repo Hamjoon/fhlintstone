@@ -71,7 +71,7 @@ class PackageRegistryIT {
 		lenient().when(this.contextProvider.newJsonParser()).thenAnswer(invocation -> {
 			return this.context.newJsonParser();
 		});
-		this.registry = new PackageRegistry(this.contextProvider, this.accessorProvider, this.resourceUtilities);
+		this.registry = new PackageRegistry(this.contextProvider, this.resourceUtilities);
 
 	}
 

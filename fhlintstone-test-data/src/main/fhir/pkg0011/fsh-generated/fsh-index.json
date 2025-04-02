@@ -4,8 +4,8 @@
     "fshName": "TestMultipleExtension",
     "fshType": "Extension",
     "fshFile": "extensions.fsh",
-    "startLine": 17,
-    "endLine": 31
+    "startLine": 33,
+    "endLine": 63
   },
   {
     "outputFile": "StructureDefinition-test-extension-single.json",
@@ -13,7 +13,7 @@
     "fshType": "Extension",
     "fshFile": "extensions.fsh",
     "startLine": 1,
-    "endLine": 15
+    "endLine": 31
   },
   {
     "outputFile": "StructureDefinition-test-patient.json",
@@ -21,6 +21,6 @@
     "fshType": "Profile",
     "fshFile": "profile.fsh",
     "startLine": 1,
-    "endLine": 10
+    "endLine": 20
   }
 ]

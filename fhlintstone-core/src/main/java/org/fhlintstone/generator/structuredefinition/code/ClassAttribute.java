@@ -112,7 +112,7 @@ public final class ClassAttribute implements IClassAttribute {
 	@Generated("SparkTools")
 	public static final class Builder {
 		private String name;
-		private Optional<String> description;
+		private Optional<String> description = Optional.empty();
 		private TypeName attributeType;
 		private final List<IClassAttributeAnnotation> annotations = new ArrayList<>();
 

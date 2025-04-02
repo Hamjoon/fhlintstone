@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.File;
 import java.net.URI;
-import java.util.List;
 
 import org.fhlintstone.accessors.AccessorProvider;
 import org.fhlintstone.accessors.IAccessorProvider;
@@ -49,7 +48,7 @@ class ConstantGeneratorIT {
 		contextProvider.setFhirVersion(FhirVersionEnum.R4);
 		final var resourceUtilities = new ResourceUtilities();
 		this.accessorProvider = new AccessorProvider(contextProvider);
-		this.packageRegistry = new PackageRegistry(contextProvider, this.accessorProvider, resourceUtilities);
+		this.packageRegistry = new PackageRegistry(contextProvider, resourceUtilities);
 		final var filterCalculator = new FilterCalculator();
 		this.constantGenerator = new ConstantGenerator(this.packageRegistry, this.accessorProvider, filterCalculator);
 	}
@@ -73,11 +72,15 @@ class ConstantGeneratorIT {
 		// VERIFY
 		assertThat(generatedConstants).hasSize(26);
 		final var constantCodes = generatedConstants.stream().map(EnumConstant::getCode).toList();
-		assertThat(constantCodes).hasSameElementsAs(List.of("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")));
+		assertThat(constantCodes)
+			.containsOnly("A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S",
+					"T", "U", "V", "W", "X", "Y", "Z");
 		final var constantNames = generatedConstants.stream().map(EnumConstant::getConstantName).toList();
-		assertThat(constantNames).hasSameElementsAs(List.of("ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("")));
+		assertThat(constantNames)
+			.containsOnly("A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S",
+					"T", "U", "V", "W", "X", "Y", "Z");
 		final var systemNames = generatedConstants.stream().map(EnumConstant::getSystem).toList();
-		assertThat(systemNames).hasSameElementsAs(List.of("http://fhlintstone.org/test/pkg0003/cs/letters"));
+		assertThat(systemNames).containsOnly("http://fhlintstone.org/test/pkg0003/cs/letters");
 	}
 
 	/*
@@ -101,11 +104,11 @@ class ConstantGeneratorIT {
 		// VERIFY
 		assertThat(generatedConstants).hasSize(2);
 		final var constantCodes = generatedConstants.stream().map(EnumConstant::getCode).toList();
-		assertThat(constantCodes).hasSameElementsAs(List.of("C", "D"));
+		assertThat(constantCodes).containsOnly("C", "D");
 		final var constantNames = generatedConstants.stream().map(EnumConstant::getConstantName).toList();
-		assertThat(constantNames).hasSameElementsAs(List.of("C", "D"));
+		assertThat(constantNames).containsOnly("C", "D");
 		final var systemNames = generatedConstants.stream().map(EnumConstant::getSystem).toList();
-		assertThat(systemNames).hasSameElementsAs(List.of("http://fhlintstone.org/test/pkg0014/cs/letters"));
+		assertThat(systemNames).containsOnly("http://fhlintstone.org/test/pkg0014/cs/letters");
 	}
 
 	/*
@@ -127,10 +130,10 @@ class ConstantGeneratorIT {
 		// VERIFY
 		assertThat(generatedConstants).hasSize(1);
 		final var constantCodes = generatedConstants.stream().map(EnumConstant::getCode).toList();
-		assertThat(constantCodes).hasSameElementsAs(List.of("Grandchild"));
+		assertThat(constantCodes).containsOnly("Grandchild");
 		final var constantNames = generatedConstants.stream().map(EnumConstant::getConstantName).toList();
-		assertThat(constantNames).hasSameElementsAs(List.of("GRANDCHILD"));
+		assertThat(constantNames).containsOnly("GRANDCHILD");
 		final var systemNames = generatedConstants.stream().map(EnumConstant::getSystem).toList();
-		assertThat(systemNames).hasSameElementsAs(List.of("http://fhlintstone.org/test/pkg0015/cs/hierarchy"));
+		assertThat(systemNames).containsOnly("http://fhlintstone.org/test/pkg0015/cs/hierarchy");
 	}
 }

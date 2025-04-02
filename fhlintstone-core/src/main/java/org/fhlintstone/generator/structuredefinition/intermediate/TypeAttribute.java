@@ -9,9 +9,9 @@ package org.fhlintstone.generator.structuredefinition.intermediate;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -48,7 +48,7 @@ public final class TypeAttribute implements ITypeAttribute {
 	private final boolean extension;
 	private final boolean modifier;
 	private final Optional<String> extensionUrl;
-	private final Optional<String> description;
+	private final Optional<String> definition;
 	private final Optional<String> shortDefinition;
 	private final Optional<String> bindingValueSet;
 
@@ -64,7 +64,7 @@ public final class TypeAttribute implements ITypeAttribute {
 		this.extension = builder.extension;
 		this.modifier = builder.modifier;
 		this.extensionUrl = builder.extensionUrl;
-		this.description = builder.description;
+		this.definition = builder.definition;
 		this.shortDefinition = builder.shortDefinition;
 		this.bindingValueSet = builder.bindingValueSet;
 	}
@@ -120,8 +120,8 @@ public final class TypeAttribute implements ITypeAttribute {
 	}
 
 	@Override
-	public Optional<String> getDescription() {
-		return this.description;
+	public Optional<String> getDefinition() {
+		return this.definition;
 	}
 
 	@Override
@@ -136,14 +136,14 @@ public final class TypeAttribute implements ITypeAttribute {
 
 	@Override
 	public String toString() {
-		return "TypeAttribute [javaName=" + this.javaName + ", fhirName=" + this.fhirName + ", description="
-				+ this.description + "]";
+		return "TypeAttribute [javaName=" + this.javaName + ", fhirName=" + this.fhirName + ", definition="
+				+ this.definition + "]";
 	}
 
 	@Override
 	public int hashCode() {
 		return Objects
-			.hash(this.attributeType, this.bindingValueSet, this.description, this.element, this.extension,
+			.hash(this.attributeType, this.bindingValueSet, this.definition, this.element, this.extension,
 					this.extensionUrl, this.fhirName, this.javaName, this.max, this.min, this.modelTypes, this.modifier,
 					this.shortDefinition);
 	}
@@ -162,7 +162,7 @@ public final class TypeAttribute implements ITypeAttribute {
 		final TypeAttribute other = (TypeAttribute) obj;
 		return Objects.equals(this.attributeType, other.attributeType)
 				&& Objects.equals(this.bindingValueSet, other.bindingValueSet)
-				&& Objects.equals(this.description, other.description) && Objects.equals(this.element, other.element)
+				&& Objects.equals(this.definition, other.definition) && Objects.equals(this.element, other.element)
 				&& this.extension == other.extension && Objects.equals(this.extensionUrl, other.extensionUrl)
 				&& Objects.equals(this.fhirName, other.fhirName) && Objects.equals(this.javaName, other.javaName)
 				&& this.max == other.max && this.min == other.min && Objects.equals(this.modelTypes, other.modelTypes)
@@ -194,7 +194,7 @@ public final class TypeAttribute implements ITypeAttribute {
 		private boolean extension;
 		private boolean modifier;
 		private Optional<String> extensionUrl = Optional.empty();
-		private Optional<String> description = Optional.empty();
+		private Optional<String> definition = Optional.empty();
 		private Optional<String> shortDefinition = Optional.empty();
 		private Optional<String> bindingValueSet = Optional.empty();
 
@@ -323,13 +323,13 @@ public final class TypeAttribute implements ITypeAttribute {
 		}
 
 		/**
-		 * Builder method for description parameter.
+		 * Builder method for definition parameter.
 		 *
-		 * @param description field to set
+		 * @param definition field to set
 		 * @return builder
 		 */
-		public Builder withDescription(Optional<String> description) {
-			this.description = description;
+		public Builder withDefinition(Optional<String> definition) {
+			this.definition = definition;
 			return this;
 		}
 

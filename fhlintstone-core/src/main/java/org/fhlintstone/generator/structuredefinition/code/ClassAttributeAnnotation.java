@@ -35,7 +35,7 @@ import jakarta.annotation.Generated;
 public final class ClassAttributeAnnotation implements IClassAttributeAnnotation {
 
 	private final ClassName annotation;
-	private final ImmutableMap<String, String> parameters;
+	private final ImmutableMap<String, Object> parameters;
 
 	@Generated("SparkTools")
 	private ClassAttributeAnnotation(Builder builder) {
@@ -49,7 +49,7 @@ public final class ClassAttributeAnnotation implements IClassAttributeAnnotation
 	}
 
 	@Override
-	public ImmutableMap<String, String> getParameters() {
+	public ImmutableMap<String, Object> getParameters() {
 		return this.parameters;
 	}
 
@@ -69,7 +69,7 @@ public final class ClassAttributeAnnotation implements IClassAttributeAnnotation
 	@Generated("SparkTools")
 	public static final class Builder {
 		private ClassName annotation;
-		private Map<String, String> parameters = new HashMap<>();
+		private Map<String, Object> parameters = new HashMap<>();
 
 		private Builder() {
 		}
@@ -91,7 +91,7 @@ public final class ClassAttributeAnnotation implements IClassAttributeAnnotation
 		 * @param parameters field to set
 		 * @return builder
 		 */
-		public Builder withParameters(Map<String, String> parameters) {
+		public Builder withParameters(Map<String, Object> parameters) {
 			this.parameters = parameters;
 			return this;
 		}
@@ -104,6 +104,30 @@ public final class ClassAttributeAnnotation implements IClassAttributeAnnotation
 		 * @return builder
 		 */
 		public Builder withParameter(String name, String value) {
+			this.parameters.put(name, value);
+			return this;
+		}
+
+		/**
+		 * Builder method for parameters parameter.
+		 *
+		 * @param name  the parameter name
+		 * @param value the parameter values
+		 * @return builder
+		 */
+		public Builder withParameter(String name, Integer value) {
+			this.parameters.put(name, value);
+			return this;
+		}
+
+		/**
+		 * Builder method for parameters parameter.
+		 *
+		 * @param name  the parameter name
+		 * @param value the parameter values
+		 * @return builder
+		 */
+		public Builder withParameter(String name, Boolean value) {
 			this.parameters.put(name, value);
 			return this;
 		}

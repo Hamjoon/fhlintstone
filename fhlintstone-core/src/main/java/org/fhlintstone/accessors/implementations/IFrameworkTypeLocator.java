@@ -9,9 +9,9 @@ package org.fhlintstone.accessors.implementations;
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
- * 
+ *
  *      http://www.apache.org/licenses/LICENSE-2.0
- * 
+ *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
  * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
@@ -21,6 +21,7 @@ package org.fhlintstone.accessors.implementations;
  */
 
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.Optional;
 
 import com.palantir.javapoet.TypeName;
@@ -38,4 +39,30 @@ public interface IFrameworkTypeLocator {
 	 */
 	Optional<TypeName> determineFrameworkType(URI resourceURI);
 
+	/**
+	 * Determines the framework type to be used for a simple extension.
+	 *
+	 * @return the framework type to be used for a simple extension
+	 */
+	TypeName determineExtensionFrameworkType();
+
+	/**
+	 * Creates a URI for the StructureDefinition reference, adding the prefix for
+	 * FHIR default types if necessary.
+	 *
+	 * @param reference
+	 * @return a URI for the StructureDefinition reference
+	 * @throws URISyntaxException
+	 */
+	URI makeAbsoluteStructureDefinitionReference(String reference) throws URISyntaxException;
+
+	/**
+	 * Creates a URI for the ValueSet reference, adding the prefix for FHIR default
+	 * ValueSets if necessary.
+	 *
+	 * @param reference
+	 * @return a URI for the ValueSet reference
+	 * @throws URISyntaxException
+	 */
+	URI makeAbsoluteValueSetReference(String reference) throws URISyntaxException;
 }

@@ -58,8 +58,7 @@ class ElementTreeBuilderIT {
 		this.contextProvider.setFhirVersion(FhirVersionEnum.R4);
 		this.accessorProvider = new AccessorProvider(this.contextProvider);
 		this.resourceUtilitites = new ResourceUtilities();
-		this.packageRegistry = new PackageRegistry(this.contextProvider, this.accessorProvider,
-				this.resourceUtilitites);
+		this.packageRegistry = new PackageRegistry(this.contextProvider, this.resourceUtilitites);
 	}
 
 	@Test
@@ -286,15 +285,15 @@ class ElementTreeBuilderIT {
 		assertEquals("name", maidenNameNode.get().getLocalName());
 		assertEquals(ElementBaseRelationship.ADDED, maidenNameNode.get().getBaseRelationship());
 
-		final var PseudonymNameNode = nameNode
+		final var pseudonymNameNode = nameNode
 			.getSlices()
 			.stream()
 			.filter(n -> n.getSliceName().orElseThrow().equals("Pseudonym"))
 			.findFirst();
-		assertTrue(PseudonymNameNode.isPresent());
-		assertEquals("Patient.name:Pseudonym", PseudonymNameNode.get().getId());
-		assertEquals("name", PseudonymNameNode.get().getLocalName());
-		assertEquals(ElementBaseRelationship.ADDED, PseudonymNameNode.get().getBaseRelationship());
+		assertTrue(pseudonymNameNode.isPresent());
+		assertEquals("Patient.name:Pseudonym", pseudonymNameNode.get().getId());
+		assertEquals("name", pseudonymNameNode.get().getLocalName());
+		assertEquals(ElementBaseRelationship.ADDED, pseudonymNameNode.get().getBaseRelationship());
 	}
 
 	private void registerFile(String fileName) throws PackageFileException {
