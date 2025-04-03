@@ -23,14 +23,18 @@ import ca.uhn.fhir.model.api.annotation.Block;
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import ca.uhn.fhir.model.api.annotation.ResourceDef;
 import com.palantir.javapoet.AnnotationSpec;
+import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.FieldSpec;
 import com.palantir.javapoet.JavaFile;
+import com.palantir.javapoet.ParameterizedTypeName;
+import com.palantir.javapoet.TypeName;
 import com.palantir.javapoet.TypeSpec;
 import jakarta.annotation.Generated;
 import java.io.File;
 import java.io.IOException;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Optional;
 import javax.inject.Named;
 import javax.lang.model.element.Modifier;
@@ -119,8 +123,14 @@ public class CodeEmitter implements ICodeEmitter {
     private void addAttributes(TypeSpec.Builder classBuilder, IClassData classData) {
         this.logger.entry();
         for (final var attribute : classData.getAttributes()) {
-            final var attributeBuilder =
-                    FieldSpec.builder(attribute.getAttributeType(), attribute.getName(), Modifier.PRIVATE);
+            TypeName attributeType = attribute.getAttributeType();
+            if (attribute.isMultiple()) {
+                if (attributeType.isPrimitive()) {
+                    attributeType = attributeType.box();
+                }
+                attributeType = ParameterizedTypeName.get(ClassName.get(List.class), attributeType);
+            }
+            final var attributeBuilder = FieldSpec.builder(attributeType, attribute.getName(), Modifier.PRIVATE);
 
             final var description = attribute.getDescription();
             if (description.isPresent()) {

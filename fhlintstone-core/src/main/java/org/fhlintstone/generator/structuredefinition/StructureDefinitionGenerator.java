@@ -119,6 +119,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
             final var classAttribute = ClassAttribute.builder()
                     .withName(sourceAttribute.getJavaName())
                     .withAttributeType(sourceAttribute.getAttributeType())
+                    .withMultiple(sourceAttribute.getMax() != 1)
                     .withDescription(description)
                     .withAnnotations(annotations)
                     .build();
