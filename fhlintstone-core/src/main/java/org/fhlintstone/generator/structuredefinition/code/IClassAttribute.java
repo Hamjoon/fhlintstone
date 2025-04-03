@@ -39,9 +39,18 @@ public interface IClassAttribute {
     Optional<String> getDescription();
 
     /**
+     * Returns the base type of the attribute. For single elements, this is the actual type of the attribute; for elements that can occur more than once, this type will be wrapped into a list.
+     * @see #isMultiple()
      * @return the attribute type
      */
     TypeName getAttributeType();
+
+    /**
+     * Determines whether this is a single attribute (ElementDefinition.max == 1) or if a List needs to be generated.
+     * @return <code>true</code> if a List has to be generated
+     *
+     */
+    boolean isMultiple();
 
     /**
      * @return the annotations of the attribute

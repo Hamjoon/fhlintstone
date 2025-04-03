@@ -28,6 +28,14 @@ import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
+import ca.uhn.fhir.model.api.annotation.Block;
+import ca.uhn.fhir.model.api.annotation.Child;
+import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import ca.uhn.fhir.model.api.annotation.ResourceDef;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import com.palantir.javapoet.ClassName;
+import com.palantir.javapoet.TypeName;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Modifier;
@@ -38,13 +46,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
-
 import javax.tools.DiagnosticCollector;
 import javax.tools.JavaCompiler;
 import javax.tools.JavaFileObject;
 import javax.tools.StandardJavaFileManager;
 import javax.tools.ToolProvider;
-
 import org.fhlintstone.fhir.ClassAnnotation;
 import org.fhlintstone.generator.GeneratorException;
 import org.hl7.fhir.r4.model.BooleanType;
@@ -53,16 +59,6 @@ import org.hl7.fhir.r4.model.StringType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
-import com.palantir.javapoet.ClassName;
-import com.palantir.javapoet.TypeName;
-
-import ca.uhn.fhir.model.api.annotation.Block;
-import ca.uhn.fhir.model.api.annotation.Child;
-import ca.uhn.fhir.model.api.annotation.DatatypeDef;
-import ca.uhn.fhir.model.api.annotation.ResourceDef;
 
 class CodeEmitterTest {
 
@@ -365,6 +361,35 @@ class CodeEmitterTest {
         final var declaringClass = generatedClass.getMethod("isEmpty").getDeclaringClass();
         assertThat(declaringClass).isEqualTo(generatedClass);
         // can't really check the implementation here, at least not without parsing the source code
+    }
+
+    @Test
+    void test_Generate_WithMultipleAttribute() throws GeneratorException, NoSuchFieldException, SecurityException {
+        final IClassData classData = mock(IClassData.class);
+        final ClassName className = ClassName.get(PACKAGE_NAME, "TestClass_WithMultipleAttribute");
+        when(classData.getClassName()).thenReturn(className);
+        when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
+        when(classData.isAbstractClasss()).thenReturn(false);
+        when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+        when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+        when(classData.getDescription()).thenReturn(Optional.empty());
+        when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+        final var inputAttribute = mock(IClassAttribute.class);
+        when(inputAttribute.getName()).thenReturn("name1");
+        when(inputAttribute.getDescription()).thenReturn(Optional.of("description 1"));
+        when(inputAttribute.getAttributeType()).thenReturn(TypeName.BOOLEAN);
+        when(inputAttribute.isMultiple()).thenReturn(true);
+        when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of());
+
+        when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
+
+        final var emitter = new CodeEmitter();
+        emitter.generate(classData);
+        final var generatedClass = compileSourceFile(className);
+
+        final var outputAttribute = generatedClass.getDeclaredField("name1");
+        assertEquals(List.class, outputAttribute.getType());
     }
 
     private Class<?> compileSourceFile(ClassName className) {
