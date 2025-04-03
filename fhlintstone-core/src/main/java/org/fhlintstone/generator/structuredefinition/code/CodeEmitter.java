@@ -28,6 +28,7 @@ import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.FieldSpec;
 import com.palantir.javapoet.JavaFile;
 import com.palantir.javapoet.MethodSpec;
+import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
 import com.palantir.javapoet.TypeSpec;
 import com.palantir.javapoet.TypeSpec.Builder;
@@ -38,6 +39,7 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.inject.Named;
@@ -129,8 +131,14 @@ public class CodeEmitter implements ICodeEmitter {
     private void addAttributes(TypeSpec.Builder classBuilder, IClassData classData) {
         this.logger.entry();
         for (final var attribute : classData.getAttributes()) {
-            final var attributeBuilder =
-                    FieldSpec.builder(attribute.getAttributeType(), attribute.getName(), Modifier.PRIVATE);
+            TypeName attributeType = attribute.getAttributeType();
+            if (attribute.isMultiple()) {
+                if (attributeType.isPrimitive()) {
+                    attributeType = attributeType.box();
+                }
+                attributeType = ParameterizedTypeName.get(ClassName.get(List.class), attributeType);
+            }
+            final var attributeBuilder = FieldSpec.builder(attributeType, attribute.getName(), Modifier.PRIVATE);
 
             final var description = attribute.getDescription();
             if (description.isPresent()) {

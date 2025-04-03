@@ -319,6 +319,35 @@ class CodeEmitterTest {
         // can't really check the implementation here, at least not without parsing the source code
     }
 
+    @Test
+    void test_Generate_WithMultipleAttribute() throws GeneratorException, NoSuchFieldException, SecurityException {
+        final IClassData classData = mock(IClassData.class);
+        final ClassName className = ClassName.get(PACKAGE_NAME, "TestClass_WithMultipleAttribute");
+        when(classData.getClassName()).thenReturn(className);
+        when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
+        when(classData.isAbstractClasss()).thenReturn(false);
+        when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+        when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+        when(classData.getDescription()).thenReturn(Optional.empty());
+        when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+        final var inputAttribute = mock(IClassAttribute.class);
+        when(inputAttribute.getName()).thenReturn("name1");
+        when(inputAttribute.getDescription()).thenReturn(Optional.of("description 1"));
+        when(inputAttribute.getAttributeType()).thenReturn(TypeName.BOOLEAN);
+        when(inputAttribute.isMultiple()).thenReturn(true);
+        when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of());
+
+        when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
+
+        final var emitter = new CodeEmitter();
+        emitter.generate(classData);
+        final var generatedClass = compileSourceFile(className);
+
+        final var outputAttribute = generatedClass.getDeclaredField("name1");
+        assertEquals(List.class, outputAttribute.getType());
+    }
+
     private Class<?> compileSourceFile(ClassName className) {
         final var generatedFile =
                 new File(OUTPUT_PATH + "/" + className.canonicalName().replaceAll("\\.", "/") + ".java");
