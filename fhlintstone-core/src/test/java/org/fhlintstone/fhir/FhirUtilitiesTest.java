@@ -23,12 +23,14 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.Optional;
+
 import org.fhlintstone.accessors.codesystem.IConceptDefinitionComponentAccessor;
 import org.fhlintstone.accessors.codesystem.IConceptPropertyComponentAccessor;
 import org.junit.jupiter.api.Test;
+
+import com.google.common.collect.ImmutableList;
 
 class FhirUtilitiesTest {
     @Test
@@ -73,9 +75,4 @@ class FhirUtilitiesTest {
         return conceptDefinitionComponent;
     }
 
-    private IConceptPropertyComponentAccessor mockConceptPropertyComponent(String code) {
-        final var conceptPropertyComponent = mock(IConceptPropertyComponentAccessor.class);
-        when(conceptPropertyComponent.getCode()).thenReturn(Optional.of(code));
-        return conceptPropertyComponent;
-    }
 }
