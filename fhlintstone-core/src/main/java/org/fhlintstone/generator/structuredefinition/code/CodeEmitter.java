@@ -22,19 +22,28 @@ package org.fhlintstone.generator.structuredefinition.code;
 import ca.uhn.fhir.model.api.annotation.Block;
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import ca.uhn.fhir.model.api.annotation.ResourceDef;
+import ca.uhn.fhir.util.ElementUtil;
 import com.palantir.javapoet.AnnotationSpec;
+import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.FieldSpec;
 import com.palantir.javapoet.JavaFile;
+import com.palantir.javapoet.MethodSpec;
+import com.palantir.javapoet.TypeName;
 import com.palantir.javapoet.TypeSpec;
+import com.palantir.javapoet.TypeSpec.Builder;
 import jakarta.annotation.Generated;
 import java.io.File;
 import java.io.IOException;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import javax.inject.Named;
 import javax.lang.model.element.Modifier;
 import org.fhlintstone.generator.GeneratorException;
+import org.hl7.fhir.r4.model.Element;
 import org.slf4j.ext.XLogger;
 import org.slf4j.ext.XLoggerFactory;
 
@@ -55,6 +64,7 @@ public class CodeEmitter implements ICodeEmitter {
                 classData.getStructureDefinitionName());
         final var classBuilder = initializeBuilder(classData);
         addAttributes(classBuilder, classData);
+        generateMethodIsEmpty(classBuilder, classData);
         //		generateMethodFromCode(classBuilder, classData);
         //		generateMethodToCode(classBuilder, classData);
         //		generateMethodFromCoding(classBuilder, classData);
@@ -141,6 +151,38 @@ public class CodeEmitter implements ICodeEmitter {
             }
 
             classBuilder.addField(attributeBuilder.build());
+        }
+        this.logger.exit();
+    }
+
+    /**
+     * Generates the override of {@link Element#isEmpty()} if required.
+     */
+    private void generateMethodIsEmpty(Builder classBuilder, IClassData classData) {
+        this.logger.entry(classBuilder, classData);
+        final var attributes = classData.getAttributes();
+        if (!attributes.isEmpty()) {
+            // We need a format string for the varargs call to ElementUtil.isEmpty: As many $N (name references) as we
+            // have custom attributes, separated by comma.
+            final var attributeFormatEntries = new String[attributes.size()];
+            Arrays.fill(attributeFormatEntries, "$N");
+
+            final var statement = String.format(
+                    "return super.isEmpty() && $T.isEmpty(%s)", String.join(", ", attributeFormatEntries));
+
+            // The first parameter is the ElementUtil type reference ($T above), the remaining ones are the names of the
+            // attributes.
+            final var parameters = attributes.stream()
+                    .map(a -> a.getName())
+                    .collect(Collectors.toCollection(() -> new ArrayList<Object>()));
+            parameters.add(0, ClassName.get(ElementUtil.class));
+
+            classBuilder.addMethod(MethodSpec.methodBuilder("isEmpty")
+                    .addModifiers(Modifier.PUBLIC)
+                    .returns(TypeName.BOOLEAN)
+                    .addAnnotation(Override.class)
+                    .addStatement(statement, parameters.toArray())
+                    .build());
         }
         this.logger.exit();
     }

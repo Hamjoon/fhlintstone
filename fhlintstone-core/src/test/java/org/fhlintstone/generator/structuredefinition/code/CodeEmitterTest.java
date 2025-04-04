@@ -19,6 +19,7 @@
  */
 package org.fhlintstone.generator.structuredefinition.code;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -52,6 +53,7 @@ import javax.tools.StandardJavaFileManager;
 import javax.tools.ToolProvider;
 import org.fhlintstone.fhir.ClassAnnotation;
 import org.fhlintstone.generator.GeneratorException;
+import org.hl7.fhir.r4.model.BooleanType;
 import org.hl7.fhir.r4.model.StringType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -280,6 +282,41 @@ class CodeEmitterTest {
         final var childAnnotation = outputAttribute.getAnnotation(Child.class);
         assertEquals("foobar", childAnnotation.name());
         assertEquals(42, childAnnotation.max());
+    }
+
+    @Test
+    void test_Generate_IsEmptyOverridden()
+            throws GeneratorException, NoSuchFieldException, SecurityException, NoSuchMethodException {
+        final IClassData classData = mock(IClassData.class);
+        final ClassName className = ClassName.get(PACKAGE_NAME, "TestClass_ForIsEmptyOverride");
+        when(classData.getClassName()).thenReturn(className);
+        when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
+        when(classData.isAbstractClasss()).thenReturn(false);
+        when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+        when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+        when(classData.getDescription()).thenReturn(Optional.empty());
+        when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+        final var inputAttribute1 = mock(IClassAttribute.class);
+        when(inputAttribute1.getName()).thenReturn("name1");
+        when(inputAttribute1.getDescription()).thenReturn(Optional.of("description 1"));
+        when(inputAttribute1.getAttributeType()).thenReturn(ClassName.get(BooleanType.class));
+        when(inputAttribute1.getAnnotations()).thenReturn(ImmutableList.of());
+
+        final var inputAttribute2 = mock(IClassAttribute.class);
+        when(inputAttribute2.getName()).thenReturn("name2");
+        when(inputAttribute1.getDescription()).thenReturn(Optional.of("description 2"));
+        when(inputAttribute2.getAttributeType()).thenReturn(ClassName.get(StringType.class));
+        when(inputAttribute2.getAnnotations()).thenReturn(ImmutableList.of());
+
+        when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute1, inputAttribute2));
+
+        final var emitter = new CodeEmitter();
+        emitter.generate(classData);
+        final var generatedClass = compileSourceFile(className);
+        final var declaringClass = generatedClass.getMethod("isEmpty").getDeclaringClass();
+        assertThat(declaringClass).isEqualTo(generatedClass);
+        // can't really check the implementation here, at least not without parsing the source code
     }
 
     private Class<?> compileSourceFile(ClassName className) {
