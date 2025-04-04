@@ -24,6 +24,7 @@ import ca.uhn.fhir.model.api.annotation.Child;
 import ca.uhn.fhir.model.api.annotation.Description;
 import ca.uhn.fhir.model.api.annotation.Extension;
 import com.palantir.javapoet.ClassName;
+import com.palantir.javapoet.TypeName;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Optional;
@@ -110,8 +111,9 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
 
     /**
      * Adds an attribute to the class data.
+     * @throws GeneratorException
      */
-    private void createAttributes(ClassData classData, ITypeInformation typeInformation) {
+    private void createAttributes(ClassData classData, ITypeInformation typeInformation) throws GeneratorException {
         this.logger.entry(classData);
         for (final var sourceAttribute : typeInformation.getAttributes()) {
             final var description = getAttributeDescription(sourceAttribute);
@@ -155,8 +157,10 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
 
     /**
      * Determines the annotations to generate for an attribute.
+     * @throws GeneratorException
      */
-    private Collection<IClassAttributeAnnotation> getAttributeAnnotations(ITypeAttribute attribute) {
+    private Collection<IClassAttributeAnnotation> getAttributeAnnotations(ITypeAttribute attribute)
+            throws GeneratorException {
         this.logger.entry(attribute);
         final var result = new ArrayList<IClassAttributeAnnotation>();
         // the @Child annotation is added unconditionally
@@ -184,8 +188,10 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
 
     /**
      * Generates the {@link Child} annotation for an attribute.
+     * @throws GeneratorException
      */
-    private IClassAttributeAnnotation generateAttributeAnnotationChild(ITypeAttribute attribute) {
+    private IClassAttributeAnnotation generateAttributeAnnotationChild(ITypeAttribute attribute)
+            throws GeneratorException {
         this.logger.entry(attribute);
         final var childAnnotationBuilder =
                 ClassAttributeAnnotation.builder().withAnnotation(ClassName.get(Child.class));
@@ -199,16 +205,8 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
         }
         final var modelTypes = attribute.getModelTypes();
         if (modelTypes.size() > 1) {
-            // TODO #47 support type attribute of @Child annotation
-            //		/**
-            //		 * Lists the allowable types for this field, if the field supports multiple
-            //		 * types (otherwise does not need to be populated).
-            //		 * <p>
-            //		 * For example, if this field supports either DateTimeDt or BooleanDt types,
-            //		 * those two classes should be supplied here.
-            //		 * </p>
-            //		 */
-            //		Class<? extends IElement>[] type() default {};
+            // for the type, see ca.uhn.fhir.model.api.annotation.Child#type
+            childAnnotationBuilder.withParameter("type", modelTypes.toArray((new TypeName[] {})));
         }
         if (attribute.isModifier()) {
             childAnnotationBuilder.withParameter("modifier", Boolean.TRUE);

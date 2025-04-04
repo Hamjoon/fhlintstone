@@ -799,14 +799,11 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     private TypeName getAttributeType(IElementDefinitionAccessor element, Collection<TypeName> modelTypes)
             throws GeneratorException {
         this.logger.entry(element);
-        // TODO #47 support generation of attributes for FHIR elements with multiple
-        // types
         if (modelTypes.isEmpty()) {
             throw this.logger.throwing(
                     new GeneratorException(String.format("No type for element %s found", element.getId())));
         } else if (modelTypes.size() > 1) {
-            throw this.logger.throwing(new GeneratorException(
-                    String.format("Multiple types for element %s not yet supported", element.getId())));
+            return this.typeLocatorSupplier.get().determineGenericFrameworkType();
         }
         return modelTypes.stream().findFirst().orElseThrow();
     }

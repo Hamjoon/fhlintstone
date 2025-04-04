@@ -56,6 +56,7 @@ import org.fhlintstone.utilities.ResourceUtilities;
 import org.hl7.fhir.r4.model.BooleanType;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Coding;
+import org.hl7.fhir.r4.model.DateTimeType;
 import org.hl7.fhir.r4.model.DateType;
 import org.hl7.fhir.r4.model.Element;
 import org.hl7.fhir.r4.model.IntegerType;
@@ -63,6 +64,7 @@ import org.hl7.fhir.r4.model.Patient;
 import org.hl7.fhir.r4.model.Period;
 import org.hl7.fhir.r4.model.Quantity;
 import org.hl7.fhir.r4.model.StringType;
+import org.hl7.fhir.r4.model.Type;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -1058,6 +1060,66 @@ class TypeInformationBuilderIT {
                 .hasSize(1)
                 .allSatisfy(attribute -> {
                     assertThat(attribute.getFhirName()).as("FHIR name of class").isEqualTo("class");
+                });
+    }
+
+    @Test
+    void test_ProfileWithMultiTypeElement_MustSelectTypes_ForSimpleExtension()
+            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
+        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
+        registerFile("test-data-pkg0018.tgz");
+        final var typeInformation = buildTypeInformationFor(
+                "name.space",
+                Map.of(
+                        "http://fhlintstone.org/test/pkg0018/test-patient",
+                        "TestPatient",
+                        "http://fhlintstone.org/test/pkg0018/test-extension-complex",
+                        "TestExtensionComplex"),
+                "http://fhlintstone.org/test/pkg0018/test-patient");
+        final var attributes = typeInformation.orElseThrow().getAttributes();
+        assertThat(attributes)
+                .filteredOn(a -> a.getJavaName().equals("simple"))
+                .hasSize(1)
+                .allSatisfy(attribute -> {
+                    assertThat(attribute.getAttributeType())
+                            .as("type of simple extension")
+                            .isEqualTo(ClassName.get(Type.class));
+                    assertThat(attribute.getModelTypes())
+                            .as("model types of fieldEight")
+                            .containsOnly(
+                                    ClassName.get(StringType.class),
+                                    ClassName.get(DateTimeType.class),
+                                    ClassName.get(BooleanType.class));
+                });
+    }
+
+    @Test
+    void test_ProfileWithMultiTypeElement_MustSelectTypes_ForComplexExtension()
+            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
+        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
+        registerFile("test-data-pkg0018.tgz");
+        final var typeInformation = buildTypeInformationFor(
+                "name.space",
+                Map.of(
+                        "http://fhlintstone.org/test/pkg0018/test-patient",
+                        "TestPatient",
+                        "http://fhlintstone.org/test/pkg0018/test-extension-complex",
+                        "TestExtensionComplex"),
+                "http://fhlintstone.org/test/pkg0018/test-extension-complex");
+        final var attributes = typeInformation.orElseThrow().getAttributes();
+        assertThat(attributes)
+                .filteredOn(a -> a.getJavaName().equals("data"))
+                .hasSize(1)
+                .allSatisfy(attribute -> {
+                    assertThat(attribute.getAttributeType())
+                            .as("type of simple extension")
+                            .isEqualTo(ClassName.get(Type.class));
+                    assertThat(attribute.getModelTypes())
+                            .as("model types of fieldEight")
+                            .containsOnly(
+                                    ClassName.get(StringType.class),
+                                    ClassName.get(DateTimeType.class),
+                                    ClassName.get(BooleanType.class));
                 });
     }
 

@@ -19,6 +19,7 @@
 | pkg0015 | FSH/sushi | contains a value set with filters on a hierarchical code system |
 | pkg0016 | FSH/sushi | contains profiles of Extensions, Resources and Datatypes to test annotation determination |
 | pkg0017 | FSH/sushi | extension of Patient that refers to a ValueSet based on a CodeSystem |
+| pkg0018 | FSH/sushi | extension of Patient that contains a multi-type element |
 
 When using FSH/sushi, the generated package files are currently checked into the Git repository because the tooling is (not) yet integrated into the Maven build process.
 

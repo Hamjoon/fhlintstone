@@ -28,14 +28,6 @@ import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import ca.uhn.fhir.model.api.annotation.Block;
-import ca.uhn.fhir.model.api.annotation.Child;
-import ca.uhn.fhir.model.api.annotation.DatatypeDef;
-import ca.uhn.fhir.model.api.annotation.ResourceDef;
-import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableMap;
-import com.palantir.javapoet.ClassName;
-import com.palantir.javapoet.TypeName;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Modifier;
@@ -46,18 +38,31 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+
 import javax.tools.DiagnosticCollector;
 import javax.tools.JavaCompiler;
 import javax.tools.JavaFileObject;
 import javax.tools.StandardJavaFileManager;
 import javax.tools.ToolProvider;
+
 import org.fhlintstone.fhir.ClassAnnotation;
 import org.fhlintstone.generator.GeneratorException;
 import org.hl7.fhir.r4.model.BooleanType;
+import org.hl7.fhir.r4.model.IntegerType;
 import org.hl7.fhir.r4.model.StringType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import com.palantir.javapoet.ClassName;
+import com.palantir.javapoet.TypeName;
+
+import ca.uhn.fhir.model.api.annotation.Block;
+import ca.uhn.fhir.model.api.annotation.Child;
+import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import ca.uhn.fhir.model.api.annotation.ResourceDef;
 
 class CodeEmitterTest {
 
@@ -277,11 +282,54 @@ class CodeEmitterTest {
         final var generatedClass = compileSourceFile(className);
 
         final var outputAttribute = generatedClass.getDeclaredField("name1");
-        assertEquals(1, outputAttribute.getAnnotations().length);
-        assertEquals(Child.class, outputAttribute.getAnnotations()[0].annotationType());
+        assertThat(outputAttribute.getAnnotations()).singleElement().satisfies(annotation -> {
+            assertThat(annotation.annotationType()).isEqualTo(Child.class);
+        });
         final var childAnnotation = outputAttribute.getAnnotation(Child.class);
-        assertEquals("foobar", childAnnotation.name());
-        assertEquals(42, childAnnotation.max());
+        assertThat(childAnnotation).isNotNull();
+        assertThat(childAnnotation.name()).isEqualTo("foobar");
+        assertThat(childAnnotation.max()).isEqualTo(42);
+        assertThat(childAnnotation.type()).isEmpty();
+    }
+
+    @Test
+    void test_Generate_WithMultiTypedAttribute() throws GeneratorException, NoSuchFieldException, SecurityException {
+        final IClassData classData = mock(IClassData.class);
+        final ClassName className = ClassName.get(PACKAGE_NAME, "TestClass_WithMultipleAttributes");
+        when(classData.getClassName()).thenReturn(className);
+        when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
+        when(classData.isAbstractClasss()).thenReturn(false);
+        when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+        when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+        when(classData.getDescription()).thenReturn(Optional.empty());
+        when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+        final var inputAnnotation = mock(IClassAttributeAnnotation.class);
+        when(inputAnnotation.getAnnotation()).thenReturn(ClassName.get(Child.class));
+        when(inputAnnotation.getParameters()).thenReturn(ImmutableMap.of("name", "foobar", "type", new TypeName[] {
+            ClassName.get(StringType.class), ClassName.get(IntegerType.class)
+        }));
+
+        final var inputAttribute = mock(IClassAttribute.class);
+        when(inputAttribute.getName()).thenReturn("name1");
+        when(inputAttribute.getDescription()).thenReturn(Optional.of("description 1"));
+        when(inputAttribute.getAttributeType()).thenReturn(TypeName.BOOLEAN);
+        when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of(inputAnnotation));
+
+        when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
+
+        final var emitter = new CodeEmitter();
+        emitter.generate(classData);
+        final var generatedClass = compileSourceFile(className);
+
+        final var outputAttribute = generatedClass.getDeclaredField("name1");
+        assertThat(outputAttribute.getAnnotations()).singleElement().satisfies(annotation -> {
+            assertThat(annotation.annotationType()).isEqualTo(Child.class);
+        });
+        final var childAnnotation = outputAttribute.getAnnotation(Child.class);
+        assertThat(childAnnotation).isNotNull();
+        assertThat(childAnnotation.name()).isEqualTo("foobar");
+        assertThat(childAnnotation.type()).containsOnly(StringType.class, IntegerType.class);
     }
 
     @Test

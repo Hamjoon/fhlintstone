@@ -34,6 +34,7 @@ import com.palantir.javapoet.TypeSpec.Builder;
 import jakarta.annotation.Generated;
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.Array;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -141,10 +142,13 @@ public class CodeEmitter implements ICodeEmitter {
                 final var annotationBuilder = AnnotationSpec.builder(annotation.getAnnotation());
                 for (final var parameter : annotation.getParameters().entrySet()) {
                     final var value = parameter.getValue();
-                    if (value instanceof String) {
-                        annotationBuilder.addMember(parameter.getKey(), "$S", value);
+                    if (value.getClass().isArray()) {
+                        final var values = (Object[]) value;
+                        final String formatString = getFormatString(values);
+                        annotationBuilder.addMember(parameter.getKey(), formatString, values);
                     } else {
-                        annotationBuilder.addMember(parameter.getKey(), "$L", value);
+                        final String formatString = getFormatString(value);
+                        annotationBuilder.addMember(parameter.getKey(), formatString, value);
                     }
                 }
                 attributeBuilder.addAnnotation(annotationBuilder.build());
@@ -185,6 +189,50 @@ public class CodeEmitter implements ICodeEmitter {
                     .build());
         }
         this.logger.exit();
+    }
+
+    /**
+     * Determines the format string used to transfer a value as a generated parameter.
+     * @param value
+     * @return
+     */
+    private String getFormatString(final Object value) {
+        this.logger.entry(value);
+        final String formatString;
+        switch (value) {
+            case final String s:
+                formatString = "$S";
+                break;
+            case final TypeName t:
+                formatString = "$T.class";
+                break;
+            default:
+                formatString = "$L";
+        }
+        return this.logger.exit(formatString);
+    }
+
+    /**
+     * Determines the format string used to transfer an array of values as a generated parameter.
+     * @param array
+     * @return
+     */
+    private String getFormatString(final Object[] value) {
+        this.logger.entry(value);
+        final String formatString;
+        final var arrayType = value.getClass().getComponentType();
+        String elementFormat;
+        if (String.class.isAssignableFrom(arrayType)) {
+            elementFormat = "$S";
+        } else if (TypeName.class.isAssignableFrom(arrayType)) {
+            elementFormat = "$T.class";
+        } else {
+            elementFormat = "$L";
+        }
+        final var elementFormats = new String[Array.getLength(value)];
+        Arrays.fill(elementFormats, elementFormat);
+        formatString = String.format("{ %s }", String.join(", ", elementFormats));
+        return this.logger.exit(formatString);
     }
 
     //	/**

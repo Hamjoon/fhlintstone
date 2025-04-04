@@ -45,6 +45,13 @@ public interface IFrameworkTypeLocator {
     TypeName determineExtensionFrameworkType();
 
     /**
+     * Determines the framework type to be used as a generic type (e.g. for multi-typed attributes).
+     *
+     * @return the framework type to be used as a generic type
+     */
+    TypeName determineGenericFrameworkType();
+
+    /**
      * Creates a URI for the StructureDefinition reference, adding the prefix for
      * FHIR default types if necessary.
      *

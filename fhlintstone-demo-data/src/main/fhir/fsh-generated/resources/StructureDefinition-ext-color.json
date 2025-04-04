@@ -638,11 +638,11 @@
         ]
       },
       {
-        "id": "Extension.extension:colorMissingReason",
+        "id": "Extension.extension:colorAbsent",
         "path": "Extension.extension",
-        "sliceName": "colorMissingReason",
+        "sliceName": "colorAbsent",
         "short": "Reason for missing color",
-        "definition": "The formal definition of the reason why the color choices are missing.",
+        "definition": "Either a flag that the colorchoice  is absent or the formal definition of the reason why the color choices are missing.",
         "comment": "A comment on the reason.",
         "alias": [
           "extensions",
@@ -688,7 +688,7 @@
         ]
       },
       {
-        "id": "Extension.extension:colorMissingReason.id",
+        "id": "Extension.extension:colorAbsent.id",
         "path": "Extension.extension.id",
         "representation": [
           "xmlAttr"
@@ -723,7 +723,7 @@
         ]
       },
       {
-        "id": "Extension.extension:colorMissingReason.extension",
+        "id": "Extension.extension:colorAbsent.extension",
         "path": "Extension.extension.extension",
         "slicing": {
           "discriminator": [
@@ -782,7 +782,7 @@
         ]
       },
       {
-        "id": "Extension.extension:colorMissingReason.url",
+        "id": "Extension.extension:colorAbsent.url",
         "path": "Extension.extension.url",
         "representation": [
           "xmlAttr"
@@ -808,7 +808,7 @@
             ]
           }
         ],
-        "fixedUri": "colorMissingReason",
+        "fixedUri": "colorAbsent",
         "mapping": [
           {
             "identity": "rim",
@@ -817,7 +817,7 @@
         ]
       },
       {
-        "id": "Extension.extension:colorMissingReason.value[x]",
+        "id": "Extension.extension:colorAbsent.value[x]",
         "extension": [
           {
             "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
@@ -839,6 +839,9 @@
           "max": "1"
         },
         "type": [
+          {
+            "code": "boolean"
+          },
           {
             "code": "Coding"
           }
@@ -1419,29 +1422,32 @@
         }
       },
       {
-        "id": "Extension.extension:colorMissingReason",
+        "id": "Extension.extension:colorAbsent",
         "path": "Extension.extension",
-        "sliceName": "colorMissingReason",
+        "sliceName": "colorAbsent",
         "short": "Reason for missing color",
-        "definition": "The formal definition of the reason why the color choices are missing.",
+        "definition": "Either a flag that the colorchoice  is absent or the formal definition of the reason why the color choices are missing.",
         "comment": "A comment on the reason.",
         "min": 0,
         "max": "1"
       },
       {
-        "id": "Extension.extension:colorMissingReason.extension",
+        "id": "Extension.extension:colorAbsent.extension",
         "path": "Extension.extension.extension",
         "max": "0"
       },
       {
-        "id": "Extension.extension:colorMissingReason.url",
+        "id": "Extension.extension:colorAbsent.url",
         "path": "Extension.extension.url",
-        "fixedUri": "colorMissingReason"
+        "fixedUri": "colorAbsent"
       },
       {
-        "id": "Extension.extension:colorMissingReason.value[x]",
+        "id": "Extension.extension:colorAbsent.value[x]",
         "path": "Extension.extension.value[x]",
         "type": [
+          {
+            "code": "boolean"
+          },
           {
             "code": "Coding"
           }

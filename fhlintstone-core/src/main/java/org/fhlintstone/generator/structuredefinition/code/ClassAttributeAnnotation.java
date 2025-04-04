@@ -21,6 +21,7 @@ package org.fhlintstone.generator.structuredefinition.code;
 
 import com.google.common.collect.ImmutableMap;
 import com.palantir.javapoet.ClassName;
+import com.palantir.javapoet.TypeName;
 import jakarta.annotation.Generated;
 import java.util.HashMap;
 import java.util.Map;
@@ -124,6 +125,30 @@ public final class ClassAttributeAnnotation implements IClassAttributeAnnotation
          * @return builder
          */
         public Builder withParameter(String name, Boolean value) {
+            this.parameters.put(name, value);
+            return this;
+        }
+
+        /**
+         * Builder method for parameters parameter.
+         *
+         * @param name  the parameter name
+         * @param value the parameter values
+         * @return builder
+         */
+        public Builder withParameter(String name, TypeName value) {
+            this.parameters.put(name, value);
+            return this;
+        }
+
+        /**
+         * Builder method for parameters parameter.
+         *
+         * @param name  the parameter name
+         * @param value the parameter values
+         * @return builder
+         */
+        public Builder withParameter(String name, TypeName[] value) {
             this.parameters.put(name, value);
             return this;
         }

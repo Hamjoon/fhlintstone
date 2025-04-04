@@ -25,6 +25,7 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import ca.uhn.fhir.model.api.annotation.Child;
 import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
@@ -39,6 +40,10 @@ import org.fhlintstone.generator.structuredefinition.intermediate.ITypeInformati
 import org.fhlintstone.process.config.ProcessConfiguration;
 import org.fhlintstone.process.config.StructureClassInstantiation;
 import org.fhlintstone.process.config.StructureDefinitionClassConfiguration;
+import org.hl7.fhir.r4.model.BooleanType;
+import org.hl7.fhir.r4.model.IntegerType;
+import org.hl7.fhir.r4.model.StringType;
+import org.hl7.fhir.r4.model.Type;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -189,6 +194,46 @@ class StructureDefinitionGeneratorTest {
                 .allSatisfy(classAttribute -> {
                     assertThat(classAttribute.getDescription()).hasValueSatisfying(s -> s.contains("defText"));
                     assertThat(classAttribute.getDescription()).hasValueSatisfying(s -> s.contains("shortText"));
+                });
+    }
+
+    @Test
+    void test_MustCreateAttribute_WithMultipleTypes() throws GeneratorException {
+        final var attributeType = ClassName.get(Type.class);
+        final var modelType1 = ClassName.get(StringType.class);
+        final var modelType2 = ClassName.get(BooleanType.class);
+        final var modelType3 = ClassName.get(IntegerType.class);
+        final var typeAttribute = mock(ITypeAttribute.class);
+        when(typeAttribute.getJavaName()).thenReturn("attribName");
+        when(typeAttribute.getFhirName()).thenReturn("fhirName");
+        when(typeAttribute.getAttributeType()).thenReturn(attributeType);
+        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType1, modelType2, modelType3));
+
+        mockDefaultClassHeader();
+        when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+
+        final var argument = ArgumentCaptor.forClass(IClassData.class);
+        this.generator.generate(this.processConfiguration, this.typeInformation);
+        verify(this.codeEmitter, times(1)).generate(argument.capture());
+        final var classData = argument.getValue();
+
+        assertThat(classData.getAttributes())
+                .filteredOn(at -> at.getName().equals("attribName"))
+                .hasSize(1)
+                .allSatisfy(classAttribute -> {
+                    assertThat(classAttribute.getAttributeType()).isEqualTo(attributeType);
+                    assertThat(classAttribute.getAnnotations())
+                            .filteredOn(as -> as.getAnnotation().equals(ClassName.get(Child.class)))
+                            .hasSize(1)
+                            .allSatisfy(annotation -> {
+                                assertThat(annotation.getParameters())
+                                        .containsKey("type")
+                                        .extractingByKey("type")
+                                        .isInstanceOf(TypeName.class.arrayType());
+                                final var types =
+                                        (Object[]) annotation.getParameters().get("type");
+                                assertThat(types).containsOnly(modelType1, modelType2, modelType3);
+                            });
                 });
     }
 

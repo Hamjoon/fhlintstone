@@ -58,6 +58,7 @@ import org.hl7.fhir.r4.model.Patient.LinkType;
 import org.hl7.fhir.r4.model.Resource;
 import org.hl7.fhir.r4.model.StringType;
 import org.hl7.fhir.r4.model.TimeType;
+import org.hl7.fhir.r4.model.Type;
 import org.hl7.fhir.r4.model.UnsignedIntType;
 import org.hl7.fhir.r4.model.UriType;
 import org.hl7.fhir.r4.model.UrlType;
@@ -197,5 +198,10 @@ public class FrameworkTypeLocatorR4 extends FrameworkTypeLocatorBase {
     @Override
     public TypeName determineExtensionFrameworkType() {
         return ClassName.get(Extension.class);
+    }
+
+    @Override
+    public TypeName determineGenericFrameworkType() {
+        return ClassName.get(Type.class);
     }
 }

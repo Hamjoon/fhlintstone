@@ -12,7 +12,7 @@ Description: "Color values assigned to a Patient"
 * extension contains
     basicColor 0..1 and
     fullColor 0..1 and
-    colorMissingReason 0..1 and
+    colorAbsent 0..1 and
     validity 1..1
 
 * extension[basicColor]
@@ -29,12 +29,12 @@ Description: "Color values assigned to a Patient"
   * value[x] only Coding
   * value[x] from NamedColorsVS (required)
 
-* extension[colorMissingReason]
-  * ^definition = "The formal definition of the reason why the color choices are missing."
+* extension[colorAbsent]
+  * ^definition = "Either a flag that the colorchoice  is absent or the formal definition of the reason why the color choices are missing."
   * ^short = "Reason for missing color"
   * ^comment = "A comment on the reason."
-  * value[x] only Coding
-  * value[x] from ColorAbsentReasonVS (required)
+  * value[x] only boolean or Coding 
+  * value[x] from ColorAbsentReasonVS
 
 * extension[validity]
   * ^definition = "The formal definition of the color choice validity period."
