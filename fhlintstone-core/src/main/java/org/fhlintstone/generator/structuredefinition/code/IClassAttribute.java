@@ -39,7 +39,9 @@ public interface IClassAttribute {
     Optional<String> getDescription();
 
     /**
-     * Returns the base type of the attribute. For single elements, this is the actual type of the attribute; for elements that can occur more than once, this type will be wrapped into a list.
+     * Returns the base type of the attribute. For single elements, this is the actual type of the
+     * attribute. For elements that can occur more than once, this type returned by this method has
+     * to be be wrapped into a list by the code generator.
      * @see #isMultiple()
      * @return the attribute type
      */
