@@ -23,6 +23,7 @@ import ca.uhn.fhir.context.FhirVersionEnum;
 import java.net.URI;
 import javax.inject.Inject;
 import javax.inject.Named;
+import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.accessors.IAccessorProvider;
 import org.fhlintstone.accessors.valueset.IValueSetAccessor;
 import org.fhlintstone.generator.GeneratorException;
@@ -32,16 +33,13 @@ import org.fhlintstone.packages.FhirResourceType;
 import org.fhlintstone.packages.IPackageRegistry;
 import org.fhlintstone.process.config.ProcessConfiguration;
 import org.fhlintstone.process.config.ValueSetEnumConfiguration;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Default implementation of {@link IValueSetGenerator}.
  */
 @Named
+@XSlf4j
 public class ValueSetGenerator implements IValueSetGenerator {
-
-    final XLogger logger = XLoggerFactory.getXLogger(ValueSetGenerator.class);
 
     private final IPackageRegistry packageRegistry;
     private final IAccessorProvider accessorProvider;
@@ -77,12 +75,12 @@ public class ValueSetGenerator implements IValueSetGenerator {
     @Override
     public void generate(ProcessConfiguration globalConfiguration, ValueSetEnumConfiguration vsConfiguration)
             throws GeneratorException {
-        this.logger.entry(vsConfiguration);
+        logger.entry(vsConfiguration);
         final var qualifiedName = this.generatedTypeNameRegistry.getEnumName(vsConfiguration.getValueSet());
         if (qualifiedName.isPresent()) {
             final var accessor =
                     createValueSetAccessor(globalConfiguration.getFhirVersion(), vsConfiguration.getValueSet());
-            this.logger.info(
+            logger.info(
                     "Generating enum {} for ValueSet {}",
                     qualifiedName.get().canonicalName(),
                     vsConfiguration.getValueSet());
@@ -97,9 +95,9 @@ public class ValueSetGenerator implements IValueSetGenerator {
                     .build();
             this.codeEmitter.generate(enumData);
         } else {
-            this.logger.info("No configuration to generate an enum for ValueSet {}", vsConfiguration.getValueSet());
+            logger.info("No configuration to generate an enum for ValueSet {}", vsConfiguration.getValueSet());
         }
-        this.logger.exit();
+        logger.exit();
     }
 
     /**
@@ -113,22 +111,22 @@ public class ValueSetGenerator implements IValueSetGenerator {
      */
     private IValueSetAccessor createValueSetAccessor(FhirVersionEnum fhirVersion, URI valueSetURI)
             throws GeneratorException {
-        this.logger.entry(fhirVersion, valueSetURI);
+        logger.entry(fhirVersion, valueSetURI);
         try {
             final var valueSetResource =
                     this.packageRegistry.getUniqueResource(FhirResourceType.VALUE_SET, valueSetURI);
             if (valueSetResource.isEmpty()) {
-                throw this.logger.throwing(new GeneratorException(
+                throw logger.throwing(new GeneratorException(
                         String.format("Unable to locate resource for ValueSet URI %s", valueSetURI)));
             }
             if (!fhirVersion.equals(valueSetResource.get().getStructureFhirVersionEnum())) {
-                throw this.logger.throwing(new GeneratorException(
+                throw logger.throwing(new GeneratorException(
                         String.format("FHIR version mismatch for ValueSet URI %s", valueSetURI)));
             }
             final var result = this.accessorProvider.provideValueSetAccessor(valueSetResource.get());
-            return this.logger.exit(result);
+            return logger.exit(result);
         } catch (final AmbiguousResourceURIException e) {
-            throw this.logger.throwing(
+            throw logger.throwing(
                     new GeneratorException(String.format("The ValueSet URI %s is ambiguous", valueSetURI), e));
         }
     }

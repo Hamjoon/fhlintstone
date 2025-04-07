@@ -19,30 +19,24 @@
  */
 package org.fhlintstone.cli.config;
 
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlElement;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
  * The configuration of a package source (currently always a file, but might be extended to cover e.g. package
  * downloads in the future).
  */
+@Data
+@NoArgsConstructor
+@XmlAccessorType(XmlAccessType.FIELD)
 public class PackageSource {
 
-    private String sourceFile = null;
-
     /**
-     * Returns the source file name
-     * @return the source file name
+     * The source file name
      */
     @XmlElement(name = "sourceFile")
-    public String getSourceFile() {
-        return this.sourceFile;
-    }
-
-    /**
-     * Sets the source file name
-     * @param sourceFile the source file name
-     */
-    public void setSourceFile(String sourceFile) {
-        this.sourceFile = sourceFile;
-    }
+    private String sourceFile = null;
 }

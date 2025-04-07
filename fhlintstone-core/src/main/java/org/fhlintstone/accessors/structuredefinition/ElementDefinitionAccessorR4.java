@@ -22,23 +22,23 @@ package org.fhlintstone.accessors.structuredefinition;
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
-import java.util.Objects;
 import java.util.Optional;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
 import org.hl7.fhir.r4.model.ElementDefinition;
 
 /**
  * Implementation of {@link IElementDefinitionAccessor} for FHIR Release R4.
  */
+@EqualsAndHashCode
 public final class ElementDefinitionAccessorR4 implements IElementDefinitionAccessor {
 
+    @Getter(AccessLevel.PRIVATE)
     private final ElementDefinition elementDefinition;
 
     ElementDefinitionAccessorR4(ElementDefinition elementDefinition) {
         this.elementDefinition = elementDefinition;
-    }
-
-    private ElementDefinition getElementDefinition() {
-        return this.elementDefinition;
     }
 
     @Override
@@ -87,6 +87,7 @@ public final class ElementDefinitionAccessorR4 implements IElementDefinitionAcce
     }
 
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization
+    @EqualsAndHashCode.Exclude
     private final Supplier<Optional<IElementDefinitionBindingComponentAccessor>> bindingSupplier =
             Suppliers.memoize(() -> {
                 if (this.getElementDefinition().hasBinding()) {
@@ -103,6 +104,7 @@ public final class ElementDefinitionAccessorR4 implements IElementDefinitionAcce
     }
 
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization
+    @EqualsAndHashCode.Exclude
     private final Supplier<ImmutableList<IElementTypeRefComponentAccessor>> typeSupplier = Suppliers.memoize(() -> {
         if (this.getElementDefinition().hasType()) {
             return ImmutableList.copyOf(this.getElementDefinition().getType().stream()
@@ -121,25 +123,5 @@ public final class ElementDefinitionAccessorR4 implements IElementDefinitionAcce
     @Override
     public String toString() {
         return this.elementDefinition.toString();
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.elementDefinition);
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final ElementDefinitionAccessorR4 other = (ElementDefinitionAccessorR4) obj;
-        return Objects.equals(this.elementDefinition, other.elementDefinition);
     }
 }

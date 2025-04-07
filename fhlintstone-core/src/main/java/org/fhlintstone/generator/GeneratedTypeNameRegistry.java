@@ -28,27 +28,25 @@ import java.util.Optional;
 import javax.inject.Named;
 import javax.inject.Singleton;
 import javax.lang.model.SourceVersion;
+import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.process.config.ProcessConfiguration;
 import org.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 import org.fhlintstone.process.config.ValueSetEnumConfiguration;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Default implementation of {@link IGeneratedTypeNameRegistry}.
  */
 @Named
 @Singleton
+@XSlf4j
 public class GeneratedTypeNameRegistry implements IGeneratedTypeNameRegistry {
-
-    final XLogger logger = XLoggerFactory.getXLogger(GeneratedTypeNameRegistry.class);
 
     private final Map<URI, ClassName> enumNames = new HashMap<>();
     private final Map<URI, ClassName> classNames = new HashMap<>();
 
     @Override
     public void setConfiguration(ProcessConfiguration configuration) throws GeneratorException {
-        this.logger.entry(configuration);
+        logger.entry(configuration);
         this.enumNames.clear();
         this.classNames.clear();
         for (final var valueSetConfiguration : configuration.getValueSetEnums()) {
@@ -60,7 +58,7 @@ public class GeneratedTypeNameRegistry implements IGeneratedTypeNameRegistry {
                     structureDefinitionConfiguration.getStructureDefinition(),
                     determineClassName(configuration, structureDefinitionConfiguration));
         }
-        this.logger.exit();
+        logger.exit();
     }
 
     @Override
@@ -82,7 +80,7 @@ public class GeneratedTypeNameRegistry implements IGeneratedTypeNameRegistry {
     private ClassName determineEnumName(
             ProcessConfiguration globalConfiguration, ValueSetEnumConfiguration vsConfiguration)
             throws GeneratorException {
-        this.logger.entry(vsConfiguration);
+        logger.entry(vsConfiguration);
         var namespace = "";
         final var localNamespace = vsConfiguration.getTargetNamespace();
         if (localNamespace.isPresent()) {
@@ -92,27 +90,27 @@ public class GeneratedTypeNameRegistry implements IGeneratedTypeNameRegistry {
             if (globalNamespace.isPresent()) {
                 namespace = globalNamespace.get();
             } else {
-                throw this.logger.throwing(
+                throw logger.throwing(
                         new GeneratorException(
                                 "The target namespace must be specified (either as global default or for each ValueSet individually."));
             }
         }
         final var name = vsConfiguration.getEnumName();
         if (Strings.isNullOrEmpty(name)) {
-            throw this.logger.throwing(new GeneratorException("The target enum name must be specified."));
+            throw logger.throwing(new GeneratorException("The target enum name must be specified."));
         } else {
             if (!SourceVersion.isName(name)) {
-                throw this.logger.throwing(new GeneratorException(
+                throw logger.throwing(new GeneratorException(
                         String.format("The target enum name %s is not a valid Java type name.", name)));
             }
         }
-        return this.logger.exit(ClassName.get(namespace, name));
+        return logger.exit(ClassName.get(namespace, name));
     }
 
     private ClassName determineClassName(
             ProcessConfiguration globalConfiguration, StructureDefinitionClassConfiguration sdConfiguration)
             throws GeneratorException {
-        this.logger.entry(sdConfiguration);
+        logger.entry(sdConfiguration);
         var namespace = "";
         final var localNamespace = sdConfiguration.getTargetNamespace();
         if (localNamespace.isPresent()) {
@@ -122,20 +120,20 @@ public class GeneratedTypeNameRegistry implements IGeneratedTypeNameRegistry {
             if (globalNamespace.isPresent()) {
                 namespace = globalNamespace.get();
             } else {
-                throw this.logger.throwing(
+                throw logger.throwing(
                         new GeneratorException(
                                 "The target namespace must be specified (either as global default or for each StructureDefinition individually."));
             }
         }
         final var name = sdConfiguration.getClassName();
         if (Strings.isNullOrEmpty(name)) {
-            throw this.logger.throwing(new GeneratorException("The target class name must be specified."));
+            throw logger.throwing(new GeneratorException("The target class name must be specified."));
         } else {
             if (!SourceVersion.isName(name)) {
-                throw this.logger.throwing(new GeneratorException(
+                throw logger.throwing(new GeneratorException(
                         String.format("The target class name %s is not a valid Java type name.", name)));
             }
         }
-        return this.logger.exit(ClassName.get(namespace, name));
+        return logger.exit(ClassName.get(namespace, name));
     }
 }

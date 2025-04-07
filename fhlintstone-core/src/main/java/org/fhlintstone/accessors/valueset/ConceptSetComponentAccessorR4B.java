@@ -23,20 +23,22 @@ import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
 import java.util.ArrayList;
-import java.util.Objects;
 import java.util.Optional;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.extern.slf4j.XSlf4j;
 import org.hl7.fhir.r4b.model.ValueSet.ConceptSetComponent;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Implementation of {@link IConceptSetComponentAccessor} for FHIR version R4.
  * i.e. wrapping {@link ConceptSetComponent}.
  */
+@EqualsAndHashCode
+@XSlf4j
 public final class ConceptSetComponentAccessorR4B implements IConceptSetComponentAccessor {
 
-    final XLogger logger = XLoggerFactory.getXLogger(ConceptSetComponentAccessorR4B.class);
-
+    @Getter(AccessLevel.PRIVATE)
     private final ConceptSetComponent component;
 
     /**
@@ -49,19 +51,16 @@ public final class ConceptSetComponentAccessorR4B implements IConceptSetComponen
         this.component = component;
     }
 
-    private ConceptSetComponent getComponent() {
-        return this.component;
-    }
-
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization
+    @EqualsAndHashCode.Exclude
     private final Supplier<ImmutableList<IConceptReferenceComponentAccessor>> conceptSupplier =
             Suppliers.memoize(() -> {
-                this.logger.entry();
+                logger.entry();
                 final var result = new ArrayList<IConceptReferenceComponentAccessor>();
                 for (final var concept : this.getComponent().getConcept()) {
                     result.add(new ConceptReferenceComponentAccessorR4B(concept));
                 }
-                return this.logger.exit(ImmutableList.copyOf(result));
+                return logger.exit(ImmutableList.copyOf(result));
             });
 
     @Override
@@ -70,13 +69,14 @@ public final class ConceptSetComponentAccessorR4B implements IConceptSetComponen
     }
 
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization
+    @EqualsAndHashCode.Exclude
     private final Supplier<ImmutableList<IConceptSetFilterComponentAccessor>> filterSupplier = Suppliers.memoize(() -> {
-        this.logger.entry();
+        logger.entry();
         final var result = new ArrayList<IConceptSetFilterComponentAccessor>();
         for (final var filter : this.getComponent().getFilter()) {
             result.add(new ConceptSetFilterComponentAccessorR4B(filter));
         }
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     });
 
     @Override
@@ -85,13 +85,14 @@ public final class ConceptSetComponentAccessorR4B implements IConceptSetComponen
     }
 
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization
+    @EqualsAndHashCode.Exclude
     private final Supplier<ImmutableList<ICanonicalTypeAccessor>> valueSetSupplier = Suppliers.memoize(() -> {
-        this.logger.entry();
+        logger.entry();
         final var result = new ArrayList<ICanonicalTypeAccessor>();
         for (final var valueSet : this.getComponent().getValueSet()) {
             result.add(new CanonicalTypeAccessorR4B(valueSet));
         }
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     });
 
     @Override
@@ -111,25 +112,5 @@ public final class ConceptSetComponentAccessorR4B implements IConceptSetComponen
     @Override
     public String toString() {
         return this.component.toString();
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.component);
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final ConceptSetComponentAccessorR4B other = (ConceptSetComponentAccessorR4B) obj;
-        return Objects.equals(this.component, other.component);
     }
 }

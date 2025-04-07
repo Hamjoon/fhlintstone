@@ -19,14 +19,15 @@
  */
 package org.fhlintstone.accessors.valueset;
 
-import java.util.Objects;
 import java.util.Optional;
+import lombok.EqualsAndHashCode;
 import org.hl7.fhir.r4.model.CanonicalType;
 
 /**
  * Implementation of {@link ICanonicalTypeAccessor} for FHIR version R4. i.e.
  * wrapping {@link CanonicalType}.
  */
+@EqualsAndHashCode
 public final class CanonicalTypeAccessorR4 implements ICanonicalTypeAccessor {
 
     private final CanonicalType type;
@@ -52,25 +53,5 @@ public final class CanonicalTypeAccessorR4 implements ICanonicalTypeAccessor {
     @Override
     public String toString() {
         return this.type.toString();
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.type);
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final CanonicalTypeAccessorR4 other = (CanonicalTypeAccessorR4) obj;
-        return Objects.equals(this.type, other.type);
     }
 }

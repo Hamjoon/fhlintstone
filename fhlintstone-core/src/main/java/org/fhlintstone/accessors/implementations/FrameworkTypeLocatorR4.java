@@ -23,6 +23,7 @@ import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
 import java.util.Optional;
+import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.process.IContextProvider;
 import org.hl7.fhir.dstu2.model.PositiveIntType;
 import org.hl7.fhir.r4.model.BackboneElement;
@@ -64,15 +65,12 @@ import org.hl7.fhir.r4.model.UriType;
 import org.hl7.fhir.r4.model.UrlType;
 import org.hl7.fhir.r4.model.UuidType;
 import org.hl7.fhir.r4.model.codesystems.CompositionAttestationMode;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Implementation of {@link IFrameworkTypeLocator} for FHIR Release R4.
  */
+@XSlf4j
 public class FrameworkTypeLocatorR4 extends FrameworkTypeLocatorBase {
-
-    private final XLogger logger = XLoggerFactory.getXLogger(FrameworkTypeLocatorR4.class);
 
     /**
      * Default constructor
@@ -85,7 +83,7 @@ public class FrameworkTypeLocatorR4 extends FrameworkTypeLocatorBase {
 
     @Override
     protected Optional<TypeName> getWiredImplementation(String resourceURI) {
-        this.logger.entry(resourceURI);
+        logger.entry(resourceURI);
 
         // This is a manually curated list, built for a specific use case.
         // TODO #14 find a better way to create this mapping
@@ -192,7 +190,7 @@ public class FrameworkTypeLocatorR4 extends FrameworkTypeLocatorBase {
                     default -> null;
                 };
         final Optional<TypeName> result = className == null ? Optional.empty() : Optional.of(className);
-        return this.logger.exit(result);
+        return logger.exit(result);
     }
 
     @Override

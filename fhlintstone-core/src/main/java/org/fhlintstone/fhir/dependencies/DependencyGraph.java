@@ -32,20 +32,19 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.stream.Collectors;
+import lombok.EqualsAndHashCode;
+import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.fhir.dependencies.IDependency.Origin;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Default implementation of {@link IDependencyGraph}.
  */
+@EqualsAndHashCode
+@XSlf4j
 public final class DependencyGraph implements IDependencyGraph {
-
-    final XLogger logger = XLoggerFactory.getXLogger(DependencyGraph.class);
 
     private final ImmutableList<IDependencyNode> dependencyNodes;
     private final ImmutableList<IDependency> dependencies;
@@ -70,33 +69,34 @@ public final class DependencyGraph implements IDependencyGraph {
     }
 
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization
+    @EqualsAndHashCode.Exclude
     private final Supplier<Multimap<URI, IDependencyNode>> indexByResourceURISupplier = Suppliers.memoize(() -> {
-        this.logger.entry();
+        logger.entry();
         final Multimap<URI, IDependencyNode> map =
                 MultimapBuilder.hashKeys().arrayListValues().build();
         for (final var node : this.getNodes()) {
             map.put(node.getResourceURI(), node);
         }
-        return this.logger.exit(map);
+        return logger.exit(map);
     });
 
     @Override
     public Optional<IDependencyNode> getNode(URI resourceURI) {
-        this.logger.entry(resourceURI);
+        logger.entry(resourceURI);
         final var index = this.indexByResourceURISupplier.get();
         if (index.containsKey(resourceURI)) {
             final var entries = index.get(resourceURI);
             switch (entries.size()) {
                 case 0:
-                    return this.logger.exit(Optional.empty());
+                    return logger.exit(Optional.empty());
                 case 1:
-                    return this.logger.exit(entries.stream().findAny());
+                    return logger.exit(entries.stream().findAny());
                 default:
                     throw new IllegalStateException(
                             "Multiple dependencyNodes found for a single resource - something went wrong during the construction of the dependency graph");
             }
         } else {
-            return this.logger.exit(Optional.empty());
+            return logger.exit(Optional.empty());
         }
     }
 
@@ -106,8 +106,9 @@ public final class DependencyGraph implements IDependencyGraph {
     }
 
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization
+    @EqualsAndHashCode.Exclude
     private final Supplier<ImmutableList<IDependencyNode>> orderedListSupplier = Suppliers.memoize(() -> {
-        this.logger.entry();
+        logger.entry();
         final var result = new ArrayList<IDependencyNode>();
 
         final var remainingNodes = new ArrayList<IDependencyNode>(this.getNodes());
@@ -129,12 +130,12 @@ public final class DependencyGraph implements IDependencyGraph {
             if (processedNodes.isEmpty()) {
                 // no objects without dependencies were found in the last iteration
                 logUnresolvedDependencies(remainingNodes, remainingDependencies);
-                throw this.logger.throwing(new IllegalStateException(
+                throw logger.throwing(new IllegalStateException(
                         "Unable to resolve any more dependencies - is the dependency graph acyclic?"));
             }
         }
 
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     });
 
     private void checkConsistency() {
@@ -159,16 +160,16 @@ public final class DependencyGraph implements IDependencyGraph {
 
     private void logUnresolvedDependencies(
             final ArrayList<IDependencyNode> remainingNodes, final ArrayList<IDependency> remainingDependencies) {
-        this.logger.entry();
-        this.logger.error("Unable to resolve any more dependencies - is the dependency graph acyclic?");
-        this.logger.info("Remaining dependencyNodes:");
+        logger.entry();
+        logger.error("Unable to resolve any more dependencies - is the dependency graph acyclic?");
+        logger.info("Remaining dependencyNodes:");
         var maxURILength = 0;
         for (final var node : remainingNodes) {
-            this.logger.info("  {}", node.getResourceURI());
+            logger.info("  {}", node.getResourceURI());
             maxURILength =
                     Math.max(maxURILength, node.getResourceURI().toString().length());
         }
-        this.logger.info("Remaining dependencies:");
+        logger.info("Remaining dependencies:");
         remainingDependencies.sort((o1, o2) -> {
             final var c1 = o1.getDependent()
                     .getResourceURI()
@@ -182,12 +183,12 @@ public final class DependencyGraph implements IDependencyGraph {
             }
         });
         for (final var dependency : remainingDependencies) {
-            this.logger.info(
+            logger.info(
                     "  {} --> {}",
                     padString(dependency.getDependent().getResourceURI().toString(), maxURILength),
                     dependency.getDependency().getResourceURI().toString());
         }
-        this.logger.exit();
+        logger.exit();
     }
 
     @Override
@@ -195,6 +196,7 @@ public final class DependencyGraph implements IDependencyGraph {
         return this.orderedListSupplier.get();
     }
 
+    @EqualsAndHashCode.Exclude
     private final LoadingCache<IDependencyNode, ImmutableList<IDependency>> nodeDependenciesCache =
             CacheBuilder.newBuilder().build(new CacheLoader<>() {
                 @Override
@@ -211,11 +213,12 @@ public final class DependencyGraph implements IDependencyGraph {
         try {
             return this.nodeDependenciesCache.get(dependencyNode);
         } catch (final ExecutionException e) {
-            this.logger.error("Error determining dependencies of {}", dependencyNode.getResourceURI(), e);
+            logger.error("Error determining dependencies of {}", dependencyNode.getResourceURI(), e);
             return ImmutableList.of();
         }
     }
 
+    @EqualsAndHashCode.Exclude
     private final LoadingCache<IDependencyNode, ImmutableList<IDependency>> nodeDependentsCache =
             CacheBuilder.newBuilder().build(new CacheLoader<>() {
                 @Override
@@ -232,11 +235,12 @@ public final class DependencyGraph implements IDependencyGraph {
         try {
             return this.nodeDependentsCache.get(dependencyNode);
         } catch (final ExecutionException e) {
-            this.logger.error("Error determining dependents of {}", dependencyNode.getResourceURI(), e);
+            logger.error("Error determining dependents of {}", dependencyNode.getResourceURI(), e);
             return ImmutableList.of();
         }
     }
 
+    @EqualsAndHashCode.Exclude
     private final LoadingCache<IDependencyNode, ImmutableSet<Origin>> nodeDependentsOriginsCache =
             CacheBuilder.newBuilder().build(new CacheLoader<>() {
                 @Override
@@ -253,7 +257,7 @@ public final class DependencyGraph implements IDependencyGraph {
         try {
             return this.nodeDependentsOriginsCache.get(dependencyNode);
         } catch (final ExecutionException e) {
-            this.logger.error("Error determining origins of {}", dependencyNode.getResourceURI(), e);
+            logger.error("Error determining origins of {}", dependencyNode.getResourceURI(), e);
             return ImmutableSet.of();
         }
     }
@@ -266,26 +270,5 @@ public final class DependencyGraph implements IDependencyGraph {
         stringBuilder.append(length);
         stringBuilder.append("s");
         return String.format(stringBuilder.toString(), input);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.dependencies, this.dependencyNodes);
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final DependencyGraph other = (DependencyGraph) obj;
-        return Objects.equals(this.dependencies, other.dependencies)
-                && Objects.equals(this.dependencyNodes, other.dependencyNodes);
     }
 }

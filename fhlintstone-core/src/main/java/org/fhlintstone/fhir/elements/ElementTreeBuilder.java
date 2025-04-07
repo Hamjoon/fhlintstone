@@ -24,43 +24,41 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.inject.Named;
+import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.accessors.structuredefinition.IElementDefinitionAccessor;
 import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Default implementation of {@link IElementTreeBuilder}.
  */
 @Named
+@XSlf4j
 public class ElementTreeBuilder implements IElementTreeBuilder {
-
-    final XLogger logger = XLoggerFactory.getXLogger(ElementTreeBuilder.class);
 
     @Override
     public IElementTree buildElementTree(IStructureDefinitionAccessor structureDefinition) {
-        this.logger.entry(structureDefinition);
+        logger.entry(structureDefinition);
         final var tree = new ElementTree(structureDefinition);
         final var rootNode = buildTreeInternal(tree, structureDefinition, Optional.empty());
         tree.setRootNode(rootNode);
-        return this.logger.exit(tree);
+        return logger.exit(tree);
     }
 
     @Override
     public IElementTree buildElementTree(
             IStructureDefinitionAccessor structureDefinition, IStructureDefinitionAccessor baseStructure) {
-        this.logger.entry(structureDefinition, baseStructure);
+        logger.entry(structureDefinition, baseStructure);
         final var tree = new ElementTree(structureDefinition, baseStructure);
         final var rootNode = buildTreeInternal(tree, structureDefinition, Optional.of(baseStructure));
         tree.setRootNode(rootNode);
-        return this.logger.exit(tree);
+        return logger.exit(tree);
     }
 
     private IElementTreeNode buildTreeInternal(
             ElementTree tree,
             IStructureDefinitionAccessor structureDefinition,
             Optional<IStructureDefinitionAccessor> baseStructure) {
-        this.logger.entry();
+        logger.entry();
         validateStructures(structureDefinition, baseStructure);
 
         // build some maps (Element ID --> Element) to look up the elements later on
@@ -76,7 +74,7 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
                 ? baseStructure.orElseThrow().getSnapshot().orElseThrow().getElement().stream()
                         .collect(Collectors.toMap(e -> e.getId().orElseThrow(), e -> e))
                 : new HashMap<>();
-        this.logger.debug(
+        logger.debug(
                 "snapshot element index: %d entries, differential element index: %d entries, base element index: %d entries",
                 snapshotElementIndex.size(), differentialElementIndex.size(), baseElementIndex.size());
 
@@ -103,7 +101,7 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
 
             if (rootNode == null) {
                 // first element: create root node
-                this.logger.debug("Creating root node {}", elementId);
+                logger.debug("Creating root node {}", elementId);
                 rootNode = ElementTreeNode.builder()
                         .withTree(tree)
                         .withSnapshotElement(snapshotElement)
@@ -119,12 +117,12 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
             }
         }
 
-        return this.logger.exit(rootNode);
+        return logger.exit(rootNode);
     }
 
     private void validateStructures(
             IStructureDefinitionAccessor structureDefinition, Optional<IStructureDefinitionAccessor> baseStructure) {
-        this.logger.entry();
+        logger.entry();
 
         // current structure: snapshot is required
         if (structureDefinition.getSnapshot().isEmpty()) {
@@ -154,7 +152,7 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
                             .orElse(structureDefinition.getName().orElse("???"))));
         }
 
-        this.logger.exit();
+        logger.exit();
     }
 
     private void addElementToTree(
@@ -164,7 +162,7 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
             Optional<IElementDefinitionAccessor> differentialElement,
             Optional<IElementDefinitionAccessor> baseElement,
             ElementBaseRelationship baseRelationship) {
-        this.logger.entry(currentNode, snapshotElement);
+        logger.entry(currentNode, snapshotElement);
 
         // important background information:
         // . https://hl7.org/fhir/R4/elementdefinition.html#id
@@ -189,7 +187,7 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
             if (isChild) {
                 final var child = currentNode.getChild(newSubId);
                 if (child.isPresent()) {
-                    this.logger.trace("Handing element {} to existing child {}", newId, newSubId);
+                    logger.trace("Handing element {} to existing child {}", newId, newSubId);
                     addElementToTree(
                             tree,
                             (ElementTreeNode) child.get(),
@@ -198,7 +196,7 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
                             baseElement,
                             baseRelationship);
                 } else {
-                    this.logger.trace("Adding element {} as child {} of {}", newId, newSubId, currentId);
+                    logger.trace("Adding element {} as child {} of {}", newId, newSubId, currentId);
                     final var childNode = ElementTreeNode.builder()
                             .withTree(tree)
                             .withSnapshotElement(snapshotElement)
@@ -213,7 +211,7 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
             } else if (isSlice) {
                 final var slice = currentNode.getSlice(newSubId);
                 if (slice.isPresent()) {
-                    this.logger.trace("Handing element {} to existing slice {}", newId, newSubId);
+                    logger.trace("Handing element {} to existing slice {}", newId, newSubId);
                     addElementToTree(
                             tree,
                             (ElementTreeNode) slice.get(),
@@ -222,7 +220,7 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
                             baseElement,
                             baseRelationship);
                 } else {
-                    this.logger.trace("Adding element {} as slice {} of {}", newId, newSubId, currentId);
+                    logger.trace("Adding element {} as slice {} of {}", newId, newSubId, currentId);
                     final var sliceNode = ElementTreeNode.builder()
                             .withTree(tree)
                             .withSnapshotElement(snapshotElement)
@@ -236,21 +234,21 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
                     currentNode.addSlice(sliceNode);
                 }
             } else {
-                throw this.logger.throwing(new IllegalStateException(String.format(
+                throw logger.throwing(new IllegalStateException(String.format(
                         "Element with id %s arrived at id %s, but can not be identified as either slice or child (unknown separator)",
                         newId, currentId)));
             }
         } else {
-            throw this.logger.throwing(new IllegalStateException(String.format(
+            throw logger.throwing(new IllegalStateException(String.format(
                     "Element with id %s arrived at id %s with completely different path - don't know how to handle this.",
                     newId, currentId)));
         }
 
-        this.logger.exit();
+        logger.exit();
     }
 
     private String determineLeadingIdFragment(String currentId) {
-        this.logger.entry(currentId);
+        logger.entry(currentId);
         final var dotPosition = currentId.indexOf('.');
         final var colonPosition = currentId.indexOf(':');
         if ((dotPosition < 0) && (colonPosition < 0)) {
@@ -263,6 +261,6 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
             // ((dotPosition >= 0) && (colonPosition >= 0)) {
             currentId = currentId.substring(0, Math.min(dotPosition, colonPosition));
         }
-        return this.logger.exit(currentId);
+        return logger.exit(currentId);
     }
 }

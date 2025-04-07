@@ -23,17 +23,14 @@ import com.google.common.collect.ImmutableList;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.accessors.codesystem.IConceptDefinitionComponentAccessor;
-import org.fhlintstone.generator.valueset.ConstantGenerator;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Provides utilitiy functions for the handling of FHIR resources
  */
+@XSlf4j
 public final class FhirUtilities {
-
-    static final XLogger logger = XLoggerFactory.getXLogger(ConstantGenerator.class);
 
     private FhirUtilities() {}
 

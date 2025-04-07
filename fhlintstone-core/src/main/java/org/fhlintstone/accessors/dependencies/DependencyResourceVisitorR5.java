@@ -25,6 +25,7 @@ import com.google.common.collect.ImmutableSet;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
+import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.fhir.dependencies.DependencyException;
 import org.fhlintstone.fhir.dependencies.IDependency.Origin;
 import org.fhlintstone.fhir.dependencies.IDependencyCollector;
@@ -35,45 +36,42 @@ import org.hl7.fhir.r5.model.Enumerations.BindingStrength;
 import org.hl7.fhir.r5.model.StructureDefinition;
 import org.hl7.fhir.r5.model.ValueSet;
 import org.hl7.fhir.r5.model.ValueSet.ConceptSetComponent;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Implementation of {@link IDependencyResourceVisitor} for FHIR Release R4.
  */
+@XSlf4j
 public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
-
-    final XLogger logger = XLoggerFactory.getXLogger(DependencyResourceVisitorR5.class);
 
     @Override
     public void visit(IBaseResource resource, IDependencyCollector collector) throws DependencyException {
-        this.logger.entry(resource);
+        logger.entry(resource);
         switch (resource) {
             case final StructureDefinition structureDefinition -> visitStructureDefinition(
                     structureDefinition, collector);
             case final ValueSet valueSet -> visitValueSet(valueSet, collector);
             case final CodeSystem codeSystem -> visitCodeSystem(codeSystem, collector);
-            default -> this.logger.warn(
+            default -> logger.warn(
                     "Unknown resource implementation {} is not checked for dependencies",
                     resource.getClass().getCanonicalName());
         }
-        this.logger.exit();
+        logger.exit();
     }
 
     private void visitStructureDefinition(StructureDefinition structureDefinition, IDependencyCollector collector)
             throws DependencyException {
-        this.logger.entry(structureDefinition);
+        logger.entry(structureDefinition);
         // not relevant: Abstract
         // not relevant: AbstractElement
         if (structureDefinition.hasBaseDefinition()) {
-            this.logger.debug("Found dependency: base type {}", structureDefinition.getBaseDefinition());
+            logger.debug("Found dependency: base type {}", structureDefinition.getBaseDefinition());
             collector.collect(structureDefinition.getBaseDefinition(), Origin.BASE_DEFINITION);
         }
         // not relevant: BaseDefinitionElement
         // not relevant: Contact
         // not relevant: Context
         if (structureDefinition.hasContextInvariant()) {
-            this.logger.warn(
+            logger.warn(
                     "Unchecked structure property ContextInvariant = {}, dependency graph may be incomplete",
                     structureDefinition.getContextInvariant());
         }
@@ -126,13 +124,13 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
         // not relevant: UseContext
         // not relevant: Version
         // not relevant: VersionElement
-        this.logger.exit();
+        logger.exit();
     }
 
     private void visitElementDefinition(
             ElementDefinition elementDefinition, IDependencyCollector collector, String parentLocation)
             throws DependencyException {
-        this.logger.entry(elementDefinition.getName());
+        logger.entry(elementDefinition.getName());
         final var location = String.format("%s/ElementDefinition[%s]", parentLocation, elementDefinition.getId());
         // not relevant: Alias
         // not relevant: Base
@@ -140,18 +138,17 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
             final var binding = elementDefinition.getBinding();
             final var strength = binding.hasStrength() ? binding.getStrength() : BindingStrength.NULL;
             switch (strength) {
-                case BindingStrength.NULL -> this.logger.warn(
-                        "{}.binding.strength is not set, ignoring binding", location);
+                case BindingStrength.NULL -> logger.warn("{}.binding.strength is not set, ignoring binding", location);
 
-                case BindingStrength.EXAMPLE -> this.logger.debug("Ignoring example binding of {}.binding", location);
+                case BindingStrength.EXAMPLE -> logger.debug("Ignoring example binding of {}.binding", location);
 
                 default -> {
                     if (binding.hasValueSet()) {
                         final var valueSet = binding.getValueSet();
-                        this.logger.debug("Found dependency: {}.binding ValueSet {}", location, valueSet);
+                        logger.debug("Found dependency: {}.binding ValueSet {}", location, valueSet);
                         collector.collect(valueSet, Origin.BINDING_VALUE_SET);
                     } else {
-                        this.logger.warn(
+                        logger.warn(
                                 "Unchecked {}.binding with strength {} without ValueSet, dependency graph may be incomplete",
                                 location,
                                 strength);
@@ -160,7 +157,7 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
             }
         }
         if (elementDefinition.hasCode()) {
-            this.logger.warn(
+            logger.warn(
                     "Unchecked {}.Code = {}, dependency graph may be incomplete",
                     location,
                     elementDefinition.getCode());
@@ -248,7 +245,7 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
                 // reference to the general definition of a resource (e.g.
                 // http://hl7.org/fhir/StructureDefinition/Patient).
                 if (!typeRefComponent.hasCode()) {
-                    this.logger.warn("ElementDefinition {} does not have a type.code set.", elementDefinition.getId());
+                    logger.warn("ElementDefinition {} does not have a type.code set.", elementDefinition.getId());
                 } else {
                     visitElementDefinitionType(
                             typeRefComponent.getCode(), location, "type.code", Origin.TYPE_CODE, collector);
@@ -292,7 +289,7 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
                 }
             }
         }
-        this.logger.exit();
+        logger.exit();
     }
 
     private void visitElementDefinitionType(
@@ -302,24 +299,24 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
             final Origin origin,
             IDependencyCollector collector)
             throws DependencyException {
-        this.logger.entry(type, location, subAttribute, origin);
+        logger.entry(type, location, subAttribute, origin);
         if (this.ignoredTypesSupplier.get().contains(type)) {
-            this.logger.debug("Ignored {}.{} because of type {}", location, subAttribute, type);
+            logger.debug("Ignored {}.{} because of type {}", location, subAttribute, type);
         } else {
             try {
                 final var typeURI = makeAbsoluteTypeReference(type);
-                this.logger.debug("Found dependency: {}.{} = {}", location, subAttribute, typeURI);
+                logger.debug("Found dependency: {}.{} = {}", location, subAttribute, typeURI);
                 collector.collect(typeURI, origin);
             } catch (final URISyntaxException e) {
-                throw this.logger.throwing(new DependencyException(
+                throw logger.throwing(new DependencyException(
                         String.format("Invalid URI %s in %s.%s", type, location, subAttribute), e));
             }
         }
-        this.logger.exit();
+        logger.exit();
     }
 
     private void visitValueSet(ValueSet valueSet, IDependencyCollector collector) throws DependencyException {
-        this.logger.entry(valueSet);
+        logger.entry(valueSet);
         if (valueSet.hasCompose()) {
             final var valueSetCompose = valueSet.getCompose();
             if (valueSetCompose.hasInclude()) {
@@ -358,7 +355,7 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
         // not relevant: UseContext
         // not relevant: Version
         // not relevant: VersionElement
-        this.logger.exit();
+        logger.exit();
     }
 
     private void visitValueSetComponents(
@@ -366,12 +363,12 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
             throws DependencyException {
         for (final var component : components) {
             if (component.hasSystem()) {
-                this.logger.debug("Found dependency: ValueSet.compose.{}.system {}", mode, component.getSystem());
+                logger.debug("Found dependency: ValueSet.compose.{}.system {}", mode, component.getSystem());
                 collector.collect(component.getSystem(), Origin.COMPOSE_CODE_SYSTEM);
             }
             if (component.hasValueSet()) {
                 for (final var vs : component.getValueSet()) {
-                    this.logger.debug("Found dependency: ValueSet.compose.{}.valueSet{}", mode, vs.getValue());
+                    logger.debug("Found dependency: ValueSet.compose.{}.valueSet{}", mode, vs.getValue());
                     collector.collect(vs.getValue(), Origin.COMPOSE_VALUE_SET);
                 }
             }
@@ -379,7 +376,7 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
     }
 
     private void visitCodeSystem(CodeSystem codeSystem, IDependencyCollector collector) throws DependencyException {
-        this.logger.entry(codeSystem);
+        logger.entry(codeSystem);
         // not relevant: CaseSensitive
         // not relevant: CaseSensitiveElement
         // not relevant: Compositional
@@ -419,7 +416,7 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
         // not relevant: StatusElement
         if (codeSystem.hasSupplements()) {
             final var supplements = codeSystem.getSupplements();
-            this.logger.debug("Found dependency: CodeSystem.valueSet = {}", supplements);
+            logger.debug("Found dependency: CodeSystem.valueSet = {}", supplements);
             collector.collect(supplements, Origin.CODE_SYSTEM_SUPPLEMENTS);
         }
         // not relevant: Title
@@ -433,17 +430,17 @@ public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
         // not relevant: VersionElement
         // not relevant: VersionNeeded
         // not relevant: VersionNeededElement
-        this.logger.exit();
+        logger.exit();
     }
 
     private String makeAbsoluteTypeReference(final String typeReference) throws URISyntaxException {
-        this.logger.entry(typeReference);
+        logger.entry(typeReference);
         // TODO #38 replace with FrameworkTypeLocator method
         var typeCodeURI = new URI(typeReference);
         if (!typeCodeURI.isAbsolute()) {
             typeCodeURI = new URI("http://hl7.org/fhir/StructureDefinition/" + typeReference);
         }
-        return this.logger.exit(typeCodeURI.toString());
+        return logger.exit(typeCodeURI.toString());
     }
 
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization

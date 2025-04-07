@@ -23,20 +23,22 @@ import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
 import java.util.ArrayList;
-import java.util.Objects;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.extern.slf4j.XSlf4j;
 import org.hl7.fhir.r4b.model.ValueSet;
 import org.hl7.fhir.r4b.model.ValueSet.ValueSetComposeComponent;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Implementation of {@link IValueSetComposeComponentAccessor} for FHIR version
  * R4B. i.e. wrapping {@link ValueSet}.
  */
+@EqualsAndHashCode
+@XSlf4j
 public final class ValueSetComposeComponentAccessorR4B implements IValueSetComposeComponentAccessor {
 
-    final XLogger logger = XLoggerFactory.getXLogger(ValueSetComposeComponentAccessorR4B.class);
-
+    @Getter(AccessLevel.PRIVATE)
     private final ValueSetComposeComponent composeComponent;
 
     /**
@@ -49,18 +51,15 @@ public final class ValueSetComposeComponentAccessorR4B implements IValueSetCompo
         this.composeComponent = composeComponent;
     }
 
-    private ValueSetComposeComponent getComposeComponent() {
-        return this.composeComponent;
-    }
-
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization
+    @EqualsAndHashCode.Exclude
     private final Supplier<ImmutableList<IConceptSetComponentAccessor>> includeSupplier = Suppliers.memoize(() -> {
-        this.logger.entry();
+        logger.entry();
         final var result = new ArrayList<IConceptSetComponentAccessor>();
         for (final var include : this.getComposeComponent().getInclude()) {
             result.add(new ConceptSetComponentAccessorR4B(include));
         }
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     });
 
     /**
@@ -82,13 +81,14 @@ public final class ValueSetComposeComponentAccessorR4B implements IValueSetCompo
     }
 
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization
+    @EqualsAndHashCode.Exclude
     private final Supplier<ImmutableList<IConceptSetComponentAccessor>> excludeSupplier = Suppliers.memoize(() -> {
-        this.logger.entry();
+        logger.entry();
         final var result = new ArrayList<IConceptSetComponentAccessor>();
         for (final var exclude : this.getComposeComponent().getExclude()) {
             result.add(new ConceptSetComponentAccessorR4B(exclude));
         }
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     });
 
     /**
@@ -112,25 +112,5 @@ public final class ValueSetComposeComponentAccessorR4B implements IValueSetCompo
     @Override
     public String toString() {
         return this.composeComponent.toString();
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.composeComponent);
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final ValueSetComposeComponentAccessorR4B other = (ValueSetComposeComponentAccessorR4B) obj;
-        return Objects.equals(this.composeComponent, other.composeComponent);
     }
 }

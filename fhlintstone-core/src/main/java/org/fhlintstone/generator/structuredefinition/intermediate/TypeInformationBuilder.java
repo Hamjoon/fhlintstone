@@ -33,6 +33,7 @@ import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Named;
 import javax.lang.model.SourceVersion;
+import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.accessors.IAccessorProvider;
 import org.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import org.fhlintstone.accessors.structuredefinition.IElementDefinitionAccessor;
@@ -54,16 +55,13 @@ import org.fhlintstone.packages.IPackageRegistry;
 import org.fhlintstone.process.config.ProcessConfiguration;
 import org.fhlintstone.utilities.StringUtilities;
 import org.hl7.fhir.instance.model.api.IBaseResource;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Default implementation of {@link ITypeInformationBuilder}.
  */
 @Named
+@XSlf4j
 public class TypeInformationBuilder implements ITypeInformationBuilder {
-
-    final XLogger logger = XLoggerFactory.getXLogger(TypeInformationBuilder.class);
 
     private final IPackageRegistry packageRegistry;
     private final IAccessorProvider accessorProvider;
@@ -103,59 +101,58 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     }
 
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    private final Supplier<IFrameworkTypeLocator> typeLocatorSupplier = Suppliers.memoize(() -> {
-        // TODO #37 cache these instances in the accesorProvider - do not create a new
-        // instance every time
-        return this.getAccessorProvider().provideFrameworkTypeLocator();
-    });
+    private final Supplier<IFrameworkTypeLocator> typeLocatorSupplier = Suppliers.memoize(() ->
+            // TODO #37 cache these instances in the accesorProvider - do not create a new
+            // instance every time
+            this.getAccessorProvider().provideFrameworkTypeLocator());
 
     @Override
     public Optional<ITypeInformation> buildTypeInformation(
             ProcessConfiguration configuration, IDependencyNode dependencyNode) throws GeneratorException {
-        this.logger.entry(dependencyNode);
+        logger.entry(dependencyNode);
         Optional<? extends ITypeInformation> typeInformation;
         final var resource = resolveResource(dependencyNode);
         if (resource.isPresent()) {
             final var resourceType =
                     dependencyNode.getResourceType().orElse(FhirResourceType.fromResource(resource.get()));
             if (resourceType != FhirResourceType.STRUCTURE_DEFINITION) {
-                throw this.logger.throwing(new GeneratorException(String.format(
+                throw logger.throwing(new GeneratorException(String.format(
                         "TypeInformationBuilder for Structure Definitions called for unsupported resource type %s",
                         resourceType)));
             }
             typeInformation = buildTypeInformation(configuration, dependencyNode, resource.get());
         } else {
-            throw this.logger.throwing(new GeneratorException(
+            throw logger.throwing(new GeneratorException(
                     String.format("Resource %s can not be resolved", dependencyNode.getResourceURI())));
         }
-        return this.logger.exit(typeInformation.map(t -> t));
+        return logger.exit(typeInformation.map(t -> t));
     }
 
     /**
      * Retrieves the {@link IBaseResource} that contains the StructureDefinition.
      */
     private Optional<IBaseResource> resolveResource(final IDependencyNode dependencyNode) {
-        this.logger.entry(dependencyNode);
+        logger.entry(dependencyNode);
         final var uri = dependencyNode.getResourceURI();
         var resource = dependencyNode.getResource();
         if (!resource.isPresent()) {
             try {
                 resource = this.packageRegistry.getUniqueResource(uri);
             } catch (final AmbiguousResourceURIException e) {
-                this.logger.warn("Unable to resolve resource {}", uri, e);
+                logger.warn("Unable to resolve resource {}", uri, e);
                 resource = Optional.empty();
             }
         }
         if (resource.isEmpty()) {
-            this.logger.warn("Ignoring unresolvable resource {}", uri);
+            logger.warn("Ignoring unresolvable resource {}", uri);
         }
-        return this.logger.exit(resource);
+        return logger.exit(resource);
     }
 
     private Optional<? extends ITypeInformation> buildTypeInformation(
             ProcessConfiguration configuration, IDependencyNode dependencyNode, IBaseResource resource)
             throws GeneratorException {
-        this.logger.entry(dependencyNode, resource);
+        logger.entry(dependencyNode, resource);
         Optional<? extends ITypeInformation> newType;
         final var uri = dependencyNode.getResourceURI();
         final var accessor = this.accessorProvider.provideStructureDefinitionAccessor(resource);
@@ -181,7 +178,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                     break;
             }
         }
-        return this.logger.exit(newType);
+        return logger.exit(newType);
     }
 
     /**
@@ -189,17 +186,17 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * it is a simple, a complex or no extension at all.
      */
     private ExtensionType determineExtensionType(final IStructureDefinitionAccessor accessor) {
-        this.logger.entry(accessor);
+        logger.entry(accessor);
         var extensionType = ExtensionType.NONE;
         try {
             extensionType = this.structureDefinitionIntrospector.getExtensionType(accessor);
         } catch (final GeneratorException e) {
-            this.logger.warn(
+            logger.warn(
                     "Unable to determine extension type of StructureDefinition {}, assuming this is not an Extension",
                     accessor.getUrl().orElseThrow(),
                     e);
         }
-        return this.logger.exit(extensionType);
+        return logger.exit(extensionType);
     }
 
     /**
@@ -211,7 +208,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             final IStructureDefinitionAccessor accessor,
             final TypeName frameworkType)
             throws GeneratorException {
-        this.logger.entry(uri);
+        logger.entry(uri);
         Optional<ITypeInformation> newType;
         final Optional<ClassAnnotation> classAnnotation =
                 this.structureDefinitionIntrospector.getClassAnnotationForFrameworkType(frameworkType);
@@ -219,7 +216,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             throw new GeneratorException(
                     "Unable to work with framework types where the FHIR package does not contain a snapshot.");
         }
-        this.logger.info("StructureDefinition {} is a framework type that does not require a generated class", uri);
+        logger.info("StructureDefinition {} is a framework type that does not require a generated class", uri);
         newType = Optional.of(TypeInformation.builder()
                 .withResourceURI(uri)
                 .withResource(resource)
@@ -229,7 +226,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withTypeName(frameworkType)
                 .withClassAnnotation(classAnnotation)
                 .build());
-        return this.logger.exit(newType);
+        return logger.exit(newType);
     }
 
     /**
@@ -238,8 +235,8 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      */
     private Optional<ITypeInformation> buildSimpleExtensionTypeInformation(
             IBaseResource resource, URI uri, IStructureDefinitionAccessor accessor) {
-        this.logger.entry(uri);
-        this.logger.info("StructureDefinition {} is a simple extension that does not require a generated class", uri);
+        logger.entry(uri);
+        logger.info("StructureDefinition {} is a simple extension that does not require a generated class", uri);
         final var newType = TypeInformation.builder()
                 .withResourceURI(uri)
                 .withResource(resource)
@@ -248,7 +245,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withGenerated(false)
                 .withTypeName(this.typeLocatorSupplier.get().determineExtensionFrameworkType())
                 .build();
-        return this.logger.exit(Optional.of(newType));
+        return logger.exit(Optional.of(newType));
     }
 
     /**
@@ -261,13 +258,13 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     private Optional<? extends ITypeInformation> buildComplexExtensionTypeInformation(
             ProcessConfiguration configuration, IBaseResource resource, URI uri, IStructureDefinitionAccessor accessor)
             throws GeneratorException {
-        this.logger.entry(uri);
+        logger.entry(uri);
         final var newType = prepareClassInformation(configuration, resource, uri, accessor);
         if (newType.isPresent()) {
             final var elementTree = createElementTree(accessor);
             generateExtensionAttributes(newType.get(), accessor, elementTree);
         }
-        return this.logger.exit(newType);
+        return logger.exit(newType);
     }
 
     /**
@@ -280,13 +277,13 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     private Optional<? extends ITypeInformation> buildStructureTypeInformation(
             ProcessConfiguration configuration, IBaseResource resource, URI uri, IStructureDefinitionAccessor accessor)
             throws GeneratorException {
-        this.logger.entry(uri);
+        logger.entry(uri);
         final var newType = prepareClassInformation(configuration, resource, uri, accessor);
         if (newType.isPresent()) {
             final var elementTree = createElementTree(accessor);
             generateStructureAttributes(newType.get(), accessor, elementTree);
         }
-        return this.logger.exit(newType);
+        return logger.exit(newType);
     }
 
     /**
@@ -312,7 +309,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             final var parentTypeName = determineParentTypeName(accessor);
             final var classAnnotation = this.structureDefinitionIntrospector.getClassAnnotation(accessor);
             ensureSnapshotExists(uri, accessor);
-            this.logger.info(
+            logger.info(
                     "Building type information for class {} from StructureDefinition {}",
                     typeName.canonicalName(),
                     uri);
@@ -328,7 +325,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                     .withClassAnnotation(classAnnotation)
                     .build();
         } else {
-            this.logger.warn(
+            logger.warn(
                     "No configuration entry found for StructureDefinition {}. No class will be generated for this StructureDefinition.",
                     uri);
         }
@@ -339,7 +336,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * Determines the parent type the generated class is derived from.
      */
     private TypeName determineParentTypeName(final IStructureDefinitionAccessor accessor) throws GeneratorException {
-        this.logger.entry(accessor);
+        logger.entry(accessor);
         final var baseDefinition = accessor.getBaseDefinition();
         if (baseDefinition.isPresent()) {
             URI baseDefinitionURI;
@@ -347,7 +344,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 baseDefinitionURI =
                         this.typeLocatorSupplier.get().makeAbsoluteStructureDefinitionReference(baseDefinition.get());
             } catch (final URISyntaxException e) {
-                throw this.logger.throwing(new GeneratorException(
+                throw logger.throwing(new GeneratorException(
                         String.format(
                                 "Unable to resolve BaseDefinition %s of StructureDefinition %s.",
                                 baseDefinition.get(), accessor.getUrl().orElse("(unknown)")),
@@ -355,18 +352,18 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             }
             final var generatedType = this.generatedTypeNameRegistry.getClassName(baseDefinitionURI);
             if (generatedType.isPresent()) {
-                return this.logger.exit(generatedType.get());
+                return logger.exit(generatedType.get());
             }
             final var frameworkType = this.typeLocatorSupplier.get().determineFrameworkType(baseDefinitionURI);
             if (frameworkType.isPresent()) {
-                return this.logger.exit(frameworkType.get());
+                return logger.exit(frameworkType.get());
             }
 
-            throw this.logger.throwing(new GeneratorException(String.format(
+            throw logger.throwing(new GeneratorException(String.format(
                     "BaseDefinition %s of StructureDefinition %s is neither a framework type nor configured for class generation",
                     baseDefinitionURI, accessor.getUrl().orElse("(unknown)"))));
         } else {
-            throw this.logger.throwing(new GeneratorException(String.format(
+            throw logger.throwing(new GeneratorException(String.format(
                     "StructureDefinition %s has no baseDefinition, unable to determine parent type",
                     accessor.getUrl().orElse("(unknown)"))));
         }
@@ -377,9 +374,9 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      */
     private void ensureSnapshotExists(final URI uri, final IStructureDefinitionAccessor accessor)
             throws GeneratorException {
-        this.logger.entry(uri);
+        logger.entry(uri);
         if (accessor.getSnapshot().isEmpty()) {
-            throw this.logger.throwing(
+            throw logger.throwing(
                     new GeneratorException(String.format("StructureDefinition %s does not have a snapshot", uri)));
         }
         // TODO #17 enable snapshot generation
@@ -407,14 +404,14 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         //					.throwing(new GeneratorException(
         //							String.format("Unable to generate snapshot for StructureDefinition %s", uri), e));
         //			}
-        this.logger.exit();
+        logger.exit();
     }
 
     /**
      * Creates an {@link IElementTree} to extract the attribute information.
      */
     private IElementTree createElementTree(final IStructureDefinitionAccessor accessor) throws GeneratorException {
-        this.logger.entry(accessor);
+        logger.entry(accessor);
         Optional<IBaseResource> baseResource;
         try {
             baseResource = this.packageRegistry.getUniqueResource(URI.create(accessor.getBaseDefinition()
@@ -425,7 +422,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         final var baseAccessor = this.accessorProvider.provideStructureDefinitionAccessor(
                 baseResource.orElseThrow(() -> new GeneratorException("Unable to load resource")));
         final var elementTree = this.elementTreeBuilder.buildElementTree(accessor, baseAccessor);
-        return this.logger.exit(elementTree);
+        return logger.exit(elementTree);
     }
 
     /**
@@ -435,7 +432,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     private void generateExtensionAttributes(
             TypeInformation information, IStructureDefinitionAccessor accessor, IElementTree elementTree)
             throws GeneratorException {
-        this.logger.entry(accessor);
+        logger.entry(accessor);
         final var rootNode = elementTree.getRootNode();
         // For a complex extension, we have to examine the slices of the element
         // Extension.extension.
@@ -453,7 +450,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             final var valueSet = getBindingValueSet(valueNode.getSnapshotElement());
             generateAttributeForAddedElement(information, slice, fhirName, modelTypes, valueSet);
         }
-        this.logger.exit();
+        logger.exit();
     }
 
     /**
@@ -463,7 +460,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     private void generateStructureAttributes(
             TypeInformation information, IStructureDefinitionAccessor accessor, IElementTree elementTree)
             throws GeneratorException {
-        this.logger.entry(accessor);
+        logger.entry(accessor);
         final var rootNode = elementTree.getRootNode();
         // For a custom structure, check the entire element tree. Note: We
         // only create attributes for the added nodes and extensions of the root node,
@@ -483,7 +480,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 }
             }
         }
-        this.logger.exit();
+        logger.exit();
     }
 
     /**
@@ -498,8 +495,8 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             final Collection<TypeName> modelTypes,
             final Optional<String> valueSet)
             throws GeneratorException {
-        this.logger.entry(node);
-        this.logger.debug("Generating attribute for added element {}", node.getId());
+        logger.entry(node);
+        logger.debug("Generating attribute for added element {}", node.getId());
         final var element = node.getSnapshotElement();
         final var attributeType = getAttributeType(element, modelTypes);
         information.addAttribute(TypeAttribute.builder()
@@ -516,7 +513,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withShortDefinition(element.getShort())
                 .withBindingValueSet(valueSet)
                 .build());
-        this.logger.exit();
+        logger.exit();
     }
 
     /**
@@ -528,8 +525,8 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             final boolean isModifierExtension,
             final IElementTreeNode extensionNode)
             throws GeneratorException {
-        this.logger.entry(extensionNode);
-        this.logger.debug(
+        logger.entry(extensionNode);
+        logger.debug(
                 "Generating attribute for{}extension {}",
                 (isModifierExtension ? " modifier " : " "),
                 extensionNode.getId());
@@ -543,7 +540,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .flatMap(type -> type.getProfile().stream())
                 .toList();
         if (extensionProfiles.size() != 1) {
-            throw this.logger.throwing(new GeneratorException(
+            throw logger.throwing(new GeneratorException(
                     String.format("Type of extension %s is not present or not unique", element.getId())));
         }
 
@@ -565,7 +562,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withShortDefinition(element.getShort())
                 .withBindingValueSet(valueSet)
                 .build());
-        this.logger.exit();
+        logger.exit();
     }
 
     /**
@@ -573,13 +570,13 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * generator.
      */
     private int mapMinCardinality(IElementDefinitionAccessor element) throws GeneratorException {
-        this.logger.entry(element);
+        logger.entry(element);
         final var min = element.getMin();
         if (min.isEmpty()) {
-            throw this.logger.throwing(
+            throw logger.throwing(
                     new GeneratorException(String.format("min cardinality of element %s is missing", element.getId())));
         }
-        return this.logger.exit(min.get());
+        return logger.exit(min.get());
     }
 
     /**
@@ -589,17 +586,17 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     private int mapMaxCardinality(IElementDefinitionAccessor element) throws GeneratorException {
         final var max = element.getMax();
         if (max.isEmpty()) {
-            throw this.logger.throwing(
+            throw logger.throwing(
                     new GeneratorException(String.format("max cardinality of element %s is missing", element.getId())));
         }
         final var maxValue = max.get();
         if (maxValue.equals("*")) {
-            return this.logger.exit(Child.MAX_UNLIMITED);
+            return logger.exit(Child.MAX_UNLIMITED);
         }
         try {
-            return this.logger.exit(Integer.parseInt(maxValue));
+            return logger.exit(Integer.parseInt(maxValue));
         } catch (final NumberFormatException e) {
-            throw this.logger.throwing(new GeneratorException(
+            throw logger.throwing(new GeneratorException(
                     String.format("max cardinality of element %s is not * or a valid number", element.getId()), e));
         }
     }
@@ -610,30 +607,30 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * @throws GeneratorException
      */
     private String mapFhirNameToAttributeName(String localName) throws GeneratorException {
-        this.logger.entry(localName);
+        logger.entry(localName);
         var newName = StringUtilities.toFirstLower(localName);
         // deal with attribute names like "class"...
         if (SourceVersion.isKeyword(newName)) {
             newName = "_" + newName;
         }
         if (!SourceVersion.isIdentifier(newName)) {
-            throw this.logger.throwing(new GeneratorException(
+            throw logger.throwing(new GeneratorException(
                     String.format("Unable to determine valid identifier for FHIR attribute %s", localName)));
         }
-        return this.logger.exit(newName);
+        return logger.exit(newName);
     }
 
     /**
      * Determines the value set reference to add to the generated attribute.
      */
     private Optional<String> getBindingValueSet(IElementDefinitionAccessor element) {
-        this.logger.entry(element);
+        logger.entry(element);
         Optional<String> result = Optional.empty();
         final var binding = element.getBinding();
         if (binding.isPresent()) {
             result = binding.get().getValueSet();
         }
-        return this.logger.exit(result);
+        return logger.exit(result);
     }
 
     /**
@@ -641,11 +638,11 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * non-extension element.
      */
     private Collection<TypeName> getModelTypes(IElementDefinitionAccessor element) throws GeneratorException {
-        this.logger.entry(element);
+        logger.entry(element);
         final var types = element.getType();
         final String elementId = element.getId().orElse("(no ID)");
         if (types.isEmpty()) {
-            throw this.logger.throwing(
+            throw logger.throwing(
                     new GeneratorException(String.format("Element %s does not have any type information", elementId)));
         }
         final var result = new HashSet<TypeName>();
@@ -656,7 +653,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 getModelTypesFromCode(elementId, type, result);
             }
         }
-        return this.logger.exit(result);
+        return logger.exit(result);
     }
 
     /**
@@ -669,7 +666,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     private boolean getModelTypesFromProfile(
             final String elementId, final IElementTypeRefComponentAccessor type, final HashSet<TypeName> result)
             throws GeneratorException {
-        this.logger.entry(elementId);
+        logger.entry(elementId);
         var typeFound = false;
         // determine if there is a generated type for the profile
         for (final var profile : type.getProfile()) {
@@ -686,18 +683,18 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         result.add(frameworkType.get());
                         typeFound = true;
                     } else {
-                        this.logger.warn(
+                        logger.warn(
                                 "Type profile {} of element {} is neither a generated type nor a framework type",
                                 profile,
                                 elementId);
                     }
                 }
             } catch (final URISyntaxException e) {
-                throw this.logger.throwing(new GeneratorException(
+                throw logger.throwing(new GeneratorException(
                         String.format("Element %s has an invalid type profile URI", elementId), e));
             }
         }
-        return this.logger.exit(typeFound);
+        return logger.exit(typeFound);
     }
 
     /**
@@ -708,7 +705,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     private void getModelTypesFromCode(
             final String elementId, final IElementTypeRefComponentAccessor type, final HashSet<TypeName> result)
             throws GeneratorException {
-        this.logger.entry(elementId);
+        logger.entry(elementId);
         // no type for the profile, can we find a type for the type code?
         final var typeCode = type.getCode();
         if (typeCode.isPresent()) {
@@ -727,18 +724,18 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                     if (frameworkType.isPresent()) {
                         result.add(frameworkType.get());
                     } else {
-                        this.logger.warn(
+                        logger.warn(
                                 "Type code of element {} is neither a generated type nor a framework type", elementId);
                     }
                 }
             } catch (final URISyntaxException e) {
-                throw this.logger.throwing(new GeneratorException(
+                throw logger.throwing(new GeneratorException(
                         String.format("Element %s has an invalid type profile URI", elementId), e));
             }
         } else {
-            this.logger.warn("Element {} does not have a type code set", elementId);
+            logger.warn("Element {} does not have a type code set", elementId);
         }
-        this.logger.exit();
+        logger.exit();
     }
 
     /**
@@ -747,17 +744,17 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      */
     private Collection<TypeName> getModelTypes(
             final IElementDefinitionAccessor element, final List<String> extensionProfiles) throws GeneratorException {
-        this.logger.entry(element);
+        logger.entry(element);
         Collection<TypeName> modelTypes;
         final var extensionURI = URI.create(extensionProfiles.getFirst());
         IBaseResource extensionResource;
         try {
             extensionResource = this.packageRegistry
                     .getUniqueResource(FhirResourceType.STRUCTURE_DEFINITION, extensionURI)
-                    .orElseThrow(() -> this.logger.throwing(new GeneratorException(
+                    .orElseThrow(() -> logger.throwing(new GeneratorException(
                             String.format("Type of extension %s could not be located", element.getId()))));
         } catch (final AmbiguousResourceURIException e) {
-            throw this.logger.throwing(new GeneratorException(
+            throw logger.throwing(new GeneratorException(
                     String.format("Type of extension %s could not be located", element.getId()), e));
         }
         final var extensionAccessor = this.accessorProvider.provideStructureDefinitionAccessor(extensionResource);
@@ -780,17 +777,15 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 if (generatedType.isPresent()) {
                     modelTypes = ImmutableSet.of(generatedType.get());
                 } else {
-                    this.logger.warn(
+                    logger.warn(
                             "No generated type for Extension {}, defaulting to generic implementation", extensionURI);
                     modelTypes = ImmutableSet.of(this.typeLocatorSupplier.get().determineExtensionFrameworkType());
                 }
             }
-            default -> {
-                throw this.logger.throwing(
-                        new IllegalStateException("Extension type must be SIMPLE or COMPLEX at this point"));
-            }
+            default -> throw logger.throwing(
+                    new IllegalStateException("Extension type must be SIMPLE or COMPLEX at this point"));
         }
-        return this.logger.exit(modelTypes);
+        return logger.exit(modelTypes);
     }
 
     /**
@@ -798,9 +793,9 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      */
     private TypeName getAttributeType(IElementDefinitionAccessor element, Collection<TypeName> modelTypes)
             throws GeneratorException {
-        this.logger.entry(element);
+        logger.entry(element);
         if (modelTypes.isEmpty()) {
-            throw this.logger.throwing(
+            throw logger.throwing(
                     new GeneratorException(String.format("No type for element %s found", element.getId())));
         } else if (modelTypes.size() > 1) {
             return this.typeLocatorSupplier.get().determineGenericFrameworkType();

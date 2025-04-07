@@ -20,6 +20,8 @@
 package org.fhlintstone.cli.config;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlElement;
 import jakarta.xml.bind.annotation.XmlElementWrapper;
 import jakarta.xml.bind.annotation.XmlRootElement;
@@ -27,134 +29,64 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.cli.GenerateCodeCommand;
 import org.fhlintstone.process.config.PackageSourceConfiguration;
 import org.fhlintstone.process.config.ProcessConfiguration;
 import org.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 import org.fhlintstone.process.config.ValueSetEnumConfiguration;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * The root element of the configuration file used by
  * {@link GenerateCodeCommand}.
  */
+@XSlf4j
 @XmlRootElement(name = "configuration")
+@Data
+@NoArgsConstructor
+@XmlAccessorType(XmlAccessType.FIELD)
 public class GeneratorConfiguration {
 
-    final XLogger logger = XLoggerFactory.getXLogger(GeneratorConfiguration.class);
-
-    private FhirVersionEnum fhirVersion;
-    private String outputPath;
-    private String defaultNamespace;
-    private List<PackageSource> packageSources = new ArrayList<>();
-    private List<ValueSetEnum> valueSetEnums = new ArrayList<>();
-    private List<StructureDefinitionClass> structureDefinitionClasses = new ArrayList<>();
-
     /**
-     * Returns the FHIR version to use.
-     * @return the FHIR version to use
+     * The FHIR version to use.
      */
     @XmlElement(name = "fhirVersion", required = true)
-    public FhirVersionEnum getFhirVersion() {
-        return this.fhirVersion;
-    }
+    private FhirVersionEnum fhirVersion;
 
     /**
-     * Sets the FHIR version to use.
-     * @param fhirVersion the FHIR version to use
-     */
-    public void setFhirVersion(FhirVersionEnum fhirVersion) {
-        this.fhirVersion = fhirVersion;
-    }
-
-    /**
-     * Returns the output path.
-     * @return the output path
+     * The output path.
      */
     @XmlElement(name = "outputPath", required = true)
-    public String getOutputPath() {
-        return this.outputPath;
-    }
+    private String outputPath;
 
     /**
-     * Changes the output path.
-     * @param outputPath the output path to set
-     */
-    public void setOutputPath(String outputPath) {
-        this.outputPath = outputPath;
-    }
-
-    /**
-     * Returns the default namespace.
-     * @return the default namespace
+     * The default namespace.
      */
     @XmlElement(name = "defaultNamespace")
-    public String getDefaultNamespace() {
-        return this.defaultNamespace;
-    }
+    private String defaultNamespace;
 
     /**
-     * Changes the default namespace.
-     * @param defaultNamespace the default namespace to set
-     */
-    public void setDefaultNamespace(String defaultNamespace) {
-        this.defaultNamespace = defaultNamespace;
-    }
-
-    /**
-     * Returns the list of package sources to use for generation.
-     * @return the list of package sources to use for generation
+     * The list of package sources to use for generation.
      */
     @XmlElementWrapper(name = "packageSources")
     @XmlElement(name = "packageSource")
-    public List<PackageSource> getPackageSources() {
-        return this.packageSources;
-    }
+    private List<PackageSource> packageSources = new ArrayList<>();
 
     /**
-     * Sets the list of package sources to use for generation.
-     * @param packageSources the list of package sources to use for generation.
-     */
-    public void setPackageSources(List<PackageSource> packageSources) {
-        this.packageSources = packageSources;
-    }
-
-    /**
-     * Returns the list of ValueSet generation rules.
-     * @return the list of ValueSet generation rules
+     * The list of ValueSet generation rules.
      */
     @XmlElementWrapper(name = "valueSetEnums")
     @XmlElement(name = "valueSetEnum")
-    public List<ValueSetEnum> getValueSetEnums() {
-        return this.valueSetEnums;
-    }
+    private List<ValueSetEnum> valueSetEnums = new ArrayList<>();
 
     /**
-     * Changes the ValueSet generation rules.
-     * @param valueSetEnums the ValueSet generation rules to set
-     */
-    public void setValueSetEnums(List<ValueSetEnum> valueSetEnums) {
-        this.valueSetEnums = valueSetEnums;
-    }
-
-    /**
-     * Returns the list of StructureDefinition generation rules.
-     * @return the list of StructureDefinition generation rules
+     * The list of StructureDefinition generation rules.
      */
     @XmlElementWrapper(name = "structureDefinitionClasses")
     @XmlElement(name = "structureDefinitionClass")
-    public List<StructureDefinitionClass> getStructureDefinitionClasses() {
-        return this.structureDefinitionClasses;
-    }
-
-    /**
-     * Changes the StructureDefinition generation rules.
-     * @param structureDefinitionClasses the StructureDefinition generation rules to set
-     */
-    public void setStructureDefinitionClasses(List<StructureDefinitionClass> structureDefinitionClasses) {
-        this.structureDefinitionClasses = structureDefinitionClasses;
-    }
+    private List<StructureDefinitionClass> structureDefinitionClasses = new ArrayList<>();
 
     /**
      * Converts the configuration to the {@link ProcessConfiguration} used by the
@@ -163,11 +95,11 @@ public class GeneratorConfiguration {
      * @return the {@link ProcessConfiguration} representation of this object
      */
     public ProcessConfiguration toProcessorConfiguration() {
-        this.logger.entry();
+        logger.entry();
         final var packageSourcesConfiguration = new ArrayList<PackageSourceConfiguration>();
         for (final var packageSource : this.packageSources) {
             packageSourcesConfiguration.add(PackageSourceConfiguration.builder()
-                    .withSourceFile(new File(packageSource.getSourceFile()))
+                    .withSourceFile(Optional.of(new File(packageSource.getSourceFile())))
                     .build());
         }
         final var valueSetEnumConfigurations = new ArrayList<ValueSetEnumConfiguration>();
@@ -195,6 +127,6 @@ public class GeneratorConfiguration {
                 .withValueSetEnums(valueSetEnumConfigurations)
                 .withStructureDefinitionClasses(structureDefinitionClassConfigurations)
                 .build();
-        return this.logger.exit(result);
+        return logger.exit(result);
     }
 }

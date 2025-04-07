@@ -20,14 +20,15 @@
 package org.fhlintstone.accessors.structuredefinition;
 
 import com.google.common.collect.ImmutableList;
-import java.util.Objects;
 import java.util.stream.Collectors;
+import lombok.EqualsAndHashCode;
 import org.hl7.fhir.r4.model.StructureDefinition;
 
 /**
  * Implementation of {@link IStructureDefinitionDifferentialComponentAccessor}
  * for FHIR Release R4.
  */
+@EqualsAndHashCode
 public final class StructureDefinitionDifferentialComponentAccessorR4
         implements IStructureDefinitionDifferentialComponentAccessor {
 
@@ -51,26 +52,5 @@ public final class StructureDefinitionDifferentialComponentAccessorR4
     @Override
     public String toString() {
         return this.structureDefinition.getSnapshot().toString();
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.structureDefinition);
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final StructureDefinitionDifferentialComponentAccessorR4 other =
-                (StructureDefinitionDifferentialComponentAccessorR4) obj;
-        return Objects.equals(this.structureDefinition, other.structureDefinition);
     }
 }

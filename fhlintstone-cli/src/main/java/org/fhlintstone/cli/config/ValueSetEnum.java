@@ -19,61 +19,37 @@
  */
 package org.fhlintstone.cli.config;
 
+import jakarta.xml.bind.annotation.XmlAccessType;
+import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlElement;
 import java.net.URI;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
 /**
  * This class describes the configuration used to generate an {@link Enum} for a
  * FHIR <a href="https://hl7.org/fhir/valueset.html">ValueSet</a>.
  */
+@Data
+@NoArgsConstructor
+@XmlAccessorType(XmlAccessType.FIELD)
 public class ValueSetEnum {
 
-    private URI valueSet = null;
-    private String targetNamespace = null;
-    private String enumName = null;
-
     /**
-     * @return the URI of the ValueSet
+     * The URI of the ValueSet.
      */
     @XmlElement(name = "valueSet")
-    public URI getValueSet() {
-        return this.valueSet;
-    }
+    private URI valueSet = null;
 
     /**
-     * @param valueSet the URI of the ValueSet to set
-     */
-    public void setValueSet(URI valueSet) {
-        this.valueSet = valueSet;
-    }
-
-    /**
-     * @return the target namespace
+     * The target namespace.
      */
     @XmlElement(name = "targetNamespace")
-    public String getTargetNamespace() {
-        return this.targetNamespace;
-    }
+    private String targetNamespace = null;
 
     /**
-     * @param targetNamespace the target namespace to set
-     */
-    public void setTargetNamespace(String targetNamespace) {
-        this.targetNamespace = targetNamespace;
-    }
-
-    /**
-     * @return the enum name
+     * The enum name.
      */
     @XmlElement(name = "enumName")
-    public String getEnumName() {
-        return this.enumName;
-    }
-
-    /**
-     * @param enumName the enum name to set
-     */
-    public void setEnumName(String enumName) {
-        this.enumName = enumName;
-    }
+    private String enumName = null;
 }

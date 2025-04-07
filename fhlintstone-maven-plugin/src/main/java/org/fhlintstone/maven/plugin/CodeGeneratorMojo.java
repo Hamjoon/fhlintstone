@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import javax.inject.Inject;
+import lombok.extern.slf4j.XSlf4j;
 import org.apache.maven.plugin.AbstractMojo;
 import org.apache.maven.plugin.MojoExecutionException;
 import org.apache.maven.plugins.annotations.LifecyclePhase;
@@ -38,16 +39,13 @@ import org.fhlintstone.process.config.ProcessConfiguration;
 import org.fhlintstone.process.config.StructureClassInstantiation;
 import org.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 import org.fhlintstone.process.config.ValueSetEnumConfiguration;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Goal to generate the source code according to the configuration.
  */
 @Mojo(name = "generate-code", defaultPhase = LifecyclePhase.GENERATE_SOURCES)
+@XSlf4j
 public class CodeGeneratorMojo extends AbstractMojo {
-
-    final XLogger logger = XLoggerFactory.getXLogger(CodeGeneratorMojo.class);
 
     private final IProcessor processor;
 
@@ -101,12 +99,12 @@ public class CodeGeneratorMojo extends AbstractMojo {
 
     @Override
     public void execute() throws MojoExecutionException {
-        this.logger.entry();
+        logger.entry();
 
         final var packageSourceConfigurations = new ArrayList<PackageSourceConfiguration>();
         for (final var packageSource : this.packageSources) {
             packageSourceConfigurations.add(PackageSourceConfiguration.builder()
-                    .withSourceFile(packageSource.getSourceFile())
+                    .withSourceFile(Optional.of(packageSource.getSourceFile()))
                     .build());
         }
 
@@ -144,6 +142,6 @@ public class CodeGeneratorMojo extends AbstractMojo {
         } catch (final ProcessException e) {
             throw new MojoExecutionException(e.getMessage(), e);
         }
-        this.logger.exit();
+        logger.exit();
     }
 }

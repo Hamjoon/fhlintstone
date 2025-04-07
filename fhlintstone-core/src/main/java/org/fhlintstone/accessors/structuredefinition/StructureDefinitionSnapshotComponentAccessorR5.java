@@ -20,14 +20,15 @@
 package org.fhlintstone.accessors.structuredefinition;
 
 import com.google.common.collect.ImmutableList;
-import java.util.Objects;
 import java.util.stream.Collectors;
+import lombok.EqualsAndHashCode;
 import org.hl7.fhir.r5.model.StructureDefinition;
 
 /**
  * Implementation of {@link IStructureDefinitionSnapshotComponentAccessor} for
  * FHIR Release 5.
  */
+@EqualsAndHashCode
 public final class StructureDefinitionSnapshotComponentAccessorR5
         implements IStructureDefinitionSnapshotComponentAccessor {
 
@@ -51,26 +52,5 @@ public final class StructureDefinitionSnapshotComponentAccessorR5
     @Override
     public String toString() {
         return this.structureDefinition.getSnapshot().toString();
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.structureDefinition);
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final StructureDefinitionSnapshotComponentAccessorR5 other =
-                (StructureDefinitionSnapshotComponentAccessorR5) obj;
-        return Objects.equals(this.structureDefinition, other.structureDefinition);
     }
 }

@@ -22,24 +22,26 @@ package org.fhlintstone.accessors.structuredefinition;
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.accessors.extension.ExtensionAccessorR4B;
 import org.fhlintstone.accessors.extension.IExtensionAccessor;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.hl7.fhir.r4b.model.StructureDefinition;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Implementation of {@link IStructureDefinitionAccessor} for FHIR version R4B.
  * i.e. wrapping {@link StructureDefinition}.
  */
+@EqualsAndHashCode
+@XSlf4j
 public final class StructureDefinitionAccessorR4B implements IStructureDefinitionAccessor {
 
-    final XLogger logger = XLoggerFactory.getXLogger(StructureDefinitionAccessorR4B.class);
-
+    @Getter(AccessLevel.PRIVATE)
     private final StructureDefinition structureDefinition;
 
     /**
@@ -55,16 +57,6 @@ public final class StructureDefinitionAccessorR4B implements IStructureDefinitio
                     "Expected type org.hl7.fhir.r4b.model.StructureDefinition, actual type %s",
                     resource.getClass().getCanonicalName()));
         }
-    }
-
-    /**
-     * Returns the wrapped {@link StructureDefinition}. Do not use outside of the
-     * accessor packages.
-     *
-     * @return the wrapped {@link StructureDefinition}
-     */
-    public StructureDefinition getStructureDefinition() {
-        return this.structureDefinition;
     }
 
     @Override
@@ -113,6 +105,7 @@ public final class StructureDefinitionAccessorR4B implements IStructureDefinitio
     }
 
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization
+    @EqualsAndHashCode.Exclude
     private final Supplier<IStructureDefinitionSnapshotComponentAccessor> snapshotSupplier =
             Suppliers.memoize(() -> new StructureDefinitionSnapshotComponentAccessorR4B(this.getStructureDefinition()));
 
@@ -126,6 +119,7 @@ public final class StructureDefinitionAccessorR4B implements IStructureDefinitio
     }
 
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization
+    @EqualsAndHashCode.Exclude
     private final Supplier<IStructureDefinitionDifferentialComponentAccessor> differentialSupplier = Suppliers.memoize(
             () -> new StructureDefinitionDifferentialComponentAccessorR4B(this.getStructureDefinition()));
 
@@ -139,6 +133,7 @@ public final class StructureDefinitionAccessorR4B implements IStructureDefinitio
     }
 
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization
+    @EqualsAndHashCode.Exclude
     private final Supplier<ImmutableList<IExtensionAccessor>> extensionsSupplier = Suppliers.memoize(() -> {
         if (getStructureDefinition().hasExtension()) {
             return ImmutableList.copyOf(getStructureDefinition().getExtension().stream()
@@ -155,6 +150,7 @@ public final class StructureDefinitionAccessorR4B implements IStructureDefinitio
     }
 
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization
+    @EqualsAndHashCode.Exclude
     private final Supplier<ImmutableList<IExtensionAccessor>> modifierExtensionsSupplier = Suppliers.memoize(() -> {
         if (getStructureDefinition().hasModifierExtension()) {
             return ImmutableList.copyOf(getStructureDefinition().getModifierExtension().stream()
@@ -173,25 +169,5 @@ public final class StructureDefinitionAccessorR4B implements IStructureDefinitio
     @Override
     public String toString() {
         return this.structureDefinition.toString();
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.structureDefinition);
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final StructureDefinitionAccessorR4B other = (StructureDefinitionAccessorR4B) obj;
-        return Objects.equals(this.structureDefinition, other.structureDefinition);
     }
 }

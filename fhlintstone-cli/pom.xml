@@ -75,7 +75,8 @@
 			<artifactId>picocli</artifactId>
 		</dependency>
 		<!--
-		Currently disabled: pulls in org.codehaus.plexus:plexus-utils 3.0.20 which has at least two knwon vulnerabilities.
+		Currently disabled: pulls in org.codehaus.plexus:plexus-utils 3.0.20 which has
+		at least two knwon vulnerabilities.
 		<dependency>
 			<groupId>org.codehaus.mojo.appassembler</groupId>
 			<artifactId>appassembler-booter</artifactId>
@@ -95,7 +96,14 @@
 			<groupId>com.google.guava</groupId>
 			<artifactId>guava</artifactId>
 		</dependency>
-		
+
+		<!-- dev tooling -->
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+			<scope>provided</scope>
+		</dependency>
+
 		<!-- test-only dependencies -->
 		<dependency>
 			<groupId>org.fhlintstone</groupId>
@@ -133,9 +141,9 @@
 			<groupId>org.assertj</groupId>
 			<artifactId>assertj-guava</artifactId>
 			<scope>test</scope>
-		</dependency>	
+		</dependency>
 	</dependencies>
-	
+
 	<build>
 		<plugins>
 			<!--  fetch generated test resources  -->
@@ -155,6 +163,21 @@
 						</goals>
 					</execution>
 				</executions>
+			</plugin>
+
+			<!-- add lombok to compilation process -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<configuration>
+					<annotationProcessorPaths>
+						<path>
+							<groupId>org.projectlombok</groupId>
+							<artifactId>lombok</artifactId>
+							<version>${lombok.version}</version>
+						</path>
+					</annotationProcessorPaths>
+				</configuration>
 			</plugin>
 
 			<!-- resolve dependencies (required for Mockito registration below) -->

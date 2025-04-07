@@ -45,23 +45,21 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.inject.Named;
 import javax.lang.model.element.Modifier;
+import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.generator.GeneratorException;
 import org.hl7.fhir.r4.model.Element;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Default implementation of {@link ICodeEmitter}.
  */
 @Named
+@XSlf4j
 public class CodeEmitter implements ICodeEmitter {
-
-    final XLogger logger = XLoggerFactory.getXLogger(CodeEmitter.class);
 
     @Override
     public void generate(IClassData classData) throws GeneratorException {
         final var qualifiedName = classData.getClassName();
-        this.logger.info(
+        logger.info(
                 "Generating code of class {} for StructureDefinition {}",
                 qualifiedName.canonicalName(),
                 classData.getStructureDefinitionName());
@@ -75,14 +73,14 @@ public class CodeEmitter implements ICodeEmitter {
         //		generateMethodGetSystem(classBuilder, classData);
         //		generateMethodGetDisplay(classBuilder, classData);
         writeEnumToFile(classBuilder, classData);
-        this.logger.exit();
+        logger.exit();
     }
 
     /**
      * Initializes the class builder.
      */
     private TypeSpec.Builder initializeBuilder(IClassData classData) {
-        this.logger.entry(classData);
+        logger.entry(classData);
         final var classBuilder = TypeSpec.classBuilder(classData.getClassName())
                 .superclass(classData.getSuperclassName())
                 .addModifiers(Modifier.PUBLIC)
@@ -123,14 +121,14 @@ public class CodeEmitter implements ICodeEmitter {
                     break;
             }
         }
-        return this.logger.exit(classBuilder);
+        return logger.exit(classBuilder);
     }
 
     /**
      * Generates the attributes added to the implementation class.
      */
     private void addAttributes(TypeSpec.Builder classBuilder, IClassData classData) {
-        this.logger.entry();
+        logger.entry();
         for (final var attribute : classData.getAttributes()) {
             final var attributeBuilder =
                     FieldSpec.builder(determineActualAttributeType(attribute), attribute.getName(), Modifier.PRIVATE);
@@ -158,7 +156,7 @@ public class CodeEmitter implements ICodeEmitter {
 
             classBuilder.addField(attributeBuilder.build());
         }
-        this.logger.exit();
+        logger.exit();
     }
 
     /**
@@ -185,7 +183,7 @@ public class CodeEmitter implements ICodeEmitter {
      * Generates the override of {@link Element#isEmpty()} if required.
      */
     private void generateMethodIsEmpty(Builder classBuilder, IClassData classData) {
-        this.logger.entry(classBuilder, classData);
+        logger.entry(classBuilder, classData);
         final var attributes = classData.getAttributes();
         if (!attributes.isEmpty()) {
             // We need a format string for the varargs call to ElementUtil.isEmpty: As many $N (name references) as we
@@ -210,7 +208,7 @@ public class CodeEmitter implements ICodeEmitter {
                     .addStatement(statement, parameters.toArray())
                     .build());
         }
-        this.logger.exit();
+        logger.exit();
     }
 
     /**
@@ -219,7 +217,7 @@ public class CodeEmitter implements ICodeEmitter {
      * @return
      */
     private String getFormatString(final Object value) {
-        this.logger.entry(value);
+        logger.entry(value);
         final String formatString;
         switch (value) {
             case final String s:
@@ -231,7 +229,7 @@ public class CodeEmitter implements ICodeEmitter {
             default:
                 formatString = "$L";
         }
-        return this.logger.exit(formatString);
+        return logger.exit(formatString);
     }
 
     /**
@@ -240,7 +238,7 @@ public class CodeEmitter implements ICodeEmitter {
      * @return
      */
     private String getFormatString(final Object[] value) {
-        this.logger.entry(value);
+        logger.entry(value);
         final String formatString;
         final var arrayType = value.getClass().getComponentType();
         String elementFormat;
@@ -254,14 +252,14 @@ public class CodeEmitter implements ICodeEmitter {
         final var elementFormats = new String[Array.getLength(value)];
         Arrays.fill(elementFormats, elementFormat);
         formatString = String.format("{ %s }", String.join(", ", elementFormats));
-        return this.logger.exit(formatString);
+        return logger.exit(formatString);
     }
 
     //	/**
     //	 * Generates the static method fromCode.
     //	 */
     //	private void generateMethodFromCode(Builder enumBuilder, ClassData classData) {
-    //		this.logger.entry();
+    //		logger.entry();
     //		final var methodBuilder = MethodSpec
     //			.methodBuilder("fromCode")
     //			.addModifiers(Modifier.PUBLIC, Modifier.STATIC)
@@ -281,7 +279,7 @@ public class CodeEmitter implements ICodeEmitter {
     //			.addStatement("throw new $T(String.format($S, codeString))", FHIRException.class,
     //					String.format("Unknown %s code %%s", classData.getValueSetName()));
     //		enumBuilder.addMethod(methodBuilder.build());
-    //		this.logger.exit();
+    //		logger.exit();
     //	}
     //
     //	/**
@@ -291,7 +289,7 @@ public class CodeEmitter implements ICodeEmitter {
     //	 * @param enumConstants
     //	 */
     //	private void generateMethodToCode(Builder enumBuilder, ClassData classData) {
-    //		this.logger.entry();
+    //		logger.entry();
     //		final var methodBuilder = MethodSpec
     //			.methodBuilder("toCode")
     //			.addModifiers(Modifier.PUBLIC)
@@ -303,7 +301,7 @@ public class CodeEmitter implements ICodeEmitter {
     //		methodBuilder.addStatement("default: return \"?\"");
     //		methodBuilder.endControlFlow();
     //		enumBuilder.addMethod(methodBuilder.build());
-    //		this.logger.exit();
+    //		logger.exit();
     //	}
     //
     //	/**
@@ -315,7 +313,7 @@ public class CodeEmitter implements ICodeEmitter {
     //	 * @param qualifiedName
     //	 */
     //	private void generateMethodFromCoding(Builder enumBuilder, ClassData classData) {
-    //		this.logger.entry();
+    //		logger.entry();
     //		final var methodBuilder = MethodSpec
     //			.methodBuilder("fromCoding")
     //			.addModifiers(Modifier.PUBLIC, Modifier.STATIC)
@@ -332,7 +330,7 @@ public class CodeEmitter implements ICodeEmitter {
     //			.addStatement("throw new $T(String.format($S, coding))", FHIRException.class,
     //					String.format("Unknown %s coding %%s", classData.getValueSetName()));
     //		enumBuilder.addMethod(methodBuilder.build());
-    //		this.logger.exit();
+    //		logger.exit();
     //	}
     //
     //	/**
@@ -343,7 +341,7 @@ public class CodeEmitter implements ICodeEmitter {
     //	 * @param enumConstants
     //	 */
     //	private void generateMethodToCoding(Builder enumBuilder, ClassData classData) {
-    //		this.logger.entry();
+    //		logger.entry();
     //		final var methodBuilder = MethodSpec
     //			.methodBuilder("toCoding")
     //			.addModifiers(Modifier.PUBLIC)
@@ -358,7 +356,7 @@ public class CodeEmitter implements ICodeEmitter {
     //		methodBuilder.addStatement("default:throw new $T(\"Unexpected enum value\")", FHIRException.class);
     //		methodBuilder.endControlFlow();
     //		enumBuilder.addMethod(methodBuilder.build());
-    //		this.logger.exit();
+    //		logger.exit();
     //	}
     //
     //	/**
@@ -368,7 +366,7 @@ public class CodeEmitter implements ICodeEmitter {
     //	 * @param enumConstants
     //	 */
     //	private void generateMethodGetSystem(Builder enumBuilder, ClassData classData) {
-    //		this.logger.entry();
+    //		logger.entry();
     //		final var methodBuilder = MethodSpec
     //			.methodBuilder("getSystem")
     //			.addModifiers(Modifier.PUBLIC)
@@ -380,7 +378,7 @@ public class CodeEmitter implements ICodeEmitter {
     //		methodBuilder.addStatement("default: return \"?\"");
     //		methodBuilder.endControlFlow();
     //		enumBuilder.addMethod(methodBuilder.build());
-    //		this.logger.exit();
+    //		logger.exit();
     //	}
     //
     //	/**
@@ -390,7 +388,7 @@ public class CodeEmitter implements ICodeEmitter {
     //	 * @param enumConstants
     //	 */
     //	private void generateMethodGetDisplay(Builder enumBuilder, ClassData classData) {
-    //		this.logger.entry();
+    //		logger.entry();
     //		final var methodBuilder = MethodSpec
     //			.methodBuilder("getDisplay")
     //			.addModifiers(Modifier.PUBLIC)
@@ -403,7 +401,7 @@ public class CodeEmitter implements ICodeEmitter {
     //		methodBuilder.addStatement("default: return \"?\"");
     //		methodBuilder.endControlFlow();
     //		enumBuilder.addMethod(methodBuilder.build());
-    //		this.logger.exit();
+    //		logger.exit();
     //	}
 
     /**
@@ -415,7 +413,7 @@ public class CodeEmitter implements ICodeEmitter {
      * @throws GeneratorException
      */
     private void writeEnumToFile(TypeSpec.Builder enumBuilder, IClassData classData) throws GeneratorException {
-        this.logger.entry();
+        logger.entry();
         final var enumSpec = enumBuilder.build();
         final JavaFile javaFile = JavaFile.builder(classData.getClassName().packageName(), enumSpec)
                 .indent("\t")
@@ -423,12 +421,12 @@ public class CodeEmitter implements ICodeEmitter {
         try {
             javaFile.writeTo(new File(classData.getOutputPath()));
         } catch (final IOException e) {
-            throw this.logger.throwing(new GeneratorException(
+            throw logger.throwing(new GeneratorException(
                     String.format(
                             "Unable to write generated implementation %s to output path %s",
                             classData.getClassName().canonicalName(), classData.getOutputPath()),
                     e));
         }
-        this.logger.exit();
+        logger.exit();
     }
 }

@@ -29,6 +29,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 import javax.inject.Inject;
 import javax.inject.Named;
+import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.accessors.IAccessorProvider;
 import org.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
 import org.fhlintstone.accessors.codesystem.IConceptDefinitionComponentAccessor;
@@ -41,18 +42,15 @@ import org.fhlintstone.packages.AmbiguousResourceURIException;
 import org.fhlintstone.packages.FhirResourceType;
 import org.fhlintstone.packages.IPackageRegistry;
 import org.hl7.fhir.instance.model.api.IBaseResource;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Default implementation of {@link IConstantGenerator}.
  */
 @Named
+@XSlf4j
 public class ConstantGenerator implements IConstantGenerator {
 
     private static final Pattern HYPHEN_DOT_PATTERN = Pattern.compile("[-.]");
-
-    final XLogger logger = XLoggerFactory.getXLogger(ConstantGenerator.class);
 
     private final IPackageRegistry packageRegistry;
     private final IAccessorProvider accessorProvider;
@@ -77,7 +75,7 @@ public class ConstantGenerator implements IConstantGenerator {
     @Override
     public ImmutableList<EnumConstant> generateEnumConstants(IValueSetAccessor valueSetAccessor)
             throws GeneratorException {
-        this.logger.entry(valueSetAccessor);
+        logger.entry(valueSetAccessor);
         final var valueSetUrl = valueSetAccessor.getUrl().orElseThrow();
         Set<EnumConstant> result = Set.of();
         // TODO #19 consider using expansions if present (the current use cases
@@ -95,11 +93,11 @@ public class ConstantGenerator implements IConstantGenerator {
             final var excludes = compose.get().getExclude();
             if (!excludes.isEmpty()) {
                 // TODO #18 support exclude statements for value sets
-                throw this.logger.throwing(new GeneratorException(String.format(
+                throw logger.throwing(new GeneratorException(String.format(
                         "The ValueSet %s uses exclusions, which are currently not supported", valueSetUrl)));
             }
         }
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     }
 
     /**
@@ -118,7 +116,7 @@ public class ConstantGenerator implements IConstantGenerator {
     private Set<EnumConstant> generateEnumConstantsForIncludes(
             IValueSetAccessor accessor, ImmutableList<IConceptSetComponentAccessor> includes)
             throws GeneratorException {
-        this.logger.entry();
+        logger.entry();
         final var valueSetUrl = accessor.getUrl().orElseThrow();
         final var constants = new HashSet<EnumConstant>();
 
@@ -141,7 +139,7 @@ public class ConstantGenerator implements IConstantGenerator {
             }
             constants.addAll(includeConstants);
         }
-        return this.logger.exit(constants);
+        return logger.exit(constants);
     }
 
     /**
@@ -157,7 +155,7 @@ public class ConstantGenerator implements IConstantGenerator {
      */
     private Set<EnumConstant> collectReferencedValueSetConstants(
             String valueSetUrl, IConceptSetComponentAccessor conceptSetAccessor) throws GeneratorException {
-        this.logger.entry(conceptSetAccessor);
+        logger.entry(conceptSetAccessor);
         Set<EnumConstant> result = new HashSet<>();
 
         final var valueSetReferences = conceptSetAccessor.getValueSet();
@@ -176,7 +174,7 @@ public class ConstantGenerator implements IConstantGenerator {
                 }
             }
         }
-        return this.logger.exit(result);
+        return logger.exit(result);
     }
 
     /**
@@ -194,7 +192,7 @@ public class ConstantGenerator implements IConstantGenerator {
      */
     private Set<EnumConstant> collectCodeSystemConstants(
             String valueSetUrl, IConceptSetComponentAccessor conceptSetAccessor) throws GeneratorException {
-        this.logger.entry(conceptSetAccessor);
+        logger.entry(conceptSetAccessor);
         Set<EnumConstant> result = new HashSet<>();
 
         final var codeSystemUrl = conceptSetAccessor.getSystem();
@@ -234,7 +232,7 @@ public class ConstantGenerator implements IConstantGenerator {
                 }
             }
         }
-        return this.logger.exit(result);
+        return logger.exit(result);
     }
 
     /**
@@ -250,7 +248,7 @@ public class ConstantGenerator implements IConstantGenerator {
             List<IConceptReferenceComponentAccessor> valueSetConcepts,
             List<IConceptDefinitionComponentAccessor> codeSystemConcepts,
             String codeSystemUrl) {
-        this.logger.entry(valueSetConcepts, codeSystemConcepts);
+        logger.entry(valueSetConcepts, codeSystemConcepts);
         final Set<EnumConstant> constants = new HashSet<>();
 
         for (final var concept : valueSetConcepts) {
@@ -272,7 +270,7 @@ public class ConstantGenerator implements IConstantGenerator {
                     .withSystem(codeSystemUrl)
                     .build());
         }
-        return this.logger.exit(constants);
+        return logger.exit(constants);
     }
 
     /**
@@ -284,9 +282,9 @@ public class ConstantGenerator implements IConstantGenerator {
      * @throws GeneratorException If the code system cannot be loaded
      */
     private ICodeSystemAccessor loadCodeSystem(String valueSetUrl, String codeSystemUrl) throws GeneratorException {
-        this.logger.entry(codeSystemUrl);
+        logger.entry(codeSystemUrl);
         final var codeSystem = loadResource(valueSetUrl, codeSystemUrl, FhirResourceType.CODE_SYSTEM);
-        return this.logger.exit(this.accessorProvider.provideCodeSystemAccessor(codeSystem));
+        return logger.exit(this.accessorProvider.provideCodeSystemAccessor(codeSystem));
     }
 
     /**
@@ -298,9 +296,9 @@ public class ConstantGenerator implements IConstantGenerator {
      * @throws GeneratorException If the referenced value set cannot be loaded
      */
     private IValueSetAccessor loadValueSet(String valueSetUrl, String referencedValueSetUrl) throws GeneratorException {
-        this.logger.entry(referencedValueSetUrl);
+        logger.entry(referencedValueSetUrl);
         final var valueSet = loadResource(valueSetUrl, referencedValueSetUrl, FhirResourceType.VALUE_SET);
-        return this.logger.exit(this.accessorProvider.provideValueSetAccessor(valueSet));
+        return logger.exit(this.accessorProvider.provideValueSetAccessor(valueSet));
     }
 
     /**
@@ -318,23 +316,23 @@ public class ConstantGenerator implements IConstantGenerator {
         try {
             resource = this.packageRegistry.getUniqueResource(resourceType, new URI(resourceUrl));
             if (resource.isEmpty()) {
-                throw this.logger.throwing(new GeneratorException(String.format(
+                throw logger.throwing(new GeneratorException(String.format(
                         "The ValueSet %s references the %s %s which is not available",
                         valueSetUrl, resourceType, resourceUrl)));
             }
         } catch (final AmbiguousResourceURIException e) {
-            throw this.logger.throwing(new GeneratorException(
+            throw logger.throwing(new GeneratorException(
                     String.format(
                             "The ValueSet %s references the %s %s which is ambiguous",
                             valueSetUrl, resourceType, resourceUrl),
                     e));
         } catch (final URISyntaxException e) {
-            throw this.logger.throwing(new GeneratorException(
+            throw logger.throwing(new GeneratorException(
                     String.format(
                             "The ValueSet %s uses the invalid %s reference %s", valueSetUrl, resourceType, resourceUrl),
                     e));
         }
-        return this.logger.exit(resource.orElseThrow());
+        return logger.exit(resource.orElseThrow());
     }
 
     /**
@@ -346,12 +344,12 @@ public class ConstantGenerator implements IConstantGenerator {
     private String convertCodeToConstantName(String code) {
         // TODO #9 add option to generate constant from display text instead
         // (see e.g. MaritalStatus / http://hl7.org/fhir/ValueSet/marital-status)
-        this.logger.entry(code);
+        logger.entry(code);
         var constantName = HYPHEN_DOT_PATTERN.matcher(code).replaceAll("_").toUpperCase();
         final char c = constantName.charAt(0);
         if (c >= '0' && c <= '9') {
             constantName = "_" + constantName;
         }
-        return this.logger.exit(constantName);
+        return logger.exit(constantName);
     }
 }

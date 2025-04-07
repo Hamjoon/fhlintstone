@@ -19,12 +19,13 @@
  */
 package org.fhlintstone.accessors.extension;
 
-import java.util.Objects;
+import lombok.EqualsAndHashCode;
 import org.hl7.fhir.r4.model.Extension;
 
 /**
  * Implementation of {@link IExtensionAccessor} for FHIR Release R4.
  */
+@EqualsAndHashCode
 public final class ExtensionAccessorR4 implements IExtensionAccessor {
 
     private final Extension extension;
@@ -37,25 +38,5 @@ public final class ExtensionAccessorR4 implements IExtensionAccessor {
     public ExtensionAccessorR4(Extension extension) {
         super();
         this.extension = extension;
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.extension);
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final ExtensionAccessorR4 other = (ExtensionAccessorR4) obj;
-        return Objects.equals(this.extension, other.extension);
     }
 }

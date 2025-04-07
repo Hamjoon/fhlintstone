@@ -19,8 +19,8 @@
  */
 package org.fhlintstone.generator.valueset;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
@@ -141,7 +141,7 @@ class ValueSetGeneratorTest {
         assertEquals("The ValueSet Description", enumData.getDescription().get());
         assertEquals(codingType, enumData.getCodingType());
         assertEquals("the/output/path", enumData.getOutputPath());
-        assertSame(enumData.getEnumConstants(), enumConstants);
+        assertThat(enumData.getEnumConstants()).containsOnly(enumConstant);
     }
 
     @Test

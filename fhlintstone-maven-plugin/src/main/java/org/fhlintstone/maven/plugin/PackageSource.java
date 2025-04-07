@@ -20,30 +20,19 @@
 package org.fhlintstone.maven.plugin;
 
 import java.io.File;
+import lombok.Data;
 import org.apache.maven.plugins.annotations.Parameter;
 
 /**
  * The configuration of a package source (currently always a file, but might be extended to cover e.g. package
  * downloads in the future).
  */
+@Data
 public class PackageSource {
 
+    /**
+     * The source file
+     */
     @Parameter(name = "sourceFile")
-    private File sourceFile = null;
-
-    /**
-     * Returns the source file
-     * @return the source file
-     */
-    public File getSourceFile() {
-        return this.sourceFile;
-    }
-
-    /**
-     * Sets the source file
-     * @param sourceFile the source file
-     */
-    public void setSourceFile(File sourceFile) {
-        this.sourceFile = sourceFile;
-    }
+    private final File sourceFile = null;
 }

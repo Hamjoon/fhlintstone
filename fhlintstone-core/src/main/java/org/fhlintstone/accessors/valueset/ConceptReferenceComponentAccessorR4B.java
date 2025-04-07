@@ -19,14 +19,15 @@
  */
 package org.fhlintstone.accessors.valueset;
 
-import java.util.Objects;
 import java.util.Optional;
+import lombok.EqualsAndHashCode;
 import org.hl7.fhir.r4b.model.ValueSet.ConceptReferenceComponent;
 
 /**
  * Implementation of {@link IConceptReferenceComponentAccessor} for FHIR version
  * R4B. i.e. wrapping {@link ConceptReferenceComponent}.
  */
+@EqualsAndHashCode
 public final class ConceptReferenceComponentAccessorR4B implements IConceptReferenceComponentAccessor {
 
     private final ConceptReferenceComponent component;
@@ -62,25 +63,5 @@ public final class ConceptReferenceComponentAccessorR4B implements IConceptRefer
     @Override
     public String toString() {
         return this.component.toString();
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.component);
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final ConceptReferenceComponentAccessorR4B other = (ConceptReferenceComponentAccessorR4B) obj;
-        return Objects.equals(this.component, other.component);
     }
 }

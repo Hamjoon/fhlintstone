@@ -20,9 +20,10 @@
 package org.fhlintstone.accessors;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
-import java.util.Objects;
 import javax.inject.Inject;
 import javax.inject.Named;
+import lombok.EqualsAndHashCode;
+import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.accessors.codesystem.CodeSystemAccessorR4;
 import org.fhlintstone.accessors.codesystem.CodeSystemAccessorR4B;
 import org.fhlintstone.accessors.codesystem.CodeSystemAccessorR5;
@@ -43,16 +44,14 @@ import org.fhlintstone.accessors.valueset.ValueSetAccessorR4B;
 import org.fhlintstone.accessors.valueset.ValueSetAccessorR5;
 import org.fhlintstone.process.IContextProvider;
 import org.hl7.fhir.instance.model.api.IBaseResource;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Default implementation of {@link IAccessorProvider}.
  */
 @Named
+@EqualsAndHashCode
+@XSlf4j
 public final class AccessorProvider implements IAccessorProvider {
-
-    final XLogger logger = XLoggerFactory.getXLogger(AccessorProvider.class);
 
     private final IContextProvider contextProvider;
 
@@ -69,7 +68,7 @@ public final class AccessorProvider implements IAccessorProvider {
 
     @Override
     public IStructureDefinitionAccessor provideStructureDefinitionAccessor(IBaseResource resource) {
-        this.logger.entry(resource);
+        logger.entry(resource);
         IStructureDefinitionAccessor result;
         final FhirVersionEnum fhirVersion =
                 this.contextProvider.getFhirVersion().orElseThrow();
@@ -84,14 +83,14 @@ public final class AccessorProvider implements IAccessorProvider {
                 result = new StructureDefinitionAccessorR5(resource);
                 break;
             default:
-                throw this.logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
+                throw logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
         }
-        return this.logger.exit(result);
+        return logger.exit(result);
     }
 
     @Override
     public IValueSetAccessor provideValueSetAccessor(IBaseResource resource) {
-        this.logger.entry(resource);
+        logger.entry(resource);
         IValueSetAccessor result;
         final FhirVersionEnum fhirVersion =
                 this.contextProvider.getFhirVersion().orElseThrow();
@@ -106,14 +105,14 @@ public final class AccessorProvider implements IAccessorProvider {
                 result = new ValueSetAccessorR5(resource);
                 break;
             default:
-                throw this.logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
+                throw logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
         }
-        return this.logger.exit(result);
+        return logger.exit(result);
     }
 
     @Override
     public ICodeSystemAccessor provideCodeSystemAccessor(IBaseResource resource) {
-        this.logger.entry(resource);
+        logger.entry(resource);
         ICodeSystemAccessor result;
         final FhirVersionEnum fhirVersion =
                 this.contextProvider.getFhirVersion().orElseThrow();
@@ -128,14 +127,14 @@ public final class AccessorProvider implements IAccessorProvider {
                 result = new CodeSystemAccessorR5(resource);
                 break;
             default:
-                throw this.logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
+                throw logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
         }
-        return this.logger.exit(result);
+        return logger.exit(result);
     }
 
     @Override
     public IDependencyResourceVisitor provideDependencyResourceVisitor() {
-        this.logger.entry();
+        logger.entry();
         // TODO #37 cache these instances - do not create a new instance every time
         IDependencyResourceVisitor result;
         final FhirVersionEnum fhirVersion =
@@ -151,14 +150,14 @@ public final class AccessorProvider implements IAccessorProvider {
                 result = new DependencyResourceVisitorR5();
                 break;
             default:
-                throw this.logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
+                throw logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
         }
-        return this.logger.exit(result);
+        return logger.exit(result);
     }
 
     @Override
     public IFrameworkTypeLocator provideFrameworkTypeLocator() {
-        this.logger.entry();
+        logger.entry();
         IFrameworkTypeLocator result;
         // TODO #37 cache these instances - do not create a new instance every time
         final FhirVersionEnum fhirVersion =
@@ -170,28 +169,8 @@ public final class AccessorProvider implements IAccessorProvider {
                 // TODO #15 provide type locator for release R4B
                 // TODO #15 provide type locator for release R5
             default:
-                throw this.logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
+                throw logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
         }
-        return this.logger.exit(result);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.contextProvider);
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final AccessorProvider other = (AccessorProvider) obj;
-        return Objects.equals(this.contextProvider, other.contextProvider);
+        return logger.exit(result);
     }
 }

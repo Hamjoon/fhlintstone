@@ -19,8 +19,8 @@
  */
 package org.fhlintstone.accessors.structuredefinition;
 
-import java.util.Objects;
 import java.util.Optional;
+import lombok.EqualsAndHashCode;
 import org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionBindingComponent;
 import org.hl7.fhir.r5.model.Enumerations.BindingStrength;
 
@@ -28,6 +28,7 @@ import org.hl7.fhir.r5.model.Enumerations.BindingStrength;
  * Implementation of {@link IElementDefinitionBindingComponentAccessor} for FHIR
  * Release R5.
  */
+@EqualsAndHashCode
 public final class ElementDefinitionBindingComponentAccessorR5 implements IElementDefinitionBindingComponentAccessor {
 
     private final ElementDefinitionBindingComponent bindingComponent;
@@ -57,25 +58,5 @@ public final class ElementDefinitionBindingComponentAccessorR5 implements IEleme
     @Override
     public String toString() {
         return this.bindingComponent.toString();
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.bindingComponent);
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final ElementDefinitionBindingComponentAccessorR5 other = (ElementDefinitionBindingComponentAccessorR5) obj;
-        return Objects.equals(this.bindingComponent, other.bindingComponent);
     }
 }

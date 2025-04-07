@@ -42,20 +42,20 @@ import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
+import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.process.IContextProvider;
 import org.fhlintstone.utilities.IResourceUtilities;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.npm.NpmPackage;
 import org.hl7.fhir.utilities.npm.NpmPackage.NpmPackageFolder;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Default implementation of {@link IPackageRegistry}.
  */
 @Named
 @Singleton
+@XSlf4j
 public class PackageRegistry implements IPackageRegistry {
 
     /**
@@ -68,8 +68,6 @@ public class PackageRegistry implements IPackageRegistry {
             Optional<String> version,
             IFhirPackage fhirPackage,
             IBaseResource resource) {}
-
-    final XLogger logger = XLoggerFactory.getXLogger(PackageRegistry.class);
 
     private final IContextProvider contextProvider;
     private final IResourceUtilities resourceUtilities;
@@ -97,7 +95,7 @@ public class PackageRegistry implements IPackageRegistry {
 
     @Override
     public IFhirPackage register(File packageFile) throws PackageFileException {
-        this.logger.entry(packageFile);
+        logger.entry(packageFile);
 
         // ensure that we're dealing with a readable file
         final String packageFileName = packageFile.getAbsolutePath();
@@ -107,7 +105,7 @@ public class PackageRegistry implements IPackageRegistry {
         }
 
         // load the package contents
-        this.logger.debug("Attempting to load package file {}", packageFileName);
+        logger.debug("Attempting to load package file {}", packageFileName);
         try (var is = new FileInputStream(packageFile)) {
             // prepare access to contents and check folder structure
             final var npmPackage = NpmPackage.fromPackage(is);
@@ -123,14 +121,14 @@ public class PackageRegistry implements IPackageRegistry {
             // check folder structure and read contents
             readPackageContents(fhirPackage, folders.get("package"));
 
-            this.logger.info(
+            logger.info(
                     "Loaded package {} version {} from file {}",
                     fhirPackage.getName(),
                     fhirPackage.getVersion(),
                     packageFileName);
-            return this.logger.exit(fhirPackage);
+            return logger.exit(fhirPackage);
         } catch (final IOException e) {
-            throw this.logger.throwing(new PackageFileException(
+            throw logger.throwing(new PackageFileException(
                     String.format(
                             "Package file %s is not a valid .tar.gz archive or contains an invalid manifest",
                             packageFileName),
@@ -139,7 +137,7 @@ public class PackageRegistry implements IPackageRegistry {
     }
 
     private IFhirPackage loadPackageHeader(File packageFile, NpmPackage npmPackage) throws PackageFileException {
-        this.logger.entry(npmPackage);
+        logger.entry(npmPackage);
         final var packageFileName = packageFile.getAbsolutePath();
         final var manifest = npmPackage.getNpm();
         final var name = readName(packageFileName, manifest);
@@ -155,7 +153,7 @@ public class PackageRegistry implements IPackageRegistry {
                 .withDependencies(dependencies)
                 .build();
         this.packages.add(fhirPackage);
-        return this.logger.exit(fhirPackage);
+        return logger.exit(fhirPackage);
     }
 
     /**
@@ -167,13 +165,13 @@ public class PackageRegistry implements IPackageRegistry {
      * @throws PackageFileException
      */
     private String readName(final String packageFileName, JsonObject manifest) throws PackageFileException {
-        this.logger.entry(manifest);
+        logger.entry(manifest);
         final var entries = manifest.getStrings("name");
         if (entries.size() != 1) {
-            throw this.logger.throwing(new PackageFileException(
+            throw logger.throwing(new PackageFileException(
                     String.format("Manifest of package file %s contains an invalid name", packageFileName)));
         }
-        return this.logger.exit(entries.getFirst());
+        return logger.exit(entries.getFirst());
     }
 
     /**
@@ -185,13 +183,13 @@ public class PackageRegistry implements IPackageRegistry {
      * @throws PackageFileException
      */
     private String readVersion(final String packageFileName, JsonObject manifest) throws PackageFileException {
-        this.logger.entry(manifest);
+        logger.entry(manifest);
         final var entries = manifest.getStrings("version");
         if (entries.size() != 1) {
             throw new PackageFileException(
                     String.format("Manifest of package file %s contains an invalid version", packageFileName));
         }
-        return this.logger.exit(entries.getFirst());
+        return logger.exit(entries.getFirst());
     }
 
     /**
@@ -204,17 +202,17 @@ public class PackageRegistry implements IPackageRegistry {
      */
     private Optional<URL> readCanonicalURL(final String packageFileName, JsonObject manifest)
             throws PackageFileException {
-        this.logger.entry(manifest);
+        logger.entry(manifest);
         final var entries = manifest.getStrings("canonical");
         switch (entries.size()) {
             case 0:
-                this.logger.warn("Manifest of package file {} does not contain a canonical URL", packageFileName);
-                return this.logger.exit(Optional.empty());
+                logger.warn("Manifest of package file {} does not contain a canonical URL", packageFileName);
+                return logger.exit(Optional.empty());
             case 1:
                 final var canonical = entries.getFirst();
                 try {
                     final var canonicalURL = new URI(canonical).toURL();
-                    return this.logger.exit(Optional.of(canonicalURL));
+                    return logger.exit(Optional.of(canonicalURL));
                 } catch (final MalformedURLException | URISyntaxException e) {
                     throw new PackageFileException(String.format(
                             "Manifest of package file %s contains an invalid canonical URL %s",
@@ -236,7 +234,7 @@ public class PackageRegistry implements IPackageRegistry {
      */
     private Map<String, String> readDependencies(String packageFileName, JsonObject manifest)
             throws PackageFileException {
-        this.logger.entry(manifest);
+        logger.entry(manifest);
         final var result = new HashMap<String, String>();
 
         // dependencies entry must exist and be an object
@@ -248,13 +246,13 @@ public class PackageRegistry implements IPackageRegistry {
         if ((deps == null) || !deps.isJsonObject()) {
             // TODO #8 check whether this is a core package
             // TODO #8 add a unit test to cover this case
-            this.logger.warn("Manifest file of package file {} does not contain any dependencies.", packageFileName);
+            logger.warn("Manifest file of package file {} does not contain any dependencies.", packageFileName);
         } else {
             for (final var property : deps.asJsonObject().getProperties()) {
                 final var dependencyName = property.getName();
                 final var dependencyVersion = property.getValue();
                 if (!dependencyVersion.isJsonString()) {
-                    this.logger.error(
+                    logger.error(
                             "Version of dependency {} in package {} is not a string", dependencyName, packageFileName);
                     throw new PackageFileException(String.format(
                             "Manifest file of package file %s contains an invalid dependency.", packageFileName));
@@ -262,7 +260,7 @@ public class PackageRegistry implements IPackageRegistry {
                 result.put(dependencyName, dependencyVersion.asJsonString().getValue());
             }
         }
-        return this.logger.exit(result);
+        return logger.exit(result);
     }
 
     /**
@@ -284,8 +282,7 @@ public class PackageRegistry implements IPackageRegistry {
                     final var resourceURI = this.resourceUtilities.readResourceURI(resource);
                     final Optional<URI> uri = resourceURI.uri();
                     if (uri.isEmpty()) {
-                        this.logger.warn(
-                                "Unable to determine URI of resource contained in {}, file is ignored", nextFile);
+                        logger.warn("Unable to determine URI of resource contained in {}, file is ignored", nextFile);
                     } else {
                         final var info = new ResourceInformation(
                                 resourceType.get(), uri.get(), resourceURI.version(), fhirPackage, resource);
@@ -306,98 +303,98 @@ public class PackageRegistry implements IPackageRegistry {
      * @return
      */
     private Optional<FhirResourceType> readResourceType(IBaseResource resource, String fileName) {
-        this.logger.entry(resource, fileName);
+        logger.entry(resource, fileName);
         try {
-            return this.logger.exit(Optional.of(FhirResourceType.fromResource(resource)));
+            return logger.exit(Optional.of(FhirResourceType.fromResource(resource)));
         } catch (final IllegalArgumentException e) {
-            this.logger.warn("Unable to determine type of resource contained in {}, file is ignored", fileName, e);
-            return this.logger.exit(Optional.empty());
+            logger.warn("Unable to determine type of resource contained in {}, file is ignored", fileName, e);
+            return logger.exit(Optional.empty());
         }
     }
 
     @Override
     public ImmutableList<IBaseResource> getResources(IFhirPackage fhirPackage) {
-        this.logger.entry(fhirPackage);
+        logger.entry(fhirPackage);
         if (!this.resourcesByPackage.containsKey(fhirPackage)) {
-            throw this.logger.throwing(new IllegalArgumentException(
+            throw logger.throwing(new IllegalArgumentException(
                     String.format("Package %s has not been registered", fhirPackage.getName())));
         }
         final var result = this.resourcesByPackage.get(fhirPackage).stream()
                 .map(info -> info.resource)
                 .toList();
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     }
 
     @Override
     public ImmutableList<IBaseResource> getResources(FhirResourceType resourceType, IFhirPackage fhirPackage) {
-        this.logger.entry(resourceType, fhirPackage);
+        logger.entry(resourceType, fhirPackage);
         if (!this.resourcesByPackage.containsKey(fhirPackage)) {
-            throw this.logger.throwing(new IllegalArgumentException(
+            throw logger.throwing(new IllegalArgumentException(
                     String.format("Package %s has not been registered", fhirPackage.getName())));
         }
         final var result = this.resourcesByPackage.get(fhirPackage).stream()
                 .filter(info -> info.resourceType.equals(resourceType))
                 .map(info -> info.resource)
                 .toList();
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     }
 
     @Override
     public ImmutableList<IBaseResource> getResources(URI resourceURI) {
-        this.logger.entry(resourceURI);
+        logger.entry(resourceURI);
         final var result = this.resourcesByURI.get(resourceURI).stream()
                 .map(info -> info.resource)
                 .toList();
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     }
 
     @Override
     public ImmutableList<IBaseResource> getResources(FhirResourceType resourceType, URI resourceURI) {
-        this.logger.entry(resourceType, resourceURI);
+        logger.entry(resourceType, resourceURI);
         final var result = this.resourcesByURI.get(resourceURI).stream()
                 .filter(info -> info.resourceType.equals(resourceType))
                 .map(info -> info.resource)
                 .toList();
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     }
 
     @Override
     public Optional<IBaseResource> getUniqueResource(URI resourceURI) throws AmbiguousResourceURIException {
-        this.logger.entry(resourceURI);
+        logger.entry(resourceURI);
         final var result = this.resourcesByURI.get(resourceURI).stream()
                 .map(info -> info.resource)
                 .toList();
         switch (result.size()) {
             case 0:
-                return this.logger.exit(Optional.empty());
+                return logger.exit(Optional.empty());
             case 1:
-                return this.logger.exit(Optional.of(result.getFirst()));
+                return logger.exit(Optional.of(result.getFirst()));
             default:
-                throw this.logger.throwing(new AmbiguousResourceURIException(resourceURI));
+                throw logger.throwing(new AmbiguousResourceURIException(resourceURI));
         }
     }
 
     @Override
     public Optional<IBaseResource> getUniqueResource(FhirResourceType resourceType, URI resourceURI)
             throws AmbiguousResourceURIException {
-        this.logger.entry(resourceURI);
+        logger.entry(resourceURI);
         final var result = this.resourcesByURI.get(resourceURI).stream()
                 .filter(info -> info.resourceType.equals(resourceType))
                 .map(info -> info.resource)
                 .toList();
         switch (result.size()) {
             case 0:
-                return this.logger.exit(Optional.empty());
+                return logger.exit(Optional.empty());
             case 1:
-                return this.logger.exit(Optional.of(result.getFirst()));
+                return logger.exit(Optional.of(result.getFirst()));
             default:
-                throw this.logger.throwing(new AmbiguousResourceURIException(resourceURI));
+                throw logger.throwing(new AmbiguousResourceURIException(resourceURI));
         }
     }
 
     @Override
     public ImmutableList<String> getUnmetPackageDependencies() {
-        this.logger.entry();
+        logger.entry();
 
         // NPM package.json allows for arbitrary whitespace around the version. No idea
         // why anyone would consider that a sensible idea...
@@ -426,21 +423,21 @@ public class PackageRegistry implements IPackageRegistry {
             }
         }
 
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     }
 
     @Override
     public Optional<IFhirPackage> getPackageOfResource(URI resourceURI) throws AmbiguousResourceURIException {
-        this.logger.entry(resourceURI);
+        logger.entry(resourceURI);
         Optional<IFhirPackage> result = Optional.empty();
         final var info = this.resourcesByURI.get(resourceURI).stream()
                 .map(entry -> entry.fhirPackage)
                 .collect(Collectors.toSet());
         if (info.size() > 1) {
-            throw this.logger.throwing(new AmbiguousResourceURIException(resourceURI));
+            throw logger.throwing(new AmbiguousResourceURIException(resourceURI));
         } else if (info.size() == 1) {
             result = info.stream().findFirst();
         }
-        return this.logger.exit(result);
+        return logger.exit(result);
     }
 }

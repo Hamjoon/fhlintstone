@@ -28,6 +28,7 @@ import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import javax.inject.Inject;
 import javax.inject.Named;
+import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
 import org.fhlintstone.accessors.codesystem.IConceptDefinitionComponentAccessor;
 import org.fhlintstone.accessors.codesystem.IConceptPropertyComponentAccessor;
@@ -35,13 +36,12 @@ import org.fhlintstone.accessors.valueset.FilterOperator;
 import org.fhlintstone.accessors.valueset.IConceptSetFilterComponentAccessor;
 import org.fhlintstone.fhir.FhirUtilities;
 import org.fhlintstone.generator.GeneratorException;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Default implementation of {@link IFilterCalculator}.
  */
 @Named
+@XSlf4j
 public class FilterCalculator implements IFilterCalculator {
 
     private static final String CODE_NAME = "code";
@@ -49,8 +49,6 @@ public class FilterCalculator implements IFilterCalculator {
     private static final String DESIGNATION_NAME = "designation";
     private static final Pattern SEARCH_SEMANTICS_PREFIX = Pattern.compile("^(eq|ne|gt|lt|ge|le|sa|eb|ap)");
     private static final Pattern COMMA_BLANK_SPLIT = Pattern.compile("\\s*,\\s*", Pattern.UNICODE_CHARACTER_CLASS);
-
-    final XLogger logger = XLoggerFactory.getXLogger(ConstantGenerator.class);
 
     /**
      * Default constructor for dependency injection.
@@ -66,12 +64,12 @@ public class FilterCalculator implements IFilterCalculator {
             IConceptSetFilterComponentAccessor filterAccessor,
             ICodeSystemAccessor codeSystemAccessor)
             throws GeneratorException {
-        this.logger.entry();
+        logger.entry();
         final var optFilterAccessorOp = filterAccessor.getOp();
         final var optFilterAccessorProperty = filterAccessor.getProperty();
         final var optFilterAccessorValue = filterAccessor.getValue();
         if (optFilterAccessorOp.isEmpty() || optFilterAccessorProperty.isEmpty() || optFilterAccessorValue.isEmpty()) {
-            throw this.logger.throwing(new GeneratorException(
+            throw logger.throwing(new GeneratorException(
                     String.format("Filter %s on value set %s is invalid", filterAccessor, valueSetUrl)));
         }
 
@@ -80,7 +78,7 @@ public class FilterCalculator implements IFilterCalculator {
         // Flatten the code system concepts for iterating through them in the filters
         // By default a hierarchical code system is only returning the first layer
         final var conceptAccessors = FhirUtilities.flattenConceptHierarchy(codeSystemAccessor.getConcept());
-        return this.logger.exit(
+        return logger.exit(
                 switch (optFilterAccessorOp.get()) {
                     case EQUAL -> calculateEqualFilter(valueSetUrl, filterProperty, filterValue, conceptAccessors);
                     case ISA -> calculateIsAFilter(valueSetUrl, filterProperty, filterValue, conceptAccessors);
@@ -121,10 +119,10 @@ public class FilterCalculator implements IFilterCalculator {
             String filterValue,
             ImmutableList<IConceptDefinitionComponentAccessor> concepts)
             throws GeneratorException {
-        this.logger.entry(filterProperty, filterValue);
+        logger.entry(filterProperty, filterValue);
         if (filterProperty.equals(DESIGNATION_NAME)) {
             // TODO #33: Implement filter on designation
-            throw this.logger.throwing(new GeneratorException(String.format(
+            throw logger.throwing(new GeneratorException(String.format(
                     "Value set %s: Equal filter on designations are currently not supported", valueSetUrl)));
         }
 
@@ -136,7 +134,7 @@ public class FilterCalculator implements IFilterCalculator {
                 }
             }
         }
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     }
 
     private boolean checkPropertyEquality(
@@ -148,7 +146,7 @@ public class FilterCalculator implements IFilterCalculator {
             final var value = propertyValue.get();
             if (!value.isString() && !value.isInteger()) {
                 // TODO #44: Add suport for all data types
-                throw this.logger.throwing(new GeneratorException(String.format(
+                throw logger.throwing(new GeneratorException(String.format(
                         "Value set %s: Filter on %s: Currently only StringType and IntegerType are "
                                 + "supported for filter",
                         valueSetUrl, filterProperty)));
@@ -156,7 +154,7 @@ public class FilterCalculator implements IFilterCalculator {
             if (value.isInteger()
                     && SEARCH_SEMANTICS_PREFIX.matcher(propertyCode.get()).matches()) {
                 // TODO #34: Search semantics for int, datetime, decimal
-                throw this.logger.throwing(new GeneratorException(String.format(
+                throw logger.throwing(new GeneratorException(String.format(
                         "Value set %s: Filter on %s: Search semantics are currently not supported",
                         valueSetUrl, filterProperty)));
             }
@@ -189,7 +187,7 @@ public class FilterCalculator implements IFilterCalculator {
             String filterValue,
             ImmutableList<IConceptDefinitionComponentAccessor> concepts)
             throws GeneratorException {
-        this.logger.entry(filterProperty, filterValue);
+        logger.entry(filterProperty, filterValue);
         checkFilterPropertyIsOnlyConcept(valueSetUrl, filterProperty, FilterOperator.ISA.toString());
 
         final var result = new ArrayList<IConceptDefinitionComponentAccessor>();
@@ -200,7 +198,7 @@ public class FilterCalculator implements IFilterCalculator {
                 result.addAll(calculateTransitiveChildren(concept));
             }
         }
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     }
 
     /**
@@ -225,7 +223,7 @@ public class FilterCalculator implements IFilterCalculator {
             String filterValue,
             ImmutableList<IConceptDefinitionComponentAccessor> concepts)
             throws GeneratorException {
-        this.logger.entry(filterProperty, filterValue);
+        logger.entry(filterProperty, filterValue);
         checkFilterPropertyIsOnlyConcept(valueSetUrl, filterProperty, FilterOperator.DESCENDENTOF.toString());
 
         final var result = new ArrayList<IConceptDefinitionComponentAccessor>();
@@ -235,7 +233,7 @@ public class FilterCalculator implements IFilterCalculator {
                 result.addAll(calculateTransitiveChildren(concept));
             }
         }
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     }
 
     /**
@@ -260,7 +258,7 @@ public class FilterCalculator implements IFilterCalculator {
             String filterValue,
             ImmutableList<IConceptDefinitionComponentAccessor> concepts)
             throws GeneratorException {
-        this.logger.entry(filterProperty, filterValue);
+        logger.entry(filterProperty, filterValue);
         checkFilterPropertyIsOnlyConcept(valueSetUrl, filterProperty, FilterOperator.ISNOTA.toString());
 
         final var result = new ArrayList<>(concepts);
@@ -271,7 +269,7 @@ public class FilterCalculator implements IFilterCalculator {
                 result.removeAll(calculateTransitiveChildren(concept));
             }
         }
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     }
 
     /**
@@ -295,12 +293,12 @@ public class FilterCalculator implements IFilterCalculator {
             String filterValue,
             ImmutableList<IConceptDefinitionComponentAccessor> concepts)
             throws GeneratorException {
-        this.logger.entry(filterProperty, filterValue);
+        logger.entry(filterProperty, filterValue);
         final Pattern regex;
         try {
             regex = Pattern.compile(filterValue);
         } catch (final PatternSyntaxException e) {
-            throw this.logger.throwing(new GeneratorException(
+            throw logger.throwing(new GeneratorException(
                     String.format(
                             "Value set %s: The provided value %s for the regex filter on %s is not a valid regex",
                             valueSetUrl, filterValue, filterProperty),
@@ -312,7 +310,7 @@ public class FilterCalculator implements IFilterCalculator {
             // Case 1: filter on designation
             if (filterProperty.equals(DESIGNATION_NAME)) {
                 // TODO #33: Implement filter on designation
-                throw this.logger.throwing(new GeneratorException(String.format(
+                throw logger.throwing(new GeneratorException(String.format(
                         "Value set %s: Regex filter on designations are currently not supported", valueSetUrl)));
                 // Case 2: filter on concept code
             } else if (filterProperty.equals(CODE_NAME)) {
@@ -329,7 +327,7 @@ public class FilterCalculator implements IFilterCalculator {
                 }
             }
         }
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     }
 
     private boolean checkPropertyRegexMatch(
@@ -342,7 +340,7 @@ public class FilterCalculator implements IFilterCalculator {
 
             if (!value.isString() && !value.isInteger()) {
                 // TODO #44: Add suport for all data types
-                throw this.logger.throwing(new GeneratorException(String.format(
+                throw logger.throwing(new GeneratorException(String.format(
                         "Value set %s: Filter on %s: Currently only StringType and IntegerType "
                                 + "are supported for filter",
                         valueSetUrl, filterProperty)));
@@ -375,7 +373,7 @@ public class FilterCalculator implements IFilterCalculator {
             String filterValue,
             ImmutableList<IConceptDefinitionComponentAccessor> concepts)
             throws GeneratorException {
-        this.logger.entry(filterProperty, filterValue);
+        logger.entry(filterProperty, filterValue);
         // split with removing all blank around the comma
         final var valueList =
                 Arrays.stream(COMMA_BLANK_SPLIT.split(filterValue.trim())).toList();
@@ -388,7 +386,7 @@ public class FilterCalculator implements IFilterCalculator {
                 }
             }
         }
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     }
 
     /**
@@ -411,7 +409,7 @@ public class FilterCalculator implements IFilterCalculator {
             String filterValue,
             ImmutableList<IConceptDefinitionComponentAccessor> concepts)
             throws GeneratorException {
-        this.logger.entry(filterProperty, filterValue);
+        logger.entry(filterProperty, filterValue);
         // split with removing all blank around the comma
         final var valueList =
                 Arrays.stream(COMMA_BLANK_SPLIT.split(filterValue.trim())).toList();
@@ -424,7 +422,7 @@ public class FilterCalculator implements IFilterCalculator {
                 }
             }
         }
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     }
 
     private boolean checkPropertyInValueList(
@@ -440,7 +438,7 @@ public class FilterCalculator implements IFilterCalculator {
 
             if (!value.isString() && !value.isInteger()) {
                 // TODO #44: Add suport for all data types
-                throw this.logger.throwing(new GeneratorException(String.format(
+                throw logger.throwing(new GeneratorException(String.format(
                         "Value set %s: Filter on %s: Currently only StringType and IntegerType "
                                 + "are supported for filter",
                         valueSetUrl, filterProperty)));
@@ -474,7 +472,7 @@ public class FilterCalculator implements IFilterCalculator {
             String filterValue,
             ImmutableList<IConceptDefinitionComponentAccessor> concepts)
             throws GeneratorException {
-        this.logger.entry(filterProperty, filterValue);
+        logger.entry(filterProperty, filterValue);
         checkFilterPropertyIsOnlyConcept(valueSetUrl, filterProperty, FilterOperator.GENERALIZES.toString());
 
         final var result = new ArrayList<IConceptDefinitionComponentAccessor>();
@@ -485,7 +483,7 @@ public class FilterCalculator implements IFilterCalculator {
                 result.addAll(calculateParentsForChild(concepts, concept));
             }
         }
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     }
 
     /**
@@ -509,14 +507,14 @@ public class FilterCalculator implements IFilterCalculator {
             String filterValue,
             ImmutableList<IConceptDefinitionComponentAccessor> concepts)
             throws GeneratorException {
-        this.logger.entry(filterProperty, filterValue);
+        logger.entry(filterProperty, filterValue);
         final boolean shouldExist;
         if ("true".equalsIgnoreCase(filterValue)) {
             shouldExist = true;
         } else if ("false".equalsIgnoreCase(filterValue)) {
             shouldExist = false;
         } else {
-            throw this.logger.throwing(new GeneratorException(String.format(
+            throw logger.throwing(new GeneratorException(String.format(
                     "Value set %s: The provided value for the exists filter on %s must be 'true' or 'false', was '%s'",
                     valueSetUrl, filterProperty, filterValue)));
         }
@@ -529,7 +527,7 @@ public class FilterCalculator implements IFilterCalculator {
                 }
             }
         }
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     }
 
     private boolean checkPropertyMatchesExists(
@@ -565,7 +563,7 @@ public class FilterCalculator implements IFilterCalculator {
             String filterValue,
             ImmutableList<IConceptDefinitionComponentAccessor> concepts)
             throws GeneratorException {
-        this.logger.entry(filterProperty, filterValue);
+        logger.entry(filterProperty, filterValue);
         checkFilterPropertyIsOnlyConcept(valueSetUrl, filterProperty, FilterOperator.CHILDOF.toString());
 
         final var result = new ArrayList<IConceptDefinitionComponentAccessor>();
@@ -575,7 +573,7 @@ public class FilterCalculator implements IFilterCalculator {
                 result.addAll(concept.getChildConcept());
             }
         }
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     }
 
     /**
@@ -600,7 +598,7 @@ public class FilterCalculator implements IFilterCalculator {
             String filterValue,
             ImmutableList<IConceptDefinitionComponentAccessor> concepts)
             throws GeneratorException {
-        this.logger.entry(filterProperty);
+        logger.entry(filterProperty);
         checkFilterPropertyIsOnlyConcept(valueSetUrl, filterProperty, FilterOperator.DESCENDENTLEAF.toString());
 
         final var result = new ArrayList<IConceptDefinitionComponentAccessor>();
@@ -610,7 +608,7 @@ public class FilterCalculator implements IFilterCalculator {
                 result.addAll(calculateLeafChildren(concept));
             }
         }
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     }
 
     /**
@@ -622,7 +620,7 @@ public class FilterCalculator implements IFilterCalculator {
      */
     private ImmutableList<IConceptDefinitionComponentAccessor> calculateTransitiveChildren(
             IConceptDefinitionComponentAccessor parent) {
-        this.logger.entry(parent);
+        logger.entry(parent);
         final var result = new ArrayList<IConceptDefinitionComponentAccessor>();
         final var children = new ArrayDeque<>(parent.getChildConcept());
         while (!children.isEmpty()) {
@@ -630,7 +628,7 @@ public class FilterCalculator implements IFilterCalculator {
             result.add(current);
             children.addAll(current.getChildConcept());
         }
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     }
 
     /**
@@ -642,7 +640,7 @@ public class FilterCalculator implements IFilterCalculator {
      */
     private ImmutableList<IConceptDefinitionComponentAccessor> calculateLeafChildren(
             IConceptDefinitionComponentAccessor parent) {
-        this.logger.entry(parent);
+        logger.entry(parent);
         final var result = new ArrayList<IConceptDefinitionComponentAccessor>();
         final var children = new ArrayDeque<>(parent.getChildConcept());
         while (!children.isEmpty()) {
@@ -653,7 +651,7 @@ public class FilterCalculator implements IFilterCalculator {
                 children.addAll(current.getChildConcept());
             }
         }
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     }
 
     /**
@@ -667,7 +665,7 @@ public class FilterCalculator implements IFilterCalculator {
     private ImmutableList<IConceptDefinitionComponentAccessor> calculateParentsForChild(
             ImmutableList<IConceptDefinitionComponentAccessor> concepts,
             IConceptDefinitionComponentAccessor childConcept) {
-        this.logger.entry(childConcept);
+        logger.entry(childConcept);
         final var result = new ArrayList<IConceptDefinitionComponentAccessor>();
         for (final var parentConcept : concepts) {
             if (parentConcept.getChildConcept().contains(childConcept)) {
@@ -675,7 +673,7 @@ public class FilterCalculator implements IFilterCalculator {
                 result.addAll(calculateParentsForChild(concepts, parentConcept));
             }
         }
-        return this.logger.exit(ImmutableList.copyOf(result));
+        return logger.exit(ImmutableList.copyOf(result));
     }
 
     /**
@@ -688,12 +686,12 @@ public class FilterCalculator implements IFilterCalculator {
      */
     private void checkFilterPropertyIsOnlyConcept(String valueSetUrl, String filterProperty, String filterName)
             throws GeneratorException {
-        this.logger.entry(filterProperty);
+        logger.entry(filterProperty);
         if (!filterProperty.equals(CONCEPT_NAME)) {
-            throw this.logger.throwing(new GeneratorException(String.format(
+            throw logger.throwing(new GeneratorException(String.format(
                     "Value set %s: %s filter are only allowed for property '%s', but provided '%s'",
                     valueSetUrl, filterName, CONCEPT_NAME, filterProperty)));
         }
-        this.logger.exit();
+        logger.exit();
     }
 }

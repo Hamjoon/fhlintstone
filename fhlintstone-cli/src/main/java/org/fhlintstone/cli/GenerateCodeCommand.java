@@ -24,12 +24,11 @@ import java.io.File;
 import java.util.concurrent.Callable;
 import javax.inject.Inject;
 import javax.inject.Named;
+import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.cli.config.GeneratorConfiguration;
 import org.fhlintstone.cli.config.IConfigurationParser;
 import org.fhlintstone.process.IProcessor;
 import org.fhlintstone.process.ProcessException;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Parameters;
 
@@ -40,9 +39,8 @@ import picocli.CommandLine.Parameters;
 @Command(
         name = "generate-code",
         description = "Generates the Java implementation as specified by the configuration file")
+@XSlf4j
 public class GenerateCodeCommand implements Callable<Integer> {
-
-    final XLogger logger = XLoggerFactory.getXLogger(GenerateCodeCommand.class);
 
     private final IConfigurationParser configurationParser;
 
@@ -66,25 +64,25 @@ public class GenerateCodeCommand implements Callable<Integer> {
     @Override
     public Integer call() {
         Integer rc = 0;
-        this.logger.entry();
-        this.logger.info("Loading configuration from file {}", this.configFile.getName());
+        logger.entry();
+        logger.info("Loading configuration from file {}", this.configFile.getName());
         GeneratorConfiguration configuration = null;
         try {
             configuration = this.configurationParser.parseGeneratorConfiguration(this.configFile);
         } catch (final JAXBException e) {
-            this.logger.error("Unable to parse configuration file", e);
+            logger.error("Unable to parse configuration file", e);
             rc = 1;
         }
         if (configuration != null) {
             try {
-                this.logger.info("Starting generator...");
+                logger.info("Starting generator...");
                 this.processor.execute(configuration.toProcessorConfiguration());
-                this.logger.info("Done.");
+                logger.info("Done.");
             } catch (final ProcessException e) {
-                this.logger.error(e.getMessage(), e);
+                logger.error(e.getMessage(), e);
                 rc = 2;
             }
         }
-        return this.logger.exit(rc);
+        return logger.exit(rc);
     }
 }

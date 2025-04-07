@@ -25,78 +25,67 @@ import java.util.Deque;
 import java.util.HashMap;
 import java.util.LinkedList;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Optional;
 import java.util.function.Consumer;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
+import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.accessors.structuredefinition.IElementDefinitionAccessor;
 import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Default implementation of {@link IElementTree}.
  */
+@EqualsAndHashCode
+@XSlf4j
 public final class ElementTree implements IElementTree {
 
-    final XLogger logger = XLoggerFactory.getXLogger(ElementTree.class);
+    @Getter
+    private final IStructureDefinitionAccessor structureDefinition;
 
-    private final IStructureDefinitionAccessor structureDefinitionAccessor;
-    private final Optional<IStructureDefinitionAccessor> baseStructureDefinitionAccessor;
+    @Getter
+    private final Optional<IStructureDefinitionAccessor> baseStructureDefinition;
+
+    @Getter
+    @Setter(AccessLevel.PACKAGE)
     private IElementTreeNode rootNode;
 
     /**
      * Constructor to use when no base structure is available.
      *
-     * @param structureDefinitionAccessor the {@link IStructureDefinitionAccessor}
+     * @param structureDefinition the {@link IStructureDefinitionAccessor}
      *                                    described by the tree
      */
-    public ElementTree(IStructureDefinitionAccessor structureDefinitionAccessor) {
+    public ElementTree(IStructureDefinitionAccessor structureDefinition) {
         super();
-        this.structureDefinitionAccessor = structureDefinitionAccessor;
-        this.baseStructureDefinitionAccessor = Optional.empty();
+        this.structureDefinition = structureDefinition;
+        this.baseStructureDefinition = Optional.empty();
     }
 
     /**
      * Constructor to use when a base structure is available.
      *
-     * @param structureDefinitionAccessor     the
+     * @param structureDefinition     the
      *                                        {@link IStructureDefinitionAccessor}
      *                                        described by the tree
-     * @param baseStructureDefinitionAccessor the
+     * @param baseStructureDefinition the
      *                                        {@link IStructureDefinitionAccessor}
      *                                        of the base structure
      */
     public ElementTree(
-            IStructureDefinitionAccessor structureDefinitionAccessor,
-            IStructureDefinitionAccessor baseStructureDefinitionAccessor) {
+            IStructureDefinitionAccessor structureDefinition, IStructureDefinitionAccessor baseStructureDefinition) {
         super();
-        this.structureDefinitionAccessor = structureDefinitionAccessor;
-        this.baseStructureDefinitionAccessor = Optional.of(baseStructureDefinitionAccessor);
-    }
-
-    @Override
-    public IStructureDefinitionAccessor getStructureDefinition() {
-        return this.structureDefinitionAccessor;
-    }
-
-    @Override
-    public Optional<IStructureDefinitionAccessor> getBaseStructureDefinition() {
-        return this.baseStructureDefinitionAccessor;
-    }
-
-    @Override
-    public IElementTreeNode getRootNode() {
-        return this.rootNode;
-    }
-
-    void setRootNode(IElementTreeNode rootNode) {
-        this.rootNode = rootNode;
+        this.structureDefinition = structureDefinition;
+        this.baseStructureDefinition = Optional.of(baseStructureDefinition);
     }
 
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization
+    @EqualsAndHashCode.Exclude
     private final Supplier<Map<IElementDefinitionAccessor, IElementTreeNode>> indexByElementSupplier =
             Suppliers.memoize(() -> {
-                this.logger.entry();
+                logger.entry();
                 final var result = new HashMap<IElementDefinitionAccessor, IElementTreeNode>();
                 visitAllNodes(node -> {
                     result.put(node.getSnapshotElement(), node);
@@ -105,41 +94,42 @@ public final class ElementTree implements IElementTree {
                         result.put(differentialElement.get(), node);
                     }
                 });
-                return this.logger.exit(result);
+                return logger.exit(result);
             });
 
     @Override
     public IElementTreeNode getNode(IElementDefinitionAccessor element) throws IllegalArgumentException {
-        this.logger.entry(element);
+        logger.entry(element);
         final var index = this.indexByElementSupplier.get();
         if (index.containsKey(element)) {
-            return this.logger.exit(index.get(element));
+            return logger.exit(index.get(element));
         } else {
-            throw this.logger.throwing(new IllegalArgumentException("Element is not part of the element tree"));
+            throw logger.throwing(new IllegalArgumentException("Element is not part of the element tree"));
         }
     }
 
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization
+    @EqualsAndHashCode.Exclude
     private final Supplier<Map<String, IElementTreeNode>> indexByIdSupplier = Suppliers.memoize(() -> {
-        this.logger.entry();
+        logger.entry();
         final var result = new HashMap<String, IElementTreeNode>();
         visitAllNodes(node -> result.put(node.getId(), node));
-        return this.logger.exit(result);
+        return logger.exit(result);
     });
 
     @Override
     public Optional<IElementTreeNode> getNode(String id) {
-        this.logger.entry(id);
+        logger.entry(id);
         final var index = this.indexByIdSupplier.get();
         if (index.containsKey(id)) {
-            return this.logger.exit(Optional.of(index.get(id)));
+            return logger.exit(Optional.of(index.get(id)));
         } else {
-            return this.logger.exit(Optional.empty());
+            return logger.exit(Optional.empty());
         }
     }
 
     void visitAllNodes(Consumer<IElementTreeNode> visitor) {
-        this.logger.entry();
+        logger.entry();
         final Deque<IElementTreeNode> remainingNodes = new LinkedList<>();
         remainingNodes.add(this.rootNode);
         while (!remainingNodes.isEmpty()) {
@@ -148,34 +138,12 @@ public final class ElementTree implements IElementTree {
             remainingNodes.addAll(node.getSlices());
             visitor.accept(node);
         }
-        this.logger.exit();
+        logger.exit();
     }
 
     @Override
     public String toString() {
-        return "ElementTree [structureDefinitionAccessor=" + this.structureDefinitionAccessor + ", rootNode="
-                + this.rootNode + "]";
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.baseStructureDefinitionAccessor, this.rootNode, this.structureDefinitionAccessor);
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final ElementTree other = (ElementTree) obj;
-        return Objects.equals(this.baseStructureDefinitionAccessor, other.baseStructureDefinitionAccessor)
-                && Objects.equals(this.rootNode, other.rootNode)
-                && Objects.equals(this.structureDefinitionAccessor, other.structureDefinitionAccessor);
+        return "ElementTree [structureDefinitionAccessor=" + this.structureDefinition + ", rootNode=" + this.rootNode
+                + "]";
     }
 }

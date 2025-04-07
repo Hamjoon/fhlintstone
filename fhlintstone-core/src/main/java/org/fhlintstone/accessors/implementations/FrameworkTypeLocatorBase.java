@@ -25,16 +25,14 @@ import com.palantir.javapoet.TypeName;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Optional;
+import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.process.IContextProvider;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Base class for all {@link IFrameworkTypeLocator} implementations.
  */
+@XSlf4j
 public abstract class FrameworkTypeLocatorBase implements IFrameworkTypeLocator {
-
-    private final XLogger logger = XLoggerFactory.getXLogger(FrameworkTypeLocatorBase.class);
 
     /**
      * The common prefix for HL7 StructureDefinition URLs
@@ -60,7 +58,7 @@ public abstract class FrameworkTypeLocatorBase implements IFrameworkTypeLocator 
 
     @Override
     public Optional<TypeName> determineFrameworkType(URI resourceURI) {
-        this.logger.entry(resourceURI);
+        logger.entry(resourceURI);
         final var uriString = resourceURI.toString();
         Optional<TypeName> result = getWiredImplementation(uriString);
         if (result.isEmpty()) {
@@ -81,7 +79,7 @@ public abstract class FrameworkTypeLocatorBase implements IFrameworkTypeLocator 
                 }
             }
         }
-        return this.logger.exit(result);
+        return logger.exit(result);
     }
 
     /**
@@ -96,21 +94,21 @@ public abstract class FrameworkTypeLocatorBase implements IFrameworkTypeLocator 
 
     @Override
     public URI makeAbsoluteStructureDefinitionReference(String reference) throws URISyntaxException {
-        this.logger.entry(reference);
+        logger.entry(reference);
         var typeCodeURI = new URI(reference);
         if (!typeCodeURI.isAbsolute()) {
             typeCodeURI = new URI(HL7_STRUCTURE_DEFINITION_PREFIX + reference);
         }
-        return this.logger.exit(typeCodeURI);
+        return logger.exit(typeCodeURI);
     }
 
     @Override
     public URI makeAbsoluteValueSetReference(String reference) throws URISyntaxException {
-        this.logger.entry(reference);
+        logger.entry(reference);
         var typeCodeURI = new URI(reference);
         if (!typeCodeURI.isAbsolute()) {
             typeCodeURI = new URI(HL7_VALUE_SET_PREFIX + reference);
         }
-        return this.logger.exit(typeCodeURI);
+        return logger.exit(typeCodeURI);
     }
 }

@@ -22,20 +22,18 @@ package org.fhlintstone.cli;
 import com.google.inject.ConfigurationException;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
+import lombok.extern.slf4j.XSlf4j;
 import org.eclipse.sisu.space.SpaceModule;
 import org.eclipse.sisu.space.URLClassSpace;
 import org.eclipse.sisu.wire.WireModule;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 import picocli.CommandLine;
 import picocli.CommandLine.IFactory;
 
 /**
  * Factory to create objects via dependency injection.
  */
+@XSlf4j
 public class CommandLineFactory implements IFactory {
-
-    final XLogger logger = XLoggerFactory.getXLogger(CommandLineFactory.class);
 
     private final Injector injector;
 

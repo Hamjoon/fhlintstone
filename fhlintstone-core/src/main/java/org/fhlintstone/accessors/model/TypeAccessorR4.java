@@ -19,8 +19,8 @@
  */
 package org.fhlintstone.accessors.model;
 
-import java.util.Objects;
 import java.util.Optional;
+import lombok.EqualsAndHashCode;
 import org.hl7.fhir.r4.model.IntegerType;
 import org.hl7.fhir.r4.model.StringType;
 import org.hl7.fhir.r4.model.Type;
@@ -28,6 +28,7 @@ import org.hl7.fhir.r4.model.Type;
 /**
  * Implementation of {@link ITypeAccessor} for FHIR release R4.
  */
+@EqualsAndHashCode
 public final class TypeAccessorR4 implements ITypeAccessor {
 
     private final Type type;
@@ -68,22 +69,5 @@ public final class TypeAccessorR4 implements ITypeAccessor {
     @Override
     public String toString() {
         return this.type.toString();
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.type);
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null || getClass() != obj.getClass()) {
-            return false;
-        }
-        final TypeAccessorR4 other = (TypeAccessorR4) obj;
-        return Objects.equals(this.type, other.type);
     }
 }

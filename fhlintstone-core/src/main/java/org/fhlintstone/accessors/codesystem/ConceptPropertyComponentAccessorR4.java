@@ -19,8 +19,10 @@
  */
 package org.fhlintstone.accessors.codesystem;
 
-import java.util.Objects;
 import java.util.Optional;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
 import org.fhlintstone.accessors.model.ITypeAccessor;
 import org.fhlintstone.accessors.model.TypeAccessorR4;
 import org.hl7.fhir.r4.model.CodeSystem.ConceptPropertyComponent;
@@ -29,8 +31,10 @@ import org.hl7.fhir.r4.model.CodeSystem.ConceptPropertyComponent;
  * Implementation of {@link IConceptPropertyComponentAccessor} for FHIR
  * version R4. i.e. wrapping {@link ConceptPropertyComponent}.
  */
+@EqualsAndHashCode
 public final class ConceptPropertyComponentAccessorR4 implements IConceptPropertyComponentAccessor {
 
+    @Getter(AccessLevel.PRIVATE)
     private final ConceptPropertyComponent property;
 
     /**
@@ -44,7 +48,7 @@ public final class ConceptPropertyComponentAccessorR4 implements IConceptPropert
 
     @Override
     public Optional<String> getCode() {
-        property.getValueStringType();
+        this.property.getValueStringType();
         if (this.property.hasCode()) {
             return Optional.of(this.property.getCode());
         } else {
@@ -54,7 +58,7 @@ public final class ConceptPropertyComponentAccessorR4 implements IConceptPropert
 
     @Override
     public Optional<ITypeAccessor> getValue() {
-        property.getValueStringType();
+        this.property.getValueStringType();
         if (this.property.hasValue()) {
             return Optional.of(new TypeAccessorR4(this.property.getValue()));
         } else {
@@ -65,25 +69,5 @@ public final class ConceptPropertyComponentAccessorR4 implements IConceptPropert
     @Override
     public String toString() {
         return this.property.toString();
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.property);
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final ConceptPropertyComponentAccessorR4 other = (ConceptPropertyComponentAccessorR4) obj;
-        return Objects.equals(this.property, other.property);
     }
 }

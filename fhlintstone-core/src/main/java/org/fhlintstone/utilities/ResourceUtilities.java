@@ -25,18 +25,16 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Optional;
 import javax.inject.Named;
+import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.accessors.UnsupportedFHIRVersionException;
 import org.hl7.fhir.instance.model.api.IBaseResource;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Auxiliary methods to work with {@link IBaseResource}s.
  */
 @Named
+@XSlf4j
 public class ResourceUtilities implements IResourceUtilities {
-
-    final XLogger logger = XLoggerFactory.getXLogger(ResourceUtilities.class);
 
     /**
      * Reads the URI and version information of a resource.
@@ -47,12 +45,12 @@ public class ResourceUtilities implements IResourceUtilities {
      */
     @Override
     public ResourceURIContents readResourceURI(IBaseResource resource) {
-        this.logger.entry(resource);
+        logger.entry(resource);
         final var resourceURL = readResourceURL(resource);
         if (resourceURL.isPresent()) {
-            return this.logger.exit(parseResourceURI(resourceURL.get()));
+            return logger.exit(parseResourceURI(resourceURL.get()));
         } else {
-            return this.logger.exit(new ResourceURIContents(Optional.empty(), Optional.empty()));
+            return logger.exit(new ResourceURIContents(Optional.empty(), Optional.empty()));
         }
     }
 
@@ -65,11 +63,11 @@ public class ResourceUtilities implements IResourceUtilities {
      */
     @Override
     public Optional<String> readResourceURL(IBaseResource resource) {
-        this.logger.entry(resource);
+        logger.entry(resource);
         String uriString = "";
         final FhirVersionEnum fhirVersion = resource.getStructureFhirVersionEnum();
         if (fhirVersion == null) {
-            throw this.logger.throwing(new IllegalArgumentException("No FHIR version reported for resource"));
+            throw logger.throwing(new IllegalArgumentException("No FHIR version reported for resource"));
         } else {
             switch (fhirVersion) {
                 case R4:
@@ -88,19 +86,19 @@ public class ResourceUtilities implements IResourceUtilities {
                     }
                     break;
                 default:
-                    throw this.logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
+                    throw logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
             }
         }
         if (Strings.isNullOrEmpty(uriString)) {
-            return this.logger.exit(Optional.empty());
+            return logger.exit(Optional.empty());
         } else {
-            return this.logger.exit(Optional.of(uriString));
+            return logger.exit(Optional.of(uriString));
         }
     }
 
     @Override
     public ResourceURIContents parseResourceURI(String resourceURL) {
-        this.logger.entry(resourceURL);
+        logger.entry(resourceURL);
         Optional<URI> resultURI = Optional.empty();
         Optional<String> resultVersion = Optional.empty();
         var uriString = resourceURL;
@@ -117,17 +115,17 @@ public class ResourceUtilities implements IResourceUtilities {
                 final var uri = new URI(uriString);
                 resultURI = Optional.of(uri);
             } catch (final URISyntaxException e) {
-                throw this.logger.throwing(
+                throw logger.throwing(
                         new IllegalArgumentException(String.format("Malformed resource URI: %s", uriString), e));
             }
         }
-        return this.logger.exit(new ResourceURIContents(resultURI, resultVersion));
+        return logger.exit(new ResourceURIContents(resultURI, resultVersion));
     }
 
     @Override
     public URI determineURIFromTypeCode(String typeCode) {
         // TODO #13 add unit tests for this method
-        this.logger.entry(typeCode);
+        logger.entry(typeCode);
         String url = "";
         if (typeCode.startsWith("http://hl7.org/fhirpath/")) {
             // see https://build.fhir.org/fhirpath.html#types
@@ -157,7 +155,7 @@ public class ResourceUtilities implements IResourceUtilities {
                     url = "http://hl7.org/fhir/StructureDefinition/Quantity";
                     break;
                 default:
-                    throw this.logger.throwing(
+                    throw logger.throwing(
                             new IllegalArgumentException(String.format("Unknown FHIRpath type %s", typeCode)));
             }
         } else if (!typeCode.startsWith("http")) {
@@ -166,6 +164,6 @@ public class ResourceUtilities implements IResourceUtilities {
             url = typeCode;
         }
         final var result = URI.create(url);
-        return this.logger.exit(result);
+        return logger.exit(result);
     }
 }

@@ -28,6 +28,7 @@ import java.util.HashSet;
 import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Named;
+import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.accessors.UnsupportedFHIRVersionException;
 import org.fhlintstone.fhir.dependencies.DependencyException;
 import org.fhlintstone.fhir.dependencies.IDependency.Origin;
@@ -46,16 +47,13 @@ import org.fhlintstone.packages.IPackageRegistry;
 import org.fhlintstone.packages.PackageFileException;
 import org.fhlintstone.process.config.ProcessConfiguration;
 import org.hl7.fhir.instance.model.api.IBaseResource;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Default implementation of {@link IProcessor}.
  */
 @Named
+@XSlf4j
 public class Processor implements IProcessor {
-
-    final XLogger logger = XLoggerFactory.getXLogger(Processor.class);
 
     private final IContextProvider contextProvider;
     private final IPackageRegistry packageRegistry;
@@ -100,14 +98,14 @@ public class Processor implements IProcessor {
 
     @Override
     public void execute(ProcessConfiguration configuration) throws ProcessException {
-        this.logger.entry(configuration);
+        logger.entry(configuration);
         configureFhirVersion(configuration);
         registerPackages(configuration);
         generateTypeNames(configuration);
         final var dependencyGraph = checkDependencies(configuration);
         generateEnums(configuration);
         generateClasses(configuration, dependencyGraph);
-        this.logger.exit();
+        logger.exit();
     }
 
     /**
@@ -117,20 +115,20 @@ public class Processor implements IProcessor {
      * @throws ProcessException
      */
     private void configureFhirVersion(ProcessConfiguration configuration) throws ProcessException {
-        this.logger.entry(configuration);
+        logger.entry(configuration);
         final var fhirVersion = configuration.getFhirVersion();
         if (fhirVersion == null) {
-            throw this.logger.throwing(new ProcessException("FHIR version is not configured"));
+            throw logger.throwing(new ProcessException("FHIR version is not configured"));
         }
         switch (fhirVersion) {
             case R4, R4B, R5:
-                this.logger.debug("Using FHIR version {}", fhirVersion);
+                logger.debug("Using FHIR version {}", fhirVersion);
                 this.contextProvider.setFhirVersion(fhirVersion);
                 break;
             default:
-                throw this.logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
+                throw logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
         }
-        this.logger.exit();
+        logger.exit();
     }
 
     /**
@@ -140,10 +138,10 @@ public class Processor implements IProcessor {
      * @throws ProcessException
      */
     private void registerPackages(ProcessConfiguration configuration) throws ProcessException {
-        this.logger.entry(configuration);
+        logger.entry(configuration);
         final var packageSources = configuration.getPackageSources();
         if (packageSources.isEmpty()) {
-            throw this.logger.throwing(new ProcessException("No source packages have been specified"));
+            throw logger.throwing(new ProcessException("No source packages have been specified"));
         }
         for (final var packageSource : packageSources) {
             final Optional<File> sourceFile = packageSource.getSourceFile();
@@ -151,20 +149,20 @@ public class Processor implements IProcessor {
                 try {
                     this.packageRegistry.register(sourceFile.get());
                 } catch (final PackageFileException e) {
-                    throw this.logger.throwing(new ProcessException("Unable to register a source package", e));
+                    throw logger.throwing(new ProcessException("Unable to register a source package", e));
                 }
             } else {
-                throw this.logger.throwing(new ProcessException("Unable to register a source package"));
+                throw logger.throwing(new ProcessException("Unable to register a source package"));
             }
         }
         final var unmetDependencies = this.packageRegistry.getUnmetPackageDependencies();
         if (!unmetDependencies.isEmpty()) {
             // TODO #22 introduce a configuration for ignored dependencies
-            this.logger.warn(
+            logger.warn(
                     "The following package-level dependencies can not be resolved: {}",
                     String.join(", ", unmetDependencies));
         }
-        this.logger.exit();
+        logger.exit();
     }
 
     /**
@@ -178,7 +176,7 @@ public class Processor implements IProcessor {
         try {
             this.generatedTypeNameRegistry.setConfiguration(configuration);
         } catch (final GeneratorException e) {
-            throw this.logger.throwing(
+            throw logger.throwing(
                     new ProcessException("The configuration contains invalid namespace or target name settings", e));
         }
     }
@@ -190,7 +188,7 @@ public class Processor implements IProcessor {
      * @throws ProcessException
      */
     private IDependencyGraph checkDependencies(ProcessConfiguration configuration) throws ProcessException {
-        this.logger.entry(configuration);
+        logger.entry(configuration);
 
         final var relevantOrigins = ImmutableSet.of(
                 Origin.BASE_DEFINITION, Origin.BINDING_VALUE_SET, Origin.TYPE_CODE, Origin.TYPE_PROFILE
@@ -219,11 +217,11 @@ public class Processor implements IProcessor {
         if (!missingDependencies.isEmpty()) {
             missingDependencies.sort((o1, o2) ->
                     o1.getResourceURI().toString().compareTo(o2.getResource().toString()));
-            this.logger.warn(
+            logger.warn(
                     "The following {} resource(s) are a dependency of the configured resources, but not covered by the configuration or the HAPI base classes.",
                     missingDependencies.size());
             for (final var node : missingDependencies) {
-                this.logger.warn("  {}", node.getResourceURI());
+                logger.warn("  {}", node.getResourceURI());
                 final var deps = new ArrayList<>(dependencyGraph.getDependents(node));
                 deps.sort((o1, o2) -> {
                     final var k1 =
@@ -233,14 +231,14 @@ public class Processor implements IProcessor {
                     return k1.compareTo(k2);
                 });
                 for (final var dep : deps) {
-                    this.logger.warn(
+                    logger.warn(
                             "    used as {} by {}",
                             dep.getOrigin(),
                             dep.getDependent().getResourceURI());
                 }
             }
         }
-        return this.logger.exit(dependencyGraph);
+        return logger.exit(dependencyGraph);
     }
 
     /**
@@ -250,13 +248,13 @@ public class Processor implements IProcessor {
      * @return
      */
     private ImmutableSet<URI> collectConfiguredResources(ProcessConfiguration configuration) {
-        this.logger.entry(configuration);
+        logger.entry(configuration);
         final var result = new HashSet<URI>();
         configuration.getValueSetEnums().stream().map(c -> c.getValueSet()).forEach(result::add);
         configuration.getStructureDefinitionClasses().stream()
                 .map(c -> c.getStructureDefinition())
                 .forEach(result::add);
-        return this.logger.exit(ImmutableSet.copyOf(result));
+        return logger.exit(ImmutableSet.copyOf(result));
     }
 
     /**
@@ -267,7 +265,7 @@ public class Processor implements IProcessor {
      * @throws ProcessException
      */
     private IDependencyGraph buildDependencyGraph(ProcessConfiguration configuration) throws ProcessException {
-        this.logger.entry(configuration);
+        logger.entry(configuration);
         for (final var valueSetConfig : configuration.getValueSetEnums()) {
             addResourceToDependencyGraph(valueSetConfig.getValueSet());
         }
@@ -275,9 +273,9 @@ public class Processor implements IProcessor {
             addResourceToDependencyGraph(structureDefinitionConfig.getStructureDefinition());
         }
         try {
-            return this.logger.exit(this.dependencyGraphBuilder.build());
+            return logger.exit(this.dependencyGraphBuilder.build());
         } catch (final DependencyException e) {
-            throw this.logger.throwing(new ProcessException("Error building dependency graph", e));
+            throw logger.throwing(new ProcessException("Error building dependency graph", e));
         }
     }
 
@@ -290,24 +288,23 @@ public class Processor implements IProcessor {
      * @throws DependencyException
      */
     private void addResourceToDependencyGraph(final URI resourceURI) throws ProcessException {
-        this.logger.entry(resourceURI);
+        logger.entry(resourceURI);
         Optional<IBaseResource> resource;
         try {
             resource = this.packageRegistry.getUniqueResource(resourceURI);
         } catch (final AmbiguousResourceURIException e) {
-            throw this.logger.throwing(
-                    new ProcessException(String.format("Unable to load Resource %s", resourceURI), e));
+            throw logger.throwing(new ProcessException(String.format("Unable to load Resource %s", resourceURI), e));
         }
         if (resource.isEmpty()) {
-            throw this.logger.throwing(new ProcessException(String.format("Unable to load Resource %s", resourceURI)));
+            throw logger.throwing(new ProcessException(String.format("Unable to load Resource %s", resourceURI)));
         }
         try {
             this.dependencyGraphBuilder.addResource(resource.get());
         } catch (final DependencyException e) {
-            throw this.logger.throwing(new ProcessException(
+            throw logger.throwing(new ProcessException(
                     String.format("Unable to add Resource %s to the dependency graph builder", resourceURI), e));
         }
-        this.logger.exit();
+        logger.exit();
     }
 
     /**
@@ -318,16 +315,16 @@ public class Processor implements IProcessor {
      * @throws ProcessException
      */
     private void generateEnums(ProcessConfiguration configuration) throws ProcessException {
-        this.logger.entry(configuration);
+        logger.entry(configuration);
         final var valueSetEnumConfigurations = configuration.getValueSetEnums();
         if (valueSetEnumConfigurations.isEmpty()) {
-            this.logger.info("No ValueSet / enum generation rules configured.");
+            logger.info("No ValueSet / enum generation rules configured.");
         } else {
             for (final var valueSetEnumConfiguration : valueSetEnumConfigurations) {
                 try {
                     this.valueSetGenerator.generate(configuration, valueSetEnumConfiguration);
                 } catch (final GeneratorException e) {
-                    throw this.logger.throwing(new ProcessException(
+                    throw logger.throwing(new ProcessException(
                             String.format(
                                     "Unable to generate an enum to represent the value set %s",
                                     valueSetEnumConfiguration.getValueSet()),
@@ -335,7 +332,7 @@ public class Processor implements IProcessor {
                 }
             }
         }
-        this.logger.exit();
+        logger.exit();
     }
 
     /**
@@ -351,7 +348,7 @@ public class Processor implements IProcessor {
      */
     private void generateClasses(ProcessConfiguration configuration, IDependencyGraph dependencyGraph)
             throws ProcessException {
-        this.logger.entry();
+        logger.entry();
         final var structureDefinitionNodes = dependencyGraph.getOrderedNodeList().stream()
                 .filter(n -> n.getResourceType().isPresent()
                         && n.getResourceType().get().equals(FhirResourceType.STRUCTURE_DEFINITION))
@@ -361,14 +358,14 @@ public class Processor implements IProcessor {
             try {
                 typeInformation = this.typeInformationBuilder.buildTypeInformation(configuration, node);
             } catch (final GeneratorException e) {
-                throw this.logger.throwing(
+                throw logger.throwing(
                         new ProcessException("Unable to generate StructureDefinition type information", e));
             }
             if (typeInformation.isPresent() && typeInformation.get().isGenerated()) {
                 try {
                     this.structureDefinitionGenerator.generate(configuration, typeInformation.get());
                 } catch (final GeneratorException e) {
-                    throw this.logger.throwing(new ProcessException(
+                    throw logger.throwing(new ProcessException(
                             String.format(
                                     "Unable to generate StructureDefinition class %s",
                                     typeInformation.get().getTypeName()),
@@ -376,6 +373,6 @@ public class Processor implements IProcessor {
                 }
             }
         }
-        this.logger.exit();
+        logger.exit();
     }
 }

@@ -20,8 +20,8 @@
 package org.fhlintstone.accessors.structuredefinition;
 
 import com.google.common.collect.ImmutableList;
-import java.util.Objects;
 import java.util.Optional;
+import lombok.EqualsAndHashCode;
 import org.hl7.fhir.r4.model.CanonicalType;
 import org.hl7.fhir.r4.model.ElementDefinition.TypeRefComponent;
 
@@ -29,6 +29,7 @@ import org.hl7.fhir.r4.model.ElementDefinition.TypeRefComponent;
  * Implementation of {@link IElementTypeRefComponentAccessor} for FHIR Release
  * R4.
  */
+@EqualsAndHashCode
 public final class ElementTypeRefComponentAccessorR4 implements IElementTypeRefComponentAccessor {
 
     private final TypeRefComponent typeRefComponent;
@@ -60,25 +61,5 @@ public final class ElementTypeRefComponentAccessorR4 implements IElementTypeRefC
     @Override
     public String toString() {
         return this.typeRefComponent.toString();
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.typeRefComponent);
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final ElementTypeRefComponentAccessorR4 other = (ElementTypeRefComponentAccessorR4) obj;
-        return Objects.equals(this.typeRefComponent, other.typeRefComponent);
     }
 }

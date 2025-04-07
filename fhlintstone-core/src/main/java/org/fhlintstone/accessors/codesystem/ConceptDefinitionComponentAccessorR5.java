@@ -22,40 +22,44 @@ package org.fhlintstone.accessors.codesystem;
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
-import java.util.Objects;
 import java.util.Optional;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.extern.slf4j.XSlf4j;
 import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Implementation of {@link IConceptDefinitionComponentAccessor} for FHIR
  * version R5. i.e. wrapping {@link ConceptDefinitionComponent}.
  */
+@EqualsAndHashCode
+@XSlf4j
 public final class ConceptDefinitionComponentAccessorR5 implements IConceptDefinitionComponentAccessor {
 
-    final XLogger logger = XLoggerFactory.getXLogger(ConceptDefinitionComponentAccessorR4.class);
-
+    @Getter(AccessLevel.PRIVATE)
     private final ConceptDefinitionComponent concept;
 
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization
+    @EqualsAndHashCode.Exclude
     private final Supplier<ImmutableList<IConceptPropertyComponentAccessor>> propertySupplier =
             Suppliers.memoize(() -> {
-                this.logger.entry();
+                logger.entry();
                 final var result = this.getConcept().getProperty().stream()
                         .map(ConceptPropertyComponentAccessorR5::new)
                         .toList();
-                return this.logger.exit(ImmutableList.copyOf(result));
+                return logger.exit(ImmutableList.copyOf(result));
             });
 
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization
+    @EqualsAndHashCode.Exclude
     private final Supplier<ImmutableList<IConceptDefinitionComponentAccessor>> childConceptSupplier =
             Suppliers.memoize(() -> {
-                this.logger.entry();
+                logger.entry();
                 final var result = this.getConcept().getConcept().stream()
                         .map(ConceptDefinitionComponentAccessorR5::new)
                         .toList();
-                return this.logger.exit(ImmutableList.copyOf(result));
+                return logger.exit(ImmutableList.copyOf(result));
             });
 
     /**
@@ -65,10 +69,6 @@ public final class ConceptDefinitionComponentAccessorR5 implements IConceptDefin
      */
     public ConceptDefinitionComponentAccessorR5(ConceptDefinitionComponent concept) {
         this.concept = concept;
-    }
-
-    private ConceptDefinitionComponent getConcept() {
-        return this.concept;
     }
 
     @Override
@@ -102,25 +102,5 @@ public final class ConceptDefinitionComponentAccessorR5 implements IConceptDefin
     @Override
     public String toString() {
         return this.concept.toString();
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.concept);
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final ConceptDefinitionComponentAccessorR5 other = (ConceptDefinitionComponentAccessorR5) obj;
-        return Objects.equals(this.concept, other.concept);
     }
 }

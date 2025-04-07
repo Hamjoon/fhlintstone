@@ -329,8 +329,7 @@ class CodeEmitterTest {
     }
 
     @Test
-    void test_Generate_IsEmptyOverridden()
-            throws GeneratorException, NoSuchFieldException, SecurityException, NoSuchMethodException {
+    void test_Generate_IsEmptyOverridden() throws GeneratorException, SecurityException, NoSuchMethodException {
         final IClassData classData = mock(IClassData.class);
         final ClassName className = ClassName.get(PACKAGE_NAME, "TestClass_ForIsEmptyOverride");
         when(classData.getClassName()).thenReturn(className);

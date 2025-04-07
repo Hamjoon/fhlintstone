@@ -23,23 +23,21 @@ import jakarta.xml.bind.JAXBContext;
 import jakarta.xml.bind.JAXBException;
 import java.io.File;
 import javax.inject.Named;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
+import lombok.extern.slf4j.XSlf4j;
 
 /**
  * Default implementation of {@link IConfigurationParser}.
  */
 @Named
+@XSlf4j
 public class ConfigurationParser implements IConfigurationParser {
-
-    final XLogger logger = XLoggerFactory.getXLogger(ConfigurationParser.class);
 
     @Override
     public GeneratorConfiguration parseGeneratorConfiguration(File inputFile) throws JAXBException {
-        this.logger.entry(inputFile);
+        logger.entry(inputFile);
         final var context = JAXBContext.newInstance(GeneratorConfiguration.class);
         final var unmarshaller = context.createUnmarshaller();
         final var result = (GeneratorConfiguration) unmarshaller.unmarshal(inputFile);
-        return this.logger.exit(result);
+        return logger.exit(result);
     }
 }

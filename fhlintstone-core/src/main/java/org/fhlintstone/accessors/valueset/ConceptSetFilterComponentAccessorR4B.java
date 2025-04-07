@@ -19,14 +19,15 @@
  */
 package org.fhlintstone.accessors.valueset;
 
-import java.util.Objects;
 import java.util.Optional;
+import lombok.EqualsAndHashCode;
 import org.hl7.fhir.r4b.model.ValueSet.ConceptSetFilterComponent;
 
 /**
  * Implementation of {@link IConceptSetFilterComponentAccessor} for FHIR version
  * R4B. i.e. wrapping {@link ConceptSetFilterComponent}.
  */
+@EqualsAndHashCode
 public final class ConceptSetFilterComponentAccessorR4B implements IConceptSetFilterComponentAccessor {
 
     private final ConceptSetFilterComponent filter;
@@ -82,25 +83,5 @@ public final class ConceptSetFilterComponentAccessorR4B implements IConceptSetFi
     @Override
     public String toString() {
         return this.filter.toString();
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.filter);
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final ConceptSetFilterComponentAccessorR4B other = (ConceptSetFilterComponentAccessorR4B) obj;
-        return Objects.equals(this.filter, other.filter);
     }
 }

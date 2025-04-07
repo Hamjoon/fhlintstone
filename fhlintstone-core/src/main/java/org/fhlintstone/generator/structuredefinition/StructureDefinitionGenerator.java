@@ -30,6 +30,7 @@ import java.util.Collection;
 import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Named;
+import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.generator.GeneratorException;
 import org.fhlintstone.generator.structuredefinition.code.ClassAttribute;
 import org.fhlintstone.generator.structuredefinition.code.ClassAttributeAnnotation;
@@ -40,16 +41,13 @@ import org.fhlintstone.generator.structuredefinition.intermediate.ITypeAttribute
 import org.fhlintstone.generator.structuredefinition.intermediate.ITypeInformation;
 import org.fhlintstone.process.config.ProcessConfiguration;
 import org.fhlintstone.process.config.StructureClassInstantiation;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Default implementation of {@link IStructureDefinitionGenerator}.
  */
 @Named
+@XSlf4j
 public class StructureDefinitionGenerator implements IStructureDefinitionGenerator {
-
-    final XLogger logger = XLoggerFactory.getXLogger(StructureDefinitionGenerator.class);
 
     private final ICodeEmitter codeEmitter;
 
@@ -67,10 +65,10 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
     @Override
     public void generate(ProcessConfiguration configuration, ITypeInformation typeInformation)
             throws GeneratorException {
-        this.logger.entry(typeInformation);
+        logger.entry(typeInformation);
 
         if (typeInformation.getTypeName() instanceof final ClassName className) {
-            this.logger.info(
+            logger.info(
                     "Generating class {} for StructureDefinition {}",
                     typeInformation.getTypeName(),
                     typeInformation.getResourceURI());
@@ -83,7 +81,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
                     typeInformation.getTypeName(), typeInformation.getResourceURI()));
         }
 
-        this.logger.exit();
+        logger.exit();
     }
 
     /**
@@ -91,7 +89,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
      */
     private ClassData createClassData(
             ProcessConfiguration configuration, ITypeInformation typeInformation, ClassName className) {
-        this.logger.entry(className);
+        logger.entry(className);
         final var classConfig = typeInformation.getConfiguration().orElseThrow();
         final var isAbstract = classConfig.getInstantiation() == StructureClassInstantiation.ABSTRACT;
         final var superClassName = typeInformation.getParentTypeName().orElseThrow();
@@ -106,7 +104,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
                 .withDescription(typeInformation.getDescription())
                 .withClassAnnotation(typeInformation.getClassAnnotation())
                 .build();
-        return this.logger.exit(classData);
+        return logger.exit(classData);
     }
 
     /**
@@ -114,7 +112,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
      * @throws GeneratorException
      */
     private void createAttributes(ClassData classData, ITypeInformation typeInformation) throws GeneratorException {
-        this.logger.entry(classData);
+        logger.entry(classData);
         for (final var sourceAttribute : typeInformation.getAttributes()) {
             final var description = getAttributeDescription(sourceAttribute);
             final var annotations = getAttributeAnnotations(sourceAttribute);
@@ -128,14 +126,14 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
             classData.addAttribute(classAttribute);
             // TODO #48 generate accessors for attributes
         }
-        this.logger.exit();
+        logger.exit();
     }
 
     /**
      * Determines the description for an attribute.
      */
     private Optional<String> getAttributeDescription(final ITypeAttribute attribute) {
-        this.logger.entry(attribute);
+        logger.entry(attribute);
         final var descriptionBuilder = new StringBuilder();
         final var shortDefinition = attribute.getShortDefinition();
         final var definition = attribute.getDefinition();
@@ -153,7 +151,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
                     "FHIR element %s (no further definition provided in the model).", attribute.getFhirName()));
         }
         final var description = Optional.of(descriptionBuilder.toString());
-        return this.logger.exit(description);
+        return logger.exit(description);
     }
 
     /**
@@ -162,7 +160,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
      */
     private Collection<IClassAttributeAnnotation> getAttributeAnnotations(ITypeAttribute attribute)
             throws GeneratorException {
-        this.logger.entry(attribute);
+        logger.entry(attribute);
         final var result = new ArrayList<IClassAttributeAnnotation>();
         // the @Child annotation is added unconditionally
         result.add(generateAttributeAnnotationChild(attribute));
@@ -184,7 +182,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
             result.add(generateAttributeAnnotationBinding(attribute));
         }
 
-        return this.logger.exit(result);
+        return logger.exit(result);
     }
 
     /**
@@ -193,7 +191,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
      */
     private IClassAttributeAnnotation generateAttributeAnnotationChild(ITypeAttribute attribute)
             throws GeneratorException {
-        this.logger.entry(attribute);
+        logger.entry(attribute);
         final var childAnnotationBuilder =
                 ClassAttributeAnnotation.builder().withAnnotation(ClassName.get(Child.class));
         childAnnotationBuilder.withParameter("name", attribute.getFhirName());
@@ -213,14 +211,14 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
             childAnnotationBuilder.withParameter("modifier", Boolean.TRUE);
         }
         // TODO #39 support summary attribute of @Child annotation
-        return this.logger.exit(childAnnotationBuilder.build());
+        return logger.exit(childAnnotationBuilder.build());
     }
 
     /**
      * Generates the {@link Extension} annotation for an attribute.
      */
     private IClassAttributeAnnotation generateAttributeAnnotationExtension(ITypeAttribute attribute) {
-        this.logger.entry(attribute);
+        logger.entry(attribute);
         final var extensionAnnotationBuilder =
                 ClassAttributeAnnotation.builder().withAnnotation(ClassName.get(Extension.class));
         // TODO #39 support attribute definedLocally of @Extension annotation
@@ -229,14 +227,14 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
         }
         extensionAnnotationBuilder.withParameter(
                 "url", attribute.getExtensionUrl().orElseThrow());
-        return this.logger.exit(extensionAnnotationBuilder.build());
+        return logger.exit(extensionAnnotationBuilder.build());
     }
 
     /**
      * Generates the {@link Description} annotation for an attribute.
      */
     private IClassAttributeAnnotation generateAttributeAnnotationDescription(ITypeAttribute attribute) {
-        this.logger.entry(attribute);
+        logger.entry(attribute);
         final var descriptionAnnotationBuilder =
                 ClassAttributeAnnotation.builder().withAnnotation(ClassName.get(Description.class));
         final var definition = attribute.getDefinition();
@@ -248,15 +246,15 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
             descriptionAnnotationBuilder.withParameter("shortDefinition", shortDefinition.get());
         }
         // TODO #39 support attribute example of @Description annotation
-        return this.logger.exit(descriptionAnnotationBuilder.build());
+        return logger.exit(descriptionAnnotationBuilder.build());
     }
 
     /**
      * Generates the {@link Binding} annotation for an attribute.
      */
     private IClassAttributeAnnotation generateAttributeAnnotationBinding(ITypeAttribute attribute) {
-        this.logger.entry(attribute);
-        return this.logger.exit(ClassAttributeAnnotation.builder()
+        logger.entry(attribute);
+        return logger.exit(ClassAttributeAnnotation.builder()
                 .withAnnotation(ClassName.get(Binding.class))
                 .withParameter("valueSet", attribute.getBindingValueSet().orElseThrow())
                 .build());

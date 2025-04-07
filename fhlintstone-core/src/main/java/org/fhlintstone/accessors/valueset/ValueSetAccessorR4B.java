@@ -22,22 +22,24 @@ package org.fhlintstone.accessors.valueset;
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import com.palantir.javapoet.ClassName;
-import java.util.Objects;
 import java.util.Optional;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.extern.slf4j.XSlf4j;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.hl7.fhir.r4b.model.Coding;
 import org.hl7.fhir.r4b.model.ValueSet;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Implementation of {@link IValueSetAccessor} for FHIR version R4v. i.e.
  * wrapping {@link ValueSet}.
  */
+@EqualsAndHashCode
+@XSlf4j
 public final class ValueSetAccessorR4B implements IValueSetAccessor {
 
-    final XLogger logger = XLoggerFactory.getXLogger(ValueSetAccessorR4B.class);
-
+    @Getter(AccessLevel.PRIVATE)
     private final ValueSet valueSet;
 
     /**
@@ -53,10 +55,6 @@ public final class ValueSetAccessorR4B implements IValueSetAccessor {
                     "Expected type org.hl7.fhir.r4b.model.ValueSet, actual type %s",
                     resource.getClass().getCanonicalName()));
         }
-    }
-
-    private ValueSet getValueSet() {
-        return this.valueSet;
     }
 
     @Override
@@ -92,6 +90,7 @@ public final class ValueSetAccessorR4B implements IValueSetAccessor {
     }
 
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization
+    @EqualsAndHashCode.Exclude
     private final Supplier<Optional<IValueSetComposeComponentAccessor>> composeSupplier = Suppliers.memoize(() -> {
         if (this.getValueSet().hasCompose()) {
             return Optional.of(
@@ -109,25 +108,5 @@ public final class ValueSetAccessorR4B implements IValueSetAccessor {
     @Override
     public String toString() {
         return this.valueSet.toString();
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(this.valueSet);
-    }
-
-    @Override
-    public boolean equals(Object obj) {
-        if (this == obj) {
-            return true;
-        }
-        if (obj == null) {
-            return false;
-        }
-        if (getClass() != obj.getClass()) {
-            return false;
-        }
-        final ValueSetAccessorR4B other = (ValueSetAccessorR4B) obj;
-        return Objects.equals(this.valueSet, other.valueSet);
     }
 }

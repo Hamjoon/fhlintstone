@@ -34,6 +34,7 @@ import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import javax.inject.Inject;
 import javax.inject.Named;
+import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.accessors.IAccessorProvider;
 import org.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
@@ -41,16 +42,13 @@ import org.fhlintstone.generator.GeneratorException;
 import org.fhlintstone.packages.AmbiguousResourceURIException;
 import org.fhlintstone.packages.FhirResourceType;
 import org.fhlintstone.packages.IPackageRegistry;
-import org.slf4j.ext.XLogger;
-import org.slf4j.ext.XLoggerFactory;
 
 /**
  * Default implementation of {@link IStructureDefinitionIntrospector}.
  */
 @Named
+@XSlf4j
 public class StructureDefinitionIntrospector implements IStructureDefinitionIntrospector {
-
-    final XLogger logger = XLoggerFactory.getXLogger(StructureDefinitionIntrospector.class);
 
     private final IAccessorProvider accessorProvider;
     private final IPackageRegistry packageRegistry;
@@ -94,36 +92,36 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
     }
 
     private ExtensionType getExtensionTypeForCache(IStructureDefinitionAccessor accessor) {
-        this.logger.entry(accessor);
+        logger.entry(accessor);
         final var url = accessor.getUrl()
-                .orElseThrow(() -> this.logger.throwing(
+                .orElseThrow(() -> logger.throwing(
                         new IllegalArgumentException("Unable to determine URL of StructureDefinition")));
         final var type = accessor.getType()
-                .orElseThrow(() -> this.logger.throwing(
+                .orElseThrow(() -> logger.throwing(
                         new IllegalArgumentException("Unable to determine type of StructureDefinition")));
         if (type.equals("Extension")) {
 
             final var snapshot = accessor.getSnapshot();
             final var differential = accessor.getDifferential();
             if (snapshot.isPresent()) {
-                return this.logger.exit(getExtensionTypeFromSnapshot(accessor));
+                return logger.exit(getExtensionTypeFromSnapshot(accessor));
             } else if (differential.isPresent()) {
-                return this.logger.exit(getExtensionTypeFromDifferential(accessor));
+                return logger.exit(getExtensionTypeFromDifferential(accessor));
             } else {
                 throw new IllegalArgumentException(
                         String.format("StructureDefinition %s does not have snapshot or differential view", url));
             }
         } else {
-            return this.logger.exit(ExtensionType.NONE);
+            return logger.exit(ExtensionType.NONE);
         }
     }
 
     private ExtensionType getExtensionTypeFromSnapshot(IStructureDefinitionAccessor accessor) {
-        this.logger.entry(accessor);
+        logger.entry(accessor);
         final var url = accessor.getUrl().orElseThrow();
         final var elements = accessor.getSnapshot().orElseThrow().getElement();
         if (elements.isEmpty()) {
-            throw this.logger.throwing(
+            throw logger.throwing(
                     new IllegalStateException(String.format("StructureDefinition %s has empty snapshot", url)));
         } else {
             // https://hl7.org/fhir/elementdefinition.html#min-max:
@@ -132,12 +130,12 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
             final var extensionsElement = elements.stream()
                     .filter(e -> e.getId().orElseThrow().equals("Extension.extension"))
                     .findFirst()
-                    .orElseThrow(() -> this.logger.throwing(new IllegalArgumentException(
+                    .orElseThrow(() -> logger.throwing(new IllegalArgumentException(
                             String.format("Extension.extension is missing in StructureDefinition %s", url))));
             final var valueElement = elements.stream()
                     .filter(e -> e.getId().orElseThrow().equals("Extension.value[x]"))
                     .findFirst()
-                    .orElseThrow(() -> this.logger.throwing(new IllegalArgumentException(
+                    .orElseThrow(() -> logger.throwing(new IllegalArgumentException(
                             String.format("Extension.value[x] is missing in StructureDefinition %s", url))));
             final var maxExtensions = extensionsElement.getMax().orElseThrow();
             final var maxValues = valueElement.getMax().orElseThrow();
@@ -146,11 +144,11 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
     }
 
     private ExtensionType getExtensionTypeFromDifferential(IStructureDefinitionAccessor accessor) {
-        this.logger.entry(accessor);
+        logger.entry(accessor);
         final var url = accessor.getUrl().orElseThrow();
         final var elements = accessor.getDifferential().orElseThrow().getElement();
         if (elements.isEmpty()) {
-            throw this.logger.throwing(
+            throw logger.throwing(
                     new IllegalStateException(String.format("StructureDefinition %s has empty differential", url)));
         } else {
             // https://hl7.org/fhir/elementdefinition.html#min-max:
@@ -183,23 +181,23 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
         // simple extensions have the value[x] element unrestricted and the extension
         // element restricted to ..0
         if (!maxValues.equals("0") && maxExtensions.equals("0")) {
-            return this.logger.exit(ExtensionType.SIMPLE);
+            return logger.exit(ExtensionType.SIMPLE);
         }
 
         // complex extensions have the value[x] element restricted to ..0 and an
         // unrestricted extension element
         if (maxValues.equals("0") && !maxExtensions.equals("0")) {
-            return this.logger.exit(ExtensionType.COMPLEX);
+            return logger.exit(ExtensionType.COMPLEX);
         }
 
         // any other constellation should not occur
-        throw this.logger.throwing(new IllegalStateException(
+        throw logger.throwing(new IllegalStateException(
                 String.format("Unable to determine whether extension %s is simple or complex", url)));
     }
 
     @Override
     public Optional<ClassAnnotation> getClassAnnotationForFrameworkType(final TypeName frameworkType) {
-        this.logger.entry(frameworkType);
+        logger.entry(frameworkType);
         Optional<ClassAnnotation> classAnnotation = Optional.empty();
         if (frameworkType instanceof final ClassName frameworkClass) {
             final String frameworkClassName = frameworkClass.reflectionName();
@@ -213,60 +211,58 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
                     classAnnotation = Optional.of(ClassAnnotation.BLOCK);
                 }
             } catch (final ClassNotFoundException e) {
-                this.logger.warn(
-                        "Unable to load framework class {}, assuming no annotation present", frameworkClassName, e);
+                logger.warn("Unable to load framework class {}, assuming no annotation present", frameworkClassName, e);
             }
         } else {
-            this.logger.warn("Unable to handle framework type {}, assuming no annotation present", frameworkType);
+            logger.warn("Unable to handle framework type {}, assuming no annotation present", frameworkType);
         }
-        return this.logger.exit(classAnnotation);
+        return logger.exit(classAnnotation);
     }
 
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    private final Supplier<IFrameworkTypeLocator> frameworkTypeLocatorSupplier = Suppliers.memoize(() -> {
-        return this.getAccessorProvider().provideFrameworkTypeLocator();
-    });
+    private final Supplier<IFrameworkTypeLocator> frameworkTypeLocatorSupplier =
+            Suppliers.memoize(() -> this.getAccessorProvider().provideFrameworkTypeLocator());
 
     @Override
     public Optional<ClassAnnotation> getClassAnnotation(IStructureDefinitionAccessor structureDefinition)
             throws GeneratorException {
-        this.logger.entry(structureDefinition);
+        logger.entry(structureDefinition);
         if (getExtensionType(structureDefinition) != ExtensionType.NONE) {
             // If this element is an extension, for now always generate a @Block annotation.
-            return this.logger.exit(Optional.of(ClassAnnotation.BLOCK));
+            return logger.exit(Optional.of(ClassAnnotation.BLOCK));
         } else {
             // Inherit the annotation type from the parent type. In order to do so, we need
             // to trace back (possibly through multiple levels of derivation) to its
             // framework type.
-            return this.logger.exit(getClassAnnotationRecursively(structureDefinition));
+            return logger.exit(getClassAnnotationRecursively(structureDefinition));
         }
     }
 
     private Optional<ClassAnnotation> getClassAnnotationRecursively(IStructureDefinitionAccessor structureDefinition)
             throws GeneratorException {
-        this.logger.entry(structureDefinition);
+        logger.entry(structureDefinition);
         // check whether the StructureDefinition is represented by a framework type
         final var structureDefinitionURI =
                 URI.create(structureDefinition.getUrl().orElseThrow());
         final var frameworkType =
                 this.frameworkTypeLocatorSupplier.get().determineFrameworkType(structureDefinitionURI);
         if (frameworkType.isPresent()) {
-            return this.logger.exit(getClassAnnotationForFrameworkType(frameworkType.get()));
+            return logger.exit(getClassAnnotationForFrameworkType(frameworkType.get()));
         } else {
             // not a framework type - check the base definition
             final var baseDefinition = structureDefinition.getBaseDefinition();
             if (baseDefinition.isEmpty()) {
-                this.logger.warn(
+                logger.warn(
                         "Unable to determine class annotation for {} because the StructureDefinition does not have a baseDefinition",
                         structureDefinition.getUrl().orElse("(unknown)"));
-                return this.logger.exit(Optional.empty());
+                return logger.exit(Optional.empty());
             } else {
                 // check whether the base type is a framework type
                 final var baseDefinitionURI = URI.create(baseDefinition.get());
                 final var baseFrameworkType =
                         this.frameworkTypeLocatorSupplier.get().determineFrameworkType(baseDefinitionURI);
                 if (baseFrameworkType.isPresent()) {
-                    return this.logger.exit(getClassAnnotationForFrameworkType(baseFrameworkType.get()));
+                    return logger.exit(getClassAnnotationForFrameworkType(baseFrameworkType.get()));
                 } else {
                     // nope - get the accessor for the base and move on to the next iteration
                     try {
@@ -275,16 +271,16 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
                         if (baseResource.isPresent()) {
                             final var baseAccessor =
                                     this.accessorProvider.provideStructureDefinitionAccessor(baseResource.get());
-                            return this.logger.exit(getClassAnnotationRecursively(baseAccessor));
+                            return logger.exit(getClassAnnotationRecursively(baseAccessor));
                         } else {
-                            this.logger.warn(
+                            logger.warn(
                                     "Unable to determine class annotation for {} because {} cannot be resolved",
                                     structureDefinition.getUrl().orElse("(unknown)"),
                                     baseDefinitionURI);
-                            return this.logger.exit(Optional.empty());
+                            return logger.exit(Optional.empty());
                         }
                     } catch (final AmbiguousResourceURIException e) {
-                        throw this.logger.throwing(new GeneratorException(
+                        throw logger.throwing(new GeneratorException(
                                 String.format(
                                         "Ambiguous resource encountered when resolving bases of StructureDefinition %s",
                                         structureDefinition.getUrl().orElse("(unknown)")),
