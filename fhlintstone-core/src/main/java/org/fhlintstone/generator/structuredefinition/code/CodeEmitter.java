@@ -132,14 +132,8 @@ public class CodeEmitter implements ICodeEmitter {
     private void addAttributes(TypeSpec.Builder classBuilder, IClassData classData) {
         this.logger.entry();
         for (final var attribute : classData.getAttributes()) {
-            TypeName attributeType = attribute.getAttributeType();
-            if (attribute.isMultiple()) {
-                if (attributeType.isPrimitive()) {
-                    attributeType = attributeType.box();
-                }
-                attributeType = ParameterizedTypeName.get(ClassName.get(List.class), attributeType);
-            }
-            final var attributeBuilder = FieldSpec.builder(attributeType, attribute.getName(), Modifier.PRIVATE);
+            final var attributeBuilder =
+                    FieldSpec.builder(determineActualAttributeType(attribute), attribute.getName(), Modifier.PRIVATE);
 
             final var description = attribute.getDescription();
             if (description.isPresent()) {
@@ -165,6 +159,26 @@ public class CodeEmitter implements ICodeEmitter {
             classBuilder.addField(attributeBuilder.build());
         }
         this.logger.exit();
+    }
+
+    /**
+     * Determines the actual Java type to use when generating the attribute.
+     */
+    private TypeName determineActualAttributeType(final IClassAttribute attribute) {
+        this.logger.entry(attribute);
+        ;
+        if (attribute.isMultiple()) {
+            // generate a parameterized type (List<TheActualType>)
+            final var attributeType = attribute.getAttributeType();
+            if (attributeType.isPrimitive()) {
+                // we have to box primitive types
+                return this.logger.exit(ParameterizedTypeName.get(ClassName.get(List.class), attributeType.box()));
+            } else {
+                return this.logger.exit(ParameterizedTypeName.get(ClassName.get(List.class), attributeType));
+            }
+        } else {
+            return this.logger.exit(attribute.getAttributeType());
+        }
     }
 
     /**
