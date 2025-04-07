@@ -152,6 +152,7 @@ class StructureDefinitionGeneratorTest {
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getAttributeType()).thenReturn(attributeType);
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(attributeType));
+        when(typeAttribute.getMax()).thenReturn(1);
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
@@ -166,6 +167,7 @@ class StructureDefinitionGeneratorTest {
                 .hasSize(1)
                 .allSatisfy(classAttribute -> {
                     assertThat(classAttribute.getAttributeType()).isEqualTo(attributeType);
+                    assertThat(classAttribute.isMultiple()).isFalse();
                 });
     }
 
@@ -234,6 +236,59 @@ class StructureDefinitionGeneratorTest {
                                         (Object[]) annotation.getParameters().get("type");
                                 assertThat(types).containsOnly(modelType1, modelType2, modelType3);
                             });
+                });
+    }
+
+    @Test
+    void test_MustTransferMultipleAttribute() throws GeneratorException {
+        final var attributeType = mock(TypeName.class);
+        final var typeAttribute = mock(ITypeAttribute.class);
+        when(typeAttribute.getJavaName()).thenReturn("attribName");
+        when(typeAttribute.getFhirName()).thenReturn("fhirName");
+        when(typeAttribute.getAttributeType()).thenReturn(attributeType);
+        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(attributeType));
+        when(typeAttribute.getMax()).thenReturn(42);
+
+        mockDefaultClassHeader();
+        when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+
+        final var argument = ArgumentCaptor.forClass(IClassData.class);
+        this.generator.generate(this.processConfiguration, this.typeInformation);
+        verify(this.codeEmitter, times(1)).generate(argument.capture());
+        final var classData = argument.getValue();
+
+        assertThat(classData.getAttributes())
+                .filteredOn(at -> at.getName().equals("attribName"))
+                .hasSize(1)
+                .allSatisfy(classAttribute -> {
+                    assertThat(classAttribute.isMultiple()).isTrue();
+                });
+    }
+
+    @Test
+    void test_MustRecognizeUnlimitedAttribute() throws GeneratorException {
+        final var attributeType = mock(TypeName.class);
+        final var typeAttribute = mock(ITypeAttribute.class);
+        when(typeAttribute.getJavaName()).thenReturn("attribName");
+        when(typeAttribute.getFhirName()).thenReturn("fhirName");
+        when(typeAttribute.getAttributeType()).thenReturn(attributeType);
+        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(attributeType));
+        when(typeAttribute.getMax()).thenReturn(Child.MAX_UNLIMITED);
+
+        mockDefaultClassHeader();
+        when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+
+        final var argument = ArgumentCaptor.forClass(IClassData.class);
+        this.generator.generate(this.processConfiguration, this.typeInformation);
+        verify(this.codeEmitter, times(1)).generate(argument.capture());
+        final var classData = argument.getValue();
+
+        assertThat(classData.getAttributes())
+                .filteredOn(at -> at.getName().equals("attribName"))
+                .hasSize(1)
+                .allSatisfy(classAttribute -> {
+                    assertThat(classAttribute.getAttributeType()).isEqualTo(attributeType);
+                    assertThat(classAttribute.isMultiple()).isTrue();
                 });
     }
 

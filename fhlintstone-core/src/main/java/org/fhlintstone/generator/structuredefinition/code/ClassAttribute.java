@@ -36,6 +36,7 @@ public final class ClassAttribute implements IClassAttribute {
     private final String name;
     private final Optional<String> description;
     private final TypeName attributeType;
+    private final boolean multiple;
     private final ImmutableList<IClassAttributeAnnotation> annotations;
 
     @Generated("SparkTools")
@@ -43,6 +44,7 @@ public final class ClassAttribute implements IClassAttribute {
         this.name = builder.name;
         this.description = builder.description;
         this.attributeType = builder.attributeType;
+        this.multiple = builder.multiple;
         this.annotations = ImmutableList.copyOf(builder.annotations);
     }
 
@@ -62,13 +64,18 @@ public final class ClassAttribute implements IClassAttribute {
     }
 
     @Override
+    public boolean isMultiple() {
+        return this.multiple;
+    }
+
+    @Override
     public ImmutableList<IClassAttributeAnnotation> getAnnotations() {
         return this.annotations;
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(this.annotations, this.attributeType, this.description, this.name);
+        return Objects.hash(this.annotations, this.attributeType, this.description, this.multiple, this.name);
     }
 
     @Override
@@ -86,6 +93,7 @@ public final class ClassAttribute implements IClassAttribute {
         return Objects.equals(this.annotations, other.annotations)
                 && Objects.equals(this.attributeType, other.attributeType)
                 && Objects.equals(this.description, other.description)
+                && this.multiple == other.multiple
                 && Objects.equals(this.name, other.name);
     }
 
@@ -96,7 +104,6 @@ public final class ClassAttribute implements IClassAttribute {
 
     /**
      * Creates builder to build {@link ClassAttribute}.
-     *
      * @return created builder
      */
     @Generated("SparkTools")
@@ -112,13 +119,13 @@ public final class ClassAttribute implements IClassAttribute {
         private String name;
         private Optional<String> description = Optional.empty();
         private TypeName attributeType;
-        private final List<IClassAttributeAnnotation> annotations = new ArrayList<>();
+        private boolean multiple;
+        private final List<IClassAttributeAnnotation> annotations = new ArrayList<IClassAttributeAnnotation>();
 
         private Builder() {}
 
         /**
          * Builder method for name parameter.
-         *
          * @param name field to set
          * @return builder
          */
@@ -129,7 +136,6 @@ public final class ClassAttribute implements IClassAttribute {
 
         /**
          * Builder method for description parameter.
-         *
          * @param description field to set
          * @return builder
          */
@@ -140,7 +146,6 @@ public final class ClassAttribute implements IClassAttribute {
 
         /**
          * Builder method for attributeType parameter.
-         *
          * @param attributeType field to set
          * @return builder
          */
@@ -150,10 +155,19 @@ public final class ClassAttribute implements IClassAttribute {
         }
 
         /**
-         * Builder method for annotations parameter.
-         *
-         * @param annotations field to set
+         * Builder method for multiple parameter.
+         * @param multiple field to set
          * @return builder
+         */
+        public Builder withMultiple(boolean multiple) {
+            this.multiple = multiple;
+            return this;
+        }
+
+        /**
+         * Builder method for annotations parameter.
+         * @param annotations  field to set
+         * @return  builder
          */
         public Builder withAnnotations(Collection<IClassAttributeAnnotation> annotations) {
             this.annotations.addAll(annotations);
@@ -162,9 +176,8 @@ public final class ClassAttribute implements IClassAttribute {
 
         /**
          * Builder method for annotations parameter.
-         *
-         * @param annotation field to set
-         * @return builder
+         * @param annotation  field to set
+         * @return  builder
          */
         public Builder withAnnotation(IClassAttributeAnnotation annotation) {
             this.annotations.add(annotation);
@@ -173,8 +186,7 @@ public final class ClassAttribute implements IClassAttribute {
 
         /**
          * Builder method of the builder.
-         *
-         * @return built class
+         * @return  built class
          */
         public IClassAttribute build() {
             return new ClassAttribute(this);

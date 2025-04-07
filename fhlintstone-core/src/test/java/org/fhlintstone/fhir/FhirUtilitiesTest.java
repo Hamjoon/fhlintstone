@@ -72,10 +72,4 @@ class FhirUtilitiesTest {
         when(conceptDefinitionComponent.getProperty()).thenReturn(properties);
         return conceptDefinitionComponent;
     }
-
-    private IConceptPropertyComponentAccessor mockConceptPropertyComponent(String code) {
-        final var conceptPropertyComponent = mock(IConceptPropertyComponentAccessor.class);
-        when(conceptPropertyComponent.getCode()).thenReturn(Optional.of(code));
-        return conceptPropertyComponent;
-    }
 }
