@@ -1,0 +1,76 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-context-and-scope]]
+== Context and Scope
+
+=== Business Context
+
+[plantuml, target=business_context, format=png]
+....
+:FHIR Developer:
+(FHIR Package)
+:FHIR Developer: ..> (FHIR Package) : provide
+
+[Fhlintstone] #APPLICATION
+(Configuration)
+(Configuration) ..> [Fhlintstone] : read
+
+(Generated Source Code)
+[Fhlintstone] ..> (Generated Source Code) : generate
+
+(FHIR Package) ..> [Fhlintstone] : read
+
+:Java Developer:
+:Java Developer: ..> (Configuration) : provide
+:Java Developer: ..> [Fhlintstone] : execute
+:Java Developer: ..> (Generated Source Code) : read/extend
+:Java Developer: ..> (Application Source Code) : write
+
+:Maven:
+:Maven: ..> [Fhlintstone] : execute
+:Java Developer: ..> :Maven: : execute 
+
+(Application Source Code)
+(Application Source Code) ..> (Generated Source Code) : include
+
+[Java Compiler]
+(Generated Source Code) ..> [Java Compiler] : read
+(Application Source Code) ..> [Java Compiler] : read
+....
+
+[options="header",cols="2,5"]
+|===
+|Neighbor|Description
+| FHIR Developer | Provides FHIR packages. May be located outside the development organization.
+| FHIR Package | Contain ValueSets, StructureDefinitions and other FHIR Resources that may be relevant to the developer of a FHIR application.
+| Java Developer | Configures Fhlintstone to read the FHIR Packages and (optionally) executes Fhrlintstone to produce the Generated Source Code, either manually or via a build tool like Maven. Develops the actual Application Source Code by extending the Generated Source Code.
+| Configuration | Specifies which FHIR packages to use, which target structures to generate and where to place the Generated Source Code.
+| Fhlintstone | Reads the Configuration and the FHIR Package(s) and produces the Generated Source Code.
+| Generated Source Code | Output of the Fhlintstone generation process. Can be re-generated at any time.
+| Application Source Code | Uses the Generated Source Code to provide the actuall functionality of the target application.
+| Java Compiler | Reads both the Generated and the Application Source Code to produce the deliverable artifacts.
+|===
+
+=== Technical Context
+
+[plantuml, target=technical_context, format=png]
+....
+(FHIR Package)
+
+[Fhlintstone] #APPLICATION
+(Configuration)
+(Configuration) ..> [Fhlintstone] : file or integrated
+
+(Generated Source Code)
+[Fhlintstone] ..> (Generated Source Code) : file
+
+(FHIR Package) ..> [Fhlintstone] : NPM package file
+....
+
+[options="header",cols="2,5"]
+|===
+|Interface|Description
+| FHIR Package | FHIR Packages are read from NPM package files (in `.tgz` format). 
+| Configuration | The Configuration is either provided as a separate configuration file (for command-line execution) or as part of the build system (e.g. Maven) configuration.
+| Generated Source Code | The Generated Source Code is written to the file system for maximum compatibility with both the Java compiler and other build tools as well as the Development IDE.
+|===

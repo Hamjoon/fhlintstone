@@ -1,0 +1,149 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-building-block-view]]
+
+== Building Block View
+
+=== Whitebox Overall System
+
+[plantuml, target=whitebox_overall, format=png]
+....
+:Java Developer:
+(Configuration File)
+
+:Maven:
+(POM)
+
+:Java Developer: ..> (Configuration File) : provide
+:Java Developer: ..> (POM) : provide
+
+package "Fhlintstone" {
+  [Fhlintstone Core] #APPLICATION
+  [Fhlintstone CLI] #APPLICATION
+  [Fhlintstone Maven Plug-In] #APPLICATION
+}
+[Fhlintstone CLI] --> [Fhlintstone Core] : use
+[Fhlintstone Maven Plug-In] --> [Fhlintstone Core] : use
+
+:Maven: ..> [Fhlintstone Maven Plug-In] : execute
+:Maven: ..> (POM) : read
+
+:Java Developer: ..> [Fhlintstone CLI] : execute
+[Fhlintstone CLI] ..> (Configuration File) : read
+
+(FHIR Package Files)
+[Fhlintstone Core] ..> (FHIR Package Files) : read
+
+(Generated Source Code)
+[Fhlintstone Core] ..> (Generated Source Code) : write
+
+....
+
+ifdef::arc42help[]
+
+endif::arc42help[]
+
+Motivation::
+
+The core of Fhlintstone contains the parts of the application that reads and evaluates the contents of the FHIR package and generates the source code. To achieve the integration into various calling contexts like the command line interface (CLI) or build tools like Maven, specific adapters are provided that map the input and configuration to a context-independent configuration.
+
+Contained Building Blocks::
+_<Description of contained building block (black boxes)>_
+
+Important Interfaces::
+_<Description of important interfaces>_
+
+ifdef::arc42help[]
+
+endif::arc42help[]
+
+==== <Name black box 1>
+
+ifdef::arc42help[]
+
+endif::arc42help[]
+
+_<Purpose/Responsibility>_
+
+_<Interface(s)>_
+
+_<(Optional) Quality/Performance Characteristics>_
+
+_<(Optional) Directory/File Location>_
+
+_<(Optional) Fulfilled Requirements>_
+
+_<(optional) Open Issues/Problems/Risks>_
+
+
+
+
+==== <Name black box 2>
+
+_<black box template>_
+
+==== <Name black box n>
+
+_<black box template>_
+
+
+==== <Name interface 1>
+
+...
+
+==== <Name interface m>
+
+
+
+=== Level 2
+
+ifdef::arc42help[]
+
+endif::arc42help[]
+
+==== White Box _<building block 1>_
+
+ifdef::arc42help[]
+
+endif::arc42help[]
+
+_<white box template>_
+
+==== White Box _<building block 2>_
+
+
+_<white box template>_
+
+...
+
+==== White Box _<building block m>_
+
+
+_<white box template>_
+
+
+
+=== Level 3
+
+ifdef::arc42help[]
+
+endif::arc42help[]
+
+==== White Box <_building block x.1_>
+
+ifdef::arc42help[]
+
+endif::arc42help[]
+
+_<white box template>_
+
+
+==== White Box <_building block x.2_>
+
+_<white box template>_
+
+
+
+==== White Box <_building block y.1_>
+
+_<white box template>_

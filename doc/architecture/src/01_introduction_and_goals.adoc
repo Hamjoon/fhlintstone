@@ -1,0 +1,55 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-introduction-and-goals]]
+== Introduction and Goals
+
+Fhlintstone is a Java code generator to support https://hl7.org/fhir/[FHIR] developers using the popular https://github.com/hapifhir[HAPI FHIR] framework. 
+Based on a https://hl7.org/fhir/packages.html[FHIR package] containing a specification, it can be used to 
+
+* generate Java enums for https://www.hl7.org/fhir/valueset.html[ValueSets]
+* generate Java classes to implement https://hapifhir.io/hapi-fhir/docs/model/custom_structures.html[custom resource and extension classes] and
+* facilitate https://hapifhir.io/hapi-fhir/docs/model/profiles_and_extensions.html[handling profiles and extensions] by providing builders tailored to the specific FHIR adaptations described by the package contents.
+
+The main objectives of Fhlintstone are
+
+* to support developers by automating repetitive tasks as much as possible,
+* to produce high-quality (i.e. easily human-readable) code to support debugging,
+* to support FHIR profiles and packages out-of-the-box (i.e. without local adaptation) as much as possible and
+* to integrate itself into both manual and automated development workflows easily. 
+
+=== Requirements Overview
+
+[options="header",cols="1,2,4"]
+|===
+|ID|Requirement|Explanation
+| R1   | FHIR Package Support | MUST be able to work with FHIR resources provided as NPM packages.
+| R2   | FHIR Release Support | MUST support FHIR release R4. SHOULD support releases R4B, R5 and ongoing; SHOULD NOT preclude support of earlier releases.
+| R3   | Code Generation | MUST provide developer support by generating code as specified by sub-requirements.
+| R3.1 | ValueSet Enumerations | MUST be able to generate a Java enum that represents a FHIR ValueSet.
+| R3.2 | Custom Resource Implementation | SHOULD be able to generate a Java class that represents a custom FHIR resource.
+| R3.3 | Complex Extension Implementation | MUST be able to generate a Java class that represents a custom complex Extension.
+| R3.4 | Builder Generation | SHOULD be able to provide builders to generate instances of FHIR objects compliant with the package contents.
+| R4   | Java Version Support | MUST be able to generate Java compliant with Version 21.
+| R5   | Integration Capabilities | MUST be able to integrate into automated build processes.
+| R5.1 | Maven Integration | MUST provide an integration into Apache Maven processes.
+| R5.1 | Command Line Interface | SHOULD provide a command line interface to invoke generation manually.
+| R6   | Configurability | MUST provide support to configure output path, target namespace and other options.
+|===
+
+=== Quality Goals
+
+The main quality goals are
+
+* Functional Suitability: must be able to provide valuable and meaningful support to Java developers
+* Compatibility: should support as much of the FHIR standard in actual use as is reasonably possible
+* Maintainability: should be easily extensible to cover new FHIR releases or as-of-yet unsupported FHIR structures.
+
+Note: For product quality requirements, see <<section-quality-scenarios,Quality Requirements>>.
+
+=== Stakeholders
+
+[options="header",cols="2,5"]
+|===
+|Role/Name|Expectations
+| Java / FHIR Developer | ...
+|===
