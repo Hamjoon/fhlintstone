@@ -259,7 +259,7 @@ class TypeInformationBuilderTest {
         when(this.structureDefinitionIntrospector.getExtensionType(extensionAccessor))
                 .thenReturn(ExtensionType.COMPLEX);
         when(this.structureDefinitionIntrospector.getClassAnnotation(extensionAccessor))
-                .thenReturn(Optional.of(ClassAnnotation.BLOCK));
+                .thenReturn(Optional.of(ClassAnnotation.DATATYPE));
 
         mockPackage(extensionUri, "http://some.canonical.url");
 
@@ -270,7 +270,8 @@ class TypeInformationBuilderTest {
         assertEquals(extensionResource, typeInformation.getResource());
         assertEquals(true, typeInformation.isGenerated());
         assertEquals(extensionClassName, typeInformation.getTypeName());
-        assertEquals(ClassAnnotation.BLOCK, typeInformation.getClassAnnotation().orElseThrow());
+        assertEquals(
+                ClassAnnotation.DATATYPE, typeInformation.getClassAnnotation().orElseThrow());
     }
 
     @ParameterizedTest

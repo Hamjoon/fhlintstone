@@ -228,8 +228,9 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
             throws GeneratorException {
         logger.entry(structureDefinition);
         if (getExtensionType(structureDefinition) != ExtensionType.NONE) {
-            // If this element is an extension, for now always generate a @Block annotation.
-            return logger.exit(Optional.of(ClassAnnotation.BLOCK));
+            // If this element is an extension, generate a @Datatype annotation since Extension inherits from Type (see
+            // #62)
+            return logger.exit(Optional.of(ClassAnnotation.DATATYPE));
         } else {
             // Inherit the annotation type from the parent type. In order to do so, we need
             // to trace back (possibly through multiple levels of derivation) to its

@@ -118,8 +118,8 @@ class StructureDefinitionIntrospectorIT {
     @CsvSource({
         "test-data-pkg0016.tgz, http://fhlintstone.org/test/pkg0016/test-patient, RESOURCE",
         "test-data-pkg0016.tgz, http://fhlintstone.org/test/pkg0016/test-sub-patient, RESOURCE",
-        "test-data-pkg0016.tgz, http://fhlintstone.org/test/pkg0016/test-extension-simple, BLOCK",
-        "test-data-pkg0016.tgz, http://fhlintstone.org/test/pkg0016/test-extension-complex, BLOCK"
+        "test-data-pkg0016.tgz, http://fhlintstone.org/test/pkg0016/test-extension-simple, DATATYPE",
+        "test-data-pkg0016.tgz, http://fhlintstone.org/test/pkg0016/test-extension-complex, DATATYPE"
     })
     void test_GetClassAnnotation_ForCustomTypes(String fileName, String resourceURI, String expectedAnnotation)
             throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
