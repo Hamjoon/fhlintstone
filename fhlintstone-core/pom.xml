@@ -147,8 +147,14 @@
 
 	<build>
 		<plugins>
+			<!-- enforce consistent code style -->
 			<plugin>
-				<!--  fetch generated test resources  -->
+				<groupId>com.diffplug.spotless</groupId>
+				<artifactId>spotless-maven-plugin</artifactId>
+			</plugin>
+
+			<!--  fetch generated test resources  -->
+			<plugin>
 				<artifactId>maven-remote-resources-plugin</artifactId>
 				<configuration>
 					<resourcesDirectory>${project.build.directory}</resourcesDirectory>
@@ -227,11 +233,6 @@
 						</goals>
 					</execution>
 				</executions>
-			</plugin>
-
-			<plugin>
-				<groupId>com.diffplug.spotless</groupId>
-				<artifactId>spotless-maven-plugin</artifactId>
 			</plugin>
 
 		</plugins>

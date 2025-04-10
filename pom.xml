@@ -285,11 +285,12 @@
 					<version>2.5.0</version>
 				</plugin>
 				<plugin>
+					<!-- enforce consistent code style -->
 					<groupId>com.diffplug.spotless</groupId>
 					<artifactId>spotless-maven-plugin</artifactId>
 					<version>${spotless.version}</version>
 					<configuration>
-						<!-- alle datei formatieren <ratchetFrom>NONE</ratchetFrom> -->
+						<!-- to re-format all files, use <ratchetFrom>NONE</ratchetFrom> -->
 						<ratchetFrom>origin/master</ratchetFrom>
 						<formats>
 							<!-- you can define as many formats as you want, each is independent -->
@@ -326,9 +327,9 @@
 					<executions>
 						<execution>
 							<goals>
-								<goal>check</goal>
+								<goal>apply</goal>
 							</goals>
-							<phase>compile</phase>
+							<phase>process-sources</phase>
 						</execution>
 					</executions>
 				</plugin>

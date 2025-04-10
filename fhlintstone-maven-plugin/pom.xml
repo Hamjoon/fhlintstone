@@ -111,7 +111,14 @@
 
 	<build>
 		<plugins>
+			<!-- enforce consistent code style -->
 			<plugin>
+				<groupId>com.diffplug.spotless</groupId>
+				<artifactId>spotless-maven-plugin</artifactId>
+			</plugin>
+
+			<!-- generate Maven MOJO descriptor and help -->
+ 			<plugin>
 				<artifactId>maven-plugin-plugin</artifactId>
 				<configuration>
 					<skipErrorNoDescriptorsFound>true</skipErrorNoDescriptorsFound>
@@ -132,8 +139,8 @@
 				</executions>
 			</plugin>
 
+			<!--  fetch generated test resources  -->
 			<plugin>
-				<!--  fetch generated test resources  -->
 				<artifactId>maven-remote-resources-plugin</artifactId>
 				<configuration>
 					<resourcesDirectory>${project.build.directory}</resourcesDirectory>

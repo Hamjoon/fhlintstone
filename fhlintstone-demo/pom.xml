@@ -32,6 +32,11 @@
 
 	<build>
 		<plugins>
+			<!-- enforce consistent code style -->
+			<plugin>
+				<groupId>com.diffplug.spotless</groupId>
+				<artifactId>spotless-maven-plugin</artifactId>
+			</plugin>
 		
 			<!-- include the generated source folder in the compilation -->
 			<plugin>
@@ -144,11 +149,6 @@
 						</goals>
 					</execution>
 				</executions>
-			</plugin>
-
-			<plugin>
-				<groupId>com.diffplug.spotless</groupId>
-				<artifactId>spotless-maven-plugin</artifactId>
 			</plugin>
 
 		</plugins>
