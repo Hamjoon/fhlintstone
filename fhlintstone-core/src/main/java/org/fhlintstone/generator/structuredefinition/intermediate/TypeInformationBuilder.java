@@ -476,7 +476,10 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             final var isModifierExtension = fhirName.equals("modifierExtension");
             if (isExtension || isModifierExtension) {
                 for (final var extensionNode : node.getSlices()) {
-                    generateAttributeForExtension(information, isExtension, isModifierExtension, extensionNode);
+                    // do not generate new attributes for extensions that are already present in the parent class
+                    if (extensionNode.getBaseRelationship() != ElementBaseRelationship.UNCHANGED) {
+                        generateAttributeForExtension(information, isExtension, isModifierExtension, extensionNode);
+                    }
                 }
             }
         }

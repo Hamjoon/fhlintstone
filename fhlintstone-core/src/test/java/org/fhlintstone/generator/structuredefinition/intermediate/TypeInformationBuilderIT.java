@@ -1123,6 +1123,46 @@ class TypeInformationBuilderIT {
                 });
     }
 
+    @Test
+    void test_InInheritanceHierarchy_MustAssignExtensionsToCorrectClass_CheckParent()
+            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
+        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
+        registerFile("test-data-pkg0019.tgz");
+        final var typeInformation = buildTypeInformationFor(
+                "name.space",
+                Map.of(
+                        "http://fhlintstone.org/test/pkg0019/test-patient-parent",
+                        "TestPatientParent",
+                        "http://fhlintstone.org/test/pkg0019/test-patient-child",
+                        "TestExtensionChild"),
+                "http://fhlintstone.org/test/pkg0019/test-patient-parent");
+        final var attributes = typeInformation.orElseThrow().getAttributes();
+        assertThat(attributes).hasSize(1).allSatisfy(attribute -> {
+            assertThat(attribute.getJavaName()).as("Java name of extension").isEqualTo("extParent");
+            assertThat(attribute.getFhirName()).as("FHIR name of extension").isEqualTo("extParent");
+        });
+    }
+
+    @Test
+    void test_InInheritanceHierarchy_MustAssignExtensionsToCorrectClass_CheckChild()
+            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
+        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
+        registerFile("test-data-pkg0019.tgz");
+        final var typeInformation = buildTypeInformationFor(
+                "name.space",
+                Map.of(
+                        "http://fhlintstone.org/test/pkg0019/test-patient-parent",
+                        "TestPatientParent",
+                        "http://fhlintstone.org/test/pkg0019/test-patient-child",
+                        "TestExtensionChild"),
+                "http://fhlintstone.org/test/pkg0019/test-patient-child");
+        final var attributes = typeInformation.orElseThrow().getAttributes();
+        assertThat(attributes).hasSize(1).allSatisfy(attribute -> {
+            assertThat(attribute.getJavaName()).as("Java name of extension").isEqualTo("extChild");
+            assertThat(attribute.getFhirName()).as("FHIR name of extension").isEqualTo("extChild");
+        });
+    }
+
     private Optional<ITypeInformation> buildTypeInformationFor(String uri, String namespace, String className)
             throws AmbiguousResourceURIException, GeneratorException {
         return buildTypeInformationFor(namespace, Map.of(uri, className), uri);

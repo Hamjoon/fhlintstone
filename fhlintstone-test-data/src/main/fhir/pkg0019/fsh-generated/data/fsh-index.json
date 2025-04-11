@@ -1,0 +1,34 @@
+[
+  {
+    "outputFile": "StructureDefinition-test-extension-child.json",
+    "fshName": "TestExtensionChild",
+    "fshType": "Extension",
+    "fshFile": "extensions.fsh",
+    "startLine": 10,
+    "endLine": 17
+  },
+  {
+    "outputFile": "StructureDefinition-test-extension-parent.json",
+    "fshName": "TestExtensionParent",
+    "fshType": "Extension",
+    "fshFile": "extensions.fsh",
+    "startLine": 1,
+    "endLine": 8
+  },
+  {
+    "outputFile": "StructureDefinition-test-patient-child.json",
+    "fshName": "TestPatientChild",
+    "fshType": "Profile",
+    "fshFile": "profile.fsh",
+    "startLine": 10,
+    "endLine": 17
+  },
+  {
+    "outputFile": "StructureDefinition-test-patient-parent.json",
+    "fshName": "TestPatientParent",
+    "fshType": "Profile",
+    "fshFile": "profile.fsh",
+    "startLine": 1,
+    "endLine": 8
+  }
+]

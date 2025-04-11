@@ -1,0 +1,5 @@
+Output File                                     Name                 Type       FSH File        Lines
+StructureDefinition-test-extension-child.json   TestExtensionChild   Extension  extensions.fsh  10 - 17
+StructureDefinition-test-extension-parent.json  TestExtensionParent  Extension  extensions.fsh  1 - 8
+StructureDefinition-test-patient-child.json     TestPatientChild     Profile    profile.fsh     10 - 17
+StructureDefinition-test-patient-parent.json    TestPatientParent    Profile    profile.fsh     1 - 8
