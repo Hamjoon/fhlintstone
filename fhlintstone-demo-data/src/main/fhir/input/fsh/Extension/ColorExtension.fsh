@@ -20,7 +20,7 @@ Description: "Color values assigned to a Patient"
   * ^short = "Basic color choice"
   * ^comment = "A comment on the basic color choice."
   * value[x] only Coding
-  * value[x] from BasicColorsVS (required)
+  * valueCoding from BasicColorsVS (required)
 
 * extension[fullColor]
   * ^definition = "The formal definition of the full color choice."
@@ -30,7 +30,7 @@ Description: "Color values assigned to a Patient"
   * value[x] from NamedColorsVS (required)
 
 * extension[colorAbsent]
-  * ^definition = "Either a flag that the colorchoice  is absent or the formal definition of the reason why the color choices are missing."
+  * ^definition = "Either a flag that the color choice is absent or the formal definition of the reason why the color choices are missing."
   * ^short = "Reason for missing color"
   * ^comment = "A comment on the reason."
   * value[x] only boolean or Coding 

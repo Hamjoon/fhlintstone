@@ -19,11 +19,8 @@
  */
 package org.fhlintstone.generator.structuredefinition.intermediate;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -123,7 +120,8 @@ class TypeInformationBuilderTest {
         final var node = mockDependencyNode(uri); // resource is mocked, but NOT referred to by node
         final var accessor = mock(IStructureDefinitionAccessor.class);
         when(this.accessorProvider.provideStructureDefinitionAccessor(resource)).thenReturn(accessor);
-        when(this.structureDefinitionIntrospector.getExtensionType(accessor)).thenReturn(ExtensionType.NONE);
+        // mock a complex extension because we don't need a BaseDefinition for that
+        when(this.structureDefinitionIntrospector.getExtensionType(accessor)).thenReturn(ExtensionType.COMPLEX);
         when(this.configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
 
         this.builder.buildTypeInformation(this.configuration, node);
@@ -138,7 +136,8 @@ class TypeInformationBuilderTest {
         final var node = mockDependencyNode(uri, resource);
         final var accessor = mock(IStructureDefinitionAccessor.class);
         when(this.accessorProvider.provideStructureDefinitionAccessor(resource)).thenReturn(accessor);
-        when(this.structureDefinitionIntrospector.getExtensionType(accessor)).thenReturn(ExtensionType.NONE);
+        // mock a complex extension because we don't need a BaseDefinition for that
+        when(this.structureDefinitionIntrospector.getExtensionType(accessor)).thenReturn(ExtensionType.COMPLEX);
         when(this.configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
 
         this.builder.buildTypeInformation(this.configuration, node);
@@ -192,12 +191,12 @@ class TypeInformationBuilderTest {
         when(node.getFrameworkType()).thenReturn(Optional.of(frameworkType));
         mockAccessorWithSnapshot(resource, "DefinitionName", uri);
         final var result = this.builder.buildTypeInformation(this.configuration, node);
-        assertTrue(result.isPresent());
+        assertThat(result).isPresent();
         final var typeInformation1 = result.get();
-        assertEquals(uri, typeInformation1.getResourceURI());
-        assertEquals(resource, typeInformation1.getResource());
-        assertEquals(false, typeInformation1.isGenerated());
-        assertEquals(frameworkType, typeInformation1.getTypeName());
+        assertThat(typeInformation1.getResourceURI()).isEqualTo(uri);
+        assertThat(typeInformation1.getResource()).isEqualTo(resource);
+        assertThat(typeInformation1.isGenerated()).isFalse();
+        assertThat(typeInformation1.getTypeName()).isEqualTo(frameworkType);
     }
 
     @Test
@@ -211,7 +210,8 @@ class TypeInformationBuilderTest {
         final var accessor = mock(IStructureDefinitionAccessor.class);
         when(accessor.getSnapshot()).thenReturn(Optional.empty());
         when(this.accessorProvider.provideStructureDefinitionAccessor(resource)).thenReturn(accessor);
-        assertThrows(GeneratorException.class, () -> this.builder.buildTypeInformation(this.configuration, node));
+        assertThatExceptionOfType(GeneratorException.class)
+                .isThrownBy(() -> this.builder.buildTypeInformation(this.configuration, node));
     }
 
     @Test
@@ -222,20 +222,20 @@ class TypeInformationBuilderTest {
         final var extensionNode = mockDependencyNode(extensionUri, extensionResource);
         when(extensionNode.getFrameworkType()).thenReturn(Optional.empty());
         final var extensionType = mock(TypeName.class);
-        when(this.frameworkTypeLocator.determineExtensionFrameworkType()).thenReturn(extensionType);
+        when(this.frameworkTypeLocator.getExtensionType()).thenReturn(extensionType);
 
         final var extensionAccessor = mockAccessorWithSnapshot(extensionResource, "DefinitionName");
         when(this.structureDefinitionIntrospector.getExtensionType(extensionAccessor))
                 .thenReturn(ExtensionType.SIMPLE);
 
         final var result = this.builder.buildTypeInformation(this.configuration, extensionNode);
-        assertTrue(result.isPresent());
+        assertThat(result).isPresent();
         final var typeInformation = result.get();
-        assertEquals(extensionUri, typeInformation.getResourceURI());
-        assertEquals(extensionResource, typeInformation.getResource());
-        assertEquals(false, typeInformation.isGenerated());
-        assertFalse(typeInformation.getClassAnnotation().isPresent());
-        assertEquals(extensionType, typeInformation.getTypeName());
+        assertThat(typeInformation.getResourceURI()).isEqualTo(extensionUri);
+        assertThat(typeInformation.getResource()).isEqualTo(extensionResource);
+        assertThat(typeInformation.isGenerated()).isFalse();
+        assertThat(typeInformation.getClassAnnotation()).isNotPresent();
+        assertThat(typeInformation.getTypeName()).isEqualTo(extensionType);
     }
 
     @Test
@@ -254,24 +254,27 @@ class TypeInformationBuilderTest {
         final var extensionAccessor = mockAccessorWithSnapshot(extensionResource, "DefinitionName", baseUri);
         final var extensionClassName = mockClassConfiguration(extensionUri);
 
+        final var backboneElementType = mock(TypeName.class);
+        when(this.frameworkTypeLocator.getBackboneElementType()).thenReturn(backboneElementType);
+
         mockElementTree(baseAccessor, extensionAccessor);
 
         when(this.structureDefinitionIntrospector.getExtensionType(extensionAccessor))
                 .thenReturn(ExtensionType.COMPLEX);
         when(this.structureDefinitionIntrospector.getClassAnnotation(extensionAccessor))
-                .thenReturn(Optional.of(ClassAnnotation.DATATYPE));
+                .thenReturn(Optional.of(ClassAnnotation.BLOCK));
 
         mockPackage(extensionUri, "http://some.canonical.url");
 
         final var result = this.builder.buildTypeInformation(this.configuration, extensionNode);
-        assertTrue(result.isPresent());
+        assertThat(result).isPresent();
         final var typeInformation = result.get();
-        assertEquals(extensionUri, typeInformation.getResourceURI());
-        assertEquals(extensionResource, typeInformation.getResource());
-        assertEquals(true, typeInformation.isGenerated());
-        assertEquals(extensionClassName, typeInformation.getTypeName());
-        assertEquals(
-                ClassAnnotation.DATATYPE, typeInformation.getClassAnnotation().orElseThrow());
+        assertThat(typeInformation.getResourceURI()).isEqualTo(extensionUri);
+        assertThat(typeInformation.getResource()).isEqualTo(extensionResource);
+        assertThat(typeInformation.isGenerated()).isTrue();
+        assertThat(typeInformation.getTypeName()).isEqualTo(extensionClassName);
+        assertThat(typeInformation.getParentTypeName()).contains(backboneElementType);
+        assertThat(typeInformation.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
     }
 
     @ParameterizedTest
@@ -310,14 +313,13 @@ class TypeInformationBuilderTest {
         mockPackage(structureUri, "http://some.canonical.url");
 
         final var result = this.builder.buildTypeInformation(this.configuration, structureNode);
-        assertTrue(result.isPresent());
+        assertThat(result).isPresent();
         final var typeInformation = result.get();
-        assertEquals(structureUri, typeInformation.getResourceURI());
-        assertEquals(structureResource, typeInformation.getResource());
-        assertEquals(true, typeInformation.isGenerated());
-        assertEquals(structureClassName, typeInformation.getTypeName());
-        assertEquals(
-                ClassAnnotation.RESOURCE, typeInformation.getClassAnnotation().orElseThrow());
+        assertThat(typeInformation.getResourceURI()).isEqualTo(structureUri);
+        assertThat(typeInformation.getResource()).isEqualTo(structureResource);
+        assertThat(typeInformation.isGenerated()).isTrue();
+        assertThat(typeInformation.getTypeName()).isEqualTo(structureClassName);
+        assertThat(typeInformation.getClassAnnotation().orElseThrow()).isEqualTo(ClassAnnotation.RESOURCE);
     }
 
     private IBaseResource mockBaseResource(URI uri) throws AmbiguousResourceURIException {

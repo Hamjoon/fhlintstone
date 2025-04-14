@@ -35,21 +35,35 @@ public interface IFrameworkTypeLocator {
      * @param resourceURI the URI (including the http prefix!)
      * @return the framework type
      */
-    Optional<TypeName> determineFrameworkType(URI resourceURI);
+    Optional<TypeName> determineType(URI resourceURI);
+
+    /**
+     * Determines the framework configuration class.
+     *
+     * @return the framework configuration class
+     */
+    TypeName getConfigurationType();
+
+    /**
+     * Determines the framework type to be used as a backbone element.
+     *
+     * @return the framework type to be used as a backbone element
+     */
+    TypeName getBackboneElementType();
 
     /**
      * Determines the framework type to be used for a simple extension.
      *
      * @return the framework type to be used for a simple extension
      */
-    TypeName determineExtensionFrameworkType();
+    TypeName getExtensionType();
 
     /**
      * Determines the framework type to be used as a generic type (e.g. for multi-typed attributes).
      *
      * @return the framework type to be used as a generic type
      */
-    TypeName determineGenericFrameworkType();
+    TypeName getGenericType();
 
     /**
      * Creates a URI for the StructureDefinition reference, adding the prefix for
@@ -70,4 +84,11 @@ public interface IFrameworkTypeLocator {
      * @throws URISyntaxException
      */
     URI makeAbsoluteValueSetReference(String reference) throws URISyntaxException;
+
+    /**
+     * Determines the basic Java type (e.g. Integer, String) for a framework element type (e.g. IntegerType, StringType).
+     * @param frameworkType the framework element type to check
+     * @return the matching basic Java type, if any
+     */
+    Optional<TypeName> determinePrimitiveType(TypeName frameworkType);
 }

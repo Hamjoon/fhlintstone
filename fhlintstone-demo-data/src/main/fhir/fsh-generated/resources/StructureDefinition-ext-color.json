@@ -642,7 +642,7 @@
         "path": "Extension.extension",
         "sliceName": "colorAbsent",
         "short": "Reason for missing color",
-        "definition": "Either a flag that the colorchoice  is absent or the formal definition of the reason why the color choices are missing.",
+        "definition": "Either a flag that the color choice is absent or the formal definition of the reason why the color choices are missing.",
         "comment": "A comment on the reason.",
         "alias": [
           "extensions",
@@ -1426,7 +1426,7 @@
         "path": "Extension.extension",
         "sliceName": "colorAbsent",
         "short": "Reason for missing color",
-        "definition": "Either a flag that the colorchoice  is absent or the formal definition of the reason why the color choices are missing.",
+        "definition": "Either a flag that the color choice is absent or the formal definition of the reason why the color choices are missing.",
         "comment": "A comment on the reason.",
         "min": 0,
         "max": "1"

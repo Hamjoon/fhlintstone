@@ -61,6 +61,13 @@ public interface ITypeAttribute {
     String getFhirName();
 
     /**
+     * Returns the full ID of the FHIR element definition.
+     *
+     * @return the ID of the FHIR element definition
+     */
+    String getElementId();
+
+    /**
      * Returns the {@link IElementDefinitionAccessor} that describes the element.
      *
      * @return the {@link IElementDefinitionAccessor} that describes the element

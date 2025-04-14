@@ -1,0 +1,106 @@
+{
+  "resourceType": "Patient",
+  "id": "3ca1884d-d3f0-495d-8ac6-87c71f8fff7e",
+  "meta": {
+    "profile": [
+      "http://fhlintstone.org/demo/StructureDefinition/SpecializedPatient"
+    ]
+  },
+  "identifier": [
+    {
+      "use": "official",
+      "system": "http://fhir.de/sid/gkv/kvid-10",
+      "value": "T024791905"
+    }
+  ],
+  "name": [
+    {
+      "given": [
+        "Diplo"
+      ],
+      "use": "official",
+      "text": "Diplo Docus",
+      "family": "Docus"
+    }
+  ],
+  "telecom": [
+    {
+      "value": "+491631737743"
+    }
+  ],
+  "address": [
+    {
+      "line": [
+        "1 Stone Road",
+        "Lower Cave"
+      ],
+      "_line": [
+        {
+          "extension": [
+            {
+              "url": "http://fhlintstone.org/StructureDefinition/AddressLineStreetExtension",
+              "valueString": "Stone Road"
+            },
+            {
+              "url": "http://fhlintstone.org/StructureDefinition/AddressLineHouseNumberExtension",
+              "valueString": "1"
+            }
+          ]
+        },
+        null
+      ],
+      "city": "Lost Place",
+      "postalCode": "973156",
+      "country": "Land Before Our Time"
+    }
+  ],
+  "communication": [
+    {
+      "preferred": true,
+      "language": {
+        "coding": [
+          {
+            "code": "en-NZ"
+          }
+        ]
+      }
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://fhlintstone.org/StructureDefinition/PhoneticLetterExtension",
+      "valueString": "S"
+    },
+    {
+      "extension": [
+        {
+          "valueCoding": {
+            "code": "Lime"
+          },
+          "url": "basicColor"
+        },
+        {
+          "valueCoding": {
+            "code": "Lime_Green"
+          },
+          "url": "fullColor"
+        },
+        {
+          "url": "colorAbsent",
+          "valueBoolean": false
+        },
+        {
+          "valuePeriod": {
+            "start": "1979-01-01",
+            "end": "2034-12-31"
+          },
+          "url": "validity"
+        }
+      ],
+      "url": "http://fhlintstone.org/StructureDefinition/ColorExtension"
+    }
+  ],
+  "active": true,
+  "birthDate": "1980-07-06",
+  "deceasedBoolean": false
+}

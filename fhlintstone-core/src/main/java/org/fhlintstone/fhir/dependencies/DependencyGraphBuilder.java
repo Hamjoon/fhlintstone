@@ -96,7 +96,7 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 
     private IDependencyNode createNode(URI resourceURI) {
         logger.entry(resourceURI);
-        final var frameworkType = this.locatorSupplier.get().determineFrameworkType(resourceURI);
+        final var frameworkType = this.locatorSupplier.get().determineType(resourceURI);
         return logger.exit(DependencyNode.builder()
                 .withResourceURI(resourceURI)
                 .withFrameworkType(frameworkType)
@@ -127,7 +127,7 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
         final var uriContents = this.resourceUtilities.readResourceURI(resource);
         final Optional<URI> uri = uriContents.uri();
         if (uri.isPresent()) {
-            return this.locatorSupplier.get().determineFrameworkType(uri.get());
+            return this.locatorSupplier.get().determineType(uri.get());
         }
         return logger.exit(Optional.empty());
     }

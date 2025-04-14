@@ -34,6 +34,11 @@ public interface IClassAttribute {
     String getName();
 
     /**
+     * @return the ID of the FHIR element
+     */
+    String getElementId();
+
+    /**
      * @return the description of the attribute
      */
     Optional<String> getDescription();
@@ -46,6 +51,21 @@ public interface IClassAttribute {
      * @return the attribute type
      */
     TypeName getAttributeType();
+
+    /**
+     * If the attribute represents a simple Element of a primitive type (i.e. a StringType, a BooleanType,
+     * an IntegerType, ...), then the primitive type returned by this method is the Java type for which a
+     * the interface methods are generated (like String, boolean, int, ...).
+     * @return the Java type that is contained in the primitive Element.
+     */
+    Optional<TypeName> getPrimitiveType();
+
+    /**
+     * For multi-typed Elements, this collection contains the types that are specified by the
+     * StructureDefinition. For other elements, it only contains the value returned by {@link #getAttributeType()}.
+     * @return the types that are specified by the StructureDefinition.
+     */
+    ImmutableList<TypeName> getModelTypes();
 
     /**
      * Determines whether this is a single attribute (ElementDefinition.max == 1) or if a List needs to be generated.

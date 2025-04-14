@@ -228,9 +228,8 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
             throws GeneratorException {
         logger.entry(structureDefinition);
         if (getExtensionType(structureDefinition) != ExtensionType.NONE) {
-            // If this element is an extension, generate a @Datatype annotation since Extension inherits from Type (see
-            // #62)
-            return logger.exit(Optional.of(ClassAnnotation.DATATYPE));
+            // If this element is an extension, generate a @Block annotation (see #68)
+            return logger.exit(Optional.of(ClassAnnotation.BLOCK));
         } else {
             // Inherit the annotation type from the parent type. In order to do so, we need
             // to trace back (possibly through multiple levels of derivation) to its
@@ -245,8 +244,7 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
         // check whether the StructureDefinition is represented by a framework type
         final var structureDefinitionURI =
                 URI.create(structureDefinition.getUrl().orElseThrow());
-        final var frameworkType =
-                this.frameworkTypeLocatorSupplier.get().determineFrameworkType(structureDefinitionURI);
+        final var frameworkType = this.frameworkTypeLocatorSupplier.get().determineType(structureDefinitionURI);
         if (frameworkType.isPresent()) {
             return logger.exit(getClassAnnotationForFrameworkType(frameworkType.get()));
         } else {
@@ -261,7 +259,7 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
                 // check whether the base type is a framework type
                 final var baseDefinitionURI = URI.create(baseDefinition.get());
                 final var baseFrameworkType =
-                        this.frameworkTypeLocatorSupplier.get().determineFrameworkType(baseDefinitionURI);
+                        this.frameworkTypeLocatorSupplier.get().determineType(baseDefinitionURI);
                 if (baseFrameworkType.isPresent()) {
                     return logger.exit(getClassAnnotationForFrameworkType(baseFrameworkType.get()));
                 } else {

@@ -13,6 +13,7 @@
 	<name>Fhlintstone Demonstration Project</name>
 
 	<dependencies>
+		<!-- sources of FHIR NPM packages -->
 		<dependency>
 			<groupId>org.fhlintstone</groupId>
 			<artifactId>hl7-fhir-core-data</artifactId>
@@ -23,10 +24,54 @@
 			<artifactId>fhlintstone-demo-data</artifactId>
 			<version>${project.version}</version>
 		</dependency>
+		<!-- HAPI FHIR -->
 		<dependency>
-			<groupId>org.fhlintstone</groupId>
-			<artifactId>fhlintstone-maven-plugin</artifactId>
-			<version>${project.version}</version>
+			<groupId>ca.uhn.hapi.fhir</groupId>
+			<artifactId>hapi-fhir-base</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>ca.uhn.hapi.fhir</groupId>
+			<artifactId>hapi-fhir-structures-r4</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>ca.uhn.hapi.fhir</groupId>
+			<artifactId>org.hl7.fhir.r4</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>ca.uhn.hapi.fhir</groupId>
+			<artifactId>org.hl7.fhir.utilities</artifactId>
+		</dependency>
+		<!-- logging -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-ext</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-simple</artifactId>
+		</dependency>
+		<!-- general utilities -->
+		<dependency>
+			<groupId>org.apache.commons</groupId>
+			<artifactId>commons-compress</artifactId>
+		</dependency>
+		<!-- dev tooling -->
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+			<scope>provided</scope>
+		</dependency>
+		<dependency>
+			<groupId>com.fasterxml.jackson.core</groupId>
+			<artifactId>jackson-databind</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>com.github.java-json-tools</groupId>
+			<artifactId>json-patch</artifactId>
 		</dependency>
 	</dependencies>
 
@@ -37,7 +82,7 @@
 				<groupId>com.diffplug.spotless</groupId>
 				<artifactId>spotless-maven-plugin</artifactId>
 			</plugin>
-		
+
 			<!-- include the generated source folder in the compilation -->
 			<plugin>
 				<groupId>org.codehaus.mojo</groupId>
@@ -64,13 +109,16 @@
 				<configuration>
 					<resourcesDirectory>${project.build.directory}</resourcesDirectory>
 					<resourceBundles>
-						<resourceBundle>org.fhlintstone:hl7-fhir-core-data:${project.version}</resourceBundle>
-						<resourceBundle>org.fhlintstone:fhlintstone-demo-data:${project.version}</resourceBundle>
+						<resourceBundle>
+							org.fhlintstone:hl7-fhir-core-data:${project.version}</resourceBundle>
+						<resourceBundle>
+							org.fhlintstone:fhlintstone-demo-data:${project.version}</resourceBundle>
 					</resourceBundles>
 				</configuration>
 				<executions>
 					<execution>
-						<!-- moved forward so that the resources are present when the following plug-in is executed -->
+						<!-- moved forward so that the resources are present
+						when the following plug-in is executed -->
 						<phase>initialize</phase>
 						<goals>
 							<goal>process</goal>
@@ -91,10 +139,12 @@
 					<packageSources>
 						<packageSource>
 							<!-- TODO #24 support variables here - ${project.build} does not seem to work -->
-							<sourceFile>target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz</sourceFile>
+							<sourceFile>
+								target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz</sourceFile>
 						</packageSource>
 						<packageSource>
-							<sourceFile>target/maven-shared-archive-resources/demo-data.tgz</sourceFile>
+							<sourceFile>
+								target/maven-shared-archive-resources/demo-data.tgz</sourceFile>
 						</packageSource>
 					</packageSources>
 					<valueSetEnums>
@@ -126,17 +176,20 @@
 					</valueSetEnums>
 					<structureDefinitionClasses>
 						<structureDefinitionClass>
-							<structureDefinition>http://fhlintstone.org/StructureDefinition/ColorExtension</structureDefinition>
+							<structureDefinition>
+								http://fhlintstone.org/StructureDefinition/ColorExtension</structureDefinition>
 							<className>ColorExtension</className>
 							<instantiation>builder</instantiation>
 						</structureDefinitionClass>
 						<structureDefinitionClass>
-							<structureDefinition>http://fhlintstone.org/demo/StructureDefinition/GeneralPatient</structureDefinition>
+							<structureDefinition>
+								http://fhlintstone.org/demo/StructureDefinition/GeneralPatient</structureDefinition>
 							<className>GeneralPatient</className>
 							<instantiation>abstract</instantiation>
 						</structureDefinitionClass>
 						<structureDefinitionClass>
-							<structureDefinition>http://fhlintstone.org/demo/StructureDefinition/SpecializedPatient</structureDefinition>
+							<structureDefinition>
+								http://fhlintstone.org/demo/StructureDefinition/SpecializedPatient</structureDefinition>
 							<className>SpecializedPatient</className>
 							<instantiation>builder</instantiation>
 						</structureDefinitionClass>

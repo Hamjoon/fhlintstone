@@ -42,6 +42,9 @@ public final class TypeAttribute implements ITypeAttribute {
     private final String fhirName;
 
     @Getter
+    private final String elementId;
+
+    @Getter
     private final IElementDefinitionAccessor element;
 
     @Getter

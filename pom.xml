@@ -42,8 +42,7 @@
 			<dependency>
 				<groupId>org.fhir</groupId>
 				<artifactId>ucum</artifactId>
-				<version>1.0.9</version> <!-- pinned version because of
-				CVE-2024-55887 -->
+				<version>1.0.9</version> <!-- pinned version because of CVE-2024-55887 -->
 			</dependency>
 			<dependency>
 				<groupId>ca.uhn.hapi.fhir</groupId>
@@ -165,12 +164,28 @@
 				<artifactId>commons-io</artifactId>
 				<version>2.18.0</version>
 			</dependency>
+			<dependency>
+				<groupId>org.apache.commons</groupId>
+				<artifactId>commons-compress</artifactId>
+				<version>1.27.1</version>
+			</dependency>
 			<!-- dev tooling -->
 			<dependency>
 				<groupId>org.projectlombok</groupId>
 				<artifactId>lombok</artifactId>
 				<version>${lombok.version}</version>
 				<scope>provided</scope>
+			</dependency>
+			<!-- utilities only used in the demonstration project -->
+			<dependency>
+				<groupId>com.fasterxml.jackson.core</groupId>
+				<artifactId>jackson-databind</artifactId>
+				<version>2.18.3</version>
+			</dependency>			
+			<dependency>
+				<groupId>com.github.java-json-tools</groupId>
+				<artifactId>json-patch</artifactId>
+				<version>1.13</version>
 			</dependency>
 			<!-- unit testing -->
 			<dependency>

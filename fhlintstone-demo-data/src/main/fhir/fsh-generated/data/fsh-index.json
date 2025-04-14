@@ -24,6 +24,14 @@
     "endLine": 36
   },
   {
+    "outputFile": "Patient-3ca1884d-d3f0-495d-8ac6-87c71f8fff7e.json",
+    "fshName": "Patient01",
+    "fshType": "Instance",
+    "fshFile": "Instances/Patient01.fsh",
+    "startLine": 1,
+    "endLine": 46
+  },
+  {
     "outputFile": "StructureDefinition-ext-address-line-house-number.json",
     "fshName": "AddressLineHouseNumberExtension",
     "fshType": "Extension",

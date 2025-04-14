@@ -670,7 +670,7 @@ class TypeInformationBuilderIT {
                     assertThat(attribute.getDefinition()).contains("The formal definition of fieldOne.");
                     assertThat(attribute.getExtensionUrl())
                             .as("extension URL of fieldOne")
-                            .isEmpty();
+                            .contains("fieldOne");
                     assertThat(attribute.getFhirName())
                             .as("FHIR name of fieldOne")
                             .isEqualTo("fieldOne");
@@ -682,7 +682,7 @@ class TypeInformationBuilderIT {
                     assertThat(attribute.getShortDefinition()).contains("Field: One");
                     assertThat(attribute.isExtension())
                             .as("extension of fieldOne")
-                            .isFalse();
+                            .isTrue();
                     assertThat(attribute.isModifier())
                             .as("modifier of fieldOne")
                             .isFalse();
@@ -718,7 +718,7 @@ class TypeInformationBuilderIT {
                     assertThat(attribute.getDefinition()).contains("The formal definition of fieldTwo.");
                     assertThat(attribute.getExtensionUrl())
                             .as("extension URL of fieldTwo")
-                            .isEmpty();
+                            .contains("fieldTwo");
                     assertThat(attribute.getFhirName())
                             .as("FHIR name of fieldTwo")
                             .isEqualTo("fieldTwo");
@@ -730,7 +730,7 @@ class TypeInformationBuilderIT {
                     assertThat(attribute.getShortDefinition()).contains("Field: Two");
                     assertThat(attribute.isExtension())
                             .as("extension of fieldTwo")
-                            .isFalse();
+                            .isTrue();
                     assertThat(attribute.isModifier())
                             .as("modifier of fieldTwo")
                             .isFalse();
@@ -766,7 +766,7 @@ class TypeInformationBuilderIT {
                     assertThat(attribute.getDefinition()).contains("The formal definition of fieldThree.");
                     assertThat(attribute.getExtensionUrl())
                             .as("extension URL of fieldThree")
-                            .isEmpty();
+                            .contains("fieldThree");
                     assertThat(attribute.getFhirName())
                             .as("FHIR name of fieldThree")
                             .isEqualTo("fieldThree");
@@ -778,7 +778,7 @@ class TypeInformationBuilderIT {
                     assertThat(attribute.getShortDefinition()).contains("Field: Three");
                     assertThat(attribute.isExtension())
                             .as("extension of fieldThree")
-                            .isFalse();
+                            .isTrue();
                     assertThat(attribute.isModifier())
                             .as("modifier of fieldThree")
                             .isFalse();
@@ -814,7 +814,7 @@ class TypeInformationBuilderIT {
                     assertThat(attribute.getDefinition()).contains("The formal definition of fieldFour.");
                     assertThat(attribute.getExtensionUrl())
                             .as("extension URL of fieldFour")
-                            .isEmpty();
+                            .contains("fieldFour");
                     assertThat(attribute.getFhirName())
                             .as("FHIR name of fieldFour")
                             .isEqualTo("fieldFour");
@@ -826,7 +826,7 @@ class TypeInformationBuilderIT {
                     assertThat(attribute.getShortDefinition()).contains("Field: Four");
                     assertThat(attribute.isExtension())
                             .as("extension of fieldFour")
-                            .isFalse();
+                            .isTrue();
                     assertThat(attribute.isModifier())
                             .as("modifier of fieldFour")
                             .isFalse();
@@ -862,7 +862,7 @@ class TypeInformationBuilderIT {
                     assertThat(attribute.getDefinition()).contains("The formal definition of fieldFive.");
                     assertThat(attribute.getExtensionUrl())
                             .as("extension URL of fieldFive")
-                            .isEmpty();
+                            .contains("fieldFive");
                     assertThat(attribute.getFhirName())
                             .as("FHIR name of fieldFive")
                             .isEqualTo("fieldFive");
@@ -874,7 +874,7 @@ class TypeInformationBuilderIT {
                     assertThat(attribute.getShortDefinition()).contains("Field: Five");
                     assertThat(attribute.isExtension())
                             .as("extension of fieldFive")
-                            .isFalse();
+                            .isTrue();
                     assertThat(attribute.isModifier())
                             .as("modifier of fieldFive")
                             .isFalse();
@@ -910,7 +910,7 @@ class TypeInformationBuilderIT {
                     assertThat(attribute.getDefinition()).contains("The formal definition of fieldSix.");
                     assertThat(attribute.getExtensionUrl())
                             .as("extension URL of fieldSix")
-                            .isEmpty();
+                            .contains("fieldSix");
                     assertThat(attribute.getFhirName())
                             .as("FHIR name of fieldSix")
                             .isEqualTo("fieldSix");
@@ -922,7 +922,7 @@ class TypeInformationBuilderIT {
                     assertThat(attribute.getShortDefinition()).contains("Field: Six");
                     assertThat(attribute.isExtension())
                             .as("extension of fieldSix")
-                            .isFalse();
+                            .isTrue();
                     assertThat(attribute.isModifier())
                             .as("modifier of fieldSix")
                             .isFalse();
@@ -958,7 +958,7 @@ class TypeInformationBuilderIT {
                     assertThat(attribute.getDefinition()).contains("The formal definition of fieldSeven.");
                     assertThat(attribute.getExtensionUrl())
                             .as("extension URL of fieldSeven")
-                            .isEmpty();
+                            .contains("fieldSeven");
                     assertThat(attribute.getFhirName())
                             .as("FHIR name of fieldSeven")
                             .isEqualTo("fieldSeven");
@@ -970,7 +970,7 @@ class TypeInformationBuilderIT {
                     assertThat(attribute.getShortDefinition()).contains("Field: Seven");
                     assertThat(attribute.isExtension())
                             .as("extension of fieldSeven")
-                            .isFalse();
+                            .isTrue();
                     assertThat(attribute.isModifier())
                             .as("modifier of fieldSeven")
                             .isFalse();
@@ -1006,7 +1006,7 @@ class TypeInformationBuilderIT {
                     assertThat(attribute.getDefinition()).contains("The formal definition of fieldEight.");
                     assertThat(attribute.getExtensionUrl())
                             .as("extension URL of fieldEight")
-                            .isEmpty();
+                            .contains("fieldEight");
                     assertThat(attribute.getFhirName())
                             .as("FHIR name of fieldEight")
                             .isEqualTo("fieldEight");
@@ -1018,7 +1018,7 @@ class TypeInformationBuilderIT {
                     assertThat(attribute.getShortDefinition()).contains("Field: Eight");
                     assertThat(attribute.isExtension())
                             .as("extension of fieldEight")
-                            .isFalse();
+                            .isTrue();
                     assertThat(attribute.isModifier())
                             .as("modifier of fieldEight")
                             .isFalse();

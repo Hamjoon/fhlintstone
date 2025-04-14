@@ -38,13 +38,24 @@ public final class ClassAttribute implements IClassAttribute {
     private final String name;
 
     @Getter
+    private final String elementId;
+
+    @Getter
     private final Optional<String> description;
 
     @Getter
     private final TypeName attributeType;
 
     @Getter
+    @Builder.Default
+    private final Optional<TypeName> primitiveType = Optional.empty();
+
+    @Getter
     private final boolean multiple;
+
+    @Getter
+    @Singular
+    private final ImmutableList<TypeName> modelTypes;
 
     @Getter
     @Singular
@@ -52,6 +63,7 @@ public final class ClassAttribute implements IClassAttribute {
 
     @Override
     public String toString() {
-        return "ClassAttribute [name=" + this.name + ", attributeType=" + this.attributeType + "]";
+        return "ClassAttribute [name=" + this.name + ", element=" + this.elementId + ", attributeType="
+                + this.attributeType + "]";
     }
 }

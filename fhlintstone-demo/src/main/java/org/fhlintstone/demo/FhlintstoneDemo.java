@@ -30,9 +30,7 @@ public class FhlintstoneDemo {
      * @param args command line arguments (not used)
      */
     public static void main(String[] args) {
-
-        final var color = NamedColors.ANTIQUE_WHITE;
-        System.out.println(color.toCode());
-        System.out.println(color.getDisplay());
+        RenderDemo.run();
+        ParserDemo.run();
     }
 }

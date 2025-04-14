@@ -26,11 +26,14 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import ca.uhn.fhir.model.api.annotation.Child;
+import ca.uhn.fhir.model.api.annotation.Extension;
 import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
 import java.net.URI;
 import java.util.Optional;
+import org.fhlintstone.accessors.IAccessorProvider;
+import org.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import org.fhlintstone.fhir.ClassAnnotation;
 import org.fhlintstone.generator.GeneratorException;
 import org.fhlintstone.generator.structuredefinition.code.IClassData;
@@ -67,6 +70,12 @@ class StructureDefinitionGeneratorTest {
     @Mock
     ITypeInformation typeInformation;
 
+    @Mock
+    IAccessorProvider accessorProvider;
+
+    @Mock
+    IFrameworkTypeLocator frameworkTypeLocator;
+
     MockitoSession mockito;
 
     private StructureDefinitionGenerator generator;
@@ -75,10 +84,11 @@ class StructureDefinitionGeneratorTest {
     public void setup() {
         this.mockito = Mockito.mockitoSession()
                 .initMocks(this)
-                .strictness(Strictness.STRICT_STUBS)
+                .strictness(Strictness.LENIENT)
                 .startMocking();
         when(this.typeInformation.getConfiguration()).thenReturn(Optional.of(this.classConfiguration));
-        this.generator = new StructureDefinitionGenerator(this.codeEmitter);
+        when(this.accessorProvider.provideFrameworkTypeLocator()).thenReturn(this.frameworkTypeLocator);
+        this.generator = new StructureDefinitionGenerator(this.accessorProvider, this.codeEmitter);
     }
 
     @AfterEach
@@ -196,6 +206,40 @@ class StructureDefinitionGeneratorTest {
                 .allSatisfy(classAttribute -> {
                     assertThat(classAttribute.getDescription()).hasValueSatisfying(s -> s.contains("defText"));
                     assertThat(classAttribute.getDescription()).hasValueSatisfying(s -> s.contains("shortText"));
+                });
+    }
+
+    @Test
+    void test_MustTransferExtensionUrl() throws GeneratorException {
+        final var attributeType = mock(TypeName.class);
+        final var typeAttribute = mock(ITypeAttribute.class);
+        when(typeAttribute.getJavaName()).thenReturn("attribName");
+        when(typeAttribute.getFhirName()).thenReturn("fhirName");
+        when(typeAttribute.getAttributeType()).thenReturn(attributeType);
+        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(attributeType));
+        when(typeAttribute.isExtension()).thenReturn(true);
+        when(typeAttribute.getExtensionUrl()).thenReturn(Optional.of("FooBar"));
+
+        mockDefaultClassHeader();
+        when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+
+        final var argument = ArgumentCaptor.forClass(IClassData.class);
+        this.generator.generate(this.processConfiguration, this.typeInformation);
+        verify(this.codeEmitter, times(1)).generate(argument.capture());
+        final var classData = argument.getValue();
+
+        assertThat(classData.getAttributes())
+                .filteredOn(classAttribute -> classAttribute.getName().equals("attribName"))
+                .hasSize(1)
+                .allSatisfy(classAttribute -> {
+                    assertThat(classAttribute.getAnnotations())
+                            .filteredOn(classAnnotation ->
+                                    classAnnotation.getAnnotation().equals(ClassName.get(Extension.class)))
+                            .hasSize(1)
+                            .allSatisfy(classAnnotation -> {
+                                final var params = classAnnotation.getParameters();
+                                assertThat(params).containsEntry("url", "FooBar");
+                            });
                 });
     }
 

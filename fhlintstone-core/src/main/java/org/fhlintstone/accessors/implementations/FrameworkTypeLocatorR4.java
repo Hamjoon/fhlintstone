@@ -19,9 +19,12 @@
  */
 package org.fhlintstone.accessors.implementations;
 
+import com.palantir.javapoet.ArrayTypeName;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
+import java.math.BigDecimal;
+import java.util.Date;
 import java.util.Optional;
 import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.process.IContextProvider;
@@ -38,6 +41,7 @@ import org.hl7.fhir.r4.model.Composition.CompositionStatus;
 import org.hl7.fhir.r4.model.Composition.DocumentConfidentiality;
 import org.hl7.fhir.r4.model.Composition.DocumentRelationshipType;
 import org.hl7.fhir.r4.model.Composition.SectionMode;
+import org.hl7.fhir.r4.model.Configuration;
 import org.hl7.fhir.r4.model.ContactPoint.ContactPointSystem;
 import org.hl7.fhir.r4.model.ContactPoint.ContactPointUse;
 import org.hl7.fhir.r4.model.Coverage.CoverageStatus;
@@ -194,12 +198,66 @@ public class FrameworkTypeLocatorR4 extends FrameworkTypeLocatorBase {
     }
 
     @Override
-    public TypeName determineExtensionFrameworkType() {
+    public TypeName getConfigurationType() {
+        return ClassName.get(Configuration.class);
+    }
+
+    @Override
+    public TypeName getBackboneElementType() {
+        return ClassName.get(BackboneElement.class);
+    }
+
+    @Override
+    public TypeName getExtensionType() {
         return ClassName.get(Extension.class);
     }
 
     @Override
-    public TypeName determineGenericFrameworkType() {
+    public TypeName getGenericType() {
         return ClassName.get(Type.class);
+    }
+
+    @Override
+    public Optional<TypeName> determinePrimitiveType(TypeName frameworkType) {
+        logger.entry(frameworkType);
+        if (frameworkType.equals(ClassName.get(Base64BinaryType.class))) {
+            return logger.exit(Optional.of(ArrayTypeName.of(TypeName.BYTE)));
+        } else if (frameworkType.equals(ClassName.get(BooleanType.class))) {
+            return logger.exit(Optional.of(TypeName.BOOLEAN));
+        } else if (frameworkType.equals(ClassName.get(CanonicalType.class))) {
+            return logger.exit(Optional.of(ClassName.get(String.class)));
+        } else if (frameworkType.equals(ClassName.get(CodeType.class))) {
+            return logger.exit(Optional.of(ClassName.get(String.class)));
+        } else if (frameworkType.equals(ClassName.get(DateTimeType.class))) {
+            return logger.exit(Optional.of(ClassName.get(Date.class)));
+        } else if (frameworkType.equals(ClassName.get(DateType.class))) {
+            return logger.exit(Optional.of(ClassName.get(Date.class)));
+        } else if (frameworkType.equals(ClassName.get(DecimalType.class))) {
+            return logger.exit(Optional.of(ClassName.get(BigDecimal.class)));
+        } else if (frameworkType.equals(ClassName.get(IdType.class))) {
+            return logger.exit(Optional.of(ClassName.get(String.class)));
+        } else if (frameworkType.equals(ClassName.get(InstantType.class))) {
+            return logger.exit(Optional.of(ClassName.get(Date.class)));
+        } else if (frameworkType.equals(ClassName.get(IntegerType.class))) {
+            return logger.exit(Optional.of(TypeName.INT));
+        } else if (frameworkType.equals(ClassName.get(MarkdownType.class))) {
+            return logger.exit(Optional.of(ClassName.get(String.class)));
+        } else if (frameworkType.equals(ClassName.get(OidType.class))) {
+            return logger.exit(Optional.of(ClassName.get(String.class)));
+        } else if (frameworkType.equals(ClassName.get(PositiveIntType.class))) {
+            return logger.exit(Optional.of(TypeName.INT));
+        } else if (frameworkType.equals(ClassName.get(StringType.class))) {
+            return logger.exit(Optional.of(ClassName.get(String.class)));
+        } else if (frameworkType.equals(ClassName.get(TimeType.class))) {
+            return logger.exit(Optional.of(ClassName.get(String.class)));
+        } else if (frameworkType.equals(ClassName.get(UnsignedIntType.class))) {
+            return logger.exit(Optional.of(TypeName.INT));
+        } else if (frameworkType.equals(ClassName.get(UriType.class))) {
+            return logger.exit(Optional.of(ClassName.get(String.class)));
+        } else if (frameworkType.equals(ClassName.get(UuidType.class))) {
+            return logger.exit(Optional.of(ClassName.get(String.class)));
+        } else {
+            return logger.exit(Optional.empty());
+        }
     }
 }

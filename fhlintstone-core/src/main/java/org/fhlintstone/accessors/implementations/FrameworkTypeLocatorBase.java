@@ -57,7 +57,7 @@ public abstract class FrameworkTypeLocatorBase implements IFrameworkTypeLocator 
     }
 
     @Override
-    public Optional<TypeName> determineFrameworkType(URI resourceURI) {
+    public Optional<TypeName> determineType(URI resourceURI) {
         logger.entry(resourceURI);
         final var uriString = resourceURI.toString();
         Optional<TypeName> result = getWiredImplementation(uriString);

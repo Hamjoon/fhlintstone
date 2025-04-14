@@ -31,6 +31,7 @@ import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Named;
 import lombok.extern.slf4j.XSlf4j;
+import org.fhlintstone.accessors.IAccessorProvider;
 import org.fhlintstone.generator.GeneratorException;
 import org.fhlintstone.generator.structuredefinition.code.ClassAttribute;
 import org.fhlintstone.generator.structuredefinition.code.ClassAttributeAnnotation;
@@ -49,16 +50,18 @@ import org.fhlintstone.process.config.StructureClassInstantiation;
 @XSlf4j
 public class StructureDefinitionGenerator implements IStructureDefinitionGenerator {
 
+    private final IAccessorProvider accessorProvider;
     private final ICodeEmitter codeEmitter;
 
     /**
      * Constructor for dependency injection.
-     *
+     * @param accessorProvider the {@link IAccessorProvider} to use
      * @param codeEmitter the {@link ICodeEmitter} to use
      */
     @Inject
-    public StructureDefinitionGenerator(ICodeEmitter codeEmitter) {
+    public StructureDefinitionGenerator(IAccessorProvider accessorProvider, ICodeEmitter codeEmitter) {
         super();
+        this.accessorProvider = accessorProvider;
         this.codeEmitter = codeEmitter;
     }
 
@@ -118,7 +121,10 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
             final var annotations = getAttributeAnnotations(sourceAttribute);
             final var classAttribute = ClassAttribute.builder()
                     .withName(sourceAttribute.getJavaName())
+                    .withElementId(sourceAttribute.getElementId())
                     .withAttributeType(sourceAttribute.getAttributeType())
+                    .withPrimitiveType(getAttributePrimitiveType(sourceAttribute))
+                    .withModelTypes(sourceAttribute.getModelTypes())
                     .withMultiple(sourceAttribute.getMax() != 1)
                     .withDescription(description)
                     .withAnnotations(annotations)
@@ -258,5 +264,20 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
                 .withAnnotation(ClassName.get(Binding.class))
                 .withParameter("valueSet", attribute.getBindingValueSet().orElseThrow())
                 .build());
+    }
+
+    /**
+     * Determines the primitive type of an attribute, if applicable.
+     */
+    private Optional<TypeName> getAttributePrimitiveType(ITypeAttribute attribute) {
+        logger.entry(attribute);
+        if (attribute.getMax() != 1) {
+            // list attributes never have a primitive type
+            return logger.exit(Optional.empty());
+        } else {
+            return logger.exit(this.accessorProvider
+                    .provideFrameworkTypeLocator()
+                    .determinePrimitiveType(attribute.getAttributeType()));
+        }
     }
 }
