@@ -53,7 +53,7 @@ public interface ITypeAttribute {
     String getJavaName();
 
     /**
-     * Returns the local name (the path element) of the FHIR element. This can be
+     * Returns the local name (the path element) of the FHIR element, e.g. lastUpdated for Patient.meta.lastUpdated. This can be
      * used to supply {@link Child#name()}.
      *
      * @return the local name of the FHIR element
@@ -61,7 +61,7 @@ public interface ITypeAttribute {
     String getFhirName();
 
     /**
-     * Returns the full ID of the FHIR element definition.
+     * Returns the full ID of the FHIR element definition, e.g. Patient.meta.lastUpdated.
      *
      * @return the ID of the FHIR element definition
      */

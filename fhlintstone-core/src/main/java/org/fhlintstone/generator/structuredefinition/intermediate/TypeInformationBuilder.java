@@ -562,6 +562,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withJavaName(mapFhirNameToAttributeName(fhirName))
                 .withFhirName(fhirName)
                 .withElement(element)
+                .withElementId(extensionNode.getId())
                 .withMin(mapMinCardinality(element))
                 .withMax(mapMaxCardinality(element))
                 .withAttributeType(attributeType)

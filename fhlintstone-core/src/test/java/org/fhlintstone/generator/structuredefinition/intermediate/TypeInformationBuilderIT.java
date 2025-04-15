@@ -161,6 +161,8 @@ class TypeInformationBuilderIT {
                             .as("binding of FieldOne")
                             .isEmpty();
                     assertThat(attribute.getDefinition()).contains("any number of strings");
+                    assertThat(attribute.getElement()).isNotNull();
+                    assertThat(attribute.getElementId()).isEqualTo("test-model.FieldOne");
                     assertThat(attribute.getExtensionUrl()).isEmpty();
                     assertThat(attribute.getFhirName())
                             .as("FHIR name of FieldOne")
@@ -205,6 +207,8 @@ class TypeInformationBuilderIT {
                             .as("binding of FieldTwo")
                             .isEmpty();
                     assertThat(attribute.getDefinition()).contains("an optional date");
+                    assertThat(attribute.getElement()).isNotNull();
+                    assertThat(attribute.getElementId()).isEqualTo("test-model.FieldTwo");
                     assertThat(attribute.getExtensionUrl()).isEmpty();
                     assertThat(attribute.getFhirName())
                             .as("FHIR name of FieldTwo")
@@ -249,6 +253,8 @@ class TypeInformationBuilderIT {
                             .as("binding of FieldThree")
                             .isEmpty();
                     assertThat(attribute.getDefinition()).contains("one or multiple integers");
+                    assertThat(attribute.getElement()).isNotNull();
+                    assertThat(attribute.getElementId()).isEqualTo("test-model.FieldThree");
                     assertThat(attribute.getExtensionUrl()).isEmpty();
                     assertThat(attribute.getFhirName())
                             .as("FHIR name of FieldThree")
@@ -295,6 +301,8 @@ class TypeInformationBuilderIT {
                             .as("binding of FieldFour")
                             .isEmpty();
                     assertThat(attribute.getDefinition()).contains("exactly one boolean");
+                    assertThat(attribute.getElement()).isNotNull();
+                    assertThat(attribute.getElementId()).isEqualTo("test-model.FieldFour");
                     assertThat(attribute.getExtensionUrl()).isEmpty();
                     assertThat(attribute.getFhirName())
                             .as("FHIR name of FieldFour")
@@ -340,6 +348,8 @@ class TypeInformationBuilderIT {
                             .as("binding of FieldEight")
                             .isEmpty();
                     assertThat(attribute.getDefinition()).contains("with complex sub-structure");
+                    assertThat(attribute.getElement()).isNotNull();
+                    assertThat(attribute.getElementId()).isEqualTo("test-model.FieldEight");
                     assertThat(attribute.getExtensionUrl()).isEmpty();
                     assertThat(attribute.getFhirName())
                             .as("FHIR name of FieldEight")
@@ -406,6 +416,8 @@ class TypeInformationBuilderIT {
                             .as("binding of stringExt")
                             .isEmpty();
                     assertThat(attribute.getDefinition()).contains("The formal definition of the String Extension.");
+                    assertThat(attribute.getElement()).isNotNull();
+                    assertThat(attribute.getElementId()).isEqualTo("Patient.extension:stringExt");
                     assertThat(attribute.getExtensionUrl())
                             .as("extension URL of stringExt")
                             .contains("http://fhlintstone.org/test/pkg0010/test-extension-string");
@@ -446,6 +458,8 @@ class TypeInformationBuilderIT {
                             .as("binding of dateExt")
                             .isEmpty();
                     assertThat(attribute.getDefinition()).contains("The formal definition of the Date Extension.");
+                    assertThat(attribute.getElement()).isNotNull();
+                    assertThat(attribute.getElementId()).isEqualTo("Patient.extension:dateExt");
                     assertThat(attribute.getExtensionUrl())
                             .as("extension URL of dateExt")
                             .contains("http://fhlintstone.org/test/pkg0010/test-extension-date");
@@ -484,6 +498,8 @@ class TypeInformationBuilderIT {
                             .as("binding of integerExt")
                             .isEmpty();
                     assertThat(attribute.getDefinition()).contains("The formal definition of the Integer Extension.");
+                    assertThat(attribute.getElement()).isNotNull();
+                    assertThat(attribute.getElementId()).isEqualTo("Patient.extension:integerExt");
                     assertThat(attribute.getExtensionUrl())
                             .as("extension URL of integerExt")
                             .contains("http://fhlintstone.org/test/pkg0010/test-extension-integer");
@@ -524,6 +540,8 @@ class TypeInformationBuilderIT {
                             .as("binding of booleanExt")
                             .isEmpty();
                     assertThat(attribute.getDefinition()).contains("The formal definition of the Boolean Extension.");
+                    assertThat(attribute.getElement()).isNotNull();
+                    assertThat(attribute.getElementId()).isEqualTo("Patient.extension:booleanExt");
                     assertThat(attribute.getExtensionUrl())
                             .as("extension URL of booleanExt")
                             .contains("http://fhlintstone.org/test/pkg0010/test-extension-boolean");
@@ -572,6 +590,8 @@ class TypeInformationBuilderIT {
                             .as("binding of singleExt")
                             .isEmpty();
                     assertThat(attribute.getDefinition()).contains("The formal definition of the Single Extension.");
+                    assertThat(attribute.getElement()).isNotNull();
+                    assertThat(attribute.getElementId()).isEqualTo("Patient.extension:singleExt");
                     assertThat(attribute.getExtensionUrl())
                             .as("extension URL of singleExt")
                             .contains("http://fhlintstone.org/test/pkg0011/test-extension-single");
@@ -620,6 +640,8 @@ class TypeInformationBuilderIT {
                             .as("binding of multipleExt")
                             .isEmpty();
                     assertThat(attribute.getDefinition()).contains("The formal definition of the Multiple Extension.");
+                    assertThat(attribute.getElement()).isNotNull();
+                    assertThat(attribute.getElementId()).isEqualTo("Patient.extension:multipleExt");
                     assertThat(attribute.getExtensionUrl())
                             .as("extension URL of multipleExt")
                             .contains("http://fhlintstone.org/test/pkg0011/test-extension-multiple");
@@ -668,6 +690,8 @@ class TypeInformationBuilderIT {
                             .as("binding of fieldOne")
                             .isEmpty();
                     assertThat(attribute.getDefinition()).contains("The formal definition of fieldOne.");
+                    assertThat(attribute.getElement()).isNotNull();
+                    assertThat(attribute.getElementId()).isEqualTo("Extension.extension:fieldOne");
                     assertThat(attribute.getExtensionUrl())
                             .as("extension URL of fieldOne")
                             .contains("fieldOne");
@@ -716,6 +740,8 @@ class TypeInformationBuilderIT {
                             .as("binding of fieldTwo")
                             .isEmpty();
                     assertThat(attribute.getDefinition()).contains("The formal definition of fieldTwo.");
+                    assertThat(attribute.getElement()).isNotNull();
+                    assertThat(attribute.getElementId()).isEqualTo("Extension.extension:fieldTwo");
                     assertThat(attribute.getExtensionUrl())
                             .as("extension URL of fieldTwo")
                             .contains("fieldTwo");
@@ -764,6 +790,8 @@ class TypeInformationBuilderIT {
                             .as("binding of fieldThree")
                             .isEmpty();
                     assertThat(attribute.getDefinition()).contains("The formal definition of fieldThree.");
+                    assertThat(attribute.getElement()).isNotNull();
+                    assertThat(attribute.getElementId()).isEqualTo("Extension.extension:fieldThree");
                     assertThat(attribute.getExtensionUrl())
                             .as("extension URL of fieldThree")
                             .contains("fieldThree");
@@ -812,6 +840,8 @@ class TypeInformationBuilderIT {
                             .as("binding of fieldFour")
                             .isEmpty();
                     assertThat(attribute.getDefinition()).contains("The formal definition of fieldFour.");
+                    assertThat(attribute.getElement()).isNotNull();
+                    assertThat(attribute.getElementId()).isEqualTo("Extension.extension:fieldFour");
                     assertThat(attribute.getExtensionUrl())
                             .as("extension URL of fieldFour")
                             .contains("fieldFour");
@@ -860,6 +890,8 @@ class TypeInformationBuilderIT {
                             .as("binding of fieldFive")
                             .isEmpty();
                     assertThat(attribute.getDefinition()).contains("The formal definition of fieldFive.");
+                    assertThat(attribute.getElement()).isNotNull();
+                    assertThat(attribute.getElementId()).isEqualTo("Extension.extension:fieldFive");
                     assertThat(attribute.getExtensionUrl())
                             .as("extension URL of fieldFive")
                             .contains("fieldFive");
@@ -908,6 +940,8 @@ class TypeInformationBuilderIT {
                             .as("binding of fieldSix")
                             .isEmpty();
                     assertThat(attribute.getDefinition()).contains("The formal definition of fieldSix.");
+                    assertThat(attribute.getElement()).isNotNull();
+                    assertThat(attribute.getElementId()).isEqualTo("Extension.extension:fieldSix");
                     assertThat(attribute.getExtensionUrl())
                             .as("extension URL of fieldSix")
                             .contains("fieldSix");
@@ -956,6 +990,8 @@ class TypeInformationBuilderIT {
                             .as("binding of fieldSeven")
                             .isEmpty();
                     assertThat(attribute.getDefinition()).contains("The formal definition of fieldSeven.");
+                    assertThat(attribute.getElement()).isNotNull();
+                    assertThat(attribute.getElementId()).isEqualTo("Extension.extension:fieldSeven");
                     assertThat(attribute.getExtensionUrl())
                             .as("extension URL of fieldSeven")
                             .contains("fieldSeven");
@@ -1004,6 +1040,8 @@ class TypeInformationBuilderIT {
                             .as("binding of fieldEight")
                             .isEmpty();
                     assertThat(attribute.getDefinition()).contains("The formal definition of fieldEight.");
+                    assertThat(attribute.getElement()).isNotNull();
+                    assertThat(attribute.getElementId()).isEqualTo("Extension.extension:fieldEight");
                     assertThat(attribute.getExtensionUrl())
                             .as("extension URL of fieldEight")
                             .contains("fieldEight");
