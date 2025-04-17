@@ -42,7 +42,8 @@
 			<dependency>
 				<groupId>org.fhir</groupId>
 				<artifactId>ucum</artifactId>
-				<version>1.0.9</version> <!-- pinned version because of CVE-2024-55887 -->
+				<version>1.0.9</version> <!-- pinned version because of
+				CVE-2024-55887 -->
 			</dependency>
 			<dependency>
 				<groupId>ca.uhn.hapi.fhir</groupId>
@@ -181,7 +182,7 @@
 				<groupId>com.fasterxml.jackson.core</groupId>
 				<artifactId>jackson-databind</artifactId>
 				<version>2.18.3</version>
-			</dependency>			
+			</dependency>
 			<dependency>
 				<groupId>com.github.java-json-tools</groupId>
 				<artifactId>json-patch</artifactId>
@@ -299,16 +300,29 @@
 					<artifactId>license-maven-plugin</artifactId>
 					<version>2.5.0</version>
 				</plugin>
+				<!-- SBOM generation --> 
 				<plugin>
-					<!-- enforce consistent code style -->
+					<groupId>org.spdx</groupId>
+			        <artifactId>spdx-maven-plugin</artifactId>
+					<version>0.7.4</version>
+				</plugin>
+				<plugin>
+					<groupId>org.cyclonedx</groupId>
+					<artifactId>cyclonedx-maven-plugin</artifactId>
+					<version>2.9.1</version>
+				</plugin>
+				<!-- enforce consistent code style -->
+				<plugin>
 					<groupId>com.diffplug.spotless</groupId>
 					<artifactId>spotless-maven-plugin</artifactId>
 					<version>${spotless.version}</version>
 					<configuration>
-						<!-- to re-format all files, use <ratchetFrom>NONE</ratchetFrom> -->
+						<!-- to re-format all files, use
+						<ratchetFrom>NONE</ratchetFrom> -->
 						<ratchetFrom>origin/master</ratchetFrom>
 						<formats>
-							<!-- you can define as many formats as you want, each is independent -->
+							<!-- you can define as many formats as you want,
+							each is independent -->
 							<format>
 								<!-- define the files to apply to -->
 								<includes>
@@ -316,8 +330,8 @@
 									<include>.gitignore</include>
 								</includes>
 								<!-- define the steps to apply to those files -->
-								<trimTrailingWhitespace/>
-								<endWithNewline/>
+								<trimTrailingWhitespace />
+								<endWithNewline />
 								<indent>
 									<tabs>true</tabs>
 									<spacesPerTab>4</spacesPerTab>
@@ -327,15 +341,19 @@
 						<!-- define a language-specific format -->
 						<java>
 							<palantirJavaFormat>
-								<style>PALANTIR</style>                       <!-- or AOSP/GOOGLE (optional) -->
-								<formatJavadoc>false</formatJavadoc>          <!-- defaults to false (optional, requires at least Palantir 2.39.0) -->
+								<style>PALANTIR</style>                       <!-- or AOSP/GOOGLE
+								(optional) -->
+								<formatJavadoc>false</formatJavadoc>          <!--
+								defaults to false (optional, requires at least
+								Palantir 2.39.0) -->
 							</palantirJavaFormat>
 
-							<!-- make sure every file has the following copyright header.
+							<!-- make sure every file has the following
+							copyright header.
                               optionally, Spotless can set copyright years by digging
                               through git history (see "license" section below) -->
 							<licenseHeader>
-								<file>${project.basedir}/../LICENSES/header.txt</file> 
+								<file>${project.basedir}/../LICENSES/header.txt</file>
 							</licenseHeader>
 						</java>
 					</configuration>
