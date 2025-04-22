@@ -19,10 +19,16 @@
  */
 package org.fhlintstone.generator.structuredefinition.code;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
 import nl.jqno.equalsverifier.EqualsVerifier;
+import org.fhlintstone.accessors.implementations.IMappedType;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class ClassAttributeTest {
 
@@ -32,5 +38,30 @@ class ClassAttributeTest {
                 .withPrefabValues(TypeName.class, TypeName.BOOLEAN, TypeName.BYTE)
                 .withPrefabValues(ClassName.class, ClassName.get("foo", "Bar"), ClassName.get("boo", "Far"))
                 .verify();
+    }
+
+    @ParameterizedTest
+    @CsvSource({"0, false", "1, false", "2, true", "-1, true" // see Child.MAX_UNLIMITED
+    })
+    void test_IsRepeating(int maxValue, boolean expected) {
+        final var attribute = ClassAttribute.builder().withMax(maxValue).build();
+        assertThat(attribute.isRepeating()).isEqualTo(expected);
+    }
+
+    @Test
+    void test_IsMultiType_ForSingleType() {
+        final var attribute = ClassAttribute.builder()
+                .withModelType(mock(IMappedType.class, "type 1"))
+                .build();
+        assertThat(attribute.isMultiType()).isFalse();
+    }
+
+    @Test
+    void test_IsMultiType_ForMultipleType() {
+        final var attribute = ClassAttribute.builder()
+                .withModelType(mock(IMappedType.class, "type 1"))
+                .withModelType(mock(IMappedType.class, "type 2"))
+                .build();
+        assertThat(attribute.isMultiType()).isTrue();
     }
 }

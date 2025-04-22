@@ -23,9 +23,10 @@ import ca.uhn.fhir.model.api.annotation.Binding;
 import ca.uhn.fhir.model.api.annotation.Child;
 import ca.uhn.fhir.model.api.annotation.Description;
 import ca.uhn.fhir.model.api.annotation.Extension;
-import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableCollection;
 import com.palantir.javapoet.TypeName;
 import java.util.Optional;
+import org.fhlintstone.accessors.implementations.IMappedType;
 import org.fhlintstone.accessors.structuredefinition.IElementDefinitionAccessor;
 
 /**
@@ -109,7 +110,7 @@ public interface ITypeAttribute {
      *
      * @return the Java types that correspond to the types modeled for the attribute
      */
-    ImmutableList<TypeName> getModelTypes();
+    ImmutableCollection<IMappedType> getModelTypes();
 
     /**
      * Returns <code>true</code> if the attribute describes an extension. Can be

@@ -22,12 +22,11 @@ package org.fhlintstone.generator.structuredefinition.intermediate;
 import ca.uhn.fhir.model.api.annotation.Child;
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
+import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableSet;
 import com.palantir.javapoet.TypeName;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.Collection;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
 import javax.inject.Inject;
@@ -36,8 +35,10 @@ import javax.lang.model.SourceVersion;
 import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.accessors.IAccessorProvider;
 import org.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
+import org.fhlintstone.accessors.implementations.IMappedType;
+import org.fhlintstone.accessors.implementations.MappedType;
+import org.fhlintstone.accessors.implementations.TypeLocatorException;
 import org.fhlintstone.accessors.structuredefinition.IElementDefinitionAccessor;
-import org.fhlintstone.accessors.structuredefinition.IElementTypeRefComponentAccessor;
 import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
 import org.fhlintstone.fhir.ClassAnnotation;
 import org.fhlintstone.fhir.ExtensionType;
@@ -649,117 +650,33 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * Determines the HAPI types that represent the FHIR types of an element for a
      * non-extension element.
      */
-    private Collection<TypeName> getModelTypes(IElementDefinitionAccessor element) throws GeneratorException {
+    private ImmutableCollection<IMappedType> getModelTypes(IElementDefinitionAccessor element)
+            throws GeneratorException {
         logger.entry(element);
-        final var types = element.getType();
-        final String elementId = element.getId().orElse("(no ID)");
-        if (types.isEmpty()) {
-            throw logger.throwing(
-                    new GeneratorException(String.format("Element %s does not have any type information", elementId)));
+        try {
+            return logger.exit(this.typeLocatorSupplier
+                    .get()
+                    .determineModelTypes(
+                            element,
+                            uri -> Optional.ofNullable((TypeName) this.generatedTypeNameRegistry
+                                    .getClassName(uri)
+                                    .orElse(null))));
+        } catch (final TypeLocatorException e) {
+            throw logger.throwing(new GeneratorException(e.getMessage(), e));
         }
-        final var result = new HashSet<TypeName>();
-        for (final var type : types) {
-            // try to get the type from the (more specific) profile first; if that
-            // fails, revert to the type code
-            if (!getModelTypesFromProfile(elementId, type, result)) {
-                getModelTypesFromCode(elementId, type, result);
-            }
-        }
-        return logger.exit(result);
-    }
-
-    /**
-     * Attempts to determine the HAPI types that represent the FHIR types of an
-     * element for a non-extension element from the profiles defined in the FHIR
-     * ElementDefinition.
-     *
-     * @return <code>true</code> if a type was identified
-     */
-    private boolean getModelTypesFromProfile(
-            final String elementId, final IElementTypeRefComponentAccessor type, final HashSet<TypeName> result)
-            throws GeneratorException {
-        logger.entry(elementId);
-        var typeFound = false;
-        // determine if there is a generated type for the profile
-        for (final var profile : type.getProfile()) {
-            try {
-                // TODO #50 add test for this block
-                final URI profileURI = this.typeLocatorSupplier.get().makeAbsoluteStructureDefinitionReference(profile);
-                final var generatedName = this.generatedTypeNameRegistry.getClassName(profileURI);
-                if (generatedName.isPresent()) {
-                    result.add(generatedName.get());
-                    typeFound = true;
-                } else {
-                    final var frameworkType = this.typeLocatorSupplier.get().determineType(profileURI);
-                    if (frameworkType.isPresent()) {
-                        result.add(frameworkType.get());
-                        typeFound = true;
-                    } else {
-                        logger.warn(
-                                "Type profile {} of element {} is neither a generated type nor a framework type",
-                                profile,
-                                elementId);
-                    }
-                }
-            } catch (final URISyntaxException e) {
-                throw logger.throwing(new GeneratorException(
-                        String.format("Element %s has an invalid type profile URI", elementId), e));
-            }
-        }
-        return logger.exit(typeFound);
-    }
-
-    /**
-     * Attempts to determine the HAPI types that represent the FHIR types of an
-     * element for a non-extension element from the type code defined in the FHIR
-     * ElementDefinition.
-     */
-    private void getModelTypesFromCode(
-            final String elementId, final IElementTypeRefComponentAccessor type, final HashSet<TypeName> result)
-            throws GeneratorException {
-        logger.entry(elementId);
-        // no type for the profile, can we find a type for the type code?
-        final var typeCode = type.getCode();
-        if (typeCode.isPresent()) {
-            try {
-                final URI typeCodeURI =
-                        this.typeLocatorSupplier.get().makeAbsoluteStructureDefinitionReference(typeCode.get());
-                final var generatedName = this.generatedTypeNameRegistry.getClassName(typeCodeURI);
-                if (generatedName.isPresent()) {
-                    // Currently, there is no test for this case: We have yet to find a standard
-                    // type (that can be referenced by the type code alone without specifying a
-                    // profile) that is not mapped to a HAPI type and for which we have to generate
-                    // our own implementation.
-                    result.add(generatedName.get());
-                } else {
-                    final var frameworkType = this.typeLocatorSupplier.get().determineType(typeCodeURI);
-                    if (frameworkType.isPresent()) {
-                        result.add(frameworkType.get());
-                    } else {
-                        logger.warn(
-                                "Type code of element {} is neither a generated type nor a framework type", elementId);
-                    }
-                }
-            } catch (final URISyntaxException e) {
-                throw logger.throwing(new GeneratorException(
-                        String.format("Element %s has an invalid type profile URI", elementId), e));
-            }
-        } else {
-            logger.warn("Element {} does not have a type code set", elementId);
-        }
-        logger.exit();
     }
 
     /**
      * Determines the HAPI types that represent the FHIR types of an element for an
      * extension element.
      */
-    private Collection<TypeName> getModelTypes(
+    private ImmutableCollection<IMappedType> getModelTypes(
             final IElementDefinitionAccessor element, final List<String> extensionProfiles) throws GeneratorException {
         logger.entry(element);
-        Collection<TypeName> modelTypes;
-        final var extensionURI = URI.create(extensionProfiles.getFirst());
-        IBaseResource extensionResource;
+        final ImmutableCollection<IMappedType> modelTypes;
+        final var extensionProfile = extensionProfiles.getFirst();
+        final var extensionURI = URI.create(extensionProfile);
+        final IBaseResource extensionResource;
         try {
             extensionResource = this.packageRegistry
                     .getUniqueResource(FhirResourceType.STRUCTURE_DEFINITION, extensionURI)
@@ -787,11 +704,30 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 // for a complex extension, try to locate a generated type
                 final var generatedType = this.generatedTypeNameRegistry.getClassName(extensionURI);
                 if (generatedType.isPresent()) {
-                    modelTypes = ImmutableSet.of(generatedType.get());
+                    modelTypes = ImmutableSet.of(MappedType.builder()
+                            .withTypeCode(Optional.of("Extension"))
+                            .withTypeCodeURI(
+                                    Optional.of(URI.create("http://hl7.org/fhir/StructureDefinition/Extension")))
+                            .withProfile(Optional.of(extensionProfile))
+                            .withProfileURI(Optional.of(extensionURI))
+                            .withPreferredType(Optional.of((TypeName) generatedType.get()))
+                            .build());
                 } else {
                     logger.warn(
                             "No generated type for Extension {}, defaulting to generic implementation", extensionURI);
-                    modelTypes = ImmutableSet.of(this.typeLocatorSupplier.get().getExtensionType());
+                    try {
+                        modelTypes = ImmutableSet.of(MappedType.builder()
+                                .withTypeCode(Optional.of("Extension"))
+                                .withTypeCodeURI(Optional.of(this.typeLocatorSupplier
+                                        .get()
+                                        .makeAbsoluteStructureDefinitionReference("Extension")))
+                                .withPreferredType(Optional.of(
+                                        this.typeLocatorSupplier.get().getExtensionType()))
+                                .build());
+                    } catch (final URISyntaxException e) {
+                        // URI should be fixed, so this is unlikely to occur
+                        throw logger.throwing(new GeneratorException(e.getMessage(), e));
+                    }
                 }
             }
             default -> throw logger.throwing(
@@ -803,7 +739,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     /**
      * Determines Java type used to generate the attribute.
      */
-    private TypeName getAttributeType(IElementDefinitionAccessor element, Collection<TypeName> modelTypes)
+    private TypeName getAttributeType(IElementDefinitionAccessor element, ImmutableCollection<IMappedType> modelTypes)
             throws GeneratorException {
         logger.entry(element);
         if (modelTypes.isEmpty()) {
@@ -812,6 +748,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         } else if (modelTypes.size() > 1) {
             return this.typeLocatorSupplier.get().getGenericType();
         }
-        return modelTypes.stream().findFirst().orElseThrow();
+        return modelTypes.stream().findFirst().orElseThrow().getType().orElseThrow();
     }
 }

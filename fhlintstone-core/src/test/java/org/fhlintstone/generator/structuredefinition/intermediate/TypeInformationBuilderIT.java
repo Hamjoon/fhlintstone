@@ -24,7 +24,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ca.uhn.fhir.context.FhirVersionEnum;
 import ca.uhn.fhir.model.api.annotation.Child;
 import com.palantir.javapoet.ClassName;
-import com.palantir.javapoet.TypeName;
 import java.io.File;
 import java.net.URI;
 import java.util.ArrayList;
@@ -53,31 +52,25 @@ import org.fhlintstone.process.config.StructureClassInstantiation;
 import org.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 import org.fhlintstone.utilities.IResourceUtilities;
 import org.fhlintstone.utilities.ResourceUtilities;
-import org.hl7.fhir.r4.model.BooleanType;
-import org.hl7.fhir.r4.model.CodeableConcept;
-import org.hl7.fhir.r4.model.Coding;
-import org.hl7.fhir.r4.model.DateTimeType;
-import org.hl7.fhir.r4.model.DateType;
 import org.hl7.fhir.r4.model.Element;
-import org.hl7.fhir.r4.model.IntegerType;
 import org.hl7.fhir.r4.model.Patient;
-import org.hl7.fhir.r4.model.Period;
-import org.hl7.fhir.r4.model.Quantity;
-import org.hl7.fhir.r4.model.StringType;
-import org.hl7.fhir.r4.model.Type;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mockito;
 import org.mockito.MockitoSession;
 import org.mockito.quality.Strictness;
 
 class TypeInformationBuilderIT {
 
-    IContextProvider contextProvider;
-    IResourceUtilities resourceUtilities;
-    IAccessorProvider accessorProvider;
-    IPackageRegistry packageRegistry;
+    static IContextProvider contextProvider;
+    static IResourceUtilities resourceUtilities;
+    static IAccessorProvider accessorProvider;
+    static IPackageRegistry packageRegistry;
+
     IStructureDefinitionIntrospector structureDefinitionIntrospector;
     IGeneratedTypeNameRegistry generatedTypeNameRegistry;
     IElementTreeBuilder elementTreeBuilder;
@@ -86,24 +79,40 @@ class TypeInformationBuilderIT {
 
     TypeInformationBuilder builder;
 
+    @BeforeAll
+    public static void loadPackages() throws PackageFileException {
+        // loading the packages takes a really long time, so this is only done once for the entire test class
+        contextProvider = new ContextProvider();
+        contextProvider.setFhirVersion(FhirVersionEnum.R4);
+        resourceUtilities = new ResourceUtilities();
+        accessorProvider = new AccessorProvider(contextProvider);
+        packageRegistry = new PackageRegistry(contextProvider, resourceUtilities);
+        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
+        registerFile("test-data-pkg0008.tgz");
+        registerFile("test-data-pkg0009.tgz");
+        registerFile("test-data-pkg0010.tgz");
+        registerFile("test-data-pkg0011.tgz");
+        registerFile("test-data-pkg0017.tgz");
+        registerFile("test-data-pkg0018.tgz");
+        registerFile("test-data-pkg0019.tgz");
+    }
+
+    private static void registerFile(String fileName) throws PackageFileException {
+        packageRegistry.register(new File(String.format("target/maven-shared-archive-resources/%s", fileName)));
+    }
+
     @BeforeEach
     public void setup() {
         this.mockito = Mockito.mockitoSession()
                 .initMocks(this)
                 .strictness(Strictness.LENIENT)
                 .startMocking();
-        this.contextProvider = new ContextProvider();
-        this.contextProvider.setFhirVersion(FhirVersionEnum.R4);
-        this.resourceUtilities = new ResourceUtilities();
-        this.accessorProvider = new AccessorProvider(this.contextProvider);
-        this.packageRegistry = new PackageRegistry(this.contextProvider, this.resourceUtilities);
-        this.structureDefinitionIntrospector =
-                new StructureDefinitionIntrospector(this.accessorProvider, this.packageRegistry);
+        this.structureDefinitionIntrospector = new StructureDefinitionIntrospector(accessorProvider, packageRegistry);
         this.generatedTypeNameRegistry = new GeneratedTypeNameRegistry();
         this.elementTreeBuilder = new ElementTreeBuilder();
         this.builder = new TypeInformationBuilder(
-                this.packageRegistry,
-                this.accessorProvider,
+                packageRegistry,
+                accessorProvider,
                 this.generatedTypeNameRegistry,
                 this.structureDefinitionIntrospector,
                 this.elementTreeBuilder);
@@ -116,984 +125,649 @@ class TypeInformationBuilderIT {
 
     @Test
     void test_CustomLogicalModel_MustTransferClassInformation()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0008.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "name.space",
-                Map.of(
-                        "http://fhlintstone.org/test/pkg0008/test-model",
-                        "TestModel",
-                        "http://fhlintstone.org/test/pkg0008/test-submodel",
-                        "TestSubModel"),
-                "http://fhlintstone.org/test/pkg0008/test-model");
-        assertThat(typeInformation).get().satisfies(info -> {
-            assertThat(info.getClassAnnotation()).isEmpty();
-            assertThat(info.getParentTypeName()).get().isEqualTo(ClassName.get(Element.class));
-            assertThat(info.getResourceURI()).isEqualTo(URI.create("http://fhlintstone.org/test/pkg0008/test-model"));
-            assertThat(info.getTypeName()).isEqualTo(ClassName.get("name.space", "TestModel"));
-            assertThat(info.isGenerated()).isTrue();
-        });
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor("pkg0008", "test-model");
+        assertThat(typeInformation.getClassAnnotation()).isEmpty();
+        assertThat(typeInformation.getParentTypeName()).get().isEqualTo(ClassName.get(Element.class));
+        assertThat(typeInformation.getResourceURI())
+                .isEqualTo(URI.create("http://fhlintstone.org/test/pkg0008/test-model"));
+        assertThat(typeInformation.getTypeName()).isEqualTo(ClassName.get("name.space", "TestModel"));
+        assertThat(typeInformation.isGenerated()).isTrue();
     }
 
     @Test
-    void test_CustomLogicalModel_MustGenerateAttribute_ForFieldOne()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0008.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "name.space",
-                Map.of(
-                        "http://fhlintstone.org/test/pkg0008/test-model",
-                        "TestModel",
-                        "http://fhlintstone.org/test/pkg0008/test-submodel",
-                        "TestSubModel"),
-                "http://fhlintstone.org/test/pkg0008/test-model");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
-                .filteredOn(a -> a.getJavaName().equals("fieldOne"))
+    void test_ProfileWithoutExtensions_MustTransferClassInformation()
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor("pkg0009", "test-patient");
+        assertThat(typeInformation.getClassAnnotation()).get().isEqualTo(ClassAnnotation.RESOURCE);
+        assertThat(typeInformation.getParentTypeName()).get().isEqualTo(ClassName.get(Patient.class));
+        assertThat(typeInformation.getResourceURI())
+                .isEqualTo(URI.create("http://fhlintstone.org/test/pkg0009/test-patient"));
+        assertThat(typeInformation.getTypeName()).isEqualTo(ClassName.get("name.space", "TestPatient"));
+        assertThat(typeInformation.isGenerated()).isTrue();
+    }
+
+    @Test
+    void test_ProfileWithoutExtensions_MustNotGenerateAttributes()
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor("pkg0009", "test-patient");
+        assertThat(typeInformation.getAttributes()).isEmpty();
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "pkg0008, test-model             , fieldOne   , org.hl7.fhir.r4.model.StringType      ",
+        "pkg0008, test-model             , fieldTwo   , org.hl7.fhir.r4.model.DateType        ",
+        "pkg0008, test-model             , fieldThree , org.hl7.fhir.r4.model.IntegerType     ",
+        "pkg0008, test-model             , fieldFour  , org.hl7.fhir.r4.model.BooleanType     ",
+        "pkg0008, test-model             , fieldEight , name.space.TestSubModel               ",
+        "pkg0010, test-patient           , stringExt  , org.hl7.fhir.r4.model.StringType      ",
+        "pkg0010, test-patient           , dateExt    , org.hl7.fhir.r4.model.DateType        ",
+        "pkg0010, test-patient           , integerExt , org.hl7.fhir.r4.model.IntegerType     ",
+        "pkg0010, test-patient           , booleanExt , org.hl7.fhir.r4.model.BooleanType     ",
+        "pkg0011, test-patient           , singleExt  , name.space.TestSingleExtension        ",
+        "pkg0011, test-patient           , multipleExt, name.space.TestMultipleExtension      ",
+        "pkg0011, test-extension-single  , fieldOne   , org.hl7.fhir.r4.model.StringType      ",
+        "pkg0011, test-extension-single  , fieldTwo   , org.hl7.fhir.r4.model.DateType        ",
+        "pkg0011, test-extension-single  , fieldThree , org.hl7.fhir.r4.model.IntegerType     ",
+        "pkg0011, test-extension-single  , fieldFour  , org.hl7.fhir.r4.model.BooleanType     ",
+        "pkg0011, test-extension-multiple, fieldFive  , org.hl7.fhir.r4.model.Period          ",
+        "pkg0011, test-extension-multiple, fieldSix   , org.hl7.fhir.r4.model.Coding          ",
+        "pkg0011, test-extension-multiple, fieldSeven , org.hl7.fhir.r4.model.CodeableConcept ",
+        "pkg0011, test-extension-multiple, fieldEight , org.hl7.fhir.r4.model.Quantity        ",
+        "pkg0018, test-patient           , simple     , org.hl7.fhir.r4.model.Type            ",
+        "pkg0018, test-extension-complex , data       , org.hl7.fhir.r4.model.Type            ",
+        "pkg0018, test-patient           , simple     , org.hl7.fhir.r4.model.Type            ",
+        "pkg0018, test-patient           , simple     , org.hl7.fhir.r4.model.Type            ",
+    })
+    void test_AttributeType(String packageName, String relativeType, String attributeName, String expectedType)
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor(packageName, relativeType);
+        assertThat(typeInformation.getAttributes())
+                .filteredOn(a -> a.getJavaName().equals(attributeName))
                 .hasSize(1)
                 .allSatisfy(attribute -> {
                     assertThat(attribute.getAttributeType())
-                            .as("type of FieldOne")
-                            .isEqualTo(TypeName.get(StringType.class));
-                    assertThat(attribute.getBindingValueSet())
-                            .as("binding of FieldOne")
-                            .isEmpty();
-                    assertThat(attribute.getDefinition()).contains("any number of strings");
-                    assertThat(attribute.getElement()).isNotNull();
-                    assertThat(attribute.getElementId()).isEqualTo("test-model.FieldOne");
-                    assertThat(attribute.getExtensionUrl()).isEmpty();
-                    assertThat(attribute.getFhirName())
-                            .as("FHIR name of FieldOne")
-                            .isEqualTo("FieldOne");
-                    assertThat(attribute.getMin()).as("min of FieldOne").isZero();
-                    assertThat(attribute.getMax()).as("max of FieldOne").isEqualTo(Child.MAX_UNLIMITED);
-                    assertThat(attribute.getModelTypes())
-                            .as("model types of FieldOne")
-                            .containsOnly(TypeName.get(StringType.class));
-                    assertThat(attribute.getShortDefinition()).contains("any number of strings");
-                    assertThat(attribute.isExtension())
-                            .as("extension of FieldOne")
-                            .isFalse();
-                    assertThat(attribute.isModifier())
-                            .as("modifier of FieldOne")
-                            .isFalse();
+                            .as("type of attribute %s", attributeName)
+                            .hasToString(expectedType);
                 });
     }
 
-    @Test
-    void test_CustomLogicalModel_MustGenerateAttribute_ForFieldTwo()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0008.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "name.space",
-                Map.of(
-                        "http://fhlintstone.org/test/pkg0008/test-model",
-                        "TestModel",
-                        "http://fhlintstone.org/test/pkg0008/test-submodel",
-                        "TestSubModel"),
-                "http://fhlintstone.org/test/pkg0008/test-model");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
-                .filteredOn(a -> a.getJavaName().equals("fieldTwo"))
+    @ParameterizedTest
+    @CsvSource({
+        "pkg0008, test-model             , fieldOne   , string                                            , http://hl7.org/fhir/StructureDefinition/string          ",
+        "pkg0008, test-model             , fieldTwo   , date                                              , http://hl7.org/fhir/StructureDefinition/date            ",
+        "pkg0008, test-model             , fieldThree , integer                                           , http://hl7.org/fhir/StructureDefinition/integer         ",
+        "pkg0008, test-model             , fieldFour  , boolean                                           , http://hl7.org/fhir/StructureDefinition/boolean         ",
+        "pkg0008, test-model             , fieldEight , http://fhlintstone.org/test/pkg0008/test-submodel , http://fhlintstone.org/test/pkg0008/test-submodel       ",
+        "pkg0010, test-patient           , stringExt  , string                                            , http://hl7.org/fhir/StructureDefinition/string          ",
+        "pkg0010, test-patient           , dateExt    , date                                              , http://hl7.org/fhir/StructureDefinition/date            ",
+        "pkg0010, test-patient           , integerExt , integer                                           , http://hl7.org/fhir/StructureDefinition/integer         ",
+        "pkg0010, test-patient           , booleanExt , boolean                                           , http://hl7.org/fhir/StructureDefinition/boolean         ",
+        "pkg0011, test-patient           , singleExt  , Extension                                         , http://hl7.org/fhir/StructureDefinition/Extension       ",
+        "pkg0011, test-patient           , multipleExt, Extension                                         , http://hl7.org/fhir/StructureDefinition/Extension       ",
+        "pkg0011, test-extension-single  , fieldOne   , string                                            , http://hl7.org/fhir/StructureDefinition/string          ",
+        "pkg0011, test-extension-single  , fieldTwo   , date                                              , http://hl7.org/fhir/StructureDefinition/date            ",
+        "pkg0011, test-extension-single  , fieldThree , integer                                           , http://hl7.org/fhir/StructureDefinition/integer         ",
+        "pkg0011, test-extension-single  , fieldFour  , boolean                                           , http://hl7.org/fhir/StructureDefinition/boolean         ",
+        "pkg0011, test-extension-multiple, fieldFive  , Period                                            , http://hl7.org/fhir/StructureDefinition/Period          ",
+        "pkg0011, test-extension-multiple, fieldSix   , Coding                                            , http://hl7.org/fhir/StructureDefinition/Coding          ",
+        "pkg0011, test-extension-multiple, fieldSeven , CodeableConcept                                   , http://hl7.org/fhir/StructureDefinition/CodeableConcept ",
+        "pkg0011, test-extension-multiple, fieldEight , Quantity                                          , http://hl7.org/fhir/StructureDefinition/Quantity        ",
+    })
+    void test_SingleModelType_TypeCode(
+            String packageName,
+            String relativeType,
+            String attributeName,
+            String expectedSourceValue,
+            String expectedSourceURI)
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor(packageName, relativeType);
+        assertThat(typeInformation.getAttributes())
+                .filteredOn(a -> a.getJavaName().equals(attributeName))
                 .hasSize(1)
                 .allSatisfy(attribute -> {
-                    assertThat(attribute.getAttributeType())
-                            .as("type of FieldTwo")
-                            .isEqualTo(TypeName.get(DateType.class));
-                    assertThat(attribute.getBindingValueSet())
-                            .as("binding of FieldTwo")
-                            .isEmpty();
-                    assertThat(attribute.getDefinition()).contains("an optional date");
-                    assertThat(attribute.getElement()).isNotNull();
-                    assertThat(attribute.getElementId()).isEqualTo("test-model.FieldTwo");
-                    assertThat(attribute.getExtensionUrl()).isEmpty();
-                    assertThat(attribute.getFhirName())
-                            .as("FHIR name of FieldTwo")
-                            .isEqualTo("FieldTwo");
-                    assertThat(attribute.getMin()).as("min of FieldTwo").isZero();
-                    assertThat(attribute.getMax()).as("max of FieldTwo").isOne();
-                    assertThat(attribute.getModelTypes())
-                            .as("model types of FieldTwo")
-                            .containsOnly(TypeName.get(DateType.class));
-                    assertThat(attribute.getShortDefinition()).contains("an optional date");
-                    assertThat(attribute.isExtension())
-                            .as("extension of FieldTwo")
-                            .isFalse();
-                    assertThat(attribute.isModifier())
-                            .as("modifier of FieldTwo")
-                            .isFalse();
+                    assertThat(attribute.getModelTypes()).hasSize(1).allSatisfy(modelType -> {
+                        assertThat(modelType.getTypeCode())
+                                .as("model type code of attribute %s", attributeName)
+                                .contains(expectedSourceValue);
+                        assertThat(modelType.getTypeCodeURI())
+                                .as("model type code URI of attribute %s", attributeName)
+                                .hasValueSatisfying(uri -> assertThat(uri).hasToString(expectedSourceURI));
+                    });
                 });
     }
 
-    @Test
-    void test_CustomLogicalModel_MustGenerateAttribute_ForFieldThree()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0008.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "name.space",
-                Map.of(
-                        "http://fhlintstone.org/test/pkg0008/test-model",
-                        "TestModel",
-                        "http://fhlintstone.org/test/pkg0008/test-submodel",
-                        "TestSubModel"),
-                "http://fhlintstone.org/test/pkg0008/test-model");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
-                .filteredOn(a -> a.getJavaName().equals("fieldThree"))
+    @ParameterizedTest
+    @CsvSource(
+            value = {
+                "pkg0008, test-model             , fieldOne   , (none)                                                     , (none)                                                      ",
+                "pkg0008, test-model             , fieldTwo   , (none)                                                     , (none)                                                      ",
+                "pkg0008, test-model             , fieldThree , (none)                                                     , (none)                                                      ",
+                "pkg0008, test-model             , fieldFour  , (none)                                                     , (none)                                                      ",
+                "pkg0008, test-model             , fieldEight , (none)                                                     , (none)                                                      ",
+                "pkg0010, test-patient           , stringExt  , (none)                                                     , (none)                                                      ",
+                "pkg0010, test-patient           , dateExt    , (none)                                                     , (none)                                                      ",
+                "pkg0010, test-patient           , integerExt , (none)                                                     , (none)                                                      ",
+                "pkg0010, test-patient           , booleanExt , (none)                                                     , (none)                                                      ",
+                "pkg0011, test-patient           , singleExt  , http://fhlintstone.org/test/pkg0011/test-extension-single  , http://fhlintstone.org/test/pkg0011/test-extension-single   ",
+                "pkg0011, test-patient           , multipleExt, http://fhlintstone.org/test/pkg0011/test-extension-multiple, http://fhlintstone.org/test/pkg0011/test-extension-multiple ",
+                "pkg0011, test-extension-single  , fieldOne   , (none)                                                     , (none)                                                      ",
+                "pkg0011, test-extension-single  , fieldTwo   , (none)                                                     , (none)                                                      ",
+                "pkg0011, test-extension-single  , fieldThree , (none)                                                     , (none)                                                      ",
+                "pkg0011, test-extension-single  , fieldFour  , (none)                                                     , (none)                                                      ",
+                "pkg0011, test-extension-multiple, fieldFive  , (none)                                                     , (none)                                                      ",
+                "pkg0011, test-extension-multiple, fieldSix   , (none)                                                     , (none)                                                      ",
+                "pkg0011, test-extension-multiple, fieldSeven , (none)                                                     , (none)                                                      ",
+                "pkg0011, test-extension-multiple, fieldEight , (none)                                                     , (none)                                                      ",
+            },
+            nullValues = {"(none)"})
+    void test_SingleModelType_Profile(
+            String packageName,
+            String relativeType,
+            String attributeName,
+            String expectedSourceValue,
+            String expectedSourceURI)
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor(packageName, relativeType);
+        assertThat(typeInformation.getAttributes())
+                .filteredOn(a -> a.getJavaName().equals(attributeName))
                 .hasSize(1)
                 .allSatisfy(attribute -> {
-                    assertThat(attribute.getAttributeType())
-                            .as("type of FieldThree")
-                            .isEqualTo(TypeName.get(IntegerType.class));
-                    assertThat(attribute.getBindingValueSet())
-                            .as("binding of FieldThree")
-                            .isEmpty();
-                    assertThat(attribute.getDefinition()).contains("one or multiple integers");
-                    assertThat(attribute.getElement()).isNotNull();
-                    assertThat(attribute.getElementId()).isEqualTo("test-model.FieldThree");
-                    assertThat(attribute.getExtensionUrl()).isEmpty();
-                    assertThat(attribute.getFhirName())
-                            .as("FHIR name of FieldThree")
-                            .isEqualTo("FieldThree");
-                    assertThat(attribute.getMin()).as("min of FieldThree").isOne();
-                    assertThat(attribute.getMax()).as("max of FieldThree").isEqualTo(Child.MAX_UNLIMITED);
+                    assertThat(attribute.getModelTypes()).hasSize(1).allSatisfy(modelType -> {
+                        if (expectedSourceValue != null) {
+                            assertThat(modelType.getProfile())
+                                    .as("model type profile of attribute %s", attributeName)
+                                    .contains(expectedSourceValue);
+                        } else {
+                            assertThat(modelType.getProfile())
+                                    .as("model type profile of attribute %s", attributeName)
+                                    .isEmpty();
+                        }
+                        if (expectedSourceURI != null) {
+                            assertThat(modelType.getProfileURI())
+                                    .as("model type profile URI of attribute %s", attributeName)
+                                    .hasValueSatisfying(uri -> assertThat(uri).hasToString(expectedSourceURI));
+                        } else {
+                            assertThat(modelType.getProfileURI())
+                                    .as("model type profile URI of attribute %s", attributeName)
+                                    .isEmpty();
+                        }
+                    });
+                });
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "pkg0008, test-model             , fieldOne   , false, org.hl7.fhir.r4.model.StringType      ",
+        "pkg0008, test-model             , fieldTwo   , false, org.hl7.fhir.r4.model.DateType        ",
+        "pkg0008, test-model             , fieldThree , false, org.hl7.fhir.r4.model.IntegerType     ",
+        "pkg0008, test-model             , fieldFour  , false, org.hl7.fhir.r4.model.BooleanType     ",
+        "pkg0008, test-model             , fieldEight , true , name.space.TestSubModel               ",
+        "pkg0010, test-patient           , stringExt  , false, org.hl7.fhir.r4.model.StringType      ",
+        "pkg0010, test-patient           , dateExt    , false, org.hl7.fhir.r4.model.DateType        ",
+        "pkg0010, test-patient           , integerExt , false, org.hl7.fhir.r4.model.IntegerType     ",
+        "pkg0010, test-patient           , booleanExt , false, org.hl7.fhir.r4.model.BooleanType     ",
+        "pkg0011, test-patient           , singleExt  , true , name.space.TestSingleExtension        ",
+        "pkg0011, test-patient           , multipleExt, true , name.space.TestMultipleExtension      ",
+        "pkg0011, test-extension-single  , fieldOne   , false, org.hl7.fhir.r4.model.StringType      ",
+        "pkg0011, test-extension-single  , fieldTwo   , false, org.hl7.fhir.r4.model.DateType        ",
+        "pkg0011, test-extension-single  , fieldThree , false, org.hl7.fhir.r4.model.IntegerType     ",
+        "pkg0011, test-extension-single  , fieldFour  , false, org.hl7.fhir.r4.model.BooleanType     ",
+        "pkg0011, test-extension-multiple, fieldFive  , false, org.hl7.fhir.r4.model.Period          ",
+        "pkg0011, test-extension-multiple, fieldSix   , false, org.hl7.fhir.r4.model.Coding          ",
+        "pkg0011, test-extension-multiple, fieldSeven , false, org.hl7.fhir.r4.model.CodeableConcept ",
+        "pkg0011, test-extension-multiple, fieldEight , false, org.hl7.fhir.r4.model.Quantity        ",
+    })
+    void test_SingleModelType_Type(
+            String packageName, String relativeType, String attributeName, boolean expectPreferred, String expectedType)
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor(packageName, relativeType);
+        assertThat(typeInformation.getAttributes())
+                .filteredOn(a -> a.getJavaName().equals(attributeName))
+                .hasSize(1)
+                .allSatisfy(attribute -> {
+                    assertThat(attribute.getModelTypes()).hasSize(1).allSatisfy(modelType -> {
+                        if (expectPreferred) {
+                            assertThat(modelType.getPreferredType())
+                                    .as("preferred model type of attribute %s", attributeName)
+                                    .hasValueSatisfying(type -> assertThat(type).hasToString(expectedType));
+                            assertThat(modelType.getFrameworkType())
+                                    .as("framework model type of attribute %s", attributeName)
+                                    .isEmpty();
+                        } else {
+                            assertThat(modelType.getPreferredType())
+                                    .as("preferred model type of attribute %s", attributeName)
+                                    .isEmpty();
+                            assertThat(modelType.getFrameworkType())
+                                    .as("framework model type of attribute %s", attributeName)
+                                    .hasValueSatisfying(type -> assertThat(type).hasToString(expectedType));
+                        }
+                        assertThat(modelType.getType())
+                                .as("model type of attribute %s", attributeName)
+                                .hasValueSatisfying(type -> assertThat(type).hasToString(expectedType));
+                    });
+                });
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "pkg0018, test-patient          , simple , 3, typeCode, string   , http://hl7.org/fhir/StructureDefinition/string   , false, org.hl7.fhir.r4.model.StringType   ",
+        "pkg0018, test-patient          , simple , 3, typeCode, dateTime , http://hl7.org/fhir/StructureDefinition/dateTime , false, org.hl7.fhir.r4.model.DateTimeType ",
+        "pkg0018, test-patient          , simple , 3, typeCode, boolean  , http://hl7.org/fhir/StructureDefinition/boolean  , false, org.hl7.fhir.r4.model.BooleanType  ",
+        "pkg0018, test-extension-complex, data   , 3, typeCode, string   , http://hl7.org/fhir/StructureDefinition/string   , false, org.hl7.fhir.r4.model.StringType   ",
+        "pkg0018, test-extension-complex, data   , 3, typeCode, dateTime , http://hl7.org/fhir/StructureDefinition/dateTime , false, org.hl7.fhir.r4.model.DateTimeType ",
+        "pkg0018, test-extension-complex, data   , 3, typeCode, boolean  , http://hl7.org/fhir/StructureDefinition/boolean  , false, org.hl7.fhir.r4.model.BooleanType  ",
+    })
+    void test_MultipleModelTypes(
+            String packageName,
+            String relativeType,
+            String attributeName,
+            int expectedTypeCount,
+            String expectedSource,
+            String expectedSourceValue,
+            String expectedSourceURI,
+            boolean expectPreferred,
+            String expectedType)
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor(packageName, relativeType);
+        assertThat(typeInformation.getAttributes())
+                .filteredOn(a -> a.getJavaName().equals(attributeName))
+                .hasSize(1)
+                .allSatisfy(attribute -> {
+                    // this test passes each attribute multiple times - ideally exactly as many times as there are model
+                    // types (expectedTypeCount) so that every model type is covered by one of the passes
                     assertThat(attribute.getModelTypes())
-                            .as("model types of FieldThree")
-                            .containsOnly(TypeName.get(IntegerType.class));
-                    assertThat(attribute.getShortDefinition()).contains("one or multiple integers");
+                            .hasSize(expectedTypeCount)
+                            .anySatisfy(modelType -> {
+                                if (expectedSource.equals("profile")) {
+                                    assertThat(modelType.getProfile())
+                                            .as("model type profile of attribute %s", attributeName)
+                                            .contains(expectedSourceValue);
+                                    assertThat(modelType.getProfileURI())
+                                            .as("model type profile URI of attribute %s", attributeName)
+                                            .hasValueSatisfying(
+                                                    uri -> assertThat(uri).hasToString(expectedSourceURI));
+                                    assertThat(modelType.getTypeCode())
+                                            .as("model type code of attribute %s", attributeName)
+                                            .isEmpty();
+                                    assertThat(modelType.getTypeCodeURI())
+                                            .as("model type code URI of attribute %s", attributeName)
+                                            .isEmpty();
+                                } else if (expectedSource.equals("typeCode")) {
+                                    assertThat(modelType.getProfile())
+                                            .as("model type profile of attribute %s", attributeName)
+                                            .isEmpty();
+                                    assertThat(modelType.getProfileURI())
+                                            .as("model type profile URI of attribute %s", attributeName)
+                                            .isEmpty();
+                                    assertThat(modelType.getTypeCode())
+                                            .as("model type code of attribute %s", attributeName)
+                                            .contains(expectedSourceValue);
+                                    assertThat(modelType.getTypeCodeURI())
+                                            .as("model type code URI of attribute %s", attributeName)
+                                            .hasValueSatisfying(
+                                                    uri -> assertThat(uri).hasToString(expectedSourceURI));
+                                } else {
+                                    throw new UnsupportedOperationException("Invalid source in test parameters");
+                                }
+                                if (expectPreferred) {
+                                    assertThat(modelType.getPreferredType())
+                                            .as("preferred model type of attribute %s", attributeName)
+                                            .hasValueSatisfying(
+                                                    type -> assertThat(type).hasToString(expectedType));
+                                    assertThat(modelType.getFrameworkType())
+                                            .as("framework model type of attribute %s", attributeName)
+                                            .isEmpty();
+                                } else {
+                                    assertThat(modelType.getPreferredType())
+                                            .as("preferred model type of attribute %s", attributeName)
+                                            .isEmpty();
+                                    assertThat(modelType.getFrameworkType())
+                                            .as("framework model type of attribute %s", attributeName)
+                                            .hasValueSatisfying(
+                                                    type -> assertThat(type).hasToString(expectedType));
+                                }
+                                assertThat(modelType.getType())
+                                        .as("model type of attribute %s", attributeName)
+                                        .hasValueSatisfying(
+                                                type -> assertThat(type).hasToString(expectedType));
+                            });
+                });
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+            value = {
+                "pkg0008, test-model             , fieldOne   , (none)                                      ",
+                "pkg0008, test-model             , fieldTwo   , (none)                                      ",
+                "pkg0008, test-model             , fieldThree , (none)                                      ",
+                "pkg0008, test-model             , fieldFour  , (none)                                      ",
+                "pkg0008, test-model             , fieldEight , (none)                                      ",
+                "pkg0010, test-patient           , stringExt  , (none)                                      ",
+                "pkg0010, test-patient           , dateExt    , (none)                                      ",
+                "pkg0010, test-patient           , integerExt , (none)                                      ",
+                "pkg0010, test-patient           , booleanExt , (none)                                      ",
+                "pkg0011, test-patient           , singleExt  , (none)                                      ",
+                "pkg0011, test-patient           , multipleExt, (none)                                      ",
+                "pkg0011, test-extension-single  , fieldOne   , (none)                                      ",
+                "pkg0011, test-extension-single  , fieldTwo   , (none)                                      ",
+                "pkg0011, test-extension-single  , fieldThree , (none)                                      ",
+                "pkg0011, test-extension-single  , fieldFour  , (none)                                      ",
+                "pkg0011, test-extension-multiple, fieldFive  , (none)                                      ",
+                "pkg0011, test-extension-multiple, fieldSix   , (none)                                      ",
+                "pkg0011, test-extension-multiple, fieldSeven , (none)                                      ",
+                "pkg0011, test-extension-multiple, fieldEight , (none)                                      ",
+                "pkg0017, test-extension         , letter     , http://fhlintstone.org/test/pkg0017/letters ",
+            },
+            nullValues = {"(none)"})
+    void test_BindingValueSet(String packageName, String relativeType, String attributeName, String expectedValueSet)
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor(packageName, relativeType);
+        assertThat(typeInformation.getAttributes())
+                .filteredOn(a -> a.getJavaName().equals(attributeName))
+                .hasSize(1)
+                .allSatisfy(attribute -> {
+                    if (expectedValueSet == null) {
+                        assertThat(attribute.getBindingValueSet())
+                                .as("ValueSet binding of attribute %s", attributeName)
+                                .isEmpty();
+                    } else {
+                        assertThat(attribute.getBindingValueSet())
+                                .as("ValueSet binding of attribute %s", attributeName)
+                                .contains(expectedValueSet);
+                    }
+                });
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "pkg0008, test-model             , fieldOne   , any number of strings                            ",
+        "pkg0008, test-model             , fieldTwo   , an optional date                                 ",
+        "pkg0008, test-model             , fieldThree , one or multiple integers                         ",
+        "pkg0008, test-model             , fieldFour  , exactly one boolean                              ",
+        "pkg0008, test-model             , fieldEight , with complex sub-structure                       ",
+        "pkg0010, test-patient           , stringExt  , The formal definition of the String Extension.   ",
+        "pkg0010, test-patient           , dateExt    , The formal definition of the Date Extension.     ",
+        "pkg0010, test-patient           , integerExt , The formal definition of the Integer Extension.  ",
+        "pkg0010, test-patient           , booleanExt , The formal definition of the Boolean Extension.  ",
+        "pkg0011, test-patient           , singleExt  , The formal definition of the Single Extension.   ",
+        "pkg0011, test-patient           , multipleExt, The formal definition of the Multiple Extension. ",
+        "pkg0011, test-extension-single  , fieldOne   , The formal definition of fieldOne.               ",
+        "pkg0011, test-extension-single  , fieldTwo   , The formal definition of fieldTwo.               ",
+        "pkg0011, test-extension-single  , fieldThree , The formal definition of fieldThree.             ",
+        "pkg0011, test-extension-single  , fieldFour  , The formal definition of fieldFour.              ",
+        "pkg0011, test-extension-multiple, fieldFive  , The formal definition of fieldFive.              ",
+        "pkg0011, test-extension-multiple, fieldSix   , The formal definition of fieldSix.               ",
+        "pkg0011, test-extension-multiple, fieldSeven , The formal definition of fieldSeven.             ",
+        "pkg0011, test-extension-multiple, fieldEight , The formal definition of fieldEight.             ",
+    })
+    void test_Definition(String packageName, String relativeType, String attributeName, String expectedDefinition)
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor(packageName, relativeType);
+        assertThat(typeInformation.getAttributes())
+                .filteredOn(a -> a.getJavaName().equals(attributeName))
+                .hasSize(1)
+                .allSatisfy(attribute -> {
+                    assertThat(attribute.getDefinition())
+                            .as("definition of attribute %s", attributeName)
+                            .contains(expectedDefinition);
+                });
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "pkg0008, test-model             , fieldOne   , test-model.FieldOne            ",
+        "pkg0008, test-model             , fieldTwo   , test-model.FieldTwo            ",
+        "pkg0008, test-model             , fieldThree , test-model.FieldThree          ",
+        "pkg0008, test-model             , fieldFour  , test-model.FieldFour           ",
+        "pkg0008, test-model             , fieldEight , test-model.FieldEight          ",
+        "pkg0010, test-patient           , stringExt  , Patient.extension:stringExt    ",
+        "pkg0010, test-patient           , dateExt    , Patient.extension:dateExt      ",
+        "pkg0010, test-patient           , integerExt , Patient.extension:integerExt   ",
+        "pkg0010, test-patient           , booleanExt , Patient.extension:booleanExt   ",
+        "pkg0011, test-patient           , singleExt  , Patient.extension:singleExt    ",
+        "pkg0011, test-patient           , multipleExt, Patient.extension:multipleExt  ",
+        "pkg0011, test-extension-single  , fieldOne   , Extension.extension:fieldOne   ",
+        "pkg0011, test-extension-single  , fieldTwo   , Extension.extension:fieldTwo   ",
+        "pkg0011, test-extension-single  , fieldThree , Extension.extension:fieldThree ",
+        "pkg0011, test-extension-single  , fieldFour  , Extension.extension:fieldFour  ",
+        "pkg0011, test-extension-multiple, fieldFive  , Extension.extension:fieldFive  ",
+        "pkg0011, test-extension-multiple, fieldSix   , Extension.extension:fieldSix   ",
+        "pkg0011, test-extension-multiple, fieldSeven , Extension.extension:fieldSeven ",
+        "pkg0011, test-extension-multiple, fieldEight , Extension.extension:fieldEight ",
+    })
+    void test_ElementAndID(String packageName, String relativeType, String attributeName, String expectedElementID)
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor(packageName, relativeType);
+        assertThat(typeInformation.getAttributes())
+                .filteredOn(a -> a.getJavaName().equals(attributeName))
+                .hasSize(1)
+                .allSatisfy(attribute -> {
+                    assertThat(attribute.getElementId())
+                            .as("element ID of attribute %s", attributeName)
+                            .isEqualTo(expectedElementID);
+                    final var elementDefinition = attribute.getElement();
+                    assertThat(elementDefinition)
+                            .as("element definition of attribute %s", attributeName)
+                            .isNotNull();
+                    assertThat(elementDefinition.getId())
+                            .as("element ID reported by definition of attribute %s", attributeName)
+                            .contains(expectedElementID);
+                });
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+            value = {
+                "pkg0008, test-model             , fieldOne   , (none)                                                      ",
+                "pkg0008, test-model             , fieldTwo   , (none)                                                      ",
+                "pkg0008, test-model             , fieldThree , (none)                                                      ",
+                "pkg0008, test-model             , fieldFour  , (none)                                                      ",
+                "pkg0008, test-model             , fieldEight , (none)                                                      ",
+                "pkg0010, test-patient           , stringExt  , http://fhlintstone.org/test/pkg0010/test-extension-string   ",
+                "pkg0010, test-patient           , dateExt    , http://fhlintstone.org/test/pkg0010/test-extension-date     ",
+                "pkg0010, test-patient           , integerExt , http://fhlintstone.org/test/pkg0010/test-extension-integer  ",
+                "pkg0010, test-patient           , booleanExt , http://fhlintstone.org/test/pkg0010/test-extension-boolean  ",
+                "pkg0011, test-patient           , singleExt  , http://fhlintstone.org/test/pkg0011/test-extension-single   ",
+                "pkg0011, test-patient           , multipleExt, http://fhlintstone.org/test/pkg0011/test-extension-multiple ",
+                "pkg0011, test-extension-single  , fieldOne   , fieldOne                                                    ",
+                "pkg0011, test-extension-single  , fieldTwo   , fieldTwo                                                    ",
+                "pkg0011, test-extension-single  , fieldThree , fieldThree                                                  ",
+                "pkg0011, test-extension-single  , fieldFour  , fieldFour                                                   ",
+                "pkg0011, test-extension-multiple, fieldFive  , fieldFive                                                   ",
+                "pkg0011, test-extension-multiple, fieldSix   , fieldSix                                                    ",
+                "pkg0011, test-extension-multiple, fieldSeven , fieldSeven                                                  ",
+                "pkg0011, test-extension-multiple, fieldEight , fieldEight                                                  ",
+            },
+            nullValues = {"(none)"})
+    void test_ExtensionUrl(String packageName, String relativeType, String attributeName, String expectedExtensionUrl)
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor(packageName, relativeType);
+        assertThat(typeInformation.getAttributes())
+                .filteredOn(a -> a.getJavaName().equals(attributeName))
+                .hasSize(1)
+                .allSatisfy(attribute -> {
+                    if (expectedExtensionUrl == null) {
+                        assertThat(attribute.getExtensionUrl())
+                                .as("Extension URL of attribute %s", attributeName)
+                                .isEmpty();
+                    } else {
+                        assertThat(attribute.getExtensionUrl())
+                                .as("Extension URL of attribute %s", attributeName)
+                                .contains(expectedExtensionUrl);
+                    }
+                });
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "pkg0008, test-model             , fieldOne   , FieldOne    ",
+        "pkg0008, test-model             , fieldTwo   , FieldTwo    ",
+        "pkg0008, test-model             , fieldThree , FieldThree  ",
+        "pkg0008, test-model             , fieldFour  , FieldFour   ",
+        "pkg0008, test-model             , fieldEight , FieldEight  ",
+        "pkg0010, test-patient           , stringExt  , stringExt   ",
+        "pkg0010, test-patient           , dateExt    , dateExt     ",
+        "pkg0010, test-patient           , integerExt , integerExt  ",
+        "pkg0010, test-patient           , booleanExt , booleanExt  ",
+        "pkg0011, test-patient           , singleExt  , singleExt   ",
+        "pkg0011, test-patient           , multipleExt, multipleExt ",
+        "pkg0011, test-extension-single  , fieldOne   , fieldOne    ",
+        "pkg0011, test-extension-single  , fieldTwo   , fieldTwo    ",
+        "pkg0011, test-extension-single  , fieldThree , fieldThree  ",
+        "pkg0011, test-extension-single  , fieldFour  , fieldFour   ",
+        "pkg0011, test-extension-multiple, fieldFive  , fieldFive   ",
+        "pkg0011, test-extension-multiple, fieldSix   , fieldSix    ",
+        "pkg0011, test-extension-multiple, fieldSeven , fieldSeven  ",
+        "pkg0011, test-extension-multiple, fieldEight , fieldEight  ",
+    })
+    void test_FhirName(String packageName, String relativeType, String attributeName, String expectedFhirName)
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor(packageName, relativeType);
+        assertThat(typeInformation.getAttributes())
+                .filteredOn(a -> a.getJavaName().equals(attributeName))
+                .hasSize(1)
+                .allSatisfy(attribute -> {
+                    assertThat(attribute.getFhirName())
+                            .as("FHIR name of attribute %s", attributeName)
+                            .hasToString(expectedFhirName);
+                });
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+            value = {
+                "pkg0008, test-model             , fieldOne   , 0, * ",
+                "pkg0008, test-model             , fieldTwo   , 0, 1 ",
+                "pkg0008, test-model             , fieldThree , 1, * ",
+                "pkg0008, test-model             , fieldFour  , 1, 1 ",
+                "pkg0008, test-model             , fieldEight , 0, * ",
+                "pkg0010, test-patient           , stringExt  , 0, * ",
+                "pkg0010, test-patient           , dateExt    , 0, 1 ",
+                "pkg0010, test-patient           , integerExt , 1, * ",
+                "pkg0010, test-patient           , booleanExt , 1, 1 ",
+                "pkg0011, test-patient           , singleExt  , 0, 1 ",
+                "pkg0011, test-patient           , multipleExt, 0, * ",
+                "pkg0011, test-extension-single  , fieldOne   , 0, * ",
+                "pkg0011, test-extension-single  , fieldTwo   , 0, 1 ",
+                "pkg0011, test-extension-single  , fieldThree , 1, * ",
+                "pkg0011, test-extension-single  , fieldFour  , 1, 1 ",
+                "pkg0011, test-extension-multiple, fieldFive  , 0, * ",
+                "pkg0011, test-extension-multiple, fieldSix   , 0, 1 ",
+                "pkg0011, test-extension-multiple, fieldSeven , 1, * ",
+                "pkg0011, test-extension-multiple, fieldEight , 1, 1 ",
+            },
+            nullValues = {"*"})
+    void test_Cardinalities(
+            String packageName, String relativeType, String attributeName, Integer expectedMin, Integer expectedMax)
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor(packageName, relativeType);
+        assertThat(typeInformation.getAttributes())
+                .filteredOn(a -> a.getJavaName().equals(attributeName))
+                .hasSize(1)
+                .allSatisfy(attribute -> {
+                    assertThat(attribute.getMin())
+                            .as("min occurrence of attribute %s", attributeName)
+                            .isEqualTo(expectedMin);
+                    if (expectedMax == null) {
+                        assertThat(attribute.getMax())
+                                .as("max occurrence of attribute %s", attributeName)
+                                .isEqualTo(Child.MAX_UNLIMITED);
+                    } else {
+                        assertThat(attribute.getMax())
+                                .as("max occurrence of attribute %s", attributeName)
+                                .isEqualTo(expectedMax);
+                    }
+                });
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "pkg0008, test-model             , fieldOne   , any number of strings      ",
+        "pkg0008, test-model             , fieldTwo   , an optional date           ",
+        "pkg0008, test-model             , fieldThree , one or multiple integers   ",
+        "pkg0008, test-model             , fieldFour  , exactly one boolean        ",
+        "pkg0008, test-model             , fieldEight , with complex sub-structure ",
+        "pkg0010, test-patient           , stringExt  , Short: String              ",
+        "pkg0010, test-patient           , dateExt    , Short: Date                ",
+        "pkg0010, test-patient           , integerExt , Short: Integer             ",
+        "pkg0010, test-patient           , booleanExt , Short: Boolean             ",
+        "pkg0011, test-patient           , singleExt  , Short: Single              ",
+        "pkg0011, test-patient           , multipleExt, Short: Multiple            ",
+        "pkg0011, test-extension-single  , fieldOne   , Field: One                 ",
+        "pkg0011, test-extension-single  , fieldTwo   , Field: Two                 ",
+        "pkg0011, test-extension-single  , fieldThree , Field: Three               ",
+        "pkg0011, test-extension-single  , fieldFour  , Field: Four                ",
+        "pkg0011, test-extension-multiple, fieldFive  , Field: Five                ",
+        "pkg0011, test-extension-multiple, fieldSix   , Field: Six                 ",
+        "pkg0011, test-extension-multiple, fieldSeven , Field: Seven               ",
+        "pkg0011, test-extension-multiple, fieldEight , Field: Eight               ",
+    })
+    void test_ShortDefinition(
+            String packageName, String relativeType, String attributeName, String expectedShortDefinition)
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor(packageName, relativeType);
+        assertThat(typeInformation.getAttributes())
+                .filteredOn(a -> a.getJavaName().equals(attributeName))
+                .hasSize(1)
+                .allSatisfy(attribute -> {
+                    assertThat(attribute.getShortDefinition())
+                            .as("short definition of attribute %s", attributeName)
+                            .contains(expectedShortDefinition);
+                });
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "pkg0008, test-model             , fieldOne   , false, false ",
+        "pkg0008, test-model             , fieldTwo   , false, false ",
+        "pkg0008, test-model             , fieldThree , false, false ",
+        "pkg0008, test-model             , fieldFour  , false, false ",
+        "pkg0008, test-model             , fieldEight , false, false ",
+        "pkg0010, test-patient           , stringExt  , true , false ",
+        "pkg0010, test-patient           , dateExt    , true , false ",
+        "pkg0010, test-patient           , integerExt , true , false ",
+        "pkg0010, test-patient           , booleanExt , true , false ",
+        "pkg0011, test-patient           , singleExt  , true , false ",
+        "pkg0011, test-patient           , multipleExt, true , false ",
+        "pkg0011, test-extension-single  , fieldOne   , true , false ",
+        "pkg0011, test-extension-single  , fieldTwo   , true , false ",
+        "pkg0011, test-extension-single  , fieldThree , true , false ",
+        "pkg0011, test-extension-single  , fieldFour  , true , false ",
+        "pkg0011, test-extension-multiple, fieldFive  , true , false ",
+        "pkg0011, test-extension-multiple, fieldSix   , true , false ",
+        "pkg0011, test-extension-multiple, fieldSeven , true , false ",
+        "pkg0011, test-extension-multiple, fieldEight , true , false ",
+    })
+    void test_ExtensionAndModifierFlag(
+            String packageName,
+            String relativeType,
+            String attributeName,
+            boolean expectedExtension,
+            boolean expectedModifier)
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor(packageName, relativeType);
+        assertThat(typeInformation.getAttributes())
+                .filteredOn(a -> a.getJavaName().equals(attributeName))
+                .hasSize(1)
+                .allSatisfy(attribute -> {
                     assertThat(attribute.isExtension())
-                            .as("extension of FieldThree")
-                            .isFalse();
+                            .as("extension flag of attribute %s", attributeName)
+                            .isEqualTo(expectedExtension);
                     assertThat(attribute.isModifier())
-                            .as("modifier of FieldThree")
-                            .isFalse();
+                            .as("modifer flag of attribute %s", attributeName)
+                            .isEqualTo(expectedModifier);
                 });
     }
 
     // TODO #43 support local anonymous types: TestModel already contains test data
 
     @Test
-    void test_CustomLogicalModel_MustGenerateAttribute_ForFieldFour()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0008.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "name.space",
-                Map.of(
-                        "http://fhlintstone.org/test/pkg0008/test-model",
-                        "TestModel",
-                        "http://fhlintstone.org/test/pkg0008/test-submodel",
-                        "TestSubModel"),
-                "http://fhlintstone.org/test/pkg0008/test-model");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
-                .filteredOn(a -> a.getJavaName().equals("fieldFour"))
-                .hasSize(1)
-                .allSatisfy(attribute -> {
-                    assertThat(attribute.getAttributeType())
-                            .as("type of FieldFour")
-                            .isEqualTo(TypeName.get(BooleanType.class));
-                    assertThat(attribute.getBindingValueSet())
-                            .as("binding of FieldFour")
-                            .isEmpty();
-                    assertThat(attribute.getDefinition()).contains("exactly one boolean");
-                    assertThat(attribute.getElement()).isNotNull();
-                    assertThat(attribute.getElementId()).isEqualTo("test-model.FieldFour");
-                    assertThat(attribute.getExtensionUrl()).isEmpty();
-                    assertThat(attribute.getFhirName())
-                            .as("FHIR name of FieldFour")
-                            .isEqualTo("FieldFour");
-                    assertThat(attribute.getMin()).as("min of FieldFour").isOne();
-                    assertThat(attribute.getMax()).as("max of FieldFour").isOne();
-                    assertThat(attribute.getModelTypes())
-                            .as("model types of FieldFour")
-                            .containsOnly(TypeName.get(BooleanType.class));
-                    assertThat(attribute.getShortDefinition()).contains("exactly one boolean");
-                    assertThat(attribute.isExtension())
-                            .as("extension of FieldFour")
-                            .isFalse();
-                    assertThat(attribute.isModifier())
-                            .as("modifier of FieldFour")
-                            .isFalse();
-                });
-    }
-
-    @Test
-    void test_CustomLogicalModel_MustGenerateAttribute_ForFieldEight()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0008.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "name.space",
-                Map.of(
-                        "http://fhlintstone.org/test/pkg0008/test-model",
-                        "TestModel",
-                        "http://fhlintstone.org/test/pkg0008/test-submodel",
-                        "TestSubModel"),
-                "http://fhlintstone.org/test/pkg0008/test-model");
-        final var subModelType = ClassName.get("name.space", "TestSubModel");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
-                .filteredOn(a -> a.getJavaName().equals("fieldEight"))
-                .hasSize(1)
-                .allSatisfy(attribute -> {
-                    assertThat(attribute.getAttributeType())
-                            .as("type of FieldEight")
-                            .isEqualTo(subModelType);
-                    assertThat(attribute.getBindingValueSet())
-                            .as("binding of FieldEight")
-                            .isEmpty();
-                    assertThat(attribute.getDefinition()).contains("with complex sub-structure");
-                    assertThat(attribute.getElement()).isNotNull();
-                    assertThat(attribute.getElementId()).isEqualTo("test-model.FieldEight");
-                    assertThat(attribute.getExtensionUrl()).isEmpty();
-                    assertThat(attribute.getFhirName())
-                            .as("FHIR name of FieldEight")
-                            .isEqualTo("FieldEight");
-                    assertThat(attribute.getMin()).as("min of FieldEight").isZero();
-                    assertThat(attribute.getMax()).as("max of FieldEight").isEqualTo(Child.MAX_UNLIMITED);
-                    assertThat(attribute.getModelTypes())
-                            .as("model types of FieldEight")
-                            .containsOnly(subModelType);
-                    assertThat(attribute.getShortDefinition()).contains("with complex sub-structure");
-                    assertThat(attribute.isExtension())
-                            .as("extension of FieldEight")
-                            .isFalse();
-                    assertThat(attribute.isModifier())
-                            .as("modifier of FieldEight")
-                            .isFalse();
-                });
-    }
-
-    @Test
-    void test_ProfileWithoutExtensions_MustTransferClassInformation()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0009.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "http://fhlintstone.org/test/pkg0009/test-patient", "name.space", "TestPatient");
-        assertThat(typeInformation).get().satisfies(info -> {
-            assertThat(info.getClassAnnotation()).get().isEqualTo(ClassAnnotation.RESOURCE);
-            assertThat(info.getParentTypeName()).get().isEqualTo(ClassName.get(Patient.class));
-            assertThat(info.getResourceURI()).isEqualTo(URI.create("http://fhlintstone.org/test/pkg0009/test-patient"));
-            assertThat(info.getTypeName()).isEqualTo(ClassName.get("name.space", "TestPatient"));
-            assertThat(info.isGenerated()).isTrue();
-        });
-    }
-
-    @Test
-    void test_ProfileWithoutExtensions_MustNotGenerateAttributes()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0009.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "http://fhlintstone.org/test/pkg0009/test-patient", "name.space", "TestPatient");
-        assertThat(typeInformation).get().satisfies(info -> {
-            assertThat(info.getAttributes()).isEmpty();
-        });
-    }
-
-    @Test
-    void test_ProfileWithSimpleExtensions_MustGenerateAttributes_ForStringExtension()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0010.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "http://fhlintstone.org/test/pkg0010/test-patient", "name.space", "TestPatient");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
-                .filteredOn(a -> a.getJavaName().equals("stringExt"))
-                .hasSize(1)
-                .allSatisfy(attribute -> {
-                    assertThat(attribute.getAttributeType())
-                            .as("type of stringExt")
-                            .isEqualTo(TypeName.get(StringType.class));
-                    assertThat(attribute.getBindingValueSet())
-                            .as("binding of stringExt")
-                            .isEmpty();
-                    assertThat(attribute.getDefinition()).contains("The formal definition of the String Extension.");
-                    assertThat(attribute.getElement()).isNotNull();
-                    assertThat(attribute.getElementId()).isEqualTo("Patient.extension:stringExt");
-                    assertThat(attribute.getExtensionUrl())
-                            .as("extension URL of stringExt")
-                            .contains("http://fhlintstone.org/test/pkg0010/test-extension-string");
-                    assertThat(attribute.getFhirName())
-                            .as("FHIR name of stringExt")
-                            .isEqualTo("stringExt");
-                    assertThat(attribute.getMin()).as("min of stringExt").isZero();
-                    assertThat(attribute.getMax()).as("max of stringExt").isEqualTo(Child.MAX_UNLIMITED);
-                    assertThat(attribute.getModelTypes())
-                            .as("model types of stringExt")
-                            .containsOnly(TypeName.get(StringType.class));
-                    assertThat(attribute.getShortDefinition()).contains("Short: String");
-                    assertThat(attribute.isExtension())
-                            .as("extension of stringExt")
-                            .isTrue();
-                    assertThat(attribute.isModifier())
-                            .as("modifier of stringExt")
-                            .isFalse();
-                });
-    }
-
-    @Test
-    void test_ProfileWithSimpleExtensions_MustGenerateAttributes_ForDateExtension()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0010.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "http://fhlintstone.org/test/pkg0010/test-patient", "name.space", "TestPatient");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
-                .filteredOn(a -> a.getJavaName().equals("dateExt"))
-                .hasSize(1)
-                .allSatisfy(attribute -> {
-                    assertThat(attribute.getAttributeType())
-                            .as("type of dateExt")
-                            .isEqualTo(TypeName.get(DateType.class));
-                    assertThat(attribute.getBindingValueSet())
-                            .as("binding of dateExt")
-                            .isEmpty();
-                    assertThat(attribute.getDefinition()).contains("The formal definition of the Date Extension.");
-                    assertThat(attribute.getElement()).isNotNull();
-                    assertThat(attribute.getElementId()).isEqualTo("Patient.extension:dateExt");
-                    assertThat(attribute.getExtensionUrl())
-                            .as("extension URL of dateExt")
-                            .contains("http://fhlintstone.org/test/pkg0010/test-extension-date");
-                    assertThat(attribute.getFhirName())
-                            .as("FHIR name of dateExt")
-                            .isEqualTo("dateExt");
-                    assertThat(attribute.getMin()).as("min of dateExt").isZero();
-                    assertThat(attribute.getMax()).as("max of dateExt").isEqualTo(1);
-                    assertThat(attribute.getModelTypes())
-                            .as("model types of dateExt")
-                            .containsOnly(TypeName.get(DateType.class));
-                    assertThat(attribute.getShortDefinition()).contains("Short: Date");
-                    assertThat(attribute.isExtension())
-                            .as("extension of dateExt")
-                            .isTrue();
-                    assertThat(attribute.isModifier()).as("modifier of dateExt").isFalse();
-                });
-    }
-
-    @Test
-    void test_ProfileWithSimpleExtensions_MustGenerateAttributes_ForIntegerExtension()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0010.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "http://fhlintstone.org/test/pkg0010/test-patient", "name.space", "TestPatient");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
-                .filteredOn(a -> a.getJavaName().equals("integerExt"))
-                .hasSize(1)
-                .allSatisfy(attribute -> {
-                    assertThat(attribute.getAttributeType())
-                            .as("type of integerExt")
-                            .isEqualTo(TypeName.get(IntegerType.class));
-                    assertThat(attribute.getBindingValueSet())
-                            .as("binding of integerExt")
-                            .isEmpty();
-                    assertThat(attribute.getDefinition()).contains("The formal definition of the Integer Extension.");
-                    assertThat(attribute.getElement()).isNotNull();
-                    assertThat(attribute.getElementId()).isEqualTo("Patient.extension:integerExt");
-                    assertThat(attribute.getExtensionUrl())
-                            .as("extension URL of integerExt")
-                            .contains("http://fhlintstone.org/test/pkg0010/test-extension-integer");
-                    assertThat(attribute.getFhirName())
-                            .as("FHIR name of integerExt")
-                            .isEqualTo("integerExt");
-                    assertThat(attribute.getMin()).as("min of integerExt").isOne();
-                    assertThat(attribute.getMax()).as("max of integerExt").isEqualTo(Child.MAX_UNLIMITED);
-                    assertThat(attribute.getModelTypes())
-                            .as("model types of integerExt")
-                            .containsOnly(TypeName.get(IntegerType.class));
-                    assertThat(attribute.getShortDefinition()).contains("Short: Integer");
-                    assertThat(attribute.isExtension())
-                            .as("extension of integerExt")
-                            .isTrue();
-                    assertThat(attribute.isModifier())
-                            .as("modifier of integerExt")
-                            .isFalse();
-                });
-    }
-
-    @Test
-    void test_ProfileWithSimpleExtensions_MustGenerateAttributes_ForBooleanExtension()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0010.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "http://fhlintstone.org/test/pkg0010/test-patient", "name.space", "TestPatient");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
-                .filteredOn(a -> a.getJavaName().equals("booleanExt"))
-                .hasSize(1)
-                .allSatisfy(attribute -> {
-                    assertThat(attribute.getAttributeType())
-                            .as("type of booleanExt")
-                            .isEqualTo(TypeName.get(BooleanType.class));
-                    assertThat(attribute.getBindingValueSet())
-                            .as("binding of booleanExt")
-                            .isEmpty();
-                    assertThat(attribute.getDefinition()).contains("The formal definition of the Boolean Extension.");
-                    assertThat(attribute.getElement()).isNotNull();
-                    assertThat(attribute.getElementId()).isEqualTo("Patient.extension:booleanExt");
-                    assertThat(attribute.getExtensionUrl())
-                            .as("extension URL of booleanExt")
-                            .contains("http://fhlintstone.org/test/pkg0010/test-extension-boolean");
-                    assertThat(attribute.getFhirName())
-                            .as("FHIR name of booleanExt")
-                            .isEqualTo("booleanExt");
-                    assertThat(attribute.getMin()).as("min of booleanExt").isOne();
-                    assertThat(attribute.getMax()).as("max of booleanExt").isOne();
-                    assertThat(attribute.getModelTypes())
-                            .as("model types of booleanExt")
-                            .containsOnly(TypeName.get(BooleanType.class));
-                    assertThat(attribute.getShortDefinition()).contains("Short: Boolean");
-                    assertThat(attribute.isExtension())
-                            .as("extension of booleanExt")
-                            .isTrue();
-                    assertThat(attribute.isModifier())
-                            .as("modifier of booleanExt")
-                            .isFalse();
-                });
-    }
-
-    @Test
-    void test_ProfileWithComplexExtensions_MustGenerateAttributes_ForSingleExtension()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0011.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "name.space",
-                Map.of(
-                        "http://fhlintstone.org/test/pkg0011/test-patient",
-                        "TestPatient",
-                        "http://fhlintstone.org/test/pkg0011/test-extension-single",
-                        "TestSingleExtension",
-                        "http://fhlintstone.org/test/pkg0011/test-extension-multiple",
-                        "TestMultipleExtension"),
-                "http://fhlintstone.org/test/pkg0011/test-patient");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
-                .filteredOn(a -> a.getJavaName().equals("singleExt"))
-                .hasSize(1)
-                .allSatisfy(attribute -> {
-                    assertThat(attribute.getAttributeType())
-                            .as("type of singleExt")
-                            .isEqualTo(ClassName.get("name.space", "TestSingleExtension"));
-                    assertThat(attribute.getBindingValueSet())
-                            .as("binding of singleExt")
-                            .isEmpty();
-                    assertThat(attribute.getDefinition()).contains("The formal definition of the Single Extension.");
-                    assertThat(attribute.getElement()).isNotNull();
-                    assertThat(attribute.getElementId()).isEqualTo("Patient.extension:singleExt");
-                    assertThat(attribute.getExtensionUrl())
-                            .as("extension URL of singleExt")
-                            .contains("http://fhlintstone.org/test/pkg0011/test-extension-single");
-                    assertThat(attribute.getFhirName())
-                            .as("FHIR name of singleExt")
-                            .isEqualTo("singleExt");
-                    assertThat(attribute.getMin()).as("min of singleExt").isZero();
-                    assertThat(attribute.getMax()).as("max of singleExt").isOne();
-                    assertThat(attribute.getModelTypes())
-                            .as("model types of singleExt")
-                            .containsOnly(ClassName.get("name.space", "TestSingleExtension"));
-                    assertThat(attribute.getShortDefinition()).contains("Short: Single");
-                    assertThat(attribute.isExtension())
-                            .as("extension of singleExt")
-                            .isTrue();
-                    assertThat(attribute.isModifier())
-                            .as("modifier of singleExt")
-                            .isFalse();
-                });
-    }
-
-    @Test
-    void test_ProfileWithComplexExtensions_MustGenerateAttributes_ForMultipleExtension()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0011.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "name.space",
-                Map.of(
-                        "http://fhlintstone.org/test/pkg0011/test-patient",
-                        "TestPatient",
-                        "http://fhlintstone.org/test/pkg0011/test-extension-single",
-                        "TestSingleExtension",
-                        "http://fhlintstone.org/test/pkg0011/test-extension-multiple",
-                        "TestMultipleExtension"),
-                "http://fhlintstone.org/test/pkg0011/test-patient");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
-                .filteredOn(a -> a.getJavaName().equals("multipleExt"))
-                .hasSize(1)
-                .allSatisfy(attribute -> {
-                    assertThat(attribute.getAttributeType())
-                            .as("type of multipleExt")
-                            .isEqualTo(ClassName.get("name.space", "TestMultipleExtension"));
-                    assertThat(attribute.getBindingValueSet())
-                            .as("binding of multipleExt")
-                            .isEmpty();
-                    assertThat(attribute.getDefinition()).contains("The formal definition of the Multiple Extension.");
-                    assertThat(attribute.getElement()).isNotNull();
-                    assertThat(attribute.getElementId()).isEqualTo("Patient.extension:multipleExt");
-                    assertThat(attribute.getExtensionUrl())
-                            .as("extension URL of multipleExt")
-                            .contains("http://fhlintstone.org/test/pkg0011/test-extension-multiple");
-                    assertThat(attribute.getFhirName())
-                            .as("FHIR name of multipleExt")
-                            .isEqualTo("multipleExt");
-                    assertThat(attribute.getMin()).as("min of multipleExt").isZero();
-                    assertThat(attribute.getMax()).as("max of multipleExt").isEqualTo(Child.MAX_UNLIMITED);
-                    assertThat(attribute.getModelTypes())
-                            .as("model types of multipleExt")
-                            .containsOnly(ClassName.get("name.space", "TestMultipleExtension"));
-                    assertThat(attribute.getShortDefinition()).contains("Short: Multiple");
-                    assertThat(attribute.isExtension())
-                            .as("extension of multipleExt")
-                            .isTrue();
-                    assertThat(attribute.isModifier())
-                            .as("modifier of multipleExt")
-                            .isFalse();
-                });
-    }
-
-    @Test
-    void test_ProfileWithComplexExtensions_MustGenerateExtensionAttributes_ForStringField()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0011.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "name.space",
-                Map.of(
-                        "http://fhlintstone.org/test/pkg0011/test-patient",
-                        "TestPatient",
-                        "http://fhlintstone.org/test/pkg0011/test-extension-single",
-                        "TestSingleExtension",
-                        "http://fhlintstone.org/test/pkg0011/test-extension-multiple",
-                        "TestMultipleExtension"),
-                "http://fhlintstone.org/test/pkg0011/test-extension-single");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
-                .filteredOn(a -> a.getJavaName().equals("fieldOne"))
-                .hasSize(1)
-                .allSatisfy(attribute -> {
-                    assertThat(attribute.getAttributeType())
-                            .as("type of singleExt")
-                            .isEqualTo(ClassName.get(StringType.class));
-                    assertThat(attribute.getBindingValueSet())
-                            .as("binding of fieldOne")
-                            .isEmpty();
-                    assertThat(attribute.getDefinition()).contains("The formal definition of fieldOne.");
-                    assertThat(attribute.getElement()).isNotNull();
-                    assertThat(attribute.getElementId()).isEqualTo("Extension.extension:fieldOne");
-                    assertThat(attribute.getExtensionUrl())
-                            .as("extension URL of fieldOne")
-                            .contains("fieldOne");
-                    assertThat(attribute.getFhirName())
-                            .as("FHIR name of fieldOne")
-                            .isEqualTo("fieldOne");
-                    assertThat(attribute.getMin()).as("min of fieldOne").isZero();
-                    assertThat(attribute.getMax()).as("max of fieldOne").isEqualTo(Child.MAX_UNLIMITED);
-                    assertThat(attribute.getModelTypes())
-                            .as("model types of fieldOne")
-                            .containsOnly(ClassName.get(StringType.class));
-                    assertThat(attribute.getShortDefinition()).contains("Field: One");
-                    assertThat(attribute.isExtension())
-                            .as("extension of fieldOne")
-                            .isTrue();
-                    assertThat(attribute.isModifier())
-                            .as("modifier of fieldOne")
-                            .isFalse();
-                });
-    }
-
-    @Test
-    void test_ProfileWithComplexExtensions_MustGenerateExtensionAttributes_ForDateField()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0011.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "name.space",
-                Map.of(
-                        "http://fhlintstone.org/test/pkg0011/test-patient",
-                        "TestPatient",
-                        "http://fhlintstone.org/test/pkg0011/test-extension-single",
-                        "TestSingleExtension",
-                        "http://fhlintstone.org/test/pkg0011/test-extension-multiple",
-                        "TestMultipleExtension"),
-                "http://fhlintstone.org/test/pkg0011/test-extension-single");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
-                .filteredOn(a -> a.getJavaName().equals("fieldTwo"))
-                .hasSize(1)
-                .allSatisfy(attribute -> {
-                    assertThat(attribute.getAttributeType())
-                            .as("type of singleExt")
-                            .isEqualTo(ClassName.get(DateType.class));
-                    assertThat(attribute.getBindingValueSet())
-                            .as("binding of fieldTwo")
-                            .isEmpty();
-                    assertThat(attribute.getDefinition()).contains("The formal definition of fieldTwo.");
-                    assertThat(attribute.getElement()).isNotNull();
-                    assertThat(attribute.getElementId()).isEqualTo("Extension.extension:fieldTwo");
-                    assertThat(attribute.getExtensionUrl())
-                            .as("extension URL of fieldTwo")
-                            .contains("fieldTwo");
-                    assertThat(attribute.getFhirName())
-                            .as("FHIR name of fieldTwo")
-                            .isEqualTo("fieldTwo");
-                    assertThat(attribute.getMin()).as("min of fieldTwo").isZero();
-                    assertThat(attribute.getMax()).as("max of fieldTwo").isOne();
-                    assertThat(attribute.getModelTypes())
-                            .as("model types of fieldTwo")
-                            .containsOnly(ClassName.get(DateType.class));
-                    assertThat(attribute.getShortDefinition()).contains("Field: Two");
-                    assertThat(attribute.isExtension())
-                            .as("extension of fieldTwo")
-                            .isTrue();
-                    assertThat(attribute.isModifier())
-                            .as("modifier of fieldTwo")
-                            .isFalse();
-                });
-    }
-
-    @Test
-    void test_ProfileWithComplexExtensions_MustGenerateExtensionAttributes_ForIntegerField()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0011.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "name.space",
-                Map.of(
-                        "http://fhlintstone.org/test/pkg0011/test-patient",
-                        "TestPatient",
-                        "http://fhlintstone.org/test/pkg0011/test-extension-single",
-                        "TestSingleExtension",
-                        "http://fhlintstone.org/test/pkg0011/test-extension-multiple",
-                        "TestMultipleExtension"),
-                "http://fhlintstone.org/test/pkg0011/test-extension-single");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
-                .filteredOn(a -> a.getJavaName().equals("fieldThree"))
-                .hasSize(1)
-                .allSatisfy(attribute -> {
-                    assertThat(attribute.getAttributeType())
-                            .as("type of singleExt")
-                            .isEqualTo(ClassName.get(IntegerType.class));
-                    assertThat(attribute.getBindingValueSet())
-                            .as("binding of fieldThree")
-                            .isEmpty();
-                    assertThat(attribute.getDefinition()).contains("The formal definition of fieldThree.");
-                    assertThat(attribute.getElement()).isNotNull();
-                    assertThat(attribute.getElementId()).isEqualTo("Extension.extension:fieldThree");
-                    assertThat(attribute.getExtensionUrl())
-                            .as("extension URL of fieldThree")
-                            .contains("fieldThree");
-                    assertThat(attribute.getFhirName())
-                            .as("FHIR name of fieldThree")
-                            .isEqualTo("fieldThree");
-                    assertThat(attribute.getMin()).as("min of fieldThree").isOne();
-                    assertThat(attribute.getMax()).as("max of fieldThree").isEqualTo(Child.MAX_UNLIMITED);
-                    assertThat(attribute.getModelTypes())
-                            .as("model types of fieldThree")
-                            .containsOnly(ClassName.get(IntegerType.class));
-                    assertThat(attribute.getShortDefinition()).contains("Field: Three");
-                    assertThat(attribute.isExtension())
-                            .as("extension of fieldThree")
-                            .isTrue();
-                    assertThat(attribute.isModifier())
-                            .as("modifier of fieldThree")
-                            .isFalse();
-                });
-    }
-
-    @Test
-    void test_ProfileWithComplexExtensions_MustGenerateExtensionAttributes_ForBooleanField()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0011.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "name.space",
-                Map.of(
-                        "http://fhlintstone.org/test/pkg0011/test-patient",
-                        "TestPatient",
-                        "http://fhlintstone.org/test/pkg0011/test-extension-single",
-                        "TestSingleExtension",
-                        "http://fhlintstone.org/test/pkg0011/test-extension-multiple",
-                        "TestMultipleExtension"),
-                "http://fhlintstone.org/test/pkg0011/test-extension-single");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
-                .filteredOn(a -> a.getJavaName().equals("fieldFour"))
-                .hasSize(1)
-                .allSatisfy(attribute -> {
-                    assertThat(attribute.getAttributeType())
-                            .as("type of singleExt")
-                            .isEqualTo(ClassName.get(BooleanType.class));
-                    assertThat(attribute.getBindingValueSet())
-                            .as("binding of fieldFour")
-                            .isEmpty();
-                    assertThat(attribute.getDefinition()).contains("The formal definition of fieldFour.");
-                    assertThat(attribute.getElement()).isNotNull();
-                    assertThat(attribute.getElementId()).isEqualTo("Extension.extension:fieldFour");
-                    assertThat(attribute.getExtensionUrl())
-                            .as("extension URL of fieldFour")
-                            .contains("fieldFour");
-                    assertThat(attribute.getFhirName())
-                            .as("FHIR name of fieldFour")
-                            .isEqualTo("fieldFour");
-                    assertThat(attribute.getMin()).as("min of fieldFour").isOne();
-                    assertThat(attribute.getMax()).as("max of fieldFour").isOne();
-                    assertThat(attribute.getModelTypes())
-                            .as("model types of fieldFour")
-                            .containsOnly(ClassName.get(BooleanType.class));
-                    assertThat(attribute.getShortDefinition()).contains("Field: Four");
-                    assertThat(attribute.isExtension())
-                            .as("extension of fieldFour")
-                            .isTrue();
-                    assertThat(attribute.isModifier())
-                            .as("modifier of fieldFour")
-                            .isFalse();
-                });
-    }
-
-    @Test
-    void test_ProfileWithComplexExtensions_MustGenerateExtensionAttributes_ForPeriodField()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0011.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "name.space",
-                Map.of(
-                        "http://fhlintstone.org/test/pkg0011/test-patient",
-                        "TestPatient",
-                        "http://fhlintstone.org/test/pkg0011/test-extension-single",
-                        "TestSingleExtension",
-                        "http://fhlintstone.org/test/pkg0011/test-extension-multiple",
-                        "TestMultipleExtension"),
-                "http://fhlintstone.org/test/pkg0011/test-extension-multiple");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
-                .filteredOn(a -> a.getJavaName().equals("fieldFive"))
-                .hasSize(1)
-                .allSatisfy(attribute -> {
-                    assertThat(attribute.getAttributeType())
-                            .as("type of singleExt")
-                            .isEqualTo(ClassName.get(Period.class));
-                    assertThat(attribute.getBindingValueSet())
-                            .as("binding of fieldFive")
-                            .isEmpty();
-                    assertThat(attribute.getDefinition()).contains("The formal definition of fieldFive.");
-                    assertThat(attribute.getElement()).isNotNull();
-                    assertThat(attribute.getElementId()).isEqualTo("Extension.extension:fieldFive");
-                    assertThat(attribute.getExtensionUrl())
-                            .as("extension URL of fieldFive")
-                            .contains("fieldFive");
-                    assertThat(attribute.getFhirName())
-                            .as("FHIR name of fieldFive")
-                            .isEqualTo("fieldFive");
-                    assertThat(attribute.getMin()).as("min of fieldFive").isZero();
-                    assertThat(attribute.getMax()).as("max of fieldFive").isEqualTo(Child.MAX_UNLIMITED);
-                    assertThat(attribute.getModelTypes())
-                            .as("model types of fieldFive")
-                            .containsOnly(ClassName.get(Period.class));
-                    assertThat(attribute.getShortDefinition()).contains("Field: Five");
-                    assertThat(attribute.isExtension())
-                            .as("extension of fieldFive")
-                            .isTrue();
-                    assertThat(attribute.isModifier())
-                            .as("modifier of fieldFive")
-                            .isFalse();
-                });
-    }
-
-    @Test
-    void test_ProfileWithComplexExtensions_MustGenerateExtensionAttributes_ForCodingField()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0011.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "name.space",
-                Map.of(
-                        "http://fhlintstone.org/test/pkg0011/test-patient",
-                        "TestPatient",
-                        "http://fhlintstone.org/test/pkg0011/test-extension-single",
-                        "TestSingleExtension",
-                        "http://fhlintstone.org/test/pkg0011/test-extension-multiple",
-                        "TestMultipleExtension"),
-                "http://fhlintstone.org/test/pkg0011/test-extension-multiple");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
-                .filteredOn(a -> a.getJavaName().equals("fieldSix"))
-                .hasSize(1)
-                .allSatisfy(attribute -> {
-                    assertThat(attribute.getAttributeType())
-                            .as("type of singleExt")
-                            .isEqualTo(ClassName.get(Coding.class));
-                    assertThat(attribute.getBindingValueSet())
-                            .as("binding of fieldSix")
-                            .isEmpty();
-                    assertThat(attribute.getDefinition()).contains("The formal definition of fieldSix.");
-                    assertThat(attribute.getElement()).isNotNull();
-                    assertThat(attribute.getElementId()).isEqualTo("Extension.extension:fieldSix");
-                    assertThat(attribute.getExtensionUrl())
-                            .as("extension URL of fieldSix")
-                            .contains("fieldSix");
-                    assertThat(attribute.getFhirName())
-                            .as("FHIR name of fieldSix")
-                            .isEqualTo("fieldSix");
-                    assertThat(attribute.getMin()).as("min of fieldSix").isZero();
-                    assertThat(attribute.getMax()).as("max of fieldSix").isOne();
-                    assertThat(attribute.getModelTypes())
-                            .as("model types of fieldSix")
-                            .containsOnly(ClassName.get(Coding.class));
-                    assertThat(attribute.getShortDefinition()).contains("Field: Six");
-                    assertThat(attribute.isExtension())
-                            .as("extension of fieldSix")
-                            .isTrue();
-                    assertThat(attribute.isModifier())
-                            .as("modifier of fieldSix")
-                            .isFalse();
-                });
-    }
-
-    @Test
-    void test_ProfileWithComplexExtensions_MustGenerateExtensionAttributes_ForCodeableConceptField()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0011.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "name.space",
-                Map.of(
-                        "http://fhlintstone.org/test/pkg0011/test-patient",
-                        "TestPatient",
-                        "http://fhlintstone.org/test/pkg0011/test-extension-single",
-                        "TestSingleExtension",
-                        "http://fhlintstone.org/test/pkg0011/test-extension-multiple",
-                        "TestMultipleExtension"),
-                "http://fhlintstone.org/test/pkg0011/test-extension-multiple");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
-                .filteredOn(a -> a.getJavaName().equals("fieldSeven"))
-                .hasSize(1)
-                .allSatisfy(attribute -> {
-                    assertThat(attribute.getAttributeType())
-                            .as("type of singleExt")
-                            .isEqualTo(ClassName.get(CodeableConcept.class));
-                    assertThat(attribute.getBindingValueSet())
-                            .as("binding of fieldSeven")
-                            .isEmpty();
-                    assertThat(attribute.getDefinition()).contains("The formal definition of fieldSeven.");
-                    assertThat(attribute.getElement()).isNotNull();
-                    assertThat(attribute.getElementId()).isEqualTo("Extension.extension:fieldSeven");
-                    assertThat(attribute.getExtensionUrl())
-                            .as("extension URL of fieldSeven")
-                            .contains("fieldSeven");
-                    assertThat(attribute.getFhirName())
-                            .as("FHIR name of fieldSeven")
-                            .isEqualTo("fieldSeven");
-                    assertThat(attribute.getMin()).as("min of fieldSeven").isOne();
-                    assertThat(attribute.getMax()).as("max of fieldSeven").isEqualTo(Child.MAX_UNLIMITED);
-                    assertThat(attribute.getModelTypes())
-                            .as("model types of fieldSeven")
-                            .containsOnly(ClassName.get(CodeableConcept.class));
-                    assertThat(attribute.getShortDefinition()).contains("Field: Seven");
-                    assertThat(attribute.isExtension())
-                            .as("extension of fieldSeven")
-                            .isTrue();
-                    assertThat(attribute.isModifier())
-                            .as("modifier of fieldSeven")
-                            .isFalse();
-                });
-    }
-
-    @Test
-    void test_ProfileWithComplexExtensions_MustGenerateExtensionAttributes_ForQuantityField()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0011.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "name.space",
-                Map.of(
-                        "http://fhlintstone.org/test/pkg0011/test-patient",
-                        "TestPatient",
-                        "http://fhlintstone.org/test/pkg0011/test-extension-single",
-                        "TestSingleExtension",
-                        "http://fhlintstone.org/test/pkg0011/test-extension-multiple",
-                        "TestMultipleExtension"),
-                "http://fhlintstone.org/test/pkg0011/test-extension-multiple");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
-                .filteredOn(a -> a.getJavaName().equals("fieldEight"))
-                .hasSize(1)
-                .allSatisfy(attribute -> {
-                    assertThat(attribute.getAttributeType())
-                            .as("type of singleExt")
-                            .isEqualTo(ClassName.get(Quantity.class));
-                    assertThat(attribute.getBindingValueSet())
-                            .as("binding of fieldEight")
-                            .isEmpty();
-                    assertThat(attribute.getDefinition()).contains("The formal definition of fieldEight.");
-                    assertThat(attribute.getElement()).isNotNull();
-                    assertThat(attribute.getElementId()).isEqualTo("Extension.extension:fieldEight");
-                    assertThat(attribute.getExtensionUrl())
-                            .as("extension URL of fieldEight")
-                            .contains("fieldEight");
-                    assertThat(attribute.getFhirName())
-                            .as("FHIR name of fieldEight")
-                            .isEqualTo("fieldEight");
-                    assertThat(attribute.getMin()).as("min of fieldEight").isOne();
-                    assertThat(attribute.getMax()).as("max of fieldEight").isOne();
-                    assertThat(attribute.getModelTypes())
-                            .as("model types of fieldEight")
-                            .containsOnly(ClassName.get(Quantity.class));
-                    assertThat(attribute.getShortDefinition()).contains("Field: Eight");
-                    assertThat(attribute.isExtension())
-                            .as("extension of fieldEight")
-                            .isTrue();
-                    assertThat(attribute.isModifier())
-                            .as("modifier of fieldEight")
-                            .isFalse();
-                });
-    }
-
-    @Test
-    void test_ProfileWithValueSetBinding_MustGenerateAttribute_WithValueSetReference()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0017.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "name.space",
-                Map.of("http://fhlintstone.org/test/pkg0017/test-extension", "TestExtension"),
-                "http://fhlintstone.org/test/pkg0017/test-extension");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
-                .filteredOn(a -> a.getJavaName().equals("letter"))
-                .hasSize(1)
-                .allSatisfy(attribute -> {
-                    assertThat(attribute.getBindingValueSet())
-                            .as("binding of letter")
-                            .contains("http://fhlintstone.org/test/pkg0017/letters");
-                });
-    }
-
-    @Test
     void test_ProfileWithValueSetBinding_MustChangeAttributeName_WhenIsJavaKeyword()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0017.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "name.space",
-                Map.of("http://fhlintstone.org/test/pkg0017/test-extension", "TestExtension"),
-                "http://fhlintstone.org/test/pkg0017/test-extension");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor("pkg0017", "test-extension");
+        assertThat(typeInformation.getAttributes())
                 .filteredOn(a -> a.getJavaName().equals("_class"))
                 .hasSize(1)
                 .allSatisfy(attribute -> {
@@ -1102,80 +776,10 @@ class TypeInformationBuilderIT {
     }
 
     @Test
-    void test_ProfileWithMultiTypeElement_MustSelectTypes_ForSimpleExtension()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0018.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "name.space",
-                Map.of(
-                        "http://fhlintstone.org/test/pkg0018/test-patient",
-                        "TestPatient",
-                        "http://fhlintstone.org/test/pkg0018/test-extension-complex",
-                        "TestExtensionComplex"),
-                "http://fhlintstone.org/test/pkg0018/test-patient");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
-                .filteredOn(a -> a.getJavaName().equals("simple"))
-                .hasSize(1)
-                .allSatisfy(attribute -> {
-                    assertThat(attribute.getAttributeType())
-                            .as("type of simple extension")
-                            .isEqualTo(ClassName.get(Type.class));
-                    assertThat(attribute.getModelTypes())
-                            .as("model types of fieldEight")
-                            .containsOnly(
-                                    ClassName.get(StringType.class),
-                                    ClassName.get(DateTimeType.class),
-                                    ClassName.get(BooleanType.class));
-                });
-    }
-
-    @Test
-    void test_ProfileWithMultiTypeElement_MustSelectTypes_ForComplexExtension()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0018.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "name.space",
-                Map.of(
-                        "http://fhlintstone.org/test/pkg0018/test-patient",
-                        "TestPatient",
-                        "http://fhlintstone.org/test/pkg0018/test-extension-complex",
-                        "TestExtensionComplex"),
-                "http://fhlintstone.org/test/pkg0018/test-extension-complex");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes)
-                .filteredOn(a -> a.getJavaName().equals("data"))
-                .hasSize(1)
-                .allSatisfy(attribute -> {
-                    assertThat(attribute.getAttributeType())
-                            .as("type of simple extension")
-                            .isEqualTo(ClassName.get(Type.class));
-                    assertThat(attribute.getModelTypes())
-                            .as("model types of fieldEight")
-                            .containsOnly(
-                                    ClassName.get(StringType.class),
-                                    ClassName.get(DateTimeType.class),
-                                    ClassName.get(BooleanType.class));
-                });
-    }
-
-    @Test
     void test_InInheritanceHierarchy_MustAssignExtensionsToCorrectClass_CheckParent()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0019.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "name.space",
-                Map.of(
-                        "http://fhlintstone.org/test/pkg0019/test-patient-parent",
-                        "TestPatientParent",
-                        "http://fhlintstone.org/test/pkg0019/test-patient-child",
-                        "TestExtensionChild"),
-                "http://fhlintstone.org/test/pkg0019/test-patient-parent");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes).hasSize(1).allSatisfy(attribute -> {
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor("pkg0019", "test-patient-parent");
+        assertThat(typeInformation.getAttributes()).hasSize(1).allSatisfy(attribute -> {
             assertThat(attribute.getJavaName()).as("Java name of extension").isEqualTo("extParent");
             assertThat(attribute.getFhirName()).as("FHIR name of extension").isEqualTo("extParent");
         });
@@ -1183,30 +787,67 @@ class TypeInformationBuilderIT {
 
     @Test
     void test_InInheritanceHierarchy_MustAssignExtensionsToCorrectClass_CheckChild()
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0019.tgz");
-        final var typeInformation = buildTypeInformationFor(
-                "name.space",
-                Map.of(
-                        "http://fhlintstone.org/test/pkg0019/test-patient-parent",
-                        "TestPatientParent",
-                        "http://fhlintstone.org/test/pkg0019/test-patient-child",
-                        "TestExtensionChild"),
-                "http://fhlintstone.org/test/pkg0019/test-patient-child");
-        final var attributes = typeInformation.orElseThrow().getAttributes();
-        assertThat(attributes).hasSize(1).allSatisfy(attribute -> {
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor("pkg0019", "test-patient-child");
+        assertThat(typeInformation.getAttributes()).hasSize(1).allSatisfy(attribute -> {
             assertThat(attribute.getJavaName()).as("Java name of extension").isEqualTo("extChild");
             assertThat(attribute.getFhirName()).as("FHIR name of extension").isEqualTo("extChild");
         });
     }
 
-    private Optional<ITypeInformation> buildTypeInformationFor(String uri, String namespace, String className)
+    private ITypeInformation buildTypeInformationFor(final String packageName, String relativeType)
             throws AmbiguousResourceURIException, GeneratorException {
-        return buildTypeInformationFor(namespace, Map.of(uri, className), uri);
+        Map<String, String> uriToClassNameMap;
+        switch (packageName) {
+            case "pkg0008":
+                uriToClassNameMap = Map.of(
+                        "http://fhlintstone.org/test/pkg0008/test-model",
+                        "TestModel",
+                        "http://fhlintstone.org/test/pkg0008/test-submodel",
+                        "TestSubModel");
+                break;
+            case "pkg0009":
+                uriToClassNameMap = Map.of("http://fhlintstone.org/test/pkg0009/test-patient", "TestPatient");
+                break;
+            case "pkg0010":
+                uriToClassNameMap = Map.of("http://fhlintstone.org/test/pkg0010/test-patient", "TestPatient");
+                break;
+            case "pkg0011":
+                uriToClassNameMap = Map.of(
+                        "http://fhlintstone.org/test/pkg0011/test-patient",
+                        "TestPatient",
+                        "http://fhlintstone.org/test/pkg0011/test-extension-single",
+                        "TestSingleExtension",
+                        "http://fhlintstone.org/test/pkg0011/test-extension-multiple",
+                        "TestMultipleExtension");
+                break;
+            case "pkg0017":
+                uriToClassNameMap = Map.of("http://fhlintstone.org/test/pkg0017/test-extension", "TestExtension");
+                break;
+            case "pkg0018":
+                uriToClassNameMap = Map.of(
+                        "http://fhlintstone.org/test/pkg0018/test-patient",
+                        "TestPatient",
+                        "http://fhlintstone.org/test/pkg0018/test-extension-complex",
+                        "TestExtensionComplex");
+                break;
+            case "pkg0019":
+                uriToClassNameMap = Map.of(
+                        "http://fhlintstone.org/test/pkg0019/test-patient-parent",
+                        "TestPatientParent",
+                        "http://fhlintstone.org/test/pkg0019/test-patient-child",
+                        "TestExtensionChild");
+                break;
+            default:
+                throw new UnsupportedOperationException("Unknown package name");
+        }
+        return buildTypeInformationFor(
+                "name.space",
+                uriToClassNameMap,
+                String.format("http://fhlintstone.org/test/%s/%s", packageName, relativeType));
     }
 
-    private Optional<ITypeInformation> buildTypeInformationFor(
+    private ITypeInformation buildTypeInformationFor(
             String namespace, Map<String, String> uriToClassNameMap, String target)
             throws AmbiguousResourceURIException, GeneratorException {
         final var classConfigurations = new ArrayList<StructureDefinitionClassConfiguration>();
@@ -1227,17 +868,12 @@ class TypeInformationBuilderIT {
         this.generatedTypeNameRegistry.setConfiguration(configuration);
 
         final var targetURI = URI.create(target);
-        final var targetResource =
-                this.packageRegistry.getUniqueResource(FhirResourceType.STRUCTURE_DEFINITION, targetURI);
+        final var targetResource = packageRegistry.getUniqueResource(FhirResourceType.STRUCTURE_DEFINITION, targetURI);
         final var dependencyNode = DependencyNode.builder()
                 .withResourceURI(targetURI)
                 .withResourceType(Optional.of(FhirResourceType.STRUCTURE_DEFINITION))
                 .withResource(targetResource)
                 .build();
-        return this.builder.buildTypeInformation(configuration, dependencyNode);
-    }
-
-    private void registerFile(String fileName) throws PackageFileException {
-        this.packageRegistry.register(new File(String.format("target/maven-shared-archive-resources/%s", fileName)));
+        return this.builder.buildTypeInformation(configuration, dependencyNode).orElseThrow();
     }
 }

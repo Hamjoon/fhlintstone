@@ -19,13 +19,14 @@
  */
 package org.fhlintstone.generator.structuredefinition.intermediate;
 
-import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableCollection;
 import com.palantir.javapoet.TypeName;
 import java.util.Optional;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Singular;
+import org.fhlintstone.accessors.implementations.IMappedType;
 import org.fhlintstone.accessors.structuredefinition.IElementDefinitionAccessor;
 
 /**
@@ -58,7 +59,7 @@ public final class TypeAttribute implements ITypeAttribute {
 
     @Getter
     @Singular
-    private final ImmutableList<TypeName> modelTypes;
+    private final ImmutableCollection<IMappedType> modelTypes;
 
     @Getter
     private final boolean extension;

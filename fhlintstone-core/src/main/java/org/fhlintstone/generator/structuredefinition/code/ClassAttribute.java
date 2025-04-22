@@ -19,6 +19,8 @@
  */
 package org.fhlintstone.generator.structuredefinition.code;
 
+import ca.uhn.fhir.model.api.annotation.Child;
+import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.TypeName;
 import java.util.Optional;
@@ -26,6 +28,7 @@ import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Singular;
+import org.fhlintstone.accessors.implementations.IMappedType;
 
 /**
  * Default implementation of {@link IClassAttribute}.
@@ -38,6 +41,9 @@ public final class ClassAttribute implements IClassAttribute {
     private final String name;
 
     @Getter
+    private final String fhirName;
+
+    @Getter
     private final String elementId;
 
     @Getter
@@ -47,15 +53,38 @@ public final class ClassAttribute implements IClassAttribute {
     private final TypeName attributeType;
 
     @Getter
+    private final TypeName actualType;
+
+    @Getter
+    private final TypeName creationType;
+
+    @Getter
+    @Singular
+    private final ImmutableCollection<IMappedType> modelTypes;
+
+    @Getter
+    @Singular
+    private final ImmutableCollection<String> propertyTypes;
+
+    @Getter
     @Builder.Default
     private final Optional<TypeName> primitiveType = Optional.empty();
 
     @Getter
-    private final boolean multiple;
+    private final Optional<String> baseCastingMethod;
 
     @Getter
-    @Singular
-    private final ImmutableList<TypeName> modelTypes;
+    private final AccessorGenerationMode accessorGenerationMode;
+
+    @Getter
+    private final int min;
+
+    @Getter
+    private final int max;
+
+    @Getter
+    @Builder.Default
+    private final Optional<String> definition = Optional.empty();
 
     @Getter
     @Singular
@@ -65,5 +94,15 @@ public final class ClassAttribute implements IClassAttribute {
     public String toString() {
         return "ClassAttribute [name=" + this.name + ", element=" + this.elementId + ", attributeType="
                 + this.attributeType + "]";
+    }
+
+    @Override
+    public boolean isRepeating() {
+        return (this.max > 1) || (this.max == Child.MAX_UNLIMITED);
+    }
+
+    @Override
+    public boolean isMultiType() {
+        return this.modelTypes.size() > 1;
     }
 }

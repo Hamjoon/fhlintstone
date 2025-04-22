@@ -29,13 +29,18 @@ import ca.uhn.fhir.model.api.annotation.Child;
 import ca.uhn.fhir.model.api.annotation.Extension;
 import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
+import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 import org.fhlintstone.accessors.IAccessorProvider;
 import org.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
+import org.fhlintstone.accessors.implementations.IMappedType;
 import org.fhlintstone.fhir.ClassAnnotation;
 import org.fhlintstone.generator.GeneratorException;
+import org.fhlintstone.generator.structuredefinition.code.AccessorGenerationMode;
 import org.fhlintstone.generator.structuredefinition.code.IClassData;
 import org.fhlintstone.generator.structuredefinition.code.ICodeEmitter;
 import org.fhlintstone.generator.structuredefinition.intermediate.ITypeAttribute;
@@ -43,9 +48,6 @@ import org.fhlintstone.generator.structuredefinition.intermediate.ITypeInformati
 import org.fhlintstone.process.config.ProcessConfiguration;
 import org.fhlintstone.process.config.StructureClassInstantiation;
 import org.fhlintstone.process.config.StructureDefinitionClassConfiguration;
-import org.hl7.fhir.r4.model.BooleanType;
-import org.hl7.fhir.r4.model.IntegerType;
-import org.hl7.fhir.r4.model.StringType;
 import org.hl7.fhir.r4.model.Type;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -155,13 +157,14 @@ class StructureDefinitionGeneratorTest {
     }
 
     @Test
-    void test_MustCreateAttribute() throws GeneratorException {
+    void test_MustCreateAttribute_NonRepeating() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
+        final var modelType = mock(IMappedType.class);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getJavaName()).thenReturn("attribName");
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getAttributeType()).thenReturn(attributeType);
-        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(attributeType));
+        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
         when(typeAttribute.getMax()).thenReturn(1);
 
         mockDefaultClassHeader();
@@ -177,18 +180,58 @@ class StructureDefinitionGeneratorTest {
                 .hasSize(1)
                 .allSatisfy(classAttribute -> {
                     assertThat(classAttribute.getAttributeType()).isEqualTo(attributeType);
-                    assertThat(classAttribute.isMultiple()).isFalse();
+                    assertThat(classAttribute.isRepeating()).isFalse();
+                    assertThat(classAttribute.getActualType()).isEqualTo(attributeType);
+                    assertThat(classAttribute.getCreationType()).isEqualTo(attributeType);
+                    assertThat(classAttribute.getAccessorGenerationMode())
+                            .isEqualTo(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_ELEMENT);
+                });
+    }
+
+    @Test
+    void test_MustCreateAttribute_Repeating() throws GeneratorException {
+        final var attributeType = mock(TypeName.class);
+        final var modelType = mock(IMappedType.class);
+        final var typeAttribute = mock(ITypeAttribute.class);
+        when(typeAttribute.getJavaName()).thenReturn("attribName");
+        when(typeAttribute.getFhirName()).thenReturn("fhirName");
+        when(typeAttribute.getAttributeType()).thenReturn(attributeType);
+        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
+        when(typeAttribute.getMax()).thenReturn(42);
+
+        mockDefaultClassHeader();
+        when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+
+        final var argument = ArgumentCaptor.forClass(IClassData.class);
+        this.generator.generate(this.processConfiguration, this.typeInformation);
+        verify(this.codeEmitter, times(1)).generate(argument.capture());
+        final var classData = argument.getValue();
+
+        final var listType = ParameterizedTypeName.get(ClassName.get(List.class), attributeType);
+        final var arrayListType = ParameterizedTypeName.get(ClassName.get(ArrayList.class), attributeType);
+
+        assertThat(classData.getAttributes())
+                .filteredOn(at -> at.getName().equals("attribName"))
+                .hasSize(1)
+                .allSatisfy(classAttribute -> {
+                    assertThat(classAttribute.getAttributeType()).isEqualTo(attributeType);
+                    assertThat(classAttribute.isRepeating()).isTrue();
+                    assertThat(classAttribute.getActualType()).isEqualTo(listType);
+                    assertThat(classAttribute.getCreationType()).isEqualTo(arrayListType);
+                    assertThat(classAttribute.getAccessorGenerationMode())
+                            .isEqualTo(AccessorGenerationMode.SINGLE_TYPE_REPEATING_ELEMENT);
                 });
     }
 
     @Test
     void test_MustTransferAttributeDescription() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
+        final var modelType = mock(IMappedType.class);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getJavaName()).thenReturn("attribName");
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getAttributeType()).thenReturn(attributeType);
-        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(attributeType));
+        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
         when(typeAttribute.getDefinition()).thenReturn(Optional.of("defText"));
         when(typeAttribute.getShortDefinition()).thenReturn(Optional.of("shortText"));
 
@@ -210,13 +253,99 @@ class StructureDefinitionGeneratorTest {
     }
 
     @Test
-    void test_MustTransferExtensionUrl() throws GeneratorException {
+    void test_MustTransferAttributeDefinition() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
+        final var modelType = mock(IMappedType.class);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getJavaName()).thenReturn("attribName");
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getAttributeType()).thenReturn(attributeType);
-        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(attributeType));
+        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
+        when(typeAttribute.getDefinition()).thenReturn(Optional.of("defText"));
+
+        mockDefaultClassHeader();
+        when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+
+        final var argument = ArgumentCaptor.forClass(IClassData.class);
+        this.generator.generate(this.processConfiguration, this.typeInformation);
+        verify(this.codeEmitter, times(1)).generate(argument.capture());
+        final var classData = argument.getValue();
+
+        assertThat(classData.getAttributes())
+                .filteredOn(a -> a.getName().equals("attribName"))
+                .hasSize(1)
+                .allSatisfy(classAttribute -> {
+                    assertThat(classAttribute.getDefinition()).contains("defText");
+                });
+    }
+
+    @Test
+    void test_MustTransferAttributeFhirNameAndElementId() throws GeneratorException {
+        final var attributeType = mock(TypeName.class);
+        final var modelType = mock(IMappedType.class);
+        final var typeAttribute = mock(ITypeAttribute.class);
+        when(typeAttribute.getJavaName()).thenReturn("attribName");
+        when(typeAttribute.getFhirName()).thenReturn("fhirName");
+        when(typeAttribute.getElementId()).thenReturn("elementId");
+        when(typeAttribute.getAttributeType()).thenReturn(attributeType);
+        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
+
+        mockDefaultClassHeader();
+        when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+
+        final var argument = ArgumentCaptor.forClass(IClassData.class);
+        this.generator.generate(this.processConfiguration, this.typeInformation);
+        verify(this.codeEmitter, times(1)).generate(argument.capture());
+        final var classData = argument.getValue();
+
+        assertThat(classData.getAttributes())
+                .filteredOn(a -> a.getName().equals("attribName"))
+                .hasSize(1)
+                .allSatisfy(classAttribute -> {
+                    assertThat(classAttribute.getFhirName()).isEqualTo("fhirName");
+                    assertThat(classAttribute.getElementId()).isEqualTo("elementId");
+                });
+    }
+
+    @Test
+    void test_MustTransferCardinalities() throws GeneratorException {
+        final var attributeType = mock(TypeName.class);
+        final var modelType = mock(IMappedType.class);
+        final var typeAttribute = mock(ITypeAttribute.class);
+        when(typeAttribute.getJavaName()).thenReturn("attribName");
+        when(typeAttribute.getFhirName()).thenReturn("fhirName");
+        when(typeAttribute.getElementId()).thenReturn("elementId");
+        when(typeAttribute.getAttributeType()).thenReturn(attributeType);
+        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
+        when(typeAttribute.getMin()).thenReturn(1);
+        when(typeAttribute.getMax()).thenReturn(42);
+
+        mockDefaultClassHeader();
+        when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+
+        final var argument = ArgumentCaptor.forClass(IClassData.class);
+        this.generator.generate(this.processConfiguration, this.typeInformation);
+        verify(this.codeEmitter, times(1)).generate(argument.capture());
+        final var classData = argument.getValue();
+
+        assertThat(classData.getAttributes())
+                .filteredOn(a -> a.getName().equals("attribName"))
+                .hasSize(1)
+                .allSatisfy(classAttribute -> {
+                    assertThat(classAttribute.getMin()).isEqualTo(1);
+                    assertThat(classAttribute.getMax()).isEqualTo(42);
+                });
+    }
+
+    @Test
+    void test_MustTransferExtensionUrl() throws GeneratorException {
+        final var attributeType = mock(TypeName.class);
+        final var modelType = mock(IMappedType.class);
+        final var typeAttribute = mock(ITypeAttribute.class);
+        when(typeAttribute.getJavaName()).thenReturn("attribName");
+        when(typeAttribute.getFhirName()).thenReturn("fhirName");
+        when(typeAttribute.getAttributeType()).thenReturn(attributeType);
+        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
         when(typeAttribute.isExtension()).thenReturn(true);
         when(typeAttribute.getExtensionUrl()).thenReturn(Optional.of("FooBar"));
 
@@ -246,14 +375,22 @@ class StructureDefinitionGeneratorTest {
     @Test
     void test_MustCreateAttribute_WithMultipleTypes() throws GeneratorException {
         final var attributeType = ClassName.get(Type.class);
-        final var modelType1 = ClassName.get(StringType.class);
-        final var modelType2 = ClassName.get(BooleanType.class);
-        final var modelType3 = ClassName.get(IntegerType.class);
+        final var modelType1 = mock(TypeName.class, "model type 1");
+        final var modelType2 = mock(TypeName.class, "model type 2");
+        final var modelType3 = mock(TypeName.class, "model type 3");
+        final var mappedModelType1 = mock(IMappedType.class, "model type 1");
+        final var mappedModelType2 = mock(IMappedType.class, "model type 2");
+        final var mappedModelType3 = mock(IMappedType.class, "model type 3");
+        when(mappedModelType1.getType()).thenReturn(Optional.of(modelType1));
+        when(mappedModelType2.getType()).thenReturn(Optional.of(modelType2));
+        when(mappedModelType3.getType()).thenReturn(Optional.of(modelType3));
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getJavaName()).thenReturn("attribName");
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getAttributeType()).thenReturn(attributeType);
-        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType1, modelType2, modelType3));
+        when(typeAttribute.getModelTypes())
+                .thenReturn(ImmutableList.of(mappedModelType1, mappedModelType2, mappedModelType3));
+        when(typeAttribute.getMax()).thenReturn(1);
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
@@ -268,6 +405,10 @@ class StructureDefinitionGeneratorTest {
                 .hasSize(1)
                 .allSatisfy(classAttribute -> {
                     assertThat(classAttribute.getAttributeType()).isEqualTo(attributeType);
+                    assertThat(classAttribute.getActualType()).isEqualTo(attributeType);
+                    assertThat(classAttribute.getCreationType()).isEqualTo(attributeType);
+                    assertThat(classAttribute.getAccessorGenerationMode())
+                            .isEqualTo(AccessorGenerationMode.MULTI_TYPE_NON_REPEATING);
                     assertThat(classAttribute.getAnnotations())
                             .filteredOn(as -> as.getAnnotation().equals(ClassName.get(Child.class)))
                             .hasSize(1)
@@ -286,11 +427,12 @@ class StructureDefinitionGeneratorTest {
     @Test
     void test_MustTransferMultipleAttribute() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
+        final var modelType = mock(IMappedType.class);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getJavaName()).thenReturn("attribName");
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getAttributeType()).thenReturn(attributeType);
-        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(attributeType));
+        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
         when(typeAttribute.getMax()).thenReturn(42);
 
         mockDefaultClassHeader();
@@ -305,18 +447,19 @@ class StructureDefinitionGeneratorTest {
                 .filteredOn(at -> at.getName().equals("attribName"))
                 .hasSize(1)
                 .allSatisfy(classAttribute -> {
-                    assertThat(classAttribute.isMultiple()).isTrue();
+                    assertThat(classAttribute.isRepeating()).isTrue();
                 });
     }
 
     @Test
     void test_MustRecognizeUnlimitedAttribute() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
+        final var modelType = mock(IMappedType.class);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getJavaName()).thenReturn("attribName");
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getAttributeType()).thenReturn(attributeType);
-        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(attributeType));
+        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
         when(typeAttribute.getMax()).thenReturn(Child.MAX_UNLIMITED);
 
         mockDefaultClassHeader();
@@ -332,7 +475,65 @@ class StructureDefinitionGeneratorTest {
                 .hasSize(1)
                 .allSatisfy(classAttribute -> {
                     assertThat(classAttribute.getAttributeType()).isEqualTo(attributeType);
-                    assertThat(classAttribute.isMultiple()).isTrue();
+                    assertThat(classAttribute.isRepeating()).isTrue();
+                });
+    }
+
+    @Test
+    void test_MustSetPropertyType_ForSingleType() throws GeneratorException {
+        final var attributeType = mock(TypeName.class);
+        final var modelType = mock(IMappedType.class);
+        when(modelType.getTypeCode()).thenReturn(Optional.of("TheTypeCode"));
+        final var typeAttribute = mock(ITypeAttribute.class);
+        when(typeAttribute.getJavaName()).thenReturn("attribName");
+        when(typeAttribute.getFhirName()).thenReturn("fhirName");
+        when(typeAttribute.getAttributeType()).thenReturn(attributeType);
+        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
+        when(typeAttribute.getMax()).thenReturn(1);
+
+        mockDefaultClassHeader();
+        when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+
+        final var argument = ArgumentCaptor.forClass(IClassData.class);
+        this.generator.generate(this.processConfiguration, this.typeInformation);
+        verify(this.codeEmitter, times(1)).generate(argument.capture());
+        final var classData = argument.getValue();
+
+        assertThat(classData.getAttributes())
+                .filteredOn(at -> at.getName().equals("attribName"))
+                .hasSize(1)
+                .allSatisfy(classAttribute -> {
+                    assertThat(classAttribute.getPropertyTypes()).containsOnly("TheTypeCode");
+                });
+    }
+
+    @Test
+    void test_MustSetPropertyType_ForMultipleTypes() throws GeneratorException {
+        final var attributeType = mock(TypeName.class);
+        final var modelType1 = mock(IMappedType.class);
+        when(modelType1.getTypeCode()).thenReturn(Optional.of("TheFirstTypeCode"));
+        final var modelType2 = mock(IMappedType.class);
+        when(modelType2.getTypeCode()).thenReturn(Optional.of("TheSecondTypeCode"));
+        final var typeAttribute = mock(ITypeAttribute.class);
+        when(typeAttribute.getJavaName()).thenReturn("attribName");
+        when(typeAttribute.getFhirName()).thenReturn("fhirName");
+        when(typeAttribute.getAttributeType()).thenReturn(attributeType);
+        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType1, modelType2));
+        when(typeAttribute.getMax()).thenReturn(1);
+
+        mockDefaultClassHeader();
+        when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+
+        final var argument = ArgumentCaptor.forClass(IClassData.class);
+        this.generator.generate(this.processConfiguration, this.typeInformation);
+        verify(this.codeEmitter, times(1)).generate(argument.capture());
+        final var classData = argument.getValue();
+
+        assertThat(classData.getAttributes())
+                .filteredOn(at -> at.getName().equals("attribName"))
+                .hasSize(1)
+                .allSatisfy(classAttribute -> {
+                    assertThat(classAttribute.getPropertyTypes()).containsOnly("TheFirstTypeCode", "TheSecondTypeCode");
                 });
     }
 

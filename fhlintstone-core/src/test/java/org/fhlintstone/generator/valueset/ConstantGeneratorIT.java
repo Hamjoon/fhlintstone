@@ -27,27 +27,47 @@ import java.net.URI;
 import org.fhlintstone.accessors.AccessorProvider;
 import org.fhlintstone.accessors.IAccessorProvider;
 import org.fhlintstone.packages.IPackageRegistry;
+import org.fhlintstone.packages.PackageFileException;
 import org.fhlintstone.packages.PackageRegistry;
 import org.fhlintstone.process.ContextProvider;
+import org.fhlintstone.process.IContextProvider;
+import org.fhlintstone.utilities.IResourceUtilities;
 import org.fhlintstone.utilities.ResourceUtilities;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class ConstantGeneratorIT {
 
-    private IPackageRegistry packageRegistry;
-    private IAccessorProvider accessorProvider;
+    static IContextProvider contextProvider;
+    static IResourceUtilities resourceUtilities;
+    static IAccessorProvider accessorProvider;
+    static IPackageRegistry packageRegistry;
+
     private IConstantGenerator constantGenerator;
+
+    @BeforeAll
+    public static void loadPackages() throws PackageFileException {
+        // loading the packages takes a really long time, so this is only done once for the entire test class
+        contextProvider = new ContextProvider();
+        contextProvider.setFhirVersion(FhirVersionEnum.R4);
+        resourceUtilities = new ResourceUtilities();
+        accessorProvider = new AccessorProvider(contextProvider);
+        packageRegistry = new PackageRegistry(contextProvider, resourceUtilities);
+        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
+        registerFile("test-data-pkg0003.tgz");
+        registerFile("test-data-pkg0014.tgz");
+        registerFile("test-data-pkg0015.tgz");
+    }
+
+    private static void registerFile(String fileName) throws PackageFileException {
+        packageRegistry.register(new File(String.format("target/maven-shared-archive-resources/%s", fileName)));
+    }
 
     @BeforeEach
     void setUp() {
-        final var contextProvider = new ContextProvider();
-        contextProvider.setFhirVersion(FhirVersionEnum.R4);
-        final var resourceUtilities = new ResourceUtilities();
-        this.accessorProvider = new AccessorProvider(contextProvider);
-        this.packageRegistry = new PackageRegistry(contextProvider, resourceUtilities);
         final var filterCalculator = new FilterCalculator();
-        this.constantGenerator = new ConstantGenerator(this.packageRegistry, this.accessorProvider, filterCalculator);
+        this.constantGenerator = new ConstantGenerator(packageRegistry, accessorProvider, filterCalculator);
     }
 
     /*
@@ -58,10 +78,9 @@ class ConstantGeneratorIT {
     @Test
     void test_GenerateEnumConstants_ValueSetIncludingWholeCodeSystem() throws Exception {
         // SETUP
-        this.packageRegistry.register(new File("target/maven-shared-archive-resources/test-data-pkg0003.tgz"));
         final var valueSetResource =
-                this.packageRegistry.getUniqueResource(new URI("http://fhlintstone.org/test/pkg0003/letters"));
-        final var valueSetAccessor = this.accessorProvider.provideValueSetAccessor(valueSetResource.orElseThrow());
+                packageRegistry.getUniqueResource(new URI("http://fhlintstone.org/test/pkg0003/letters"));
+        final var valueSetAccessor = accessorProvider.provideValueSetAccessor(valueSetResource.orElseThrow());
 
         // TEST
         final var generatedConstants = this.constantGenerator.generateEnumConstants(valueSetAccessor);
@@ -95,10 +114,9 @@ class ConstantGeneratorIT {
     @Test
     void test_GenerateEnumConstants_ComplexValueSetWithIntersections() throws Exception {
         // SETUP
-        this.packageRegistry.register(new File("target/maven-shared-archive-resources/test-data-pkg0014.tgz"));
-        final var valueSetResource = this.packageRegistry.getUniqueResource(
-                new URI("http://fhlintstone.org/test/pkg0014/referenced-value-sets"));
-        final var valueSetAccessor = this.accessorProvider.provideValueSetAccessor(valueSetResource.orElseThrow());
+        final var valueSetResource =
+                packageRegistry.getUniqueResource(new URI("http://fhlintstone.org/test/pkg0014/referenced-value-sets"));
+        final var valueSetAccessor = accessorProvider.provideValueSetAccessor(valueSetResource.orElseThrow());
 
         // TEST
         final var generatedConstants = this.constantGenerator.generateEnumConstants(valueSetAccessor);
@@ -124,10 +142,9 @@ class ConstantGeneratorIT {
     @Test
     void test_GenerateEnumConstants_ValueSetWithFilters() throws Exception {
         // SETUP
-        this.packageRegistry.register(new File("target/maven-shared-archive-resources/test-data-pkg0015.tgz"));
-        final var valueSetResource = this.packageRegistry.getUniqueResource(
-                new URI("http://fhlintstone.org/test/pkg0015/filtered-value-set"));
-        final var valueSetAccessor = this.accessorProvider.provideValueSetAccessor(valueSetResource.orElseThrow());
+        final var valueSetResource =
+                packageRegistry.getUniqueResource(new URI("http://fhlintstone.org/test/pkg0015/filtered-value-set"));
+        final var valueSetAccessor = accessorProvider.provideValueSetAccessor(valueSetResource.orElseThrow());
 
         // TEST
         final var generatedConstants = this.constantGenerator.generateEnumConstants(valueSetAccessor);

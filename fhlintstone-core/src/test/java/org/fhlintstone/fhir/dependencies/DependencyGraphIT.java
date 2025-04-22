@@ -29,11 +29,13 @@ import java.net.URI;
 import org.fhlintstone.accessors.AccessorProvider;
 import org.fhlintstone.accessors.IAccessorProvider;
 import org.fhlintstone.packages.IPackageRegistry;
+import org.fhlintstone.packages.PackageFileException;
 import org.fhlintstone.packages.PackageRegistry;
 import org.fhlintstone.process.ContextProvider;
 import org.fhlintstone.process.IContextProvider;
 import org.fhlintstone.utilities.IResourceUtilities;
 import org.fhlintstone.utilities.ResourceUtilities;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -41,29 +43,39 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class DependencyGraphIT {
 
-    private IContextProvider contextProvider;
-    private IResourceUtilities resourceUtilities;
-    private IPackageRegistry packageRegistry;
-    private IAccessorProvider accessorProvider;
+    static IContextProvider contextProvider;
+    static IResourceUtilities resourceUtilities;
+    static IAccessorProvider accessorProvider;
+    static IPackageRegistry packageRegistry;
+
     private IDependencyGraphBuilder dependencyGraphBuilder;
+
+    @BeforeAll
+    public static void loadPackages() throws PackageFileException {
+        // loading the packages takes a really long time, so this is only done once for the entire test class
+        contextProvider = new ContextProvider();
+        contextProvider.setFhirVersion(FhirVersionEnum.R4);
+        resourceUtilities = new ResourceUtilities();
+        accessorProvider = new AccessorProvider(contextProvider);
+        packageRegistry = new PackageRegistry(contextProvider, resourceUtilities);
+        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
+        registerFile("test-data-pkg0010.tgz");
+        registerFile("test-data-pkg0011.tgz");
+    }
+
+    private static void registerFile(String fileName) throws PackageFileException {
+        packageRegistry.register(new File(String.format("target/maven-shared-archive-resources/%s", fileName)));
+    }
 
     @BeforeEach
     void setUp() {
-        this.contextProvider = new ContextProvider();
-        this.contextProvider.setFhirVersion(FhirVersionEnum.R4);
-        this.resourceUtilities = new ResourceUtilities();
-        this.accessorProvider = new AccessorProvider(this.contextProvider);
-        this.packageRegistry = new PackageRegistry(this.contextProvider, this.resourceUtilities);
-        this.dependencyGraphBuilder =
-                new DependencyGraphBuilder(this.packageRegistry, this.accessorProvider, this.resourceUtilities);
+        this.dependencyGraphBuilder = new DependencyGraphBuilder(packageRegistry, accessorProvider, resourceUtilities);
     }
 
     @Test
     void test_BuildDependencyGraph_ForSimpleExtensions_CheckCount() throws Exception {
-        this.packageRegistry.register(new File("target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz"));
-        this.packageRegistry.register(new File("target/maven-shared-archive-resources/test-data-pkg0010.tgz"));
         final var resource =
-                this.packageRegistry.getUniqueResource(new URI("http://fhlintstone.org/test/pkg0010/test-patient"));
+                packageRegistry.getUniqueResource(new URI("http://fhlintstone.org/test/pkg0010/test-patient"));
         this.dependencyGraphBuilder.addResource(resource.orElseThrow());
         final var dependencyGraph = this.dependencyGraphBuilder.build();
 
@@ -83,10 +95,8 @@ class DependencyGraphIT {
     })
     void test_BuildDependencyGraph_ForSimpleExtensions_CheckNodes(
             String resourceURI, String frameworkClass, String resourceType) throws Exception {
-        this.packageRegistry.register(new File("target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz"));
-        this.packageRegistry.register(new File("target/maven-shared-archive-resources/test-data-pkg0010.tgz"));
         final var resource =
-                this.packageRegistry.getUniqueResource(new URI("http://fhlintstone.org/test/pkg0010/test-patient"));
+                packageRegistry.getUniqueResource(new URI("http://fhlintstone.org/test/pkg0010/test-patient"));
         this.dependencyGraphBuilder.addResource(resource.orElseThrow());
         final var dependencyGraph = this.dependencyGraphBuilder.build();
 
@@ -109,10 +119,8 @@ class DependencyGraphIT {
 
     @Test
     void test_BuildDependencyGraph_ForComplexExtensions_CheckCount() throws Exception {
-        this.packageRegistry.register(new File("target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz"));
-        this.packageRegistry.register(new File("target/maven-shared-archive-resources/test-data-pkg0011.tgz"));
         final var resource =
-                this.packageRegistry.getUniqueResource(new URI("http://fhlintstone.org/test/pkg0011/test-patient"));
+                packageRegistry.getUniqueResource(new URI("http://fhlintstone.org/test/pkg0011/test-patient"));
         this.dependencyGraphBuilder.addResource(resource.orElseThrow());
         final var dependencyGraph = this.dependencyGraphBuilder.build();
 
@@ -134,10 +142,8 @@ class DependencyGraphIT {
     })
     void test_BuildDependencyGraph_ForComplexExtensions_CheckNodes(
             String resourceURI, String frameworkClass, String resourceType) throws Exception {
-        this.packageRegistry.register(new File("target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz"));
-        this.packageRegistry.register(new File("target/maven-shared-archive-resources/test-data-pkg0011.tgz"));
         final var resource =
-                this.packageRegistry.getUniqueResource(new URI("http://fhlintstone.org/test/pkg0011/test-patient"));
+                packageRegistry.getUniqueResource(new URI("http://fhlintstone.org/test/pkg0011/test-patient"));
         this.dependencyGraphBuilder.addResource(resource.orElseThrow());
         final var dependencyGraph = this.dependencyGraphBuilder.build();
 

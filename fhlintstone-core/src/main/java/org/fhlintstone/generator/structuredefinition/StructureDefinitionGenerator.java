@@ -24,15 +24,19 @@ import ca.uhn.fhir.model.api.annotation.Child;
 import ca.uhn.fhir.model.api.annotation.Description;
 import ca.uhn.fhir.model.api.annotation.Extension;
 import com.palantir.javapoet.ClassName;
+import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Named;
 import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.accessors.IAccessorProvider;
+import org.fhlintstone.accessors.implementations.IMappedType;
 import org.fhlintstone.generator.GeneratorException;
+import org.fhlintstone.generator.structuredefinition.code.AccessorGenerationMode;
 import org.fhlintstone.generator.structuredefinition.code.ClassAttribute;
 import org.fhlintstone.generator.structuredefinition.code.ClassAttributeAnnotation;
 import org.fhlintstone.generator.structuredefinition.code.ClassData;
@@ -119,18 +123,26 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
         for (final var sourceAttribute : typeInformation.getAttributes()) {
             final var description = getAttributeDescription(sourceAttribute);
             final var annotations = getAttributeAnnotations(sourceAttribute);
+            final var primitiveType = getAttributePrimitiveType(sourceAttribute);
             final var classAttribute = ClassAttribute.builder()
                     .withName(sourceAttribute.getJavaName())
+                    .withFhirName(sourceAttribute.getFhirName())
                     .withElementId(sourceAttribute.getElementId())
                     .withAttributeType(sourceAttribute.getAttributeType())
-                    .withPrimitiveType(getAttributePrimitiveType(sourceAttribute))
+                    .withActualType(getActualAttributeType(sourceAttribute))
+                    .withCreationType(getAttributeCreationType(sourceAttribute))
+                    .withPrimitiveType(primitiveType)
                     .withModelTypes(sourceAttribute.getModelTypes())
-                    .withMultiple(sourceAttribute.getMax() != 1)
+                    .withPropertyTypes(getPropertyTypes(sourceAttribute))
+                    .withBaseCastingMethod(getBaseCastingMethod(sourceAttribute))
+                    .withAccessorGenerationMode(getAttributeAccessorGenerationMode(sourceAttribute, primitiveType))
                     .withDescription(description)
+                    .withDefinition(sourceAttribute.getDefinition())
+                    .withMin(sourceAttribute.getMin())
+                    .withMax(sourceAttribute.getMax())
                     .withAnnotations(annotations)
                     .build();
             classData.addAttribute(classAttribute);
-            // TODO #48 generate accessors for attributes
         }
         logger.exit();
     }
@@ -211,7 +223,13 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
         final var modelTypes = attribute.getModelTypes();
         if (modelTypes.size() > 1) {
             // for the type, see ca.uhn.fhir.model.api.annotation.Child#type
-            childAnnotationBuilder.withParameter("type", modelTypes.toArray((new TypeName[] {})));
+            childAnnotationBuilder.withParameter(
+                    "type",
+                    modelTypes.stream()
+                            .map(t -> t.getType())
+                            .filter(t -> t.isPresent())
+                            .map(t -> t.get())
+                            .toArray(TypeName[]::new));
         }
         if (attribute.isModifier()) {
             childAnnotationBuilder.withParameter("modifier", Boolean.TRUE);
@@ -279,5 +297,102 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
                     .provideFrameworkTypeLocator()
                     .determinePrimitiveType(attribute.getAttributeType()));
         }
+    }
+
+    /**
+     * Determines the actual Java type to use when generating or exposing the attribute.
+     */
+    private TypeName getActualAttributeType(final ITypeAttribute attribute) {
+        return getAttributeCollectionType(attribute, ClassName.get(List.class));
+    }
+
+    /**
+     * Determines the actual Java type to use when creating an instance of the attribute.
+     */
+    private TypeName getAttributeCreationType(final ITypeAttribute attribute) {
+        return getAttributeCollectionType(attribute, ClassName.get(ArrayList.class));
+    }
+
+    /**
+     * Determines the a type for an attribute, wrapping it in a collection type if necessary to represent a repeatable element.
+     */
+    private TypeName getAttributeCollectionType(final ITypeAttribute attribute, ClassName collectionType) {
+        logger.entry(attribute);
+        if (attribute.getMax() != 1) {
+            // generate a parameterized type (List<TheActualType>)
+            final var attributeType = attribute.getAttributeType();
+            if (attributeType.isPrimitive()) {
+                // we have to box primitive types
+                return logger.exit(ParameterizedTypeName.get(collectionType, attributeType.box()));
+            } else {
+                return logger.exit(ParameterizedTypeName.get(collectionType, attributeType));
+            }
+        } else {
+            return logger.exit(attribute.getAttributeType());
+        }
+    }
+
+    /**
+     * Determines which mode to use when generating the accessors.
+     * @param primitiveType
+     */
+    private AccessorGenerationMode getAttributeAccessorGenerationMode(
+            ITypeAttribute attribute, Optional<TypeName> primitiveType) {
+        logger.entry(attribute);
+        final var modelTypes = attribute.getModelTypes();
+        if (modelTypes.size() > 1) {
+            // the ElementDefinition specifies multiple types
+            if (attribute.getMax() != 1) {
+                // ElementDefinition.max > 1, so the attribute is a List<Type>
+                return logger.exit(AccessorGenerationMode.MULTI_TYPE_REPEATING);
+            } else {
+                // ElementDefinition.max = 1, so the attribute is a Type
+                return logger.exit(AccessorGenerationMode.MULTI_TYPE_NON_REPEATING);
+            }
+        }
+        // at this point, the element specifies a single type
+        if (attribute.getMax() != 1) {
+            // ElementDefinition.max > 1, so the attribute is a List<SomeType>
+            if (primitiveType.isPresent()) {
+                // the element has a primitive type, so SomeType is a StringType, IntegerType, ...
+                return logger.exit(AccessorGenerationMode.SINGLE_TYPE_REPEATING_PRIMITIVE);
+            } else {
+                // the element does not have a primitive type, so SomeType is an Address, Patient, ...
+                return logger.exit(AccessorGenerationMode.SINGLE_TYPE_REPEATING_ELEMENT);
+            }
+        } else {
+            // ElementDefinition.max = 1, so the attribute is a SomeType
+            if (primitiveType.isPresent()) {
+                // the element has a primitive type, so SomeType is a StringType, IntegerType, ...
+                return logger.exit(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_PRIMITIVE);
+            } else {
+                // the element does not have a primitive type, so SomeType is an Address, Patient, ...
+                return logger.exit(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_ELEMENT);
+            }
+        }
+    }
+
+    /**
+     * Determines the property types of the attribute.
+     */
+    private Iterable<String> getPropertyTypes(ITypeAttribute sourceAttribute) {
+        logger.entry(sourceAttribute);
+        final var typeCodes = sourceAttribute.getModelTypes().stream()
+                .map(IMappedType::getTypeCode)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .toList();
+        return logger.exit(typeCodes);
+    }
+
+    /**
+     * Determines the casting method provided by the Base class for the attribute type.
+     */
+    private Optional<String> getBaseCastingMethod(ITypeAttribute sourceAttribute) {
+        logger.entry(sourceAttribute);
+        final var result = this.accessorProvider
+                .provideFrameworkTypeLocator()
+                .getBaseCastingMethod(sourceAttribute.getAttributeType());
+        return logger.exit(result);
     }
 }

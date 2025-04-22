@@ -39,28 +39,37 @@ import org.fhlintstone.process.ContextProvider;
 import org.fhlintstone.process.IContextProvider;
 import org.fhlintstone.utilities.IResourceUtilities;
 import org.fhlintstone.utilities.ResourceUtilities;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class ElementTreeBuilderIT {
 
-    private IContextProvider contextProvider;
-    private IAccessorProvider accessorProvider;
-    private IPackageRegistry packageRegistry;
-    private IResourceUtilities resourceUtilitites;
+    static IContextProvider contextProvider;
+    static IResourceUtilities resourceUtilities;
+    static IAccessorProvider accessorProvider;
+    static IPackageRegistry packageRegistry;
 
-    @BeforeEach
-    void setUp() throws Exception {
-        this.contextProvider = new ContextProvider();
-        this.contextProvider.setFhirVersion(FhirVersionEnum.R4);
-        this.accessorProvider = new AccessorProvider(this.contextProvider);
-        this.resourceUtilitites = new ResourceUtilities();
-        this.packageRegistry = new PackageRegistry(this.contextProvider, this.resourceUtilitites);
+    @BeforeAll
+    public static void loadPackages() throws PackageFileException {
+        // loading the packages takes a really long time, so this is only done once for the entire test class
+        contextProvider = new ContextProvider();
+        contextProvider.setFhirVersion(FhirVersionEnum.R4);
+        resourceUtilities = new ResourceUtilities();
+        accessorProvider = new AccessorProvider(contextProvider);
+        packageRegistry = new PackageRegistry(contextProvider, resourceUtilities);
+        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
+        registerFile("test-data-pkg0009.tgz");
+        registerFile("test-data-pkg0010.tgz");
+        registerFile("test-data-pkg0011.tgz");
+        registerFile("test-data-pkg0013.tgz");
+    }
+
+    private static void registerFile(String fileName) throws PackageFileException {
+        packageRegistry.register(new File(String.format("target/maven-shared-archive-resources/%s", fileName)));
     }
 
     @Test
-    void test_WithStandardStructure() throws PackageFileException, AmbiguousResourceURIException, URISyntaxException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
+    void test_WithStandardStructure() throws AmbiguousResourceURIException, URISyntaxException {
         final var baseStructure = getAccessor("http://hl7.org/fhir/StructureDefinition/Patient");
         final var treeBuilder = new ElementTreeBuilder();
         final var tree = treeBuilder.buildElementTree(baseStructure);
@@ -83,9 +92,7 @@ class ElementTreeBuilderIT {
     }
 
     @Test
-    void test_WithSimpleProfile() throws PackageFileException, AmbiguousResourceURIException, URISyntaxException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0009.tgz");
+    void test_WithSimpleProfile() throws AmbiguousResourceURIException, URISyntaxException {
         final var baseStructure = getAccessor("http://hl7.org/fhir/StructureDefinition/Patient");
         final var derivedStructure = getAccessor("http://fhlintstone.org/test/pkg0009/test-patient");
         final var treeBuilder = new ElementTreeBuilder();
@@ -123,9 +130,7 @@ class ElementTreeBuilderIT {
     }
 
     @Test
-    void test_WithSimpleExtensions() throws PackageFileException, AmbiguousResourceURIException, URISyntaxException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0010.tgz");
+    void test_WithSimpleExtensions() throws AmbiguousResourceURIException, URISyntaxException {
         final var baseStructure = getAccessor("http://hl7.org/fhir/StructureDefinition/Patient");
         final var derivedStructure = getAccessor("http://fhlintstone.org/test/pkg0010/test-patient");
         final var treeBuilder = new ElementTreeBuilder();
@@ -183,9 +188,7 @@ class ElementTreeBuilderIT {
     }
 
     @Test
-    void test_WithComplexExtensions() throws PackageFileException, AmbiguousResourceURIException, URISyntaxException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0011.tgz");
+    void test_WithComplexExtensions() throws AmbiguousResourceURIException, URISyntaxException {
         final var baseStructure = getAccessor("http://hl7.org/fhir/StructureDefinition/Patient");
         final var derivedStructure = getAccessor("http://fhlintstone.org/test/pkg0011/test-patient");
         final var treeBuilder = new ElementTreeBuilder();
@@ -227,9 +230,7 @@ class ElementTreeBuilderIT {
     }
 
     @Test
-    void test_WithSlicedElement() throws PackageFileException, AmbiguousResourceURIException, URISyntaxException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile("test-data-pkg0013.tgz");
+    void test_WithSlicedElement() throws AmbiguousResourceURIException, URISyntaxException {
         final var baseStructure = getAccessor("http://hl7.org/fhir/StructureDefinition/Patient");
         final var derivedStructure = getAccessor("http://fhlintstone.org/test/pkg0013/test-patient");
         final var treeBuilder = new ElementTreeBuilder();
@@ -276,13 +277,9 @@ class ElementTreeBuilderIT {
         assertEquals(ElementBaseRelationship.ADDED, pseudonymNameNode.get().getBaseRelationship());
     }
 
-    private void registerFile(String fileName) throws PackageFileException {
-        this.packageRegistry.register(new File(String.format("target/maven-shared-archive-resources/%s", fileName)));
-    }
-
     private IStructureDefinitionAccessor getAccessor(String uri)
             throws AmbiguousResourceURIException, URISyntaxException {
-        final var resource = this.packageRegistry.getUniqueResource(new URI(uri));
-        return this.accessorProvider.provideStructureDefinitionAccessor(resource.get());
+        final var resource = packageRegistry.getUniqueResource(new URI(uri));
+        return accessorProvider.provideStructureDefinitionAccessor(resource.get());
     }
 }

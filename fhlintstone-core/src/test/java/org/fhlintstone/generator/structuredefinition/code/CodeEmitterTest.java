@@ -31,11 +31,13 @@ import ca.uhn.fhir.model.api.annotation.ResourceDef;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import com.palantir.javapoet.ClassName;
+import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.Modifier;
 import java.net.MalformedURLException;
+import java.net.URI;
 import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.ArrayList;
@@ -49,13 +51,16 @@ import javax.tools.StandardJavaFileManager;
 import javax.tools.ToolProvider;
 import org.fhlintstone.accessors.IAccessorProvider;
 import org.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
+import org.fhlintstone.accessors.implementations.IMappedType;
 import org.fhlintstone.fhir.ClassAnnotation;
 import org.fhlintstone.generator.GeneratorException;
 import org.hl7.fhir.r4.model.Address;
+import org.hl7.fhir.r4.model.Base;
 import org.hl7.fhir.r4.model.BooleanType;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Configuration;
 import org.hl7.fhir.r4.model.IntegerType;
+import org.hl7.fhir.r4.model.Property;
 import org.hl7.fhir.r4.model.StringType;
 import org.hl7.fhir.r4.model.Type;
 import org.junit.jupiter.api.AfterEach;
@@ -92,6 +97,8 @@ class CodeEmitterTest {
         this.fileManager = this.compiler.getStandardFileManager(null, null, null);
         when(this.frameworkTypeLocator.getConfigurationType()).thenReturn(ClassName.get(Configuration.class));
         when(this.frameworkTypeLocator.getGenericType()).thenReturn(ClassName.get(Type.class));
+        when(this.frameworkTypeLocator.getBaseType()).thenReturn(ClassName.get(Base.class));
+        when(this.frameworkTypeLocator.getPropertyType()).thenReturn(ClassName.get(Property.class));
         when(this.accessorProvider.provideFrameworkTypeLocator()).thenReturn(this.frameworkTypeLocator);
         this.emitter = new CodeEmitter(this.accessorProvider);
     }
@@ -261,23 +268,39 @@ class CodeEmitterTest {
 
         final var inputAttribute1 = mock(IClassAttribute.class);
         when(inputAttribute1.getName()).thenReturn("name1");
-        when(inputAttribute1.getElementId()).thenReturn("Name1");
+        when(inputAttribute1.getElementId()).thenReturn("TheStructureDefinition.Name1");
+        when(inputAttribute1.getFhirName()).thenReturn("Name1");
         when(inputAttribute1.getDescription()).thenReturn(Optional.of("description 1"));
         when(inputAttribute1.getAttributeType()).thenReturn(ClassName.get(BooleanType.class));
+        when(inputAttribute1.getActualType()).thenReturn(ClassName.get(BooleanType.class));
+        when(inputAttribute1.getCreationType()).thenReturn(ClassName.get(BooleanType.class));
         when(inputAttribute1.getPrimitiveType()).thenReturn(Optional.of(TypeName.BOOLEAN));
-        when(inputAttribute1.getModelTypes()).thenReturn(ImmutableList.of(ClassName.get(BooleanType.class)));
+        final var modelTypes1 = ImmutableList.of(mockBooleanModelType());
+        when(inputAttribute1.getModelTypes()).thenReturn(modelTypes1);
+        when(inputAttribute1.getPropertyTypes()).thenReturn(ImmutableList.of("boolean"));
+        when(inputAttribute1.getBaseCastingMethod()).thenReturn(Optional.of("castToBoolean"));
         when(inputAttribute1.getAnnotations()).thenReturn(ImmutableList.of());
-        when(inputAttribute1.isMultiple()).thenReturn(false);
+        when(inputAttribute1.isRepeating()).thenReturn(false);
+        when(inputAttribute1.getAccessorGenerationMode())
+                .thenReturn(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_PRIMITIVE);
 
         final var inputAttribute2 = mock(IClassAttribute.class);
         when(inputAttribute2.getName()).thenReturn("name2");
-        when(inputAttribute2.getElementId()).thenReturn("Name2");
+        when(inputAttribute2.getElementId()).thenReturn("TheStructureDefinition.Name2");
+        when(inputAttribute2.getFhirName()).thenReturn("Name2");
         when(inputAttribute2.getDescription()).thenReturn(Optional.of("description 2"));
         when(inputAttribute2.getAttributeType()).thenReturn(ClassName.get(StringType.class));
+        when(inputAttribute2.getActualType()).thenReturn(ClassName.get(StringType.class));
+        when(inputAttribute2.getCreationType()).thenReturn(ClassName.get(StringType.class));
         when(inputAttribute2.getPrimitiveType()).thenReturn(Optional.of(ClassName.get(String.class)));
-        when(inputAttribute2.getModelTypes()).thenReturn(ImmutableList.of(ClassName.get(StringType.class)));
+        final var modelTypes2 = ImmutableList.of(mockStringModelType());
+        when(inputAttribute2.getModelTypes()).thenReturn(modelTypes2);
+        when(inputAttribute2.getPropertyTypes()).thenReturn(ImmutableList.of("string"));
+        when(inputAttribute2.getBaseCastingMethod()).thenReturn(Optional.of("castToString"));
         when(inputAttribute2.getAnnotations()).thenReturn(ImmutableList.of());
-        when(inputAttribute2.isMultiple()).thenReturn(false);
+        when(inputAttribute2.isRepeating()).thenReturn(false);
+        when(inputAttribute2.getAccessorGenerationMode())
+                .thenReturn(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_PRIMITIVE);
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute1, inputAttribute2));
 
@@ -341,13 +364,21 @@ class CodeEmitterTest {
 
         final var inputAttribute = mock(IClassAttribute.class);
         when(inputAttribute.getName()).thenReturn("name1");
-        when(inputAttribute.getElementId()).thenReturn("Name1");
+        when(inputAttribute.getElementId()).thenReturn("TheStructureDefinition.Name1");
+        when(inputAttribute.getFhirName()).thenReturn("Name1");
         when(inputAttribute.getDescription()).thenReturn(Optional.of("description 1"));
         when(inputAttribute.getAttributeType()).thenReturn(ClassName.get(BooleanType.class));
+        when(inputAttribute.getActualType()).thenReturn(ClassName.get(BooleanType.class));
+        when(inputAttribute.getCreationType()).thenReturn(ClassName.get(BooleanType.class));
         when(inputAttribute.getPrimitiveType()).thenReturn(Optional.of(TypeName.BOOLEAN));
-        when(inputAttribute.getModelTypes()).thenReturn(ImmutableList.of(ClassName.get(BooleanType.class)));
+        final var modelTypes = ImmutableList.of(mockBooleanModelType());
+        when(inputAttribute.getModelTypes()).thenReturn(modelTypes);
+        when(inputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("boolean"));
+        when(inputAttribute.getBaseCastingMethod()).thenReturn(Optional.of("castToBoolean"));
         when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of(inputAnnotation));
-        when(inputAttribute.isMultiple()).thenReturn(false);
+        when(inputAttribute.isRepeating()).thenReturn(false);
+        when(inputAttribute.getAccessorGenerationMode())
+                .thenReturn(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_PRIMITIVE);
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
 
@@ -380,21 +411,37 @@ class CodeEmitterTest {
 
         final var inputAttribute1 = mock(IClassAttribute.class);
         when(inputAttribute1.getName()).thenReturn("name1");
-        when(inputAttribute1.getElementId()).thenReturn("Name1");
+        when(inputAttribute1.getElementId()).thenReturn("TheStructureDefinition.Name1");
+        when(inputAttribute1.getFhirName()).thenReturn("Name1");
         when(inputAttribute1.getDescription()).thenReturn(Optional.of("description 1"));
         when(inputAttribute1.getAttributeType()).thenReturn(ClassName.get(Address.class));
-        when(inputAttribute1.getModelTypes()).thenReturn(ImmutableList.of(ClassName.get(Address.class)));
+        when(inputAttribute1.getActualType()).thenReturn(ClassName.get(Address.class));
+        when(inputAttribute1.getCreationType()).thenReturn(ClassName.get(Address.class));
+        final var modelTypes1 = ImmutableList.of(mockAddressModelType());
+        when(inputAttribute1.getModelTypes()).thenReturn(modelTypes1);
+        when(inputAttribute1.getPropertyTypes()).thenReturn(ImmutableList.of("Address"));
+        when(inputAttribute1.getBaseCastingMethod()).thenReturn(Optional.of("castToAddress"));
         when(inputAttribute1.getAnnotations()).thenReturn(ImmutableList.of());
-        when(inputAttribute1.isMultiple()).thenReturn(false);
+        when(inputAttribute1.isRepeating()).thenReturn(false);
+        when(inputAttribute1.getAccessorGenerationMode())
+                .thenReturn(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_ELEMENT);
 
         final var inputAttribute2 = mock(IClassAttribute.class);
         when(inputAttribute2.getName()).thenReturn("name2");
-        when(inputAttribute2.getElementId()).thenReturn("Name2");
+        when(inputAttribute2.getElementId()).thenReturn("TheStructureDefinition.Name2");
+        when(inputAttribute2.getFhirName()).thenReturn("Name2");
         when(inputAttribute2.getDescription()).thenReturn(Optional.of("description 2"));
         when(inputAttribute2.getAttributeType()).thenReturn(ClassName.get(CodeableConcept.class));
-        when(inputAttribute2.getModelTypes()).thenReturn(ImmutableList.of(ClassName.get(CodeableConcept.class)));
+        when(inputAttribute2.getActualType()).thenReturn(ClassName.get(CodeableConcept.class));
+        when(inputAttribute2.getCreationType()).thenReturn(ClassName.get(CodeableConcept.class));
+        final var modelTypes2 = ImmutableList.of(mockCodeableConceptModelType());
+        when(inputAttribute2.getModelTypes()).thenReturn(modelTypes2);
+        when(inputAttribute2.getPropertyTypes()).thenReturn(ImmutableList.of("CodeableConcept"));
+        when(inputAttribute2.getBaseCastingMethod()).thenReturn(Optional.of("castToCodeableConcept"));
         when(inputAttribute2.getAnnotations()).thenReturn(ImmutableList.of());
-        when(inputAttribute2.isMultiple()).thenReturn(false);
+        when(inputAttribute2.isRepeating()).thenReturn(false);
+        when(inputAttribute2.getAccessorGenerationMode())
+                .thenReturn(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_ELEMENT);
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute1, inputAttribute2));
 
@@ -435,12 +482,22 @@ class CodeEmitterTest {
 
         final var inputAttribute = mock(IClassAttribute.class);
         when(inputAttribute.getName()).thenReturn("name1");
-        when(inputAttribute.getElementId()).thenReturn("Name1");
+        when(inputAttribute.getElementId()).thenReturn("TheStructureDefinition.Name1");
+        when(inputAttribute.getFhirName()).thenReturn("Name1");
         when(inputAttribute.getDescription()).thenReturn(Optional.of("description 1"));
         when(inputAttribute.getAttributeType()).thenReturn(ClassName.get(StringType.class));
+        when(inputAttribute.getActualType())
+                .thenReturn(ParameterizedTypeName.get(ClassName.get(List.class), ClassName.get(StringType.class)));
+        when(inputAttribute.getCreationType())
+                .thenReturn(ParameterizedTypeName.get(ClassName.get(ArrayList.class), ClassName.get(StringType.class)));
         when(inputAttribute.getPrimitiveType()).thenReturn(Optional.of(ClassName.get(String.class)));
-        when(inputAttribute.getModelTypes()).thenReturn(ImmutableList.of(ClassName.get(StringType.class)));
-        when(inputAttribute.isMultiple()).thenReturn(true);
+        final var modelTypes = ImmutableList.of(mockStringModelType());
+        when(inputAttribute.getModelTypes()).thenReturn(modelTypes);
+        when(inputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("string"));
+        when(inputAttribute.getBaseCastingMethod()).thenReturn(Optional.of("castToString"));
+        when(inputAttribute.isRepeating()).thenReturn(true);
+        when(inputAttribute.getAccessorGenerationMode())
+                .thenReturn(AccessorGenerationMode.SINGLE_TYPE_REPEATING_PRIMITIVE);
         when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of());
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
@@ -482,11 +539,21 @@ class CodeEmitterTest {
 
         final var inputAttribute = mock(IClassAttribute.class);
         when(inputAttribute.getName()).thenReturn("name1");
-        when(inputAttribute.getElementId()).thenReturn("Name1");
+        when(inputAttribute.getElementId()).thenReturn("TheStructureDefinition.Name1");
+        when(inputAttribute.getFhirName()).thenReturn("Name1");
         when(inputAttribute.getDescription()).thenReturn(Optional.of("description 1"));
         when(inputAttribute.getAttributeType()).thenReturn(ClassName.get(Address.class));
-        when(inputAttribute.getModelTypes()).thenReturn(ImmutableList.of(ClassName.get(Address.class)));
-        when(inputAttribute.isMultiple()).thenReturn(true);
+        when(inputAttribute.getActualType())
+                .thenReturn(ParameterizedTypeName.get(ClassName.get(List.class), ClassName.get(Address.class)));
+        when(inputAttribute.getCreationType())
+                .thenReturn(ParameterizedTypeName.get(ClassName.get(ArrayList.class), ClassName.get(Address.class)));
+        final var modelTypes = ImmutableList.of(mockAddressModelType());
+        when(inputAttribute.getModelTypes()).thenReturn(modelTypes);
+        when(inputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("Address"));
+        when(inputAttribute.getBaseCastingMethod()).thenReturn(Optional.of("castToAddress"));
+        when(inputAttribute.isRepeating()).thenReturn(true);
+        when(inputAttribute.getAccessorGenerationMode())
+                .thenReturn(AccessorGenerationMode.SINGLE_TYPE_REPEATING_ELEMENT);
         when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of());
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
@@ -533,13 +600,20 @@ class CodeEmitterTest {
 
         final var inputAttribute = mock(IClassAttribute.class);
         when(inputAttribute.getName()).thenReturn("name1");
-        when(inputAttribute.getElementId()).thenReturn("Name1");
+        when(inputAttribute.getElementId()).thenReturn("TheStructureDefinition.Name1");
+        when(inputAttribute.getFhirName()).thenReturn("Name1");
         when(inputAttribute.getDescription()).thenReturn(Optional.of("description 1"));
         when(inputAttribute.getAttributeType()).thenReturn(ClassName.get(Type.class));
-        when(inputAttribute.getModelTypes())
-                .thenReturn(ImmutableList.of(ClassName.get(StringType.class), ClassName.get(IntegerType.class)));
+        when(inputAttribute.getActualType()).thenReturn(ClassName.get(Type.class));
+        when(inputAttribute.getCreationType()).thenReturn(ClassName.get(Type.class));
+        final var modelTypes = ImmutableList.of(mockStringModelType(), mockIntegerModelType());
+        when(inputAttribute.getModelTypes()).thenReturn(modelTypes);
+        when(inputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("string", "integer"));
+        when(inputAttribute.getBaseCastingMethod()).thenReturn(Optional.of("castToType"));
         when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of(inputAnnotation));
-        when(inputAttribute.isMultiple()).thenReturn(false);
+        when(inputAttribute.isRepeating()).thenReturn(false);
+        when(inputAttribute.isMultiType()).thenReturn(true);
+        when(inputAttribute.getAccessorGenerationMode()).thenReturn(AccessorGenerationMode.MULTI_TYPE_NON_REPEATING);
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
 
@@ -605,13 +679,22 @@ class CodeEmitterTest {
 
         final var inputAttribute = mock(IClassAttribute.class);
         when(inputAttribute.getName()).thenReturn("name1");
-        when(inputAttribute.getElementId()).thenReturn("Name1");
+        when(inputAttribute.getElementId()).thenReturn("TheStructureDefinition.Name1");
+        when(inputAttribute.getFhirName()).thenReturn("Name1");
         when(inputAttribute.getDescription()).thenReturn(Optional.of("description 1"));
         when(inputAttribute.getAttributeType()).thenReturn(ClassName.get(Type.class));
-        when(inputAttribute.getModelTypes())
-                .thenReturn(ImmutableList.of(ClassName.get(StringType.class), ClassName.get(IntegerType.class)));
+        when(inputAttribute.getActualType())
+                .thenReturn(ParameterizedTypeName.get(ClassName.get(List.class), ClassName.get(Type.class)));
+        when(inputAttribute.getCreationType())
+                .thenReturn(ParameterizedTypeName.get(ClassName.get(ArrayList.class), ClassName.get(Type.class)));
+        final var modelTypes = ImmutableList.of(mockStringModelType(), mockIntegerModelType());
+        when(inputAttribute.getModelTypes()).thenReturn(modelTypes);
+        when(inputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("string", "integer"));
+        when(inputAttribute.getBaseCastingMethod()).thenReturn(Optional.of("castToType"));
         when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of(inputAnnotation));
-        when(inputAttribute.isMultiple()).thenReturn(true);
+        when(inputAttribute.isRepeating()).thenReturn(true);
+        when(inputAttribute.isMultiType()).thenReturn(true);
+        when(inputAttribute.getAccessorGenerationMode()).thenReturn(AccessorGenerationMode.MULTI_TYPE_REPEATING);
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
 
@@ -655,7 +738,8 @@ class CodeEmitterTest {
     // ======================================================================================================
 
     @Test
-    void test_MethodGeneration_IsEmptyOverridden() throws GeneratorException, SecurityException, NoSuchMethodException {
+    void test_MethodGeneration_CommonMethodsAreOverridden()
+            throws GeneratorException, SecurityException, NoSuchMethodException {
         final IClassData classData = mock(IClassData.class);
         final ClassName className = ClassName.get(PACKAGE_NAME, "MethodGeneration_IsEmptyOverridden");
         when(classData.getClassName()).thenReturn(className);
@@ -666,29 +750,70 @@ class CodeEmitterTest {
         when(classData.getDescription()).thenReturn(Optional.empty());
         when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
 
-        final var inputAttribute1 = mock(IClassAttribute.class);
-        when(inputAttribute1.getName()).thenReturn("name1");
-        when(inputAttribute1.getDescription()).thenReturn(Optional.of("description 1"));
-        when(inputAttribute1.getAttributeType()).thenReturn(ClassName.get(BooleanType.class));
-        when(inputAttribute1.getPrimitiveType()).thenReturn(Optional.of(TypeName.BOOLEAN));
-        when(inputAttribute1.getModelTypes()).thenReturn(ImmutableList.of(ClassName.get(BooleanType.class)));
-        when(inputAttribute1.getAnnotations()).thenReturn(ImmutableList.of());
+        final var inputAttribute = mock(IClassAttribute.class);
+        when(inputAttribute.getName()).thenReturn("name1");
+        when(inputAttribute.getElementId()).thenReturn("TheStructureDefinition.Name1");
+        when(inputAttribute.getFhirName()).thenReturn("Name1");
+        when(inputAttribute.getDescription()).thenReturn(Optional.of("description 1"));
+        when(inputAttribute.getAttributeType()).thenReturn(ClassName.get(BooleanType.class));
+        when(inputAttribute.getActualType()).thenReturn(ClassName.get(BooleanType.class));
+        when(inputAttribute.getCreationType()).thenReturn(ClassName.get(BooleanType.class));
+        when(inputAttribute.getPrimitiveType()).thenReturn(Optional.of(TypeName.BOOLEAN));
+        final var modelTypes1 = ImmutableList.of(mockBooleanModelType());
+        when(inputAttribute.getModelTypes()).thenReturn(modelTypes1);
+        when(inputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("boolean"));
+        when(inputAttribute.getBaseCastingMethod()).thenReturn(Optional.of("castToBoolean"));
+        when(inputAttribute.getAccessorGenerationMode())
+                .thenReturn(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_PRIMITIVE);
+        when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of());
 
-        final var inputAttribute2 = mock(IClassAttribute.class);
-        when(inputAttribute2.getName()).thenReturn("name2");
-        when(inputAttribute2.getDescription()).thenReturn(Optional.of("description 2"));
-        when(inputAttribute2.getAttributeType()).thenReturn(ClassName.get(StringType.class));
-        when(inputAttribute2.getPrimitiveType()).thenReturn(Optional.of(ClassName.get(String.class)));
-        when(inputAttribute2.getModelTypes()).thenReturn(ImmutableList.of(ClassName.get(StringType.class)));
-        when(inputAttribute2.getAnnotations()).thenReturn(ImmutableList.of());
-
-        when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute1, inputAttribute2));
+        when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
-        final var declaringClass = generatedClass.getMethod("isEmpty").getDeclaringClass();
-        assertThat(declaringClass).isEqualTo(generatedClass);
-        // can't really check the implementation here, at least not without parsing the source code
+
+        // can't really check the implementations here, at least not without parsing the source code
+        assertThat(generatedClass.getMethod("addChild", String.class).getDeclaringClass())
+                .isEqualTo(generatedClass);
+        assertThat(generatedClass.getMethod("equalsDeep", Base.class).getDeclaringClass())
+                .isEqualTo(generatedClass);
+        assertThat(generatedClass.getMethod("equalsShallow", Base.class).getDeclaringClass())
+                .isEqualTo(generatedClass);
+        assertThat(generatedClass.getMethod("fhirType").getDeclaringClass()).isEqualTo(generatedClass);
+        assertThat(generatedClass.getMethod("isEmpty").getDeclaringClass()).isEqualTo(generatedClass);
+        assertThat(generatedClass
+                        .getMethod("getNamedProperty", int.class, String.class, boolean.class)
+                        .getDeclaringClass())
+                .isEqualTo(generatedClass);
+        assertThat(generatedClass
+                        .getMethod("getProperty", int.class, String.class, boolean.class)
+                        .getDeclaringClass())
+                .isEqualTo(generatedClass);
+        assertThat(generatedClass
+                        .getMethod("getTypesForProperty", int.class, String.class)
+                        .getDeclaringClass())
+                .isEqualTo(generatedClass);
+        assertThat(generatedClass
+                        .getDeclaredMethod(
+                                "listChildren", List.class) // protected method, so we have to use getDeclaredMethod
+                        .getDeclaringClass())
+                .isEqualTo(generatedClass);
+        assertThat(generatedClass
+                        .getMethod("makeProperty", int.class, String.class)
+                        .getDeclaringClass())
+                .isEqualTo(generatedClass);
+        assertThat(generatedClass
+                        .getMethod("removeChild", String.class, Base.class)
+                        .getDeclaringClass())
+                .isEqualTo(generatedClass);
+        assertThat(generatedClass
+                        .getMethod("setProperty", int.class, String.class, Base.class)
+                        .getDeclaringClass())
+                .isEqualTo(generatedClass);
+        assertThat(generatedClass
+                        .getMethod("setProperty", String.class, Base.class)
+                        .getDeclaringClass())
+                .isEqualTo(generatedClass);
     }
 
     // ======================================================================================================
@@ -696,6 +821,37 @@ class CodeEmitterTest {
     // == auxiliary stuff
     // ==
     // ======================================================================================================
+
+    private IMappedType mockBooleanModelType() {
+        return mockModelType("boolean", BooleanType.class);
+    }
+
+    private IMappedType mockStringModelType() {
+        return mockModelType("string", StringType.class);
+    }
+
+    private IMappedType mockIntegerModelType() {
+        return mockModelType("integer", IntegerType.class);
+    }
+
+    private IMappedType mockAddressModelType() {
+        return mockModelType("Address", Address.class);
+    }
+
+    private IMappedType mockCodeableConceptModelType() {
+        return mockModelType("CodeableConcept", CodeableConcept.class);
+    }
+
+    private IMappedType mockModelType(String name, Class<?> type) {
+        final var result = mock(IMappedType.class);
+        when(result.getTypeCode()).thenReturn(Optional.of(name));
+        when(result.getTypeCodeURI())
+                .thenReturn(Optional.of(URI.create("http://hl7.org/fhir/StructureDefinition/" + name)));
+        final var typeName = ClassName.get(type);
+        when(result.getFrameworkType()).thenReturn(Optional.of(typeName));
+        when(result.getType()).thenReturn(Optional.of(typeName));
+        return result;
+    }
 
     private Class<?> compileSourceFile(ClassName className) {
         final var generatedFile =

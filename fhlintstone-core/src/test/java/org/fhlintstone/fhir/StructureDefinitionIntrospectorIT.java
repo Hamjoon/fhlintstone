@@ -37,6 +37,7 @@ import org.fhlintstone.process.IContextProvider;
 import org.fhlintstone.utilities.IResourceUtilities;
 import org.fhlintstone.utilities.ResourceUtilities;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -46,17 +47,32 @@ import org.mockito.quality.Strictness;
 
 class StructureDefinitionIntrospectorIT {
 
-    IContextProvider contextProvider;
-
-    IResourceUtilities resourceUtilities;
-
-    IPackageRegistry packageRegistry;
-
-    IAccessorProvider accessorProvider;
+    static IContextProvider contextProvider;
+    static IResourceUtilities resourceUtilities;
+    static IAccessorProvider accessorProvider;
+    static IPackageRegistry packageRegistry;
 
     StructureDefinitionIntrospector introspector;
 
     MockitoSession mockito;
+
+    @BeforeAll
+    public static void loadPackages() throws PackageFileException {
+        // loading the packages takes a really long time, so this is only done once for the entire test class
+        contextProvider = new ContextProvider();
+        contextProvider.setFhirVersion(FhirVersionEnum.R4);
+        resourceUtilities = new ResourceUtilities();
+        accessorProvider = new AccessorProvider(contextProvider);
+        packageRegistry = new PackageRegistry(contextProvider, resourceUtilities);
+        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
+        registerFile("test-data-pkg0010.tgz");
+        registerFile("test-data-pkg0011.tgz");
+        registerFile("test-data-pkg0016.tgz");
+    }
+
+    private static void registerFile(String fileName) throws PackageFileException {
+        packageRegistry.register(new File(String.format("target/maven-shared-archive-resources/%s", fileName)));
+    }
 
     @BeforeEach
     public void setup() {
@@ -64,12 +80,7 @@ class StructureDefinitionIntrospectorIT {
                 .initMocks(this)
                 .strictness(Strictness.STRICT_STUBS)
                 .startMocking();
-        this.contextProvider = new ContextProvider();
-        this.contextProvider.setFhirVersion(FhirVersionEnum.R4);
-        this.resourceUtilities = new ResourceUtilities();
-        this.accessorProvider = new AccessorProvider(this.contextProvider);
-        this.packageRegistry = new PackageRegistry(this.contextProvider, this.resourceUtilities);
-        this.introspector = new StructureDefinitionIntrospector(this.accessorProvider, this.packageRegistry);
+        this.introspector = new StructureDefinitionIntrospector(accessorProvider, packageRegistry);
     }
 
     @AfterEach
@@ -79,21 +90,20 @@ class StructureDefinitionIntrospectorIT {
 
     @ParameterizedTest
     @CsvSource({
-        "test-data-pkg0010.tgz, http://fhlintstone.org/test/pkg0010/test-patient, NONE",
-        "test-data-pkg0010.tgz, http://fhlintstone.org/test/pkg0010/test-extension-string, SIMPLE",
-        "test-data-pkg0010.tgz, http://fhlintstone.org/test/pkg0010/test-extension-date, SIMPLE",
-        "test-data-pkg0010.tgz, http://fhlintstone.org/test/pkg0010/test-extension-integer, SIMPLE",
-        "test-data-pkg0010.tgz, http://fhlintstone.org/test/pkg0010/test-extension-boolean, SIMPLE",
-        "test-data-pkg0011.tgz, http://fhlintstone.org/test/pkg0011/test-patient, NONE",
-        "test-data-pkg0011.tgz, http://fhlintstone.org/test/pkg0011/test-extension-single, COMPLEX",
-        "test-data-pkg0011.tgz, http://fhlintstone.org/test/pkg0011/test-extension-multiple, COMPLEX"
+        "http://fhlintstone.org/test/pkg0010/test-patient, NONE",
+        "http://fhlintstone.org/test/pkg0010/test-extension-string, SIMPLE",
+        "http://fhlintstone.org/test/pkg0010/test-extension-date, SIMPLE",
+        "http://fhlintstone.org/test/pkg0010/test-extension-integer, SIMPLE",
+        "http://fhlintstone.org/test/pkg0010/test-extension-boolean, SIMPLE",
+        "http://fhlintstone.org/test/pkg0011/test-patient, NONE",
+        "http://fhlintstone.org/test/pkg0011/test-extension-single, COMPLEX",
+        "http://fhlintstone.org/test/pkg0011/test-extension-multiple, COMPLEX"
     })
-    void test_GetExtensionType(String fileName, String resourceURI, String expectedExtensionType)
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile(fileName);
+    void test_GetExtensionType(String resourceURI, String expectedExtensionType)
+            throws AmbiguousResourceURIException, GeneratorException {
         final var resource =
-                this.packageRegistry.getUniqueResource(URI.create(resourceURI)).orElseThrow();
-        final var accessor = this.accessorProvider.provideStructureDefinitionAccessor(resource);
+                packageRegistry.getUniqueResource(URI.create(resourceURI)).orElseThrow();
+        final var accessor = accessorProvider.provideStructureDefinitionAccessor(resource);
         final var type = this.introspector.getExtensionType(accessor);
         assertEquals(ExtensionType.valueOf(expectedExtensionType), type);
     }
@@ -104,11 +114,10 @@ class StructureDefinitionIntrospectorIT {
         "http://hl7.org/fhir/StructureDefinition/BackboneElement, DATATYPE"
     })
     void test_GetClassAnnotation_ForCoreTypes(String resourceURI, String expectedAnnotation)
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
+            throws AmbiguousResourceURIException, GeneratorException {
         final var resource =
-                this.packageRegistry.getUniqueResource(URI.create(resourceURI)).orElseThrow();
-        final var accessor = this.accessorProvider.provideStructureDefinitionAccessor(resource);
+                packageRegistry.getUniqueResource(URI.create(resourceURI)).orElseThrow();
+        final var accessor = accessorProvider.provideStructureDefinitionAccessor(resource);
         final var annotation = this.introspector.getClassAnnotation(accessor);
         assertTrue(annotation.isPresent());
         assertEquals(ClassAnnotation.valueOf(expectedAnnotation), annotation.get());
@@ -116,24 +125,18 @@ class StructureDefinitionIntrospectorIT {
 
     @ParameterizedTest
     @CsvSource({
-        "test-data-pkg0016.tgz, http://fhlintstone.org/test/pkg0016/test-patient, RESOURCE",
-        "test-data-pkg0016.tgz, http://fhlintstone.org/test/pkg0016/test-sub-patient, RESOURCE",
-        "test-data-pkg0016.tgz, http://fhlintstone.org/test/pkg0016/test-extension-simple, BLOCK",
-        "test-data-pkg0016.tgz, http://fhlintstone.org/test/pkg0016/test-extension-complex, BLOCK"
+        "http://fhlintstone.org/test/pkg0016/test-patient, RESOURCE",
+        "http://fhlintstone.org/test/pkg0016/test-sub-patient, RESOURCE",
+        "http://fhlintstone.org/test/pkg0016/test-extension-simple, BLOCK",
+        "http://fhlintstone.org/test/pkg0016/test-extension-complex, BLOCK"
     })
-    void test_GetClassAnnotation_ForCustomTypes(String fileName, String resourceURI, String expectedAnnotation)
-            throws PackageFileException, AmbiguousResourceURIException, GeneratorException {
-        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
-        registerFile(fileName);
+    void test_GetClassAnnotation_ForCustomTypes(String resourceURI, String expectedAnnotation)
+            throws AmbiguousResourceURIException, GeneratorException {
         final var resource =
-                this.packageRegistry.getUniqueResource(URI.create(resourceURI)).orElseThrow();
-        final var accessor = this.accessorProvider.provideStructureDefinitionAccessor(resource);
+                packageRegistry.getUniqueResource(URI.create(resourceURI)).orElseThrow();
+        final var accessor = accessorProvider.provideStructureDefinitionAccessor(resource);
         final var annotation = this.introspector.getClassAnnotation(accessor);
         assertTrue(annotation.isPresent());
         assertEquals(ClassAnnotation.valueOf(expectedAnnotation), annotation.get());
-    }
-
-    private void registerFile(String fileName) throws PackageFileException {
-        this.packageRegistry.register(new File(String.format("target/maven-shared-archive-resources/%s", fileName)));
     }
 }

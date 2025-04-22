@@ -25,7 +25,9 @@ import ca.uhn.fhir.model.api.annotation.ResourceDef;
 import ca.uhn.fhir.util.ElementUtil;
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
+import com.google.common.collect.Lists;
 import com.palantir.javapoet.AnnotationSpec;
+import com.palantir.javapoet.ArrayTypeName;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.FieldSpec;
 import com.palantir.javapoet.JavaFile;
@@ -52,9 +54,11 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.accessors.IAccessorProvider;
+import org.fhlintstone.accessors.implementations.IMappedType;
 import org.fhlintstone.generator.GeneratorException;
 import org.fhlintstone.utilities.StringUtilities;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.r4.model.Base;
 import org.hl7.fhir.r4.model.Element;
 
 /**
@@ -62,16 +66,8 @@ import org.hl7.fhir.r4.model.Element;
  */
 @Named
 @XSlf4j
+@SuppressWarnings("java:S3776") // increased method complexity cannot really be avoided in this class
 public class CodeEmitter implements ICodeEmitter {
-
-    private enum AccessorGenerationMode {
-        SINGLE_TYPE_NON_REPEATING_PRIMITIVE,
-        SINGLE_TYPE_NON_REPEATING_ELEMENT,
-        SINGLE_TYPE_REPEATING_PRIMITIVE,
-        SINGLE_TYPE_REPEATING_ELEMENT,
-        MULTI_TYPE_NON_REPEATING,
-        MULTI_TYPE_REPEATING
-    }
 
     @Getter(AccessLevel.PRIVATE)
     private final IAccessorProvider accessorProvider;
@@ -94,6 +90,14 @@ public class CodeEmitter implements ICodeEmitter {
     private final Supplier<TypeName> genericTypeSupplier = Suppliers.memoize(
             () -> getAccessorProvider().provideFrameworkTypeLocator().getGenericType());
 
+    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
+    private final Supplier<TypeName> baseTypeSupplier = Suppliers.memoize(
+            () -> getAccessorProvider().provideFrameworkTypeLocator().getBaseType());
+
+    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
+    private final Supplier<TypeName> propertyTypeSupplier = Suppliers.memoize(
+            () -> getAccessorProvider().provideFrameworkTypeLocator().getPropertyType());
+
     @Override
     public void generate(IClassData classData) throws GeneratorException {
         final var qualifiedName = classData.getClassName();
@@ -104,8 +108,20 @@ public class CodeEmitter implements ICodeEmitter {
         final var classBuilder = initializeBuilder(classData);
         addAttributes(classBuilder, classData);
         addAccessors(classBuilder, classData);
-        generateMethodIsEmpty(classBuilder, classData);
+        generateMethodAddChild(classBuilder, classData);
         generateMethodCopy(classBuilder, classData);
+        generateMethodEqualsDeep(classBuilder, classData);
+        generateMethodEqualsShallow(classBuilder, classData);
+        generateMethodFhirType(classBuilder, classData);
+        generateMethodIsEmpty(classBuilder, classData);
+        generateMethodGetNamedProperty(classBuilder, classData);
+        generateMethodGetProperty(classBuilder, classData);
+        generateMethodGetTypesForProperty(classBuilder, classData);
+        generateMethodListChildren(classBuilder, classData);
+        generateMethodMakeProperty(classBuilder, classData);
+        generateMethodRemoveChild(classBuilder, classData);
+        generateMethodSetPropertyByHash(classBuilder, classData);
+        generateMethodSetPropertyByName(classBuilder, classData);
         writeEnumToFile(classBuilder, classData);
         logger.exit();
     }
@@ -165,7 +181,7 @@ public class CodeEmitter implements ICodeEmitter {
         logger.entry();
         for (final var attribute : classData.getAttributes()) {
             final var attributeBuilder =
-                    FieldSpec.builder(determineActualAttributeType(attribute), attribute.getName(), Modifier.PRIVATE);
+                    FieldSpec.builder(attribute.getActualType(), attribute.getName(), Modifier.PRIVATE);
 
             final var description = attribute.getDescription();
             if (description.isPresent()) {
@@ -194,49 +210,17 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Determines the actual Java type to use when generating or exposing the attribute.
-     */
-    private TypeName determineActualAttributeType(final IClassAttribute attribute) {
-        return determineAttributeCollectionType(attribute, ClassName.get(List.class));
-    }
-
-    /**
-     * Determines the actual Java type to use when creating an instance of the attribute.
-     */
-    private TypeName determineAttributeCreationType(final IClassAttribute attribute) {
-        return determineAttributeCollectionType(attribute, ClassName.get(ArrayList.class));
-    }
-
-    /**
-     * Determines the a type for an attribute, wrapping it in a collection type if necessary to represent a repeatable element.
-     */
-    private TypeName determineAttributeCollectionType(final IClassAttribute attribute, ClassName collectionType) {
-        logger.entry(attribute);
-        if (attribute.isMultiple()) {
-            // generate a parameterized type (List<TheActualType>)
-            final var attributeType = attribute.getAttributeType();
-            if (attributeType.isPrimitive()) {
-                // we have to box primitive types
-                return logger.exit(ParameterizedTypeName.get(collectionType, attributeType.box()));
-            } else {
-                return logger.exit(ParameterizedTypeName.get(collectionType, attributeType));
-            }
-        } else {
-            return logger.exit(attribute.getAttributeType());
-        }
-    }
-
-    /**
      * Generates the accessor methods to expose the attributes.
      * @throws GeneratorException
      */
     private void addAccessors(Builder classBuilder, IClassData classData) throws GeneratorException {
         logger.entry();
         for (final var attribute : classData.getAttributes()) {
-            final var acessorGenerationMode = determineAccessorGenerationMode(attribute);
             logger.debug(
-                    "Using accessor generation mode {} for attribute {}", acessorGenerationMode, attribute.getName());
-            switch (acessorGenerationMode) {
+                    "Using accessor generation mode {} for attribute {}",
+                    attribute.getAccessorGenerationMode(),
+                    attribute.getName());
+            switch (attribute.getAccessorGenerationMode()) {
                 case SINGLE_TYPE_NON_REPEATING_PRIMITIVE:
                     // addFooBar... - only for repeating elements
                     // getFooBar...
@@ -295,6 +279,7 @@ public class CodeEmitter implements ICodeEmitter {
                     break;
                 case MULTI_TYPE_REPEATING:
                     // addFooBar...
+                    addAddersForNewMultiType(classBuilder, attribute);
                     addAddersForRepeatingMultiType(classBuilder, classData, attribute);
                     // getFooBar...
                     addGetterForRepeatingElement(classBuilder, attribute);
@@ -309,55 +294,11 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Determines which mode to use when generating the accessors.
-     */
-    private AccessorGenerationMode determineAccessorGenerationMode(IClassAttribute attribute) {
-        logger.entry(attribute);
-        final var modelTypes = attribute.getModelTypes();
-        if (modelTypes.size() > 1) {
-            // the ElementDefinition specifies multiple types
-            if (attribute.isMultiple()) {
-                // ElementDefinition.max > 1, so the attribute is a List<Type>
-                return logger.exit(AccessorGenerationMode.MULTI_TYPE_REPEATING);
-            } else {
-                // ElementDefinition.max = 1, so the attribute is a Type
-                return logger.exit(AccessorGenerationMode.MULTI_TYPE_NON_REPEATING);
-            }
-        } else {
-            // the element specifies a single type
-            final var primitiveType = attribute.getPrimitiveType();
-            if (attribute.isMultiple()) {
-                // ElementDefinition.max > 1, so the attribute is a List<SomeType>
-                if (primitiveType.isPresent()) {
-                    // the element has a primitive type, so SomeType is a StringType, IntegerType, ...
-                    return logger.exit(AccessorGenerationMode.SINGLE_TYPE_REPEATING_PRIMITIVE);
-                } else {
-                    // the element does not have a primitive type, so SomeType is an Address, Patient, ...
-                    return logger.exit(AccessorGenerationMode.SINGLE_TYPE_REPEATING_ELEMENT);
-                }
-            } else {
-                // ElementDefinition.max = 1, so the attribute is a SomeType
-                if (primitiveType.isPresent()) {
-                    // the element has a primitive type, so SomeType is a StringType, IntegerType, ...
-                    return logger.exit(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_PRIMITIVE);
-                } else {
-                    // the element does not have a primitive type, so SomeType is an Address, Patient, ...
-                    return logger.exit(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_ELEMENT);
-                }
-            }
-        }
-    }
-
-    /**
-     * Adds an adder method that creates a new element for a single-type element.
+     * Adds a no-argument adder method that creates a new element for a single-type element.
      */
     private void addAdderForNewSingleType(Builder classBuilder, IClassAttribute attribute) {
         logger.entry(attribute);
-        // For attributes with a primitive type, the method is called addFooBarElement.
-        // For element types, the method is called addFooBar.
-        final var methodName = attribute.getPrimitiveType().isPresent()
-                ? getMethodName("add", attribute, "Element")
-                : getMethodName("add", attribute);
+        final var methodName = getAdderForNewSingleTypeName(attribute);
         classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
                 .addModifiers(Modifier.PUBLIC)
                 .returns(attribute.getAttributeType())
@@ -370,7 +311,7 @@ public class CodeEmitter implements ICodeEmitter {
                         attribute.getElementId())
                 .addStatement("$1T t = new $1T()", attribute.getAttributeType())
                 .beginControlFlow("if (this.$N == null)", attribute.getName())
-                .addStatement("this.$N = new $T()", attribute.getName(), determineAttributeCreationType(attribute))
+                .addStatement("this.$N = new $T()", attribute.getName(), attribute.getCreationType())
                 .endControlFlow()
                 .addStatement("this.$N.add(t)", attribute.getName())
                 .addStatement("return t")
@@ -379,13 +320,69 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
+     * Determines the name of the no-argument adder method that creates a new element for a single-type element.
+     * @see #addAdderForNewSingleType(Builder, IClassAttribute)
+     */
+    private String getAdderForNewSingleTypeName(IClassAttribute attribute) {
+        // For attributes with a primitive type, the method is called addFooBarElement.
+        // For element types, the method is called addFooBar.
+        return attribute.getPrimitiveType().isPresent()
+                ? getMethodName("add", attribute, "Element")
+                : getMethodName("add", attribute);
+    }
+
+    /**
+     * Adds a no-argument adder methods that create new elements for a multi-type-type element.
+     * @throws GeneratorException
+     */
+    private void addAddersForNewMultiType(Builder classBuilder, IClassAttribute attribute) throws GeneratorException {
+        logger.entry(attribute);
+        for (final var modelType : attribute.getModelTypes()) {
+            final var mappedModelType = getMappedModelType(modelType);
+            final var methodName = getAdderForNewMultiTypeName(attribute, modelType);
+            classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
+                    .addModifiers(Modifier.PUBLIC)
+                    .returns(attribute.getAttributeType())
+                    .addJavadoc(
+                            """
+                        Creates a new $1L entry of type $2T and adds it to the list of existing entries.
+                        This method will create a new list if necessary.
+                        @return the newly created $1L entry of type $2T
+                        """,
+                            attribute.getElementId(),
+                            mappedModelType)
+                    .addStatement("$1T t = new $1T()", mappedModelType)
+                    .beginControlFlow("if (this.$N == null)", attribute.getName())
+                    .addStatement("this.$N = new $T()", attribute.getName(), attribute.getCreationType())
+                    .endControlFlow()
+                    .addStatement("this.$N.add(t)", attribute.getName())
+                    .addStatement("return t")
+                    .build());
+        }
+        logger.exit();
+    }
+
+    /**
+     * Determines the name of the no-argument adder method that creates a new element for a single-type element.
+     * @throws GeneratorException
+     * @see #addAdderForNewSingleType(Builder, IClassAttribute)
+     */
+    private String getAdderForNewMultiTypeName(IClassAttribute attribute, IMappedType modelType)
+            throws GeneratorException {
+        final var typeCode = modelType
+                .getTypeCode()
+                .orElseThrow(() -> new GeneratorException(String.format(
+                        "Attribute %s has a model type %s without a type code. This is currently not supported",
+                        attribute.getName(), modelType.getType().toString())));
+        return getMethodName("add", attribute, typeCode);
+    }
+
+    /**
      * Adds an adder method that adds an existing element for a single-type element with a primitive type.
      */
     private void addAdderForExistingSinglePrimitiveType(
             Builder classBuilder, IClassData classData, IClassAttribute attribute) {
         logger.entry(attribute);
-        // For attributes with a primitive type, the method is called addFooBarElement.
-        // For element types, the method is called addFooBar.
         classBuilder.addMethod(MethodSpec.methodBuilder(getMethodName("add", attribute))
                 .addModifiers(Modifier.PUBLIC)
                 .returns(classData.getClassName())
@@ -402,7 +399,7 @@ public class CodeEmitter implements ICodeEmitter {
                 .addStatement("$1T t = new $1T()", attribute.getAttributeType())
                 .addStatement("t.setValue(value)")
                 .beginControlFlow("if (this.$N == null)", attribute.getName())
-                .addStatement("this.$N = new $T()", attribute.getName(), determineAttributeCreationType(attribute))
+                .addStatement("this.$N = new $T()", attribute.getName(), attribute.getCreationType())
                 .endControlFlow()
                 .addStatement("this.$N.add(t)", attribute.getName())
                 .addStatement("return this")
@@ -416,8 +413,6 @@ public class CodeEmitter implements ICodeEmitter {
     private void addAdderForExistingSingleElementType(
             Builder classBuilder, IClassData classData, IClassAttribute attribute) {
         logger.entry(attribute);
-        // For attributes with a primitive type, the method is called addFooBarElement.
-        // For element types, the method is called addFooBar.
         classBuilder.addMethod(MethodSpec.methodBuilder(getMethodName("add", attribute))
                 .addModifiers(Modifier.PUBLIC)
                 .returns(classData.getClassName())
@@ -435,7 +430,7 @@ public class CodeEmitter implements ICodeEmitter {
                 .addStatement("return this")
                 .endControlFlow()
                 .beginControlFlow("if (this.$N == null)", attribute.getName())
-                .addStatement("this.$N = new $T()", attribute.getName(), determineAttributeCreationType(attribute))
+                .addStatement("this.$N = new $T()", attribute.getName(), attribute.getCreationType())
                 .endControlFlow()
                 .addStatement("this.$N.add(value)", attribute.getName())
                 .addStatement("return this")
@@ -451,13 +446,14 @@ public class CodeEmitter implements ICodeEmitter {
             throws GeneratorException {
         logger.entry(attribute);
         for (final var modelType : attribute.getModelTypes()) {
-            if (!(modelType instanceof final ClassName modelClass)) {
+            final var mappedModelType = getMappedModelType(modelType);
+            if (!(mappedModelType instanceof final ClassName modelClass)) {
                 throw new GeneratorException("Model type must refer to a class");
             }
             classBuilder.addMethod(MethodSpec.methodBuilder(getMethodName("add", attribute))
                     .addModifiers(Modifier.PUBLIC)
                     .returns(classData.getClassName())
-                    .addParameter(modelType, "value")
+                    .addParameter(modelClass, "value")
                     .addJavadoc(
                             """
                             Adds an existing $1L entry of type $2L to the list of existing entries.
@@ -472,7 +468,7 @@ public class CodeEmitter implements ICodeEmitter {
                     .addStatement("return this")
                     .endControlFlow()
                     .beginControlFlow("if (this.$N == null)", attribute.getName())
-                    .addStatement("this.$N = new $T()", attribute.getName(), determineAttributeCreationType(attribute))
+                    .addStatement("this.$N = new $T()", attribute.getName(), attribute.getCreationType())
                     .endControlFlow()
                     .addStatement("this.$N.add(value)", attribute.getName())
                     .addStatement("return this")
@@ -486,7 +482,7 @@ public class CodeEmitter implements ICodeEmitter {
      */
     private void addGetterForSinglePrimitiveType(Builder classBuilder, IClassAttribute attribute) {
         logger.entry(attribute);
-        classBuilder.addMethod(MethodSpec.methodBuilder(getMethodName("get", attribute))
+        classBuilder.addMethod(MethodSpec.methodBuilder(getGetterForGenericMultiTypeName(attribute))
                 .addModifiers(Modifier.PUBLIC)
                 .returns(attribute.getPrimitiveType().orElseThrow())
                 .addJavadoc(
@@ -509,12 +505,7 @@ public class CodeEmitter implements ICodeEmitter {
     private void addGetterForSingleElementType(Builder classBuilder, IClassAttribute attribute) {
         logger.entry(attribute);
         final var configurationClass = this.configurationTypeSupplier.get();
-        // For attributes with a primitive type, the method is called getFooBarElement.
-        // For element types, the method is called getFooBar.
-        final var methodName = attribute.getPrimitiveType().isPresent()
-                ? getMethodName("get", attribute, "Element")
-                : getMethodName("get", attribute);
-        classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
+        classBuilder.addMethod(MethodSpec.methodBuilder(getGetterForSingleElementTypeName(attribute))
                 .addModifiers(Modifier.PUBLIC)
                 .returns(attribute.getAttributeType())
                 .addException(FHIRException.class)
@@ -545,13 +536,26 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
+     * Determines the name of a getter for a single type non-repeating attribute that has a primitive value assigned.
+     */
+    private String getGetterForSingleElementTypeName(IClassAttribute attribute) {
+        logger.entry(attribute);
+        // For attributes with a primitive type, the method is called getFooBarElement.
+        // For element types, the method is called getFooBar.
+        return logger.exit(
+                attribute.getPrimitiveType().isPresent()
+                        ? getMethodName("get", attribute, "Element")
+                        : getGetterForGenericMultiTypeName(attribute));
+    }
+
+    /**
      * Adds a getter for a repeating-attribute (both single and multi-type variant).
      */
     private void addGetterForRepeatingElement(Builder classBuilder, IClassAttribute attribute) {
         logger.entry(attribute);
-        classBuilder.addMethod(MethodSpec.methodBuilder(getMethodName("get", attribute))
+        classBuilder.addMethod(MethodSpec.methodBuilder(getGetterForGenericMultiTypeName(attribute))
                 .addModifiers(Modifier.PUBLIC)
-                .returns(determineActualAttributeType(attribute))
+                .returns(attribute.getActualType())
                 .addJavadoc(
                         """
                         Retrieves the list of entries of the element $1L.
@@ -560,7 +564,7 @@ public class CodeEmitter implements ICodeEmitter {
                         """,
                         attribute.getElementId())
                 .beginControlFlow("if (this.$N == null)", attribute.getName())
-                .addStatement("this.$N = new $T()", attribute.getName(), determineAttributeCreationType(attribute))
+                .addStatement("this.$N = new $T()", attribute.getName(), attribute.getCreationType())
                 .endControlFlow()
                 .addStatement("return this.$N", attribute.getName())
                 .build());
@@ -572,7 +576,7 @@ public class CodeEmitter implements ICodeEmitter {
      */
     private void addGetterForRepeatingElementFirst(Builder classBuilder, IClassAttribute attribute) {
         logger.entry(attribute);
-        final var listGetterName = getMethodName("get", attribute);
+        final var listGetterName = getGetterForGenericMultiTypeName(attribute);
         // For attributes with a primitive type, the method is called addFooBarElement.
         // For element types, the method is called adFooBar.
         final var listAdderName = attribute.getPrimitiveType().isPresent()
@@ -605,7 +609,7 @@ public class CodeEmitter implements ICodeEmitter {
         logger.entry(attribute);
 
         // generate a generic getter, returning only a Type, without auto-creation
-        classBuilder.addMethod(MethodSpec.methodBuilder(getMethodName("get", attribute))
+        classBuilder.addMethod(MethodSpec.methodBuilder(getGetterForGenericMultiTypeName(attribute))
                 .addModifiers(Modifier.PUBLIC)
                 .returns(this.genericTypeSupplier.get())
                 .addJavadoc("@return the value of the field $L", attribute.getElementId())
@@ -614,12 +618,13 @@ public class CodeEmitter implements ICodeEmitter {
 
         // generate a type-specific getter for each type
         for (final var modelType : attribute.getModelTypes()) {
-            if (!(modelType instanceof final ClassName modelClass)) {
+            final var mappedModelType = getMappedModelType(modelType);
+            if (!(mappedModelType instanceof final ClassName modelClass)) {
                 throw new GeneratorException("Model type must refer to a class");
             }
             classBuilder.addMethod(MethodSpec.methodBuilder(getMethodName("get", attribute, modelClass.simpleName()))
                     .addModifiers(Modifier.PUBLIC)
-                    .returns(modelType)
+                    .returns(modelClass)
                     .addException(FHIRException.class)
                     .addJavadoc(
                             """
@@ -629,12 +634,12 @@ public class CodeEmitter implements ICodeEmitter {
                             @throws $3T if the element $1L already contains an instance of a different type
                             """,
                             attribute.getElementId(),
-                            modelType,
+                            modelClass,
                             ClassName.get(FHIRException.class))
                     .beginControlFlow("if (this.$N == null)", attribute.getName())
-                    .addStatement("this.$N = new $T()", attribute.getName(), modelType)
+                    .addStatement("this.$N = new $T()", attribute.getName(), mappedModelType)
                     .endControlFlow()
-                    .beginControlFlow("if (!(this.$N instanceof $T))", attribute.getName(), modelType)
+                    .beginControlFlow("if (!(this.$N instanceof $T))", attribute.getName(), mappedModelType)
                     .addStatement(
                             "throw new $T(String.format($S, this.$N.getClass().getName()))",
                             ClassName.get(FHIRException.class),
@@ -643,11 +648,18 @@ public class CodeEmitter implements ICodeEmitter {
                                     modelClass.simpleName()),
                             attribute.getName())
                     .endControlFlow()
-                    .addStatement("return ($T) this.$N", modelType, attribute.getName())
+                    .addStatement("return ($T) this.$N", mappedModelType, attribute.getName())
                     .build());
         }
 
         logger.exit();
+    }
+
+    /**
+     * Determines the name for the generic getter for a non-repeating multi-type element.
+     */
+    private String getGetterForGenericMultiTypeName(IClassAttribute attribute) {
+        return getMethodName("get", attribute);
     }
 
     /**
@@ -704,7 +716,8 @@ public class CodeEmitter implements ICodeEmitter {
     private void addCheckersForMultiTypes(Builder classBuilder, IClassAttribute attribute) throws GeneratorException {
         logger.entry(attribute);
         for (final var modelType : attribute.getModelTypes()) {
-            if (!(modelType instanceof final ClassName modelClass)) {
+            final var mappedModelType = getMappedModelType(modelType);
+            if (!(mappedModelType instanceof final ClassName modelClass)) {
                 throw new GeneratorException("Model type must refer to a class");
             }
             // see also https://github.com/hapifhir/org.hl7.fhir.core/issues/1953
@@ -720,9 +733,9 @@ public class CodeEmitter implements ICodeEmitter {
                             @return <code>true<code> if the element $1L is present and of type $2T
                             """,
                             attribute.getElementId(),
-                            modelType)
+                            modelClass)
                     // null check omitted to keep SonarQube silent (or rather because it's superfluous)
-                    .addStatement("return this.$1N instanceof $2T", attribute.getName(), modelType)
+                    .addStatement("return this.$1N instanceof $2T", attribute.getName(), modelClass)
                     .build());
         }
         logger.exit();
@@ -737,7 +750,7 @@ public class CodeEmitter implements ICodeEmitter {
         classBuilder.addMethod(MethodSpec.methodBuilder(getMethodName("set", attribute, suffix))
                 .addModifiers(Modifier.PUBLIC)
                 .returns(classData.getClassName())
-                .addParameter(determineActualAttributeType(attribute), "value")
+                .addParameter(attribute.getActualType(), "value")
                 .addJavadoc(
                         """
                         Changes the value of the element $1L.
@@ -783,14 +796,17 @@ public class CodeEmitter implements ICodeEmitter {
 
     /**
      * Adds a setter for each supported type of a multi-type element.
+     * @throws GeneratorException
      */
-    private void addSettersForMultiTypes(Builder classBuilder, IClassData classData, IClassAttribute attribute) {
+    private void addSettersForMultiTypes(Builder classBuilder, IClassData classData, IClassAttribute attribute)
+            throws GeneratorException {
         logger.entry(attribute);
         for (final var modelType : attribute.getModelTypes()) {
+            final var mappedModelType = getMappedModelType(modelType);
             classBuilder.addMethod(MethodSpec.methodBuilder(getMethodName("set", attribute))
                     .addModifiers(Modifier.PUBLIC)
                     .returns(classData.getClassName())
-                    .addParameter(modelType, "value")
+                    .addParameter(mappedModelType, "value")
                     .addJavadoc(
                             """
                             Changes the value of the element $1L.
@@ -798,7 +814,7 @@ public class CodeEmitter implements ICodeEmitter {
                             @return the parent $3T object to allow for method chaining
                             """,
                             attribute.getElementId(),
-                            modelType,
+                            mappedModelType,
                             classData.getClassName())
                     .addStatement("this.$N = value", attribute.getName())
                     .addStatement("return this")
@@ -809,9 +825,10 @@ public class CodeEmitter implements ICodeEmitter {
 
     /**
      * Adds a generic setter for a multi-type element that checks the type of the parameter.
+     * @throws GeneratorException
      */
     private void addSettersForGenericTypeWithCheck(
-            Builder classBuilder, IClassData classData, IClassAttribute attribute) {
+            Builder classBuilder, IClassData classData, IClassAttribute attribute) throws GeneratorException {
         logger.entry(attribute);
         final var method = MethodSpec.methodBuilder(getMethodName("set", attribute))
                 .addModifiers(Modifier.PUBLIC)
@@ -830,7 +847,8 @@ public class CodeEmitter implements ICodeEmitter {
                         classData.getClassName(),
                         ClassName.get(FHIRException.class));
         for (final var modelType : attribute.getModelTypes()) {
-            method.beginControlFlow("if (value instanceof $T)", modelType)
+            final var mappedModelType = getMappedModelType(modelType);
+            method.beginControlFlow("if (value instanceof $T)", mappedModelType)
                     .addStatement("this.$N = value", attribute.getName())
                     .addStatement("return this")
                     .endControlFlow();
@@ -839,6 +857,187 @@ public class CodeEmitter implements ICodeEmitter {
                         "throw new $1T(String.format($2S, value.getClass().getName()))",
                         ClassName.get(FHIRException.class),
                         String.format("Unsupported type %%s for element %s", attribute.getElementId()))
+                .build());
+        logger.exit();
+    }
+
+    /**
+     * Generates the override of {@link Base#addChild(String)} if necessary.
+     */
+    private void generateMethodAddChild(Builder classBuilder, IClassData classData) throws GeneratorException {
+        logger.entry(classBuilder, classData);
+        // only override addChild(String) if there are additional attributes to cover
+        final var attributes = classData.getAttributes();
+        if (!attributes.isEmpty()) {
+            final var baseType = this.baseTypeSupplier.get();
+            final var addChildMethod = MethodSpec.methodBuilder("addChild")
+                    .addModifiers(Modifier.PUBLIC)
+                    .returns(baseType)
+                    .addParameter(String.class, "name")
+                    .addException(FHIRException.class)
+                    .addJavadoc("@see $1T#addChild($2T)", baseType, String.class);
+            for (final var attribute : attributes) {
+                if (attribute.isMultiType()) {
+                    // multi-type attribute: generate a branch for each type
+                    for (final var modelType : attribute.getModelTypes()) {
+                        final var typedFhirName = attribute.getFhirName()
+                                + StringUtilities.toFirstUpper(
+                                        modelType.getTypeCode().orElse(""));
+                        addChildMethod.beginControlFlow("if (name.equals($S))", typedFhirName);
+                        if (attribute.isRepeating()) {
+                            // repeating multi-type attribute
+                            addChildMethod.addStatement(
+                                    "return $N()", getAdderForNewMultiTypeName(attribute, modelType));
+                        } else {
+                            // non-repeating multi-type attribute
+                            addChildMethod.addStatement(
+                                    "throw new $T($S)",
+                                    ClassName.get(FHIRException.class),
+                                    String.format(
+                                            "Cannot call addChild on singleton property %s", attribute.getElementId()));
+                        }
+                        addChildMethod.endControlFlow();
+                    }
+                } else {
+                    addChildMethod.beginControlFlow("if (name.equals($S))", attribute.getFhirName());
+                    if (attribute.isRepeating()) {
+                        // repeating single-type attribute
+                        addChildMethod.addStatement("return $N()", getAdderForNewSingleTypeName(attribute));
+                    } else {
+                        // non-repeating single-type attribute
+                        addChildMethod.addStatement(
+                                "throw new $T($S)",
+                                ClassName.get(FHIRException.class),
+                                String.format(
+                                        "Cannot call addChild on singleton property %s", attribute.getElementId()));
+                    }
+                    addChildMethod.endControlFlow();
+                }
+            }
+            addChildMethod.addStatement("return super.addChild(name)");
+            classBuilder.addMethod(addChildMethod.build());
+        }
+        logger.exit();
+    }
+
+    /**
+     * Generates the overrides of {@link Element#copy()} and {@link Element#copyValues(Element)} if necessary.
+     */
+    private void generateMethodCopy(Builder classBuilder, IClassData classData) {
+        logger.entry(classBuilder, classData);
+
+        // only override copy() for non-abstract classes (contains instantiation)
+        if (!classData.isAbstractClasss()) {
+            classBuilder.addMethod(MethodSpec.methodBuilder("copy")
+                    .addModifiers(Modifier.PUBLIC)
+                    .returns(classData.getClassName())
+                    .addJavadoc("@see $T#copy()", classData.getSuperclassName())
+                    .addStatement("var dst = new $T()", classData.getClassName())
+                    .addStatement("copyValues(dst)")
+                    .addStatement("return dst")
+                    .build());
+        }
+
+        // only override copyValues() if there are additional attributes to cover
+        final var attributes = classData.getAttributes();
+        if (!attributes.isEmpty()) {
+            final var copyValuesMethod = MethodSpec.methodBuilder("copyValues")
+                    .addModifiers(Modifier.PUBLIC)
+                    .addParameter(classData.getClassName(), "dst")
+                    .addJavadoc("@see $1T#copyValues($1T)", classData.getSuperclassName())
+                    .addStatement("super.copyValues(dst)");
+            for (final var attribute : attributes) {
+                if (attribute.isRepeating()) {
+                    copyValuesMethod
+                            .beginControlFlow("if ($N != null)", attribute.getName())
+                            .addStatement("dst.$N = new $T()", attribute.getName(), attribute.getCreationType())
+                            .beginControlFlow("for (var entry : $N)", attribute.getName())
+                            .addStatement("dst.$N.add(entry.copy())", attribute.getName())
+                            .endControlFlow()
+                            .endControlFlow();
+                } else {
+                    copyValuesMethod.addStatement("dst.$1N = $1N == null ? null : $1N.copy()", attribute.getName());
+                }
+            }
+            classBuilder.addMethod(copyValuesMethod.build());
+        }
+        logger.exit();
+    }
+
+    /**
+     * Generates the override of {@link Element#equalsDeep(Base)} if required.
+     */
+    private void generateMethodEqualsDeep(Builder classBuilder, IClassData classData) {
+        logger.entry(classBuilder, classData);
+        final var attributes = classData.getAttributes();
+        if (!attributes.isEmpty()) {
+            final var equalsDeepMethod = MethodSpec.methodBuilder("equalsDeep")
+                    .addModifiers(Modifier.PUBLIC)
+                    .returns(TypeName.BOOLEAN)
+                    .addParameter(this.baseTypeSupplier.get(), "other")
+                    .addAnnotation(Override.class)
+                    .beginControlFlow("if (!super.equalsDeep(other))")
+                    .addStatement("return false")
+                    .endControlFlow()
+                    .beginControlFlow("if (!(other instanceof $T castOther))", classData.getClassName())
+                    .addStatement("return false")
+                    .endControlFlow();
+            for (final var attribute : attributes) {
+                equalsDeepMethod
+                        .beginControlFlow("if (!compareDeep(this.$1N, castOther.$1N, true))", attribute.getName())
+                        .addStatement("return false")
+                        .endControlFlow();
+            }
+            equalsDeepMethod.addStatement("return true");
+            classBuilder.addMethod(equalsDeepMethod.build());
+        }
+        logger.exit();
+    }
+
+    /**
+     * Generates the override of {@link Element#equalsShallow(Base)} if required.
+     */
+    private void generateMethodEqualsShallow(Builder classBuilder, IClassData classData) {
+        logger.entry(classBuilder, classData);
+        final var attributes = classData.getAttributes();
+        if (!attributes.isEmpty()) {
+            final var equalsShallowMethod = MethodSpec.methodBuilder("equalsShallow")
+                    .addModifiers(Modifier.PUBLIC)
+                    .returns(TypeName.BOOLEAN)
+                    .addParameter(this.baseTypeSupplier.get(), "other")
+                    .addAnnotation(Override.class)
+                    .beginControlFlow("if (!super.equalsShallow(other))")
+                    .addStatement("return false")
+                    .endControlFlow()
+                    .beginControlFlow("if (!(other instanceof $T castOther))", classData.getClassName())
+                    .addStatement("return false")
+                    .endControlFlow();
+            for (final var attribute : attributes) {
+                if (getAccessorProvider()
+                        .provideFrameworkTypeLocator()
+                        .isDerivedFromPrimitiveType(attribute.getAttributeType())) {
+                    equalsShallowMethod
+                            .beginControlFlow("if (!compareValues(this.$1N, castOther.$1N, true))", attribute.getName())
+                            .addStatement("return false")
+                            .endControlFlow();
+                }
+            }
+            equalsShallowMethod.addStatement("return true");
+            classBuilder.addMethod(equalsShallowMethod.build());
+        }
+        logger.exit();
+    }
+
+    /**
+     * Generates the override of {@link Element#fhirType()}.
+     */
+    private void generateMethodFhirType(Builder classBuilder, IClassData classData) {
+        logger.entry(classBuilder, classData);
+        classBuilder.addMethod(MethodSpec.methodBuilder("fhirType")
+                .addModifiers(Modifier.PUBLIC)
+                .returns(ClassName.get(String.class))
+                .addAnnotation(Override.class)
+                .addStatement("return $S", classData.getStructureDefinitionName())
                 .build());
         logger.exit();
     }
@@ -876,46 +1075,448 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Generates the overrides of {@link Element#copy()} and {@link Element#copyValues(Element)} if necessary.
+     * Generates the override of {@link Element#getNamedProperty(int, String, boolean)} if required.
+     * @throws GeneratorException
      */
-    private void generateMethodCopy(Builder classBuilder, IClassData classData) {
+    private void generateMethodGetNamedProperty(Builder classBuilder, IClassData classData) throws GeneratorException {
         logger.entry(classBuilder, classData);
-
-        // only override copy() for non-abstract classes (contains instantiation)
-        if (!classData.isAbstractClasss()) {
-            classBuilder.addMethod(MethodSpec.methodBuilder("copy")
-                    .addModifiers(Modifier.PUBLIC)
-                    .returns(classData.getClassName())
-                    .addJavadoc("@see $T#copy()", classData.getSuperclassName())
-                    .addStatement("var dst = new $T()", classData.getClassName())
-                    .addStatement("copyValues(dst)")
-                    .addStatement("return dst")
-                    .build());
-        }
-
-        // only override copyValues() if there are additional attributes to cover
         final var attributes = classData.getAttributes();
         if (!attributes.isEmpty()) {
-            final var copyValuesMethod = MethodSpec.methodBuilder("copyValues")
+            // TODO #72 support typed references
+            // For a reference, the typeCode should be something like
+            // "Reference(Organization|Practitioner|PractitionerRole)".
+            // We don't supply this information at the moment.
+            final var getNamedPropertMethod = MethodSpec.methodBuilder("getNamedProperty")
                     .addModifiers(Modifier.PUBLIC)
-                    .addParameter(classData.getClassName(), "dst")
-                    .addJavadoc("@see $1T#copyValues($1T)", classData.getSuperclassName())
-                    .addStatement("super.copyValues(dst)");
+                    .returns(this.propertyTypeSupplier.get())
+                    .addParameter(TypeName.INT, "hash")
+                    .addParameter(ClassName.get(String.class), "name")
+                    .addParameter(TypeName.BOOLEAN, "checkValid")
+                    .addAnnotation(Override.class)
+                    .beginControlFlow("switch(hash)");
             for (final var attribute : attributes) {
-                if (attribute.isMultiple()) {
-                    copyValuesMethod
-                            .beginControlFlow("if ($N != null)", attribute.getName())
-                            .addStatement(
-                                    "dst.$N = new $T()", attribute.getName(), determineAttributeCreationType(attribute))
-                            .beginControlFlow("for (var entry : $N)", attribute.getName())
-                            .addStatement("dst.$N.add(entry.copy())", attribute.getName())
-                            .endControlFlow()
-                            .endControlFlow();
+                final var modelTypes = attribute.getModelTypes();
+                if (attribute.isMultiType()) {
+                    // multi-type attribute
+                    // The HAPI framework classes supply the same information for all variants of the
+                    // property name, so we'll just do the same.
+                    final var propertyNames =
+                            Lists.newArrayList(attribute.getFhirName(), attribute.getFhirName() + "[x]");
+                    modelTypes.stream()
+                            .map(mt -> mt.getTypeCode())
+                            .filter(Optional::isPresent)
+                            .map(tc -> attribute.getFhirName() + StringUtilities.toFirstUpper(tc.get()))
+                            .forEach(propertyNames::add);
+                    // All of the properties are generated with the same type information like "boolean|integer".
+                    final var typeCodes = String.join(
+                            "|", attribute.getPropertyTypes().stream().toList());
+                    for (final var propertyName : propertyNames) {
+                        getNamedPropertMethod
+                                .addCode("case $L:\n", propertyName.hashCode())
+                                .addCode("$>// $N\n", propertyName) // addComment doesn't get the indentation right
+                                .addStatement(
+                                        "return new $T($S, $S, $S, $L, $L, this.$N)",
+                                        this.propertyTypeSupplier.get(),
+                                        propertyName,
+                                        typeCodes,
+                                        attribute.getDefinition().orElse(""),
+                                        attribute.getMin(),
+                                        attribute.getMax(),
+                                        attribute.getName())
+                                .addCode("$<");
+                    }
                 } else {
-                    copyValuesMethod.addStatement("dst.$1N = $1N == null ? null : $1N.copy()", attribute.getName());
+                    // single-type attribute
+                    final var modelType = modelTypes.iterator().next();
+                    getNamedPropertMethod
+                            .addCode("case $L:\n", attribute.getFhirName().hashCode())
+                            .addCode(
+                                    "$>// $N\n",
+                                    attribute.getFhirName()) // addComment doesn't get the indentation right
+                            .addStatement(
+                                    "return new $T($S, $S, $S, $L, $L, this.$N)",
+                                    this.propertyTypeSupplier.get(),
+                                    attribute.getFhirName(),
+                                    modelType
+                                            .getTypeCode()
+                                            .orElseThrow(() -> new GeneratorException(String.format(
+                                                    "Attribute %s has a model type %s without a type code. This is currently not supported",
+                                                    attribute.getName(),
+                                                    modelType.getType().toString()))),
+                                    attribute.getDefinition().orElse(""),
+                                    attribute.getMin(),
+                                    attribute.getMax(),
+                                    attribute.getName())
+                            .addCode("$<");
                 }
             }
-            classBuilder.addMethod(copyValuesMethod.build());
+            getNamedPropertMethod
+                    .addCode("default:\n")
+                    .addStatement("$>return super.getNamedProperty(hash, name, checkValid)")
+                    .addCode("$<")
+                    .endControlFlow();
+            classBuilder.addMethod(getNamedPropertMethod.build());
+        }
+        logger.exit();
+    }
+
+    /**
+     * Generates the override of {@link Element#getProperty(int, String, boolean)} if required.
+     * @throws GeneratorException
+     */
+    private void generateMethodGetProperty(Builder classBuilder, IClassData classData) throws GeneratorException {
+        logger.entry(classBuilder, classData);
+        final var attributes = classData.getAttributes();
+        if (!attributes.isEmpty()) {
+            final var getPropertMethod = MethodSpec.methodBuilder("getProperty")
+                    .addModifiers(Modifier.PUBLIC)
+                    .returns(ArrayTypeName.of(this.baseTypeSupplier.get()))
+                    .addParameter(TypeName.INT, "hash")
+                    .addParameter(ClassName.get(String.class), "name")
+                    .addParameter(TypeName.BOOLEAN, "checkValid")
+                    .addException(ClassName.get(FHIRException.class))
+                    .addAnnotation(Override.class)
+                    .beginControlFlow("switch(hash)");
+            for (final var attribute : attributes) {
+                getPropertMethod
+                        .addCode("case $L:\n", attribute.getFhirName().hashCode())
+                        .addCode("$>// $N\n", attribute.getFhirName()); // addComment doesn't get the indentation right
+                if (attribute.isRepeating()) {
+                    // repeating attribute
+                    getPropertMethod.addStatement(
+                            "return this.$1N == null ? new $2T[0] : this.$1N.toArray(new $2T[this.$1N.size()])",
+                            attribute.getName(),
+                            this.baseTypeSupplier.get());
+                } else {
+                    // non-repeating attribute
+                    getPropertMethod.addStatement(
+                            "return this.$1N == null ? new $2T[0] : new $2T[] { this.$1N } ",
+                            attribute.getName(),
+                            this.baseTypeSupplier.get());
+                }
+                getPropertMethod.addCode("$<");
+            }
+            getPropertMethod
+                    .addCode("default:\n")
+                    .addStatement("$>return super.getProperty(hash, name, checkValid)")
+                    .addCode("$<")
+                    .endControlFlow();
+            classBuilder.addMethod(getPropertMethod.build());
+        }
+        logger.exit();
+    }
+
+    /**
+     * Generates the override of {@link Element#getTypesForProperty(int, String)} if required.
+     * @throws GeneratorException
+     */
+    private void generateMethodGetTypesForProperty(Builder classBuilder, IClassData classData)
+            throws GeneratorException {
+        logger.entry(classBuilder, classData);
+        final var attributes = classData.getAttributes();
+        if (!attributes.isEmpty()) {
+            final var getPropertMethod = MethodSpec.methodBuilder("getTypesForProperty")
+                    .addModifiers(Modifier.PUBLIC)
+                    .returns(ArrayTypeName.of(ClassName.get(String.class)))
+                    .addParameter(TypeName.INT, "hash")
+                    .addParameter(ClassName.get(String.class), "name")
+                    .addException(ClassName.get(FHIRException.class))
+                    .addAnnotation(Override.class)
+                    .beginControlFlow("switch(hash)");
+            for (final var attribute : attributes) {
+                final var typeCodes = String.join(
+                        ", ",
+                        attribute.getPropertyTypes().stream()
+                                .map(s -> String.format("\"%s\"", s))
+                                .toList());
+                getPropertMethod
+                        .addCode("case $L:\n", attribute.getFhirName().hashCode())
+                        .addCode("$>// $N\n", attribute.getFhirName()) // addComment doesn't get the indentation right
+                        .addStatement("return new $1T[] { $2L }", ClassName.get(String.class), typeCodes)
+                        .addCode("$<");
+            }
+            getPropertMethod
+                    .addCode("default:\n")
+                    .addStatement("$>return super.getTypesForProperty(hash, name)")
+                    .addCode("$<")
+                    .endControlFlow();
+            classBuilder.addMethod(getPropertMethod.build());
+        }
+        logger.exit();
+    }
+
+    /**
+     * Generates the override of {@link Resource#listChildren(String)} if required.
+     * @throws GeneratorException
+     */
+    private void generateMethodListChildren(Builder classBuilder, IClassData classData) throws GeneratorException {
+        logger.entry(classBuilder, classData);
+        final var attributes = classData.getAttributes();
+        if (!attributes.isEmpty()) {
+            // TODO #72 support typed references
+            // For a reference, the typeCode should be something like
+            // "Reference(Organization|Practitioner|PractitionerRole)".
+            // We don't supply this information at the moment.
+            final var listChildrenMethod = MethodSpec.methodBuilder("listChildren")
+                    .addModifiers(Modifier.PROTECTED)
+                    .addParameter(
+                            ParameterizedTypeName.get(ClassName.get(List.class), this.propertyTypeSupplier.get()),
+                            "children")
+                    .addAnnotation(Override.class)
+                    .addStatement("super.listChildren(children)");
+            for (final var attribute : attributes) {
+                final var typeCodes =
+                        String.join("|", attribute.getPropertyTypes().stream().toList());
+                final var propertyName =
+                        (attribute.isMultiType()) ? attribute.getFhirName() + "[x]" : attribute.getFhirName();
+                listChildrenMethod.addStatement(
+                        "children.add(new $T($S, $S, $S, $L, $L, this.$N))",
+                        this.propertyTypeSupplier.get(),
+                        propertyName,
+                        typeCodes,
+                        attribute.getDefinition().orElse(""),
+                        attribute.getMin(),
+                        attribute.getMax(),
+                        attribute.getName());
+            }
+            classBuilder.addMethod(listChildrenMethod.build());
+        }
+        logger.exit();
+    }
+
+    /**
+     * Generates the override of {@link Element#makeProperty(int, String)} if required.
+     * @throws GeneratorException
+     */
+    private void generateMethodMakeProperty(Builder classBuilder, IClassData classData) throws GeneratorException {
+        logger.entry(classBuilder, classData);
+        final var attributes = classData.getAttributes();
+        if (!attributes.isEmpty()) {
+            final var makePropertyMethod = MethodSpec.methodBuilder("makeProperty")
+                    .addModifiers(Modifier.PUBLIC)
+                    .returns(this.baseTypeSupplier.get())
+                    .addParameter(TypeName.INT, "hash")
+                    .addParameter(ClassName.get(String.class), "name")
+                    .addException(ClassName.get(FHIRException.class))
+                    .addAnnotation(Override.class)
+                    .beginControlFlow("switch(hash)");
+            for (final var attribute : attributes) {
+                final var propertyNames = Lists.newArrayList(attribute.getFhirName());
+                if (attribute.isMultiType()) {
+                    // multi-type attribute: add both fooBar and fooBar[X] as property name alternatives
+                    propertyNames.add(attribute.getFhirName() + "[x]");
+                }
+                for (final var propertyName : propertyNames) {
+                    makePropertyMethod
+                            .addCode("case $L:\n", propertyName.hashCode())
+                            .addCode("$>// $N\n", propertyName); // addComment doesn't get the indentation right
+                    if (attribute.isRepeating()) {
+                        if (attribute.isMultiType()) {
+                            // This does not appear to be supported by the framework? More research needed!
+                            logger.warn(
+                                    "Not generating a makeProperty branch for multi-type repeating element {}",
+                                    attribute.getElementId());
+                        } else {
+                            makePropertyMethod.addStatement("return $N()", getAdderForNewSingleTypeName(attribute));
+                        }
+                    } else {
+                        makePropertyMethod.addStatement("return $N()", getGetterForSingleElementTypeName(attribute));
+                    }
+                    makePropertyMethod.addCode("$<");
+                }
+            }
+            makePropertyMethod
+                    .addCode("default:\n")
+                    .addStatement("$>return super.makeProperty(hash, name)")
+                    .addCode("$<")
+                    .endControlFlow();
+            classBuilder.addMethod(makePropertyMethod.build());
+        }
+        logger.exit();
+    }
+
+    /**
+     * Generates the override of {@link Base#removeChild(String, Base)} if necessary.
+     */
+    private void generateMethodRemoveChild(Builder classBuilder, IClassData classData) throws GeneratorException {
+        logger.entry(classBuilder, classData);
+        // only override removeChild(String) if there are additional attributes to cover
+        final var attributes = classData.getAttributes();
+        if (!attributes.isEmpty()) {
+            final var baseType = this.baseTypeSupplier.get();
+            final var removeChildMethod = MethodSpec.methodBuilder("removeChild")
+                    .addModifiers(Modifier.PUBLIC)
+                    .addParameter(String.class, "name")
+                    .addParameter(baseType, "value")
+                    .addException(FHIRException.class)
+                    .addAnnotation(Override.class)
+                    .beginControlFlow("switch(name)");
+            for (final var attribute : attributes) {
+                final var propertyNames = Lists.newArrayList(attribute.getFhirName());
+                if (attribute.isMultiType()) {
+                    // multi-type attribute: add both fooBar and fooBar[X] as property name alternatives
+                    propertyNames.add(attribute.getFhirName() + "[x]");
+                }
+                for (final var propertyName : propertyNames) {
+                    removeChildMethod.addCode("case $S:\n", propertyName).addCode("$>");
+                    if (attribute.isRepeating()) {
+                        final var castingMethod = attribute.getBaseCastingMethod();
+                        if (castingMethod.isPresent()) {
+                            removeChildMethod.addStatement(
+                                    "this.$N().remove($N(value))",
+                                    getGetterForGenericMultiTypeName(attribute),
+                                    castingMethod.get());
+                        } else {
+                            removeChildMethod.addStatement(
+                                    "this.$N().remove(value)", getGetterForGenericMultiTypeName(attribute));
+                        }
+                    } else {
+                        removeChildMethod.addStatement("this.$N = null", attribute.getName());
+                    }
+                    removeChildMethod.addStatement("break").addCode("$<");
+                }
+            }
+            removeChildMethod
+                    .addCode("default:\n")
+                    .addStatement("$>super.removeChild(name, value)")
+                    .addCode("$<")
+                    .endControlFlow();
+            classBuilder.addMethod(removeChildMethod.build());
+        }
+        logger.exit();
+    }
+
+    /**
+     * Generates the override of {@link Base#setProperty(int, String, Base)} if necessary.
+     */
+    @SuppressWarnings("java:S125") // see comment below
+    private void generateMethodSetPropertyByHash(Builder classBuilder, IClassData classData) throws GeneratorException {
+        // TODO #73 support enum conversion in generic setters
+        // This relates to the following code found in the framework methods:
+        // value = new AdministrativeGenderEnumFactory().fromType(castToCode(value));
+        // this.gender = (Enumeration) value; // Enumeration<AdministrativeGender>
+
+        logger.entry(classBuilder, classData);
+        // only override removeChild(String) if there are additional attributes to cover
+        final var attributes = classData.getAttributes();
+        if (!attributes.isEmpty()) {
+            final var baseType = this.baseTypeSupplier.get();
+            final var removeChildMethod = MethodSpec.methodBuilder("setProperty")
+                    .addModifiers(Modifier.PUBLIC)
+                    .returns(this.baseTypeSupplier.get())
+                    .addParameter(TypeName.INT, "hash")
+                    .addParameter(String.class, "name")
+                    .addParameter(baseType, "value")
+                    .addException(FHIRException.class)
+                    .addJavadoc("@see $1T#setProperty(int, String, $1T)", baseType)
+                    .beginControlFlow("switch(hash)");
+            for (final var attribute : attributes) {
+                final var castingMethod = attribute.getBaseCastingMethod();
+                final var propertyNames = Lists.newArrayList(attribute.getFhirName());
+                if (attribute.isMultiType()) {
+                    // multi-type attribute: add both fooBar and fooBar[X] as property name alternatives
+                    propertyNames.add(attribute.getFhirName() + "[x]");
+                }
+                for (final var propertyName : propertyNames) {
+                    removeChildMethod
+                            .addCode("case $L:\n", propertyName.hashCode())
+                            .addCode("$>// $N\n", propertyName); // addComment doesn't get the indentation right
+                    if (attribute.isRepeating()) {
+                        if (castingMethod.isPresent()) {
+                            removeChildMethod.addStatement(
+                                    "this.$N().add($N(value))",
+                                    getGetterForGenericMultiTypeName(attribute),
+                                    castingMethod.get());
+                        } else {
+                            removeChildMethod.addStatement(
+                                    "this.$N().add(($T)value)",
+                                    getGetterForGenericMultiTypeName(attribute),
+                                    attribute.getAttributeType());
+                        }
+                    } else {
+                        if (castingMethod.isPresent()) {
+                            removeChildMethod.addStatement(
+                                    "this.$N = $N(value)", attribute.getName(), castingMethod.get());
+                        } else {
+                            removeChildMethod.addStatement(
+                                    "this.$N = ($T)value", attribute.getName(), attribute.getAttributeType());
+                        }
+                    }
+                    removeChildMethod.addStatement("return value").addCode("$<");
+                }
+            }
+            removeChildMethod
+                    .addCode("default:\n")
+                    .addStatement("$>return super.setProperty(name, value)")
+                    .addCode("$<")
+                    .endControlFlow();
+            classBuilder.addMethod(removeChildMethod.build());
+        }
+        logger.exit();
+    }
+
+    /**
+     * Generates the override of {@link Base#setProperty(String, Base)} if necessary.
+     */
+    @SuppressWarnings("java:S125") // see comment below
+    private void generateMethodSetPropertyByName(Builder classBuilder, IClassData classData) throws GeneratorException {
+        // TODO #73 support enum conversion in generic setters
+        // This relates to the following code found in the framework methods:
+        // value = new AdministrativeGenderEnumFactory().fromType(castToCode(value));
+        // this.gender = (Enumeration) value; // Enumeration<AdministrativeGender>
+
+        logger.entry(classBuilder, classData);
+        // only override removeChild(String) if there are additional attributes to cover
+        final var attributes = classData.getAttributes();
+        if (!attributes.isEmpty()) {
+            final var baseType = this.baseTypeSupplier.get();
+            final var removeChildMethod = MethodSpec.methodBuilder("setProperty")
+                    .addModifiers(Modifier.PUBLIC)
+                    .returns(this.baseTypeSupplier.get())
+                    .addParameter(String.class, "name")
+                    .addParameter(baseType, "value")
+                    .addException(FHIRException.class)
+                    .addJavadoc("@see $1T#setProperty(int, String, $1T)", baseType)
+                    .beginControlFlow("switch(name)");
+            for (final var attribute : attributes) {
+                final var castingMethod = attribute.getBaseCastingMethod();
+                final var propertyNames = Lists.newArrayList(attribute.getFhirName());
+                if (attribute.isMultiType()) {
+                    // multi-type attribute: add both fooBar and fooBar[X] as property name alternatives
+                    propertyNames.add(attribute.getFhirName() + "[x]");
+                }
+                for (final var propertyName : propertyNames) {
+                    removeChildMethod.addCode("case $S:\n", propertyName).addCode("$>");
+                    if (attribute.isRepeating()) {
+                        if (castingMethod.isPresent()) {
+                            removeChildMethod.addStatement(
+                                    "this.$N().add($N(value))",
+                                    getGetterForGenericMultiTypeName(attribute),
+                                    castingMethod.get());
+                        } else {
+                            removeChildMethod.addStatement(
+                                    "this.$N().add(($T)value)",
+                                    getGetterForGenericMultiTypeName(attribute),
+                                    attribute.getAttributeType());
+                        }
+                    } else {
+                        if (castingMethod.isPresent()) {
+                            removeChildMethod.addStatement(
+                                    "this.$N = $N(value)", attribute.getName(), castingMethod.get());
+                        } else {
+                            removeChildMethod.addStatement(
+                                    "this.$N = ($T)value", attribute.getName(), attribute.getAttributeType());
+                        }
+                    }
+                    removeChildMethod.addStatement("return value").addCode("$<");
+                }
+            }
+            removeChildMethod
+                    .addCode("default:\n")
+                    .addStatement("$>return super.setProperty(name, value)")
+                    .addCode("$<")
+                    .endControlFlow();
+            classBuilder.addMethod(removeChildMethod.build());
         }
         logger.exit();
     }
@@ -988,6 +1589,17 @@ public class CodeEmitter implements ICodeEmitter {
                     e));
         }
         logger.exit();
+    }
+
+    /**
+     * Determining the mapped type of a model type.
+     */
+    private TypeName getMappedModelType(final IMappedType modelType) throws GeneratorException {
+        logger.entry(modelType);
+        final var mappedModelType = modelType
+                .getType()
+                .orElseThrow(() -> new GeneratorException("Model type must have been mapped to a Java type"));
+        return logger.exit(mappedModelType);
     }
 
     private String getMethodName(String prefix, IClassAttribute attribute) {
