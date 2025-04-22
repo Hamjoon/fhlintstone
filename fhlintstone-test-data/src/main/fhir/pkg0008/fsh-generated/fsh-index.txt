@@ -1,3 +1,3 @@
 Output File                             Name          Type     FSH File   Lines
-StructureDefinition-test-model.json     TestModel     Logical  model.fsh  10 - 23
+StructureDefinition-test-model.json     TestModel     Logical  model.fsh  10 - 24
 StructureDefinition-test-submodel.json  TestSubModel  Logical  model.fsh  1 - 8

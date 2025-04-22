@@ -275,90 +275,6 @@
         ]
       },
       {
-        "id": "test-model.FieldFive",
-        "path": "test-model.FieldFive",
-        "short": "an optional structure",
-        "definition": "an optional structure",
-        "min": 0,
-        "max": "1",
-        "base": {
-          "path": "test-model.FieldFive",
-          "min": 0,
-          "max": "1"
-        },
-        "type": [
-          {
-            "code": "BackboneElement"
-          }
-        ],
-        "constraint": [
-          {
-            "key": "ele-1",
-            "severity": "error",
-            "human": "All FHIR elements must have a @value or children",
-            "expression": "hasValue() or (children().count() > id.count())",
-            "xpath": "@value|f:*|h:div",
-            "source": "http://hl7.org/fhir/StructureDefinition/Element"
-          }
-        ]
-      },
-      {
-        "id": "test-model.FieldFive.FieldSix",
-        "path": "test-model.FieldFive.FieldSix",
-        "short": "with an an optional date",
-        "definition": "with an an optional date",
-        "min": 0,
-        "max": "1",
-        "base": {
-          "path": "test-model.FieldFive.FieldSix",
-          "min": 0,
-          "max": "1"
-        },
-        "type": [
-          {
-            "code": "date"
-          }
-        ],
-        "constraint": [
-          {
-            "key": "ele-1",
-            "severity": "error",
-            "human": "All FHIR elements must have a @value or children",
-            "expression": "hasValue() or (children().count() > id.count())",
-            "xpath": "@value|f:*|h:div",
-            "source": "http://hl7.org/fhir/StructureDefinition/Element"
-          }
-        ]
-      },
-      {
-        "id": "test-model.FieldFive.FieldSeven",
-        "path": "test-model.FieldFive.FieldSeven",
-        "short": "and any number of strings",
-        "definition": "and any number of strings",
-        "min": 0,
-        "max": "*",
-        "base": {
-          "path": "test-model.FieldFive.FieldSeven",
-          "min": 0,
-          "max": "*"
-        },
-        "type": [
-          {
-            "code": "string"
-          }
-        ],
-        "constraint": [
-          {
-            "key": "ele-1",
-            "severity": "error",
-            "human": "All FHIR elements must have a @value or children",
-            "expression": "hasValue() or (children().count() > id.count())",
-            "xpath": "@value|f:*|h:div",
-            "source": "http://hl7.org/fhir/StructureDefinition/Element"
-          }
-        ]
-      },
-      {
         "id": "test-model.FieldEight",
         "path": "test-model.FieldEight",
         "short": "with complex sub-structure",
@@ -445,45 +361,6 @@
         "type": [
           {
             "code": "boolean"
-          }
-        ]
-      },
-      {
-        "id": "test-model.FieldFive",
-        "path": "test-model.FieldFive",
-        "short": "an optional structure",
-        "definition": "an optional structure",
-        "min": 0,
-        "max": "1",
-        "type": [
-          {
-            "code": "BackboneElement"
-          }
-        ]
-      },
-      {
-        "id": "test-model.FieldFive.FieldSix",
-        "path": "test-model.FieldFive.FieldSix",
-        "short": "with an an optional date",
-        "definition": "with an an optional date",
-        "min": 0,
-        "max": "1",
-        "type": [
-          {
-            "code": "date"
-          }
-        ]
-      },
-      {
-        "id": "test-model.FieldFive.FieldSeven",
-        "path": "test-model.FieldFive.FieldSeven",
-        "short": "and any number of strings",
-        "definition": "and any number of strings",
-        "min": 0,
-        "max": "*",
-        "type": [
-          {
-            "code": "string"
           }
         ]
       },

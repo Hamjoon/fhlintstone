@@ -35,6 +35,11 @@
 							<className>TheSecondClass</className>
 							<instantiation>default</instantiation>
 						</structureDefinitionClass>
+						<structureDefinitionClass>
+							<structureDefinition>http://fhlintstone.org/test/pkg0008/test-submodel</structureDefinition>
+							<className>TheSecondClass</className>
+							<instantiation>default</instantiation>
+						</structureDefinitionClass>
 					</structureDefinitionClasses>
 				</configuration>
 			</plugin>

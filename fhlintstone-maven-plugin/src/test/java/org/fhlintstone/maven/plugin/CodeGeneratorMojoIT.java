@@ -75,10 +75,9 @@ class CodeGeneratorMojoIT extends AbstractMojoTestCase {
 
     @ParameterizedTest
     @CsvSource({
-        // TODO #46 custom structure classes are still incomplete
-        //			"StructureDefinition01, foo.bar.TheFirstClass",
-        //			"StructureDefinition02, boo.far.TheSecondClass",
-        //			"StructureDefinition03, bar.baz.ThirdClass",
+        "StructureDefinition01, foo.bar.TheFirstClass",
+        "StructureDefinition02, boo.far.TheSecondClass",
+        "StructureDefinition03, bar.baz.ThirdClass",
         "StructureDefinition04, foo.bar.TheFirstClass",
         "StructureDefinition05, boo.far.TheSecondClass",
         "StructureDefinition06, bar.baz.ThirdClass",
