@@ -21,6 +21,7 @@
 | pkg0017 | FSH/sushi | extension of Patient that refers to a ValueSet based on a CodeSystem |
 | pkg0018 | FSH/sushi | extension of Patient that contains a multi-type element |
 | pkg0019 | FSH/sushi | two consecutive extensions of Patient with one extension each |
+| pkg0021 | FSH/sushi | contains a Patient Profile with with simple and complex extensions with dashes in names, depends on R4 core only |
 
 
 When using FSH/sushi, the generated package files are currently checked into the Git repository because the tooling is (not) yet integrated into the Maven build process.

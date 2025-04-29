@@ -622,6 +622,8 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     private String mapFhirNameToAttributeName(String localName) throws GeneratorException {
         logger.entry(localName);
         var newName = StringUtilities.toFirstLower(localName);
+        // turn some-thing into someThing
+        newName = StringUtilities.separatorToCamelCase(newName, "-");
         // deal with attribute names like "class"...
         if (SourceVersion.isKeyword(newName)) {
             newName = "_" + newName;

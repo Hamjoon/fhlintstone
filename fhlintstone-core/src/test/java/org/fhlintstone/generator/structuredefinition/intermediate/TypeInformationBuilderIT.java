@@ -95,6 +95,7 @@ class TypeInformationBuilderIT {
         registerFile("test-data-pkg0017.tgz");
         registerFile("test-data-pkg0018.tgz");
         registerFile("test-data-pkg0019.tgz");
+        registerFile("test-data-pkg0021.tgz");
     }
 
     private static void registerFile(String fileName) throws PackageFileException {
@@ -621,6 +622,12 @@ class TypeInformationBuilderIT {
         "pkg0011, test-extension-multiple, fieldSix   , fieldSix    ",
         "pkg0011, test-extension-multiple, fieldSeven , fieldSeven  ",
         "pkg0011, test-extension-multiple, fieldEight , fieldEight  ",
+        "pkg0021, test-patient           , simpleExt  , simple-Ext  ",
+        "pkg0021, test-patient           , complexExt , complex-Ext ",
+        "pkg0021, test-extension-complex , fieldOne   , field-One    ",
+        "pkg0021, test-extension-complex , fieldTwo   , field-Two    ",
+        "pkg0021, test-extension-complex , fieldThree , field-Three  ",
+        "pkg0021, test-extension-complex , fieldFour  , field-Four   ",
     })
     void test_FhirName(String packageName, String relativeType, String attributeName, String expectedFhirName)
             throws AmbiguousResourceURIException, GeneratorException {
@@ -837,6 +844,13 @@ class TypeInformationBuilderIT {
                         "TestPatientParent",
                         "http://fhlintstone.org/test/pkg0019/test-patient-child",
                         "TestExtensionChild");
+                break;
+            case "pkg0021":
+                uriToClassNameMap = Map.of(
+                        "http://fhlintstone.org/test/pkg0021/test-patient",
+                        "TestPatient",
+                        "http://fhlintstone.org/test/pkg0021/test-extension-complex",
+                        "TestComplexExtension");
                 break;
             default:
                 throw new UnsupportedOperationException("Unknown package name");
