@@ -85,8 +85,8 @@ class TypeInformationBuilderIT {
         contextProvider = new ContextProvider();
         contextProvider.setFhirVersion(FhirVersionEnum.R4);
         resourceUtilities = new ResourceUtilities();
-        accessorProvider = new AccessorProvider(contextProvider);
         packageRegistry = new PackageRegistry(contextProvider, resourceUtilities);
+        accessorProvider = new AccessorProvider(contextProvider, packageRegistry);
         registerFile("hl7.fhir.r4.core-4.0.1.tgz");
         registerFile("test-data-pkg0008.tgz");
         registerFile("test-data-pkg0009.tgz");
@@ -111,7 +111,7 @@ class TypeInformationBuilderIT {
                 .startMocking();
         this.structureDefinitionIntrospector = new StructureDefinitionIntrospector(accessorProvider, packageRegistry);
         this.generatedTypeNameRegistry = new GeneratedTypeNameRegistry();
-        this.elementTreeBuilder = new ElementTreeBuilder();
+        this.elementTreeBuilder = new ElementTreeBuilder(accessorProvider);
         this.builder = new TypeInformationBuilder(
                 packageRegistry,
                 accessorProvider,

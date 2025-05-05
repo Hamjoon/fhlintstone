@@ -24,8 +24,6 @@ package org.fhlintstone.process;
  */
 public class ProcessException extends Exception {
 
-    private static final long serialVersionUID = -7542228365963785686L;
-
     /**
      * Constructs a new exception with the specified detail message and
      * cause.

@@ -24,19 +24,50 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
+import org.fhlintstone.accessors.IAccessorProvider;
 import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
 import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionDifferentialComponentAccessor;
 import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionSnapshotComponentAccessor;
+import org.fhlintstone.packages.IPackageRegistry;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoSession;
+import org.mockito.quality.Strictness;
 
 class ElementTreeBuilderTest {
+
+    @Mock
+    IPackageRegistry packageRegistry;
+
+    @Mock
+    IAccessorProvider accessorProvider;
+
+    MockitoSession mockito;
+
+    ElementTreeBuilder builder;
+
+    @BeforeEach
+    public void setup() {
+        this.mockito = Mockito.mockitoSession()
+                .initMocks(this)
+                .strictness(Strictness.LENIENT)
+                .startMocking();
+        this.builder = new ElementTreeBuilder(this.accessorProvider);
+    }
+
+    @AfterEach
+    public void tearDown() {
+        this.mockito.finishMocking();
+    }
 
     @Test
     void test_buildElementTree_MustThrowError_WhenCurrentSnapshotIsMissing() {
         final var structureDefinition = mock(IStructureDefinitionAccessor.class);
         when(structureDefinition.getSnapshot()).thenReturn(Optional.empty());
-        final var builder = new ElementTreeBuilder();
-        assertThrows(IllegalArgumentException.class, () -> builder.buildElementTree(structureDefinition));
+        assertThrows(IllegalArgumentException.class, () -> this.builder.buildElementTree(structureDefinition));
     }
 
     @Test
@@ -50,9 +81,9 @@ class ElementTreeBuilderTest {
         final var baseDefinition = mock(IStructureDefinitionAccessor.class);
         when(baseDefinition.getSnapshot()).thenReturn(Optional.empty());
 
-        final var builder = new ElementTreeBuilder();
         assertThrows(
-                IllegalArgumentException.class, () -> builder.buildElementTree(structureDefinition, baseDefinition));
+                IllegalArgumentException.class,
+                () -> this.builder.buildElementTree(structureDefinition, baseDefinition));
     }
 
     @Test
@@ -66,8 +97,8 @@ class ElementTreeBuilderTest {
         when(baseDefinition.getSnapshot())
                 .thenReturn(Optional.of(mock(IStructureDefinitionSnapshotComponentAccessor.class)));
 
-        final var builder = new ElementTreeBuilder();
         assertThrows(
-                IllegalArgumentException.class, () -> builder.buildElementTree(structureDefinition, baseDefinition));
+                IllegalArgumentException.class,
+                () -> this.builder.buildElementTree(structureDefinition, baseDefinition));
     }
 }

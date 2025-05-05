@@ -24,8 +24,6 @@ package org.fhlintstone.packages;
  */
 public class PackageFileException extends Exception {
 
-    private static final long serialVersionUID = 5097257248721269106L;
-
     /**
      * Constructs a new exception with the specified detail message and
      * cause.

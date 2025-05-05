@@ -24,8 +24,6 @@ package org.fhlintstone.generator;
  */
 public class GeneratorException extends Exception {
 
-    private static final long serialVersionUID = -5625778591829870361L;
-
     /**
      * Constructs a new exception with the specified detail message and
      * cause.

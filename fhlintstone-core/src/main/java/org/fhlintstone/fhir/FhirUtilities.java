@@ -23,6 +23,7 @@ import com.google.common.collect.ImmutableList;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.accessors.codesystem.IConceptDefinitionComponentAccessor;
 
@@ -51,5 +52,23 @@ public final class FhirUtilities {
             queue.addAll(current.getChildConcept());
         }
         return logger.exit(ImmutableList.copyOf(result));
+    }
+
+    /**
+     * Calculates the parent id of a given element id.
+     * @param elementId The given element id.
+     * @return The parent id of the given element id or empty if the provided element id doesn't have a parent
+     */
+    public static Optional<String> getParentId(String elementId) {
+        logger.entry(elementId);
+        final var childIndex = elementId.lastIndexOf(".");
+        final var sliceIndex = elementId.lastIndexOf(":");
+        final var lastElementIndex = Math.max(childIndex, sliceIndex);
+
+        if (lastElementIndex <= 0) {
+            return logger.exit(Optional.empty());
+        }
+
+        return logger.exit(Optional.of(elementId.substring(0, lastElementIndex)));
     }
 }

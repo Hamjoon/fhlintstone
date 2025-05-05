@@ -52,8 +52,8 @@ class ConstantGeneratorIT {
         contextProvider = new ContextProvider();
         contextProvider.setFhirVersion(FhirVersionEnum.R4);
         resourceUtilities = new ResourceUtilities();
-        accessorProvider = new AccessorProvider(contextProvider);
         packageRegistry = new PackageRegistry(contextProvider, resourceUtilities);
+        accessorProvider = new AccessorProvider(contextProvider, packageRegistry);
         registerFile("hl7.fhir.r4.core-4.0.1.tgz");
         registerFile("test-data-pkg0003.tgz");
         registerFile("test-data-pkg0014.tgz");

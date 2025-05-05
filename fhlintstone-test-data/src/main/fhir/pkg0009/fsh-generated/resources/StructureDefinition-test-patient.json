@@ -1829,7 +1829,7 @@
         "definition": "The nature of the relationship between the patient and the contact person.",
         "comment": "Not all terminology uses fit this general pattern. In some cases, models should not use CodeableConcept and use Coding directly and provide their own structure for managing text, codings, translations and the relationship between elements and pre- and post-coordination.",
         "requirements": "Used to determine which contact person is the most relevant to approach, depending on circumstances.",
-        "min": 0,
+        "min": 1,
         "max": "*",
         "base": {
           "path": "Patient.contact.relationship",
@@ -3213,6 +3213,11 @@
         "id": "Patient.photo",
         "path": "Patient.photo",
         "max": "0"
+      },
+      {
+        "id": "Patient.contact.relationship",
+        "path": "Patient.contact.relationship",
+        "min": 1
       }
     ]
   }

@@ -21,3 +21,6 @@ Description: "Test Patient with adaptations to existing components"
 
 // restrict the photo entirely
 * photo 0..0
+
+// enforce the contact relationship without changing the contact element
+* contact.relationship 1..*

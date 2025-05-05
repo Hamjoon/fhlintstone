@@ -28,11 +28,6 @@ import ca.uhn.fhir.context.FhirVersionEnum;
 public class UnsupportedFHIRVersionException extends RuntimeException {
 
     /**
-     *
-     */
-    private static final long serialVersionUID = -970201542123055242L;
-
-    /**
      * Default constructor.
      *
      * @param version the unsupported version

@@ -29,6 +29,8 @@ import java.util.Optional;
 import org.fhlintstone.accessors.codesystem.IConceptDefinitionComponentAccessor;
 import org.fhlintstone.accessors.codesystem.IConceptPropertyComponentAccessor;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class FhirUtilitiesTest {
     @Test
@@ -60,6 +62,23 @@ class FhirUtilitiesTest {
         assertThat(result)
                 .hasSize(4)
                 .hasSameElementsAs(List.of(parentConcept, unrelatedConcept, childConcept, grandchildConcept));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "parent.child:grandchild,parent.child",
+        "parent.child.grandchild,parent.child",
+        "parent:child.grandchild,parent:child"
+    })
+    void test_getParentId(String input, String expected) {
+        final var result = FhirUtilities.getParentId(input);
+        assertThat(result).isPresent().contains(expected);
+    }
+
+    @Test
+    void test_getParentId_NoParent() {
+        final var result = FhirUtilities.getParentId("parent");
+        assertThat(result).isEmpty();
     }
 
     private IConceptDefinitionComponentAccessor mockConceptDefinitionComponent(

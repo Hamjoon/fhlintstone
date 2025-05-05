@@ -19,12 +19,22 @@
  */
 package org.fhlintstone.fhir.elements;
 
+import com.google.common.collect.ImmutableCollection;
+import com.google.common.collect.ImmutableList;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import javax.inject.Inject;
 import javax.inject.Named;
 import lombok.extern.slf4j.XSlf4j;
+import org.fhlintstone.accessors.IAccessorProvider;
+import org.fhlintstone.accessors.implementations.IMappedType;
+import org.fhlintstone.accessors.implementations.TypeLocatorException;
 import org.fhlintstone.accessors.structuredefinition.IElementDefinitionAccessor;
 import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
 
@@ -34,6 +44,19 @@ import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccesso
 @Named
 @XSlf4j
 public class ElementTreeBuilder implements IElementTreeBuilder {
+
+    private final IAccessorProvider accessorProvider;
+
+    /**
+     * Constructor for dependency injection
+     *
+     * @param accessorProvider                the {@link IAccessorProvider} to use
+     */
+    @Inject
+    public ElementTreeBuilder(IAccessorProvider accessorProvider) {
+        super();
+        this.accessorProvider = accessorProvider;
+    }
 
     @Override
     public IElementTree buildElementTree(IStructureDefinitionAccessor structureDefinition) {
@@ -62,50 +85,26 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
         validateStructures(structureDefinition, baseStructure);
 
         // build some maps (Element ID --> Element) to look up the elements later on
+        final var elementLookupTables = new ElementLookupTables(structureDefinition, baseStructure);
         final var snapshotElements =
                 structureDefinition.getSnapshot().orElseThrow().getElement();
-        final Map<String, IElementDefinitionAccessor> snapshotElementIndex = snapshotElements.stream()
-                .collect(Collectors.toMap(e -> e.getId().orElseThrow(), e -> e));
-        final Map<String, IElementDefinitionAccessor> differentialElementIndex = baseStructure.isPresent()
-                ? structureDefinition.getDifferential().orElseThrow().getElement().stream()
-                        .collect(Collectors.toMap(e -> e.getId().orElseThrow(), e -> e))
-                : new HashMap<>();
-        final Map<String, IElementDefinitionAccessor> baseElementIndex = baseStructure.isPresent()
-                ? baseStructure.orElseThrow().getSnapshot().orElseThrow().getElement().stream()
-                        .collect(Collectors.toMap(e -> e.getId().orElseThrow(), e -> e))
-                : new HashMap<>();
-        logger.debug(
-                "snapshot element index: %d entries, differential element index: %d entries, base element index: %d entries",
-                snapshotElementIndex.size(), differentialElementIndex.size(), baseElementIndex.size());
 
         ElementTreeNode rootNode = null;
         for (final var snapshotElement : snapshotElements) {
+
             final var elementId = snapshotElement.getId().orElseThrow();
-            final var differentialElement = Optional.ofNullable(differentialElementIndex.get(elementId));
-            final var baseElement = Optional.ofNullable(baseElementIndex.get(elementId));
-
-            // determine the base relationship of the element (see the comments of
-            // ElementBaseRelationship)
-            ElementBaseRelationship baseRelationship;
-            if (baseStructure.isPresent()) {
-                if (!baseElementIndex.containsKey(elementId)) {
-                    baseRelationship = ElementBaseRelationship.ADDED;
-                } else if (differentialElementIndex.containsKey(elementId)) {
-                    baseRelationship = ElementBaseRelationship.CHANGED;
-                } else {
-                    baseRelationship = ElementBaseRelationship.UNCHANGED;
-                }
-            } else {
-                baseRelationship = ElementBaseRelationship.NO_BASE;
-            }
-
+            final var differentialElement = elementLookupTables.getDifferentialElement(elementId);
+            final var baseElement = elementLookupTables.getBaseElement(elementId);
             if (rootNode == null) {
                 // first element: create root node
                 logger.debug("Creating root node {}", elementId);
+                final var baseRelationship =
+                        determineBaseRelationship(elementLookupTables, snapshotElement, Optional.empty());
                 rootNode = ElementTreeNode.builder()
                         .withTree(tree)
                         .withSnapshotElement(snapshotElement)
-                        .withLocalName(elementId) // local name and ID are identical for the root element
+                        // local name and ID are identical for the root element
+                        .withLocalName(elementId)
                         .withDifferentialElement(differentialElement)
                         .withBaseElement(baseElement)
                         .withBaseRelationship(baseRelationship)
@@ -113,7 +112,11 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
             } else {
                 // remaining element: traverse the tree to locate the parent element, then
                 // create the node there
-                addElementToTree(tree, rootNode, snapshotElement, differentialElement, baseElement, baseRelationship);
+                final var insertionPoint = determineInsertionPoint(rootNode, snapshotElement);
+                final var baseRelationship =
+                        determineBaseRelationship(elementLookupTables, snapshotElement, Optional.of(insertionPoint));
+                addElementToTree(
+                        tree, insertionPoint, snapshotElement, differentialElement, baseElement, baseRelationship);
             }
         }
 
@@ -155,13 +158,24 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
         logger.exit();
     }
 
-    private void addElementToTree(
-            ElementTree tree,
-            ElementTreeNode currentNode,
-            IElementDefinitionAccessor snapshotElement,
-            Optional<IElementDefinitionAccessor> differentialElement,
-            Optional<IElementDefinitionAccessor> baseElement,
-            ElementBaseRelationship baseRelationship) {
+    /**
+     * Names the collection a new tree node is inserted into.
+     */
+    private enum InsertionMode {
+        CHILD,
+        SLICE;
+    }
+
+    /**
+     * Information where and how to insert a new node into the element tree.
+     */
+    private record InsertionPoint(ElementTreeNode parent, String subId, InsertionMode mode) {}
+
+    /**
+     * Adds an element to the tree of {@link ElementTreeNode}s.
+     */
+    private InsertionPoint determineInsertionPoint(
+            ElementTreeNode currentNode, IElementDefinitionAccessor snapshotElement) {
         logger.entry(currentNode, snapshotElement);
 
         // important background information:
@@ -184,69 +198,217 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
             // extract the next path element
             newSubId = determineLeadingIdFragment(newSubId);
 
+            InsertionPoint insertionPoint;
+
             if (isChild) {
                 final var child = currentNode.getChild(newSubId);
                 if (child.isPresent()) {
                     logger.trace("Handing element {} to existing child {}", newId, newSubId);
-                    addElementToTree(
-                            tree,
-                            (ElementTreeNode) child.get(),
-                            snapshotElement,
-                            differentialElement,
-                            baseElement,
-                            baseRelationship);
+                    insertionPoint = determineInsertionPoint((ElementTreeNode) child.get(), snapshotElement);
                 } else {
-                    logger.trace("Adding element {} as child {} of {}", newId, newSubId, currentId);
-                    final var childNode = ElementTreeNode.builder()
-                            .withTree(tree)
-                            .withSnapshotElement(snapshotElement)
-                            .withLocalName(newSubId)
-                            .withDifferentialElement(differentialElement)
-                            .withBaseElement(baseElement)
-                            .withBaseRelationship(baseRelationship)
-                            .withParent(Optional.of(currentNode))
-                            .build();
-                    currentNode.addChild(childNode);
+                    logger.trace("Locating element {} as child {} of {}", newId, newSubId, currentId);
+                    insertionPoint = new InsertionPoint(currentNode, newSubId, InsertionMode.CHILD);
                 }
             } else if (isSlice) {
                 final var slice = currentNode.getSlice(newSubId);
                 if (slice.isPresent()) {
                     logger.trace("Handing element {} to existing slice {}", newId, newSubId);
-                    addElementToTree(
-                            tree,
-                            (ElementTreeNode) slice.get(),
-                            snapshotElement,
-                            differentialElement,
-                            baseElement,
-                            baseRelationship);
+                    insertionPoint = determineInsertionPoint((ElementTreeNode) slice.get(), snapshotElement);
                 } else {
-                    logger.trace("Adding element {} as slice {} of {}", newId, newSubId, currentId);
-                    final var sliceNode = ElementTreeNode.builder()
-                            .withTree(tree)
-                            .withSnapshotElement(snapshotElement)
-                            .withLocalName(currentNode.getLocalName())
-                            .withSliceName(Optional.of(newSubId))
-                            .withDifferentialElement(differentialElement)
-                            .withBaseElement(baseElement)
-                            .withBaseRelationship(baseRelationship)
-                            .withParent(Optional.of(currentNode))
-                            .build();
-                    currentNode.addSlice(sliceNode);
+                    logger.trace("Locating element {} as slice {} of {}", newId, newSubId, currentId);
+                    insertionPoint = new InsertionPoint(currentNode, newSubId, InsertionMode.SLICE);
                 }
             } else {
                 throw logger.throwing(new IllegalStateException(String.format(
                         "Element with id %s arrived at id %s, but can not be identified as either slice or child (unknown separator)",
                         newId, currentId)));
             }
+            return logger.exit(insertionPoint);
         } else {
             throw logger.throwing(new IllegalStateException(String.format(
                     "Element with id %s arrived at id %s with completely different path - don't know how to handle this.",
                     newId, currentId)));
         }
+    }
 
+    /**
+     * Determines the base relationship of the element.
+     * @param insertionPoint
+     * @see ElementBaseRelationship
+     */
+    private ElementBaseRelationship determineBaseRelationship(
+            final ElementLookupTables elementLookupTables,
+            final IElementDefinitionAccessor snapshotElement,
+            Optional<InsertionPoint> insertionPoint) {
+        logger.entry(snapshotElement);
+        final var elementId = snapshotElement.getId().orElseThrow();
+        final var insertionMode = insertionPoint.map(InsertionPoint::mode).orElse(InsertionMode.CHILD);
+        final var parent = insertionPoint.map(InsertionPoint::parent).orElse(null);
+
+        ElementBaseRelationship baseRelationship;
+        if (elementLookupTables.hasBaseStructure()) {
+            // The element tree is being built using a base tree.
+            if (!elementLookupTables.hasBaseElement(elementId)) {
+                // The snapshot element is not present in the base tree.
+                if (insertionMode == InsertionMode.CHILD) {
+                    // This is a child node in the element tree that is not present in the base tree.
+                    if (parent == null) {
+                        baseRelationship = ElementBaseRelationship.ADDED;
+                    } else {
+                        baseRelationship = determineBaseRelationshipByParent(elementId, elementLookupTables, parent);
+                    }
+                } else {
+                    // This is a new slice in the element tree.
+                    baseRelationship = ElementBaseRelationship.ADDED;
+                }
+            } else if (elementLookupTables.hasDifferentialElement(elementId)) {
+                // The element is present in the base tree and in the differential list, so we assume that it has been
+                // changed.
+                baseRelationship = ElementBaseRelationship.CHANGED;
+            } else {
+                // The element is present in the base tree, but not present in the differential list, so we assume that
+                // is unchanged.
+                baseRelationship = ElementBaseRelationship.UNCHANGED;
+            }
+        } else {
+            // The element tree is being built without a base tree, so no relationship can be determined.
+            baseRelationship = ElementBaseRelationship.NO_BASE;
+        }
+        return logger.exit(baseRelationship);
+    }
+
+    private ElementBaseRelationship determineBaseRelationshipByParent(
+            String elementId, ElementLookupTables elementLookupTables, ElementTreeNode parent) {
+        logger.entry(elementId, parent);
+        final var parentTypeStructures = getTypesOfTreeNode(parent);
+        ElementBaseRelationship baseRelationship;
+
+        if (!parentTypeStructures.isEmpty()) {
+            final var parentTypesElementIndex = new ArrayList<String>();
+            for (final var structure : parentTypeStructures) {
+                parentTypesElementIndex.addAll(structure.getSnapshot().orElseThrow().getElement().stream()
+                        .map(element -> element.getId().orElseThrow().toLowerCase(Locale.US))
+                        .toList());
+            }
+
+            // If the parent element index does not contain the element, it must be new
+            if (parentTypesElementIndex.stream().noneMatch(elementId.toLowerCase(Locale.US)::endsWith)) {
+                baseRelationship = ElementBaseRelationship.ADDED;
+            } else if (elementLookupTables.hasDifferentialElement(elementId)) {
+                baseRelationship = ElementBaseRelationship.CHANGED;
+            } else {
+                baseRelationship = ElementBaseRelationship.UNCHANGED;
+            }
+        } else {
+            baseRelationship = ElementBaseRelationship.ADDED;
+        }
+
+        return logger.exit(baseRelationship);
+    }
+
+    private ImmutableList<IStructureDefinitionAccessor> getTypesOfTreeNode(ElementTreeNode treeNode) {
+        logger.entry(treeNode);
+
+        final var snapshotElement = treeNode.getSnapshotElement();
+
+        final ImmutableCollection<IMappedType> elementTypes;
+        try {
+            elementTypes = this.accessorProvider.provideFrameworkTypeLocator().determineModelTypes(snapshotElement);
+        } catch (final TypeLocatorException e) {
+            logger.error(
+                    "Could not determine types of {}", snapshotElement.getId().orElse("(unknown)"), e);
+            return logger.exit(ImmutableList.of());
+        }
+
+        final var typeStructureDefinitions = loadStructureDefinitionForTypes(elementTypes);
+        return logger.exit(ImmutableList.copyOf(typeStructureDefinitions));
+    }
+
+    private List<IStructureDefinitionAccessor> loadStructureDefinitionForTypes(Collection<IMappedType> types) {
+        logger.entry(types);
+        final var typeStructureDefintions = new ArrayList<IStructureDefinitionAccessor>();
+
+        for (final var type : types) {
+            if (type.getProfile().isPresent()) {
+                try {
+                    typeStructureDefintions.add(this.accessorProvider.provideStructureDefinitionAccessor(
+                            type.getProfileURI().orElseThrow()));
+                } catch (final IllegalArgumentException e) {
+                    logger.warn(
+                            "Could not load Structure Definition for profile {}, {}",
+                            type.getProfile().orElse("(unknown)"),
+                            e.getMessage());
+                }
+            } else if (type.getTypeCode().isPresent()) {
+                try {
+                    typeStructureDefintions.add(this.accessorProvider.provideStructureDefinitionAccessor(
+                            type.getTypeCodeURI().orElseThrow()));
+                } catch (final IllegalArgumentException e) {
+                    logger.warn(
+                            "Could not load Structure Definition for type {}, {}",
+                            type.getTypeCode().orElse("(unknown)"),
+                            e.getMessage());
+                }
+            } else {
+                logger.warn("Type does contain neither a profile or type code, skipping");
+            }
+        }
+        return logger.exit(typeStructureDefintions);
+    }
+
+    /**
+     * Adds an element to the tree of {@link ElementTreeNode}s.
+     */
+    private void addElementToTree(
+            ElementTree tree,
+            InsertionPoint insertionPoint,
+            IElementDefinitionAccessor snapshotElement,
+            Optional<IElementDefinitionAccessor> differentialElement,
+            Optional<IElementDefinitionAccessor> baseElement,
+            ElementBaseRelationship baseRelationship) {
+        logger.entry(insertionPoint.parent(), snapshotElement);
+        final InsertionMode mode = insertionPoint.mode();
+        if (mode == InsertionMode.CHILD) {
+            logger.trace(
+                    "Adding element {} as child {} of {}",
+                    snapshotElement.getId().orElseThrow(),
+                    insertionPoint.subId(),
+                    insertionPoint.parent().getId());
+            final var childNode = ElementTreeNode.builder()
+                    .withTree(tree)
+                    .withSnapshotElement(snapshotElement)
+                    .withLocalName(insertionPoint.subId())
+                    .withDifferentialElement(differentialElement)
+                    .withBaseElement(baseElement)
+                    .withBaseRelationship(baseRelationship)
+                    .withParent(Optional.of(insertionPoint.parent()))
+                    .build();
+            insertionPoint.parent().addChild(childNode);
+        } else if (mode == InsertionMode.SLICE) {
+            logger.trace(
+                    "Adding element {} as slice {} of {}",
+                    snapshotElement.getId().orElseThrow(),
+                    insertionPoint.subId(),
+                    insertionPoint.parent().getId());
+            final var sliceNode = ElementTreeNode.builder()
+                    .withTree(tree)
+                    .withSnapshotElement(snapshotElement)
+                    .withLocalName(insertionPoint.parent().getLocalName())
+                    .withSliceName(Optional.of(insertionPoint.subId()))
+                    .withDifferentialElement(differentialElement)
+                    .withBaseElement(baseElement)
+                    .withBaseRelationship(baseRelationship)
+                    .withParent(Optional.of(insertionPoint.parent()))
+                    .build();
+            insertionPoint.parent().addSlice(sliceNode);
+        }
         logger.exit();
     }
 
+    /**
+     * Determines the leading element in an element path using the preferred identifier format
+     * "elementName[:sliceName].elementName[:sliceName]...".
+     */
     private String determineLeadingIdFragment(String currentId) {
         logger.entry(currentId);
         final var dotPosition = currentId.indexOf('.');
@@ -258,9 +420,88 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
         } else if ((dotPosition < 0) && (colonPosition >= 0)) {
             currentId = currentId.substring(0, colonPosition);
         } else {
-            // ((dotPosition >= 0) && (colonPosition >= 0)) {
+            // that is, ((dotPosition >= 0) && (colonPosition >= 0))
             currentId = currentId.substring(0, Math.min(dotPosition, colonPosition));
         }
         return logger.exit(currentId);
+    }
+
+    /**
+     * Auxiliary class to provide a convenient way to lookup elements in various input structures by element ID.
+     */
+    @XSlf4j
+    private static class ElementLookupTables {
+
+        private final Map<String, IElementDefinitionAccessor> differentialElementIndex;
+        private final Map<String, IElementDefinitionAccessor> baseElementIndex;
+
+        /**
+         * Creates a new element lookup table collection.
+         * @param structureDefinition the current structure the tables are built for
+         * @param baseStructure the base structure, if present
+         */
+        public ElementLookupTables(
+                IStructureDefinitionAccessor structureDefinition,
+                Optional<IStructureDefinitionAccessor> baseStructure) {
+            logger.entry();
+            final var snapshotElements =
+                    structureDefinition.getSnapshot().orElseThrow().getElement();
+            this.differentialElementIndex = baseStructure.isPresent()
+                    ? structureDefinition.getDifferential().orElseThrow().getElement().stream()
+                            .collect(Collectors.toMap(e -> e.getId().orElseThrow(), e -> e))
+                    : new HashMap<>();
+            this.baseElementIndex = baseStructure.isPresent()
+                    ? baseStructure.orElseThrow().getSnapshot().orElseThrow().getElement().stream()
+                            .collect(Collectors.toMap(e -> e.getId().orElseThrow(), e -> e))
+                    : new HashMap<>();
+            logger.debug(
+                    "snapshot: %d entries, differential element index: %d entries, base element index: %d entries",
+                    snapshotElements.size(), this.differentialElementIndex.size(), this.baseElementIndex.size());
+            logger.exit();
+        }
+
+        /**
+         * Determines whether a differential element with the given ID exists.
+         * @param elementId the element ID
+         * @return <code>true</code> if a differential element with the given ID exists
+         */
+        public boolean hasDifferentialElement(String elementId) {
+            return this.differentialElementIndex.containsKey(elementId);
+        }
+
+        /**
+         * Retrieves the differential element by ID, if it exists.
+         * @param elementId the element ID
+         * @return an {@link Optional} wrapping the element if it exists, an empty {@link Optional} otherwise
+         */
+        public Optional<IElementDefinitionAccessor> getDifferentialElement(String elementId) {
+            return Optional.ofNullable(this.differentialElementIndex.get(elementId));
+        }
+
+        /**
+         * Determines whether any base elements are present.
+         * @return <code>true</code> if a base element exists
+         */
+        public boolean hasBaseStructure() {
+            return !this.baseElementIndex.isEmpty();
+        }
+
+        /**
+         * Determines whether a base element with the given ID exists.
+         * @param elementId the element ID
+         * @return <code>true</code> if a base element with the given ID exists
+         */
+        public boolean hasBaseElement(String elementId) {
+            return this.baseElementIndex.containsKey(elementId);
+        }
+
+        /**
+         * Retrieves the base element by ID, if it exists.
+         * @param elementId the element ID
+         * @return an {@link Optional} wrapping the element if it exists, an empty {@link Optional} otherwise
+         */
+        public Optional<IElementDefinitionAccessor> getBaseElement(String elementId) {
+            return Optional.ofNullable(this.baseElementIndex.get(elementId));
+        }
     }
 }

@@ -20,6 +20,7 @@
 package org.fhlintstone.accessors;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
+import java.net.URI;
 import javax.inject.Inject;
 import javax.inject.Named;
 import lombok.EqualsAndHashCode;
@@ -42,6 +43,8 @@ import org.fhlintstone.accessors.valueset.IValueSetAccessor;
 import org.fhlintstone.accessors.valueset.ValueSetAccessorR4;
 import org.fhlintstone.accessors.valueset.ValueSetAccessorR4B;
 import org.fhlintstone.accessors.valueset.ValueSetAccessorR5;
+import org.fhlintstone.packages.AmbiguousResourceURIException;
+import org.fhlintstone.packages.IPackageRegistry;
 import org.fhlintstone.process.IContextProvider;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 
@@ -54,16 +57,19 @@ import org.hl7.fhir.instance.model.api.IBaseResource;
 public final class AccessorProvider implements IAccessorProvider {
 
     private final IContextProvider contextProvider;
+    private final IPackageRegistry packageRegistry;
 
     /**
      * Constructor for dependency injection.
      *
      * @param contextProvider the {@link IContextProvider} to use
+     * @param packageRegistry the {@link IPackageRegistry} to use
      */
     @Inject
-    public AccessorProvider(IContextProvider contextProvider) {
+    public AccessorProvider(IContextProvider contextProvider, IPackageRegistry packageRegistry) {
         super();
         this.contextProvider = contextProvider;
+        this.packageRegistry = packageRegistry;
     }
 
     @Override
@@ -89,6 +95,14 @@ public final class AccessorProvider implements IAccessorProvider {
     }
 
     @Override
+    public IStructureDefinitionAccessor provideStructureDefinitionAccessor(URI uri) throws UnresolvableURIException {
+        logger.entry(uri);
+        final var resource = resolveResource(uri);
+        final var accessor = provideStructureDefinitionAccessor(resource);
+        return logger.exit(accessor);
+    }
+
+    @Override
     public IValueSetAccessor provideValueSetAccessor(IBaseResource resource) {
         logger.entry(resource);
         IValueSetAccessor result;
@@ -111,6 +125,14 @@ public final class AccessorProvider implements IAccessorProvider {
     }
 
     @Override
+    public IValueSetAccessor provideValueSetAccessor(URI uri) throws UnresolvableURIException {
+        logger.entry(uri);
+        final var resource = resolveResource(uri);
+        final var accessor = provideValueSetAccessor(resource);
+        return logger.exit(accessor);
+    }
+
+    @Override
     public ICodeSystemAccessor provideCodeSystemAccessor(IBaseResource resource) {
         logger.entry(resource);
         ICodeSystemAccessor result;
@@ -130,6 +152,14 @@ public final class AccessorProvider implements IAccessorProvider {
                 throw logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
         }
         return logger.exit(result);
+    }
+
+    @Override
+    public ICodeSystemAccessor provideCodeSystemAccessor(URI uri) throws UnresolvableURIException {
+        logger.entry(uri);
+        final var resource = resolveResource(uri);
+        final var accessor = provideCodeSystemAccessor(resource);
+        return logger.exit(accessor);
     }
 
     @Override
@@ -172,5 +202,19 @@ public final class AccessorProvider implements IAccessorProvider {
                 throw logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
         }
         return logger.exit(result);
+    }
+
+    private IBaseResource resolveResource(URI uri) {
+        logger.entry(uri);
+        try {
+            final var resource = this.packageRegistry.getUniqueResource(uri);
+            if (!resource.isPresent()) {
+                throw logger.throwing(
+                        new UnresolvableURIException(String.format("Resource URI %s cannot be resolved", uri)));
+            }
+            return logger.exit(resource.get());
+        } catch (final AmbiguousResourceURIException e) {
+            throw logger.throwing(new UnresolvableURIException(String.format("Resource URI %s is not unique", uri), e));
+        }
     }
 }

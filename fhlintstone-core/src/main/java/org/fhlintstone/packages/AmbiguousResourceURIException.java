@@ -27,8 +27,6 @@ import java.net.URI;
  */
 public class AmbiguousResourceURIException extends Exception {
 
-    private static final long serialVersionUID = 9152401533437377742L;
-
     private final URI uri;
 
     /**

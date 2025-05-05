@@ -24,8 +24,6 @@ package org.fhlintstone.fhir.dependencies;
  */
 public class DependencyException extends Exception {
 
-    private static final long serialVersionUID = 3625905773017132837L;
-
     /**
      * Constructs a new exception with the specified detail message and
      * cause.

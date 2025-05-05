@@ -19,6 +19,7 @@
  */
 package org.fhlintstone.accessors;
 
+import java.net.URI;
 import org.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
 import org.fhlintstone.accessors.dependencies.IDependencyResourceVisitor;
 import org.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
@@ -43,6 +44,17 @@ public interface IAccessorProvider {
     IStructureDefinitionAccessor provideStructureDefinitionAccessor(IBaseResource resource);
 
     /**
+     * Provides an {@link IStructureDefinitionAccessor} for a StructureDefinition
+     * resource, identified by its URI.
+     *
+     * @param uri  the URI identifying the StructureDefinition
+     * @return the {@link IStructureDefinitionAccessor} wrapping the
+     *         StructureDefinition
+     * @throws UnresolvableURIException
+     */
+    IStructureDefinitionAccessor provideStructureDefinitionAccessor(URI uri) throws UnresolvableURIException;
+
+    /**
      * Provides an {@link IValueSetAccessor} for a ValueSet resource.
      *
      * @param resource the {@link IBaseResource} that contains the ValueSet
@@ -51,12 +63,30 @@ public interface IAccessorProvider {
     IValueSetAccessor provideValueSetAccessor(IBaseResource resource);
 
     /**
+     * Provides an {@link IValueSetAccessor} for a ValueSet resource, identified by its URI.
+     *
+     * @param uri  the URI identifying the ValueSet
+     * @return the {@link IValueSetAccessor} wrapping the ValueSet
+     * @throws UnresolvableURIException
+     */
+    IValueSetAccessor provideValueSetAccessor(URI uri) throws UnresolvableURIException;
+
+    /**
      * Provides an {@link ICodeSystemAccessor} for a CodeSystem resource.
      *
      * @param resource the {@link IBaseResource} that contains the CodeSystem
      * @return the {@link ICodeSystemAccessor} wrapping the CodeSystem
      */
     ICodeSystemAccessor provideCodeSystemAccessor(IBaseResource resource);
+
+    /**
+     * Provides an {@link ICodeSystemAccessor} for a CodeSystem resource, identified by its URI.
+     *
+     * @param uri  the URI identifying the CodeSystem
+     * @return the {@link ICodeSystemAccessor} wrapping the CodeSystem
+     * @throws UnresolvableURIException
+     */
+    ICodeSystemAccessor provideCodeSystemAccessor(URI uri) throws UnresolvableURIException;
 
     /**
      * Provides an {@link IDependencyResourceVisitor} to determine the dependencies
