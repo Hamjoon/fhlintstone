@@ -1,0 +1,8 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-introduction]]
+== Introduction
+
+include::../../common/introduction.adoc[]
+
+If you are a Java developer tasked with developing a <<g-fhir>> application that is based on <<g-hapi>> (or you are considering <<g-hapi>> as a base of your implementation), Fhlintstone might be able to save you a lot of time by automating the rather tedious task of generating Java enums and classes that correspond to the <<g-ig>> you probably have to adhere to and the <<g-profile,profiles>> contained within.

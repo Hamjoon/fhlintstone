@@ -1,0 +1,12 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-introduction]]
+== Introduction
+
+include::../../common/introduction.adoc[]
+
+This document is intended to help developers who want to contribute to the Fhlintstone software itself. 
+If you only want to use Fhlintstone and not extend or debug the tool yourself, this is not the document you're looking for - you should find everything you need in the Users Manual.
+
+This document assumes you're already familiar with the basics of Java development - if you're not, Fhlintstone is probably not a good project to get started due to its high complexity.
+The same holds true for <<g-fhir>> - you should have at least some working FHIR knowledge and be able to read and understand <<g-valueset>> and <<g-structuredefinition>> resources.

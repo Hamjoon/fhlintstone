@@ -3,7 +3,7 @@
 // configure EN settings for asciidoc
 include::src/config.adoc[]
 
-= Fhlintstone - Architectural Documentation
+= Fhlintstone Architectural Documentation
 :toc-title: Table of Contents
 
 //additional style for arc42 help callouts
@@ -73,6 +73,6 @@ include::src/11_technical_risks.adoc[]
 
 <<<<
 // 12. Glossary
-include::src/12_glossary.adoc[]
+include::../common/glossary.adoc[]
 
 

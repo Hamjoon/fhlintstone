@@ -1,0 +1,6 @@
+Fhlintstone is a Java code generator to support <<g-fhir>> developers using the popular <<g-hapi>> framework. 
+Based on one or multiple <<g-npm-package,NPM Packages>> containing the various definitions, it can be used to 
+
+* generate Java enums for <<g-valueset,ValueSets>>
+* generate Java classes to implement https://hapifhir.io/hapi-fhir/docs/model/custom_structures.html[custom resource and extension classes] for <<g-structuredefinition,StructureDefinitions>> and
+* facilitate https://hapifhir.io/hapi-fhir/docs/model/profiles_and_extensions.html[handling profiles and extensions] by providing builders tailored to the specific FHIR adaptations described by the package contents.

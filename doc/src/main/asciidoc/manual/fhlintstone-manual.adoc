@@ -1,0 +1,32 @@
+// enable table-of-contents
+:toc:
+
+// where are images located?
+:imagesdir: ./images
+
+= Fhlintstone User Manual
+:toc-title: Table of Contents
+
+***
+
+:numbered:
+
+<<<<
+include::src/01_introduction.adoc[]
+
+<<<<
+include::src/02_prerequisites.adoc[]
+
+<<<<
+include::src/03_usage.adoc[]
+
+<<<<
+include::src/04_limitations.adoc[]
+
+<<<<
+include::src/05_further_information.adoc[]
+
+<<<<
+include::../common/glossary.adoc[]
+
+

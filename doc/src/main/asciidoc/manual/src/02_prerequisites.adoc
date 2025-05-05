@@ -1,0 +1,23 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-prerequisites]]
+== Prerequisites
+
+In order to use Fhlintstone, you need one or more <<g-npm-package,FHIR NPM Packages>> that contain the definitions of the objects you want to generate code for. 
+Not only that, but you also need to *understand* the contents of the package and possibly the relations to other packages.
+Fhlintstone is a sophisticated tool in some ways, but it is not intelligent - it requires clear directions in the form of a configuration that you have to provide.
+Fhlintstone is not designed to support the interactive exploration of FHIR NPM package contents - there are other tools out there that are much more suitable for this.
+
+Note that you currently have to provide NPM packages that contain <<g-snapshot,Snapshot statements>>. 
+Fhlintstone is currently not able to work with packages that only contain <<g-differential,Differential statements>> (see also <<section-limitations>>).
+
+You also will need to provide all relevant dependencies of the NPM packages, up to and including the HL7 base package.
+Fhlintstone will check the NPM package manifests and warn you about missing packages, but it currently will not attempt to download these packages automatically.
+Also note that not all dependencies are stated explicitly: It is not uncommon *not* to add a dependency to a package that contains a <<g-codesystem>> that is being referred to.
+You will have to resolve these dependencies manually in order for Fhlintstone to be able to work with the package contents, although Fhlintstone will at least notify you about the missing resources.
+
+You can either use Fhlintstone from the command line or integrate it into your Maven build process. 
+You will need a Java Runtime Enviroment version 21 or higher to run Fhlintstone. 
+The Maven integration has been tested with version 3.9.
+
+Please check the list of <<section-limitations,limitations>> to ensure that you won't be surprised by one of Fhlintstone's current (or maybe even permanent) limitations.

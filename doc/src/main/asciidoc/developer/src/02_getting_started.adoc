@@ -1,0 +1,20 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-getting-started]]
+== Getting Started
+
+In order to work with the Fhlintstome sources, you only need a few basic requirements:
+
+* a Java JDK in Version 21 or newer,
+* a working Maven installation,
+* git and
+* an IDE of your choice.
+
+With this, you should be able to check out the source code from the https://codeberg.org/Fhlintstone/fhlintstone.git[main repository] or your own fork of this repository.
+The project can be built with a simple `mvn clean install` or from your preferred IDE.
+The first build process will - as usual - probably take some time because a number of dependencies will be installed.
+Once this has happened, a complete build process will still take a few minutes due to the large number of complex automated tests.
+
+Once you have completed these basic steps, you should be able to contribute to the Java implementation.
+It is recommended that you familiarize yourself with the <<section-toolkit,toolkit>> used by Fhlintstone and take a look at the architectural documentation, which is distributed as a separate document. 
+It is also strongly recommended that you <<section-sushi-setup,install SUSHI>> so that you are able to contribute to the test data as well as the Java source code.

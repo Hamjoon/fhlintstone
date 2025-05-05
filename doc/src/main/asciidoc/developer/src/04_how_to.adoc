@@ -1,0 +1,9 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-how-to]]
+== How-To...
+
+This section contains descriptions of individual tasks that may become relevant when contributing to Fhlintstone.
+
+include::04_01_sushi_setup.adoc[]
+include::04_02_test_package.adoc[]

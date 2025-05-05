@@ -1,0 +1,262 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-usage]]
+== Usage
+
+=== General Principles
+
+Fhlintstone uses a common configuration structure for both the Maven integration and the command line interface. 
+The configuration consists of the following sections: 
+
+* general settings,
+* a list of one or multiple <<g-npm-package>> files,
+* a list of <<g-valueset>> mappings and
+* a list of <<g-structuredefinition>> mappings. 
+
+[plantuml, target=config_structure, format=png]
+....
+@startuml
+skinparam linetype ortho
+skinparam nodesep 150
+
+object "configuration" as config {
+  fhirVersion = R4
+  outputPath = "../some/path"
+  defaultNamespace = "org.myApp.fhir"
+}
+
+object "packageSource" as packageSource {
+  sourceFile = "my.package-1.2.3.tgz"
+}
+
+
+together {
+
+  object "valueSetEnum" as valueSet {
+    valueSet = "http://sample.org/MyValueSet"
+    enumName = "MyValueSet"
+    targetNamespace = "org.myApp.fhir"
+  }
+
+  object "structureDefinitionClass" as structureDefinition {
+    structureDefinition = "http://sample.org/MyPatient"
+    className = "MyPatient"
+    instantiation = abstract
+    targetNamespace = "org.myApp.fhir"
+  }
+
+}
+object "nestedClass" as nested {
+  elementId = "Patient.link:mySlice"
+  superClass = "org.hl7.fhir.r4.model.Patient.PatientLinkComponent"
+  className = "MyLinkComponent"
+
+}
+
+config *-l-"1..*" packageSource : packageSources
+config *-r-"*" valueSet : valueSetEnums
+config *-d-"*" structureDefinition : structureDefinitionClasses
+structureDefinition *--"*" nested: nestedClasses
+@enduml
+....
+
+Either (or both) of the mapping lists may be empty, i.e. it is possible to generate only ValueSet enums or only StructureDefinition classes.
+Each mapping entry specifies both the source object (i.e. the ValueSet or the StructureDefinition) and the name of the target type (enum or class).
+Fhlintstone will not attempt to automatically generate Java type names from the FHIR definitions since that will usually lead to some near-illegible type names.
+
+==== General Settings
+
+The general section provides the following options:
+
+[cols="e,2e,e,e" options="header"]
+|===
+|Option |Description |Required |Values
+
+|`fhirVersion` 
+|The FHIR version (or release) to use.
+|yes
+|R4, R4B, R5 _(see <<section-limitations>>)_
+
+|`outputPath`
+|The path to write the generated sources to.
+|yes
+|
+
+|`defaultNamespace`
+|The Java namespace (package name) that will be used for all generated objects that do not have an individual namespace assigned.
+|no
+|
+
+|===
+
+==== NPM Package Files
+
+The NPM package files are listed by name only; currently there are no further package-level configuration options. 
+
+[cols="e,2e,e,e" options="header"]
+|===
+|Option |Description |Required |Values
+
+|`sourceFile` 
+|The name (and optional path) to the NPM package file.
+|yes
+|
+
+|===
+
+==== ValueSet Settings
+
+To generate a Java enum type for a <<g-valueset>>, an entry with the following options must be added to the configuration:
+
+[cols="e,2e,e,e" options="header"]
+|===
+|Option |Description |Required |Values
+
+|`valueSet` 
+|The URI identifying the ValueSet.
+|yes
+|
+
+|`targetNamespace`
+|The Java namespace (package name) that will be used for the enum. If not specified, the `defaultNamespace` will be used.
+|no
+|
+
+|`enumName`
+|The name of the Java type to generate. 
+|yes
+|
+
+|===
+
+=== StructureDefinition Settings
+
+To generate a Java class type for a <<g-structuredefinition>>, an entry with the following options must be added to the configuration:
+
+[cols="e,2e,e,e" options="header"]
+|===
+|Option |Description |Required |Values
+
+|`structureDefinition` 
+|The URI identifying the StructureDefinition.
+|yes
+|
+
+|`targetNamespace`
+|The Java namespace (package name) that will be used for the class. If not specified, the `defaultNamespace` will be used.
+|no
+|
+
+|`className`
+|The name of the Java type to generate. 
+|yes
+|
+
+|`instantiation`
+|The way in which the generated class can be instantiated.
+|yes
+|abstract, default, builder
+
+|===
+
+Additionally, you can specify a mapping of nested classes for each StructureDefinition. 
+These are commonly used when a FHIR StructureDefinition contains an anonymous type that is mapped to a nested class in the HAPI structures.
+
+[cols="e,2e,e,e" options="header"]
+|===
+|Option |Description |Required |Values
+
+|`elementId` 
+| The full ID of the element for which the nested class is generated (e.g. `Patient.name`).
+|yes
+|
+
+|`className`
+|The name of the nested class to generate. 
+|yes
+|
+
+|`superClass`
+|The name of the superclass the nested class is derived from.
+|yes
+|
+
+|`instantiation`
+|The way in which the generated class can be instantiated.
+|yes
+|abstract, default, builder
+
+|===
+
+The instantiation mode controls how the class or nested class is generated:
+
+* *abstract* will generate an abstract class that cannot be instantiated. 
+  This is useful if you have to include intermediary StructureDefinitions that you're not planning on using yourself.
+* *default* will generate a standard implementation class as described by the <<g-hapi>> documentation. 
+  Note that these classes contain the structural components defined by the package contents, but do not contain provisions to handle slices or fixed values.
+* *builder* will (eventually) supply a builder for each class that will provide additional measures to ensure that the generated resource complies with the package contents.
+  It will, for example, set fixed values and ensure that cardinality constraints are met.
+  Note that this option is not yet implemented (see <<section-limitations>>).
+
+=== Maven Integration
+
+To use Fhlintstone in your Maven build, add a plugin to your POM:
+
+[source, xml]
+----
+<plugin>
+	<groupId>org.fhlintstone</groupId>
+	<artifactId>fhlintstone-maven-plugin</artifactId>
+	<version>x.y.z</version>
+	<configuration>
+		<fhirVersion>R4</fhirVersion>
+		<outputPath>${project.basedir}/src/gen/java</outputPath>
+		<defaultNamespace>org.myApp.fhir</defaultNamespace>
+		<packageSources>
+			<packageSource>
+				<sourceFile>src/main/resources/hl7.fhir.r4.core-4.0.1.tgz</sourceFile>
+			</packageSource>
+			<packageSource>
+				<sourceFile>src/main/resources/my-profile.1.2.3.tgz</sourceFile>
+			</packageSource>
+		</packageSources>
+		<valueSetEnums>
+			<valueSetEnum>
+				<valueSet>http://sample.org/demo/ValueSet/MyValueSet</valueSet>
+				<enumName>MyValueSet</enumName>
+			</valueSetEnum>
+		</valueSetEnums>
+		<structureDefinitionClasses>
+			<structureDefinitionClass>
+				<structureDefinition>http://sample.org/demo/StructureDefinition/GeneralPatient</structureDefinition>
+				<className>GeneralPatient</className>
+				<instantiation>abstract</instantiation>
+			</structureDefinitionClass>
+			<structureDefinitionClass>
+				<structureDefinition>http://sample.org/demo/StructureDefinition/SpecializedPatient</structureDefinition>
+				<className>SpecializedPatient</className>
+				<instantiation>builder</instantiation>
+				<nestedClasses>
+					<nestedClass>
+						<elementId>Patient.link:mySlice</elementId>
+						<superClass>
+							org.hl7.fhir.r4.model.Patient.PatientLinkComponent</superClass>
+						<className>MyLinkComponent</className>
+					</nestedClass>
+				</nestedClasses>
+			</structureDefinitionClass>
+		</structureDefinitionClasses>
+	</configuration>
+	<executions>
+		<execution>
+			<goals>
+				<goal>generate-code</goal>
+			</goals>
+		</execution>
+	</executions>
+</plugin>
+----
+
+=== Command Line Interface
+
+#TODO: document the command line interface#

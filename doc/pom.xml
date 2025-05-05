@@ -1,0 +1,149 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>org.fhlintstone</groupId>
+		<artifactId>fhlintstone</artifactId>
+		<version>0.0.1-SNAPSHOT</version>
+	</parent>
+
+	<artifactId>doc</artifactId>
+
+	<name>Fhlintstone Documentation</name>
+
+	<packaging>zip</packaging>
+
+	<build>
+		<extensions>
+			<!-- register the custom packaging extension -->
+			<extension>
+				<groupId>org.fhlintstone</groupId>
+				<artifactId>maven-zip-packaging</artifactId>
+				<version>${project.version}</version>
+			</extension>
+		</extensions>
+
+		<plugins>
+			<!-- build the documentation -->
+			<plugin>
+				<groupId>org.asciidoctor</groupId>
+				<artifactId>asciidoctor-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>manual-html</id>
+						<phase>generate-resources</phase>
+						<goals>
+							<goal>process-asciidoc</goal>
+						</goals>
+						<configuration>
+							<requires>
+								<require>asciidoctor-diagram</require>
+							</requires>
+							<sourceDirectory>src/main/asciidoc/manual</sourceDirectory>
+							<sourceDocumentName>fhlintstone-manual.adoc</sourceDocumentName>
+							<outputDirectory>html/manual</outputDirectory>
+							<backend>html</backend>
+						</configuration>
+					</execution>
+					<execution>
+						<id>manual-pdf</id>
+						<phase>generate-resources</phase>
+						<goals>
+							<goal>process-asciidoc</goal>
+						</goals>
+						<configuration>
+							<requires>
+								<require>asciidoctor-diagram</require>
+								<require>asciidoctor-pdf</require>
+							</requires>
+							<sourceDirectory>src/main/asciidoc/manual</sourceDirectory>
+							<sourceDocumentName>fhlintstone-manual.adoc</sourceDocumentName>
+							<outputDirectory>target/docs</outputDirectory>
+							<backend>pdf</backend>
+						</configuration>
+					</execution>
+					<execution>
+						<id>developer-html</id>
+						<phase>generate-resources</phase>
+						<goals>
+							<goal>process-asciidoc</goal>
+						</goals>
+						<configuration>
+							<requires>
+								<require>asciidoctor-diagram</require>
+							</requires>
+							<sourceDirectory>src/main/asciidoc/developer</sourceDirectory>
+							<sourceDocumentName>fhlintstone-developer.adoc</sourceDocumentName>
+							<outputDirectory>html/developer</outputDirectory>
+							<backend>html</backend>
+						</configuration>
+					</execution>
+					<execution>
+						<id>developer-pdf</id>
+						<phase>generate-resources</phase>
+						<goals>
+							<goal>process-asciidoc</goal>
+						</goals>
+						<configuration>
+							<requires>
+								<require>asciidoctor-diagram</require>
+								<require>asciidoctor-pdf</require>
+							</requires>
+							<sourceDirectory>src/main/asciidoc/developer</sourceDirectory>
+							<sourceDocumentName>fhlintstone-developer.adoc</sourceDocumentName>
+							<outputDirectory>target/docs</outputDirectory>
+							<backend>pdf</backend>
+						</configuration>
+					</execution>
+					<execution>
+						<id>architecture-html</id>
+						<phase>generate-resources</phase>
+						<goals>
+							<goal>process-asciidoc</goal>
+						</goals>
+						<configuration>
+							<requires>
+								<require>asciidoctor-diagram</require>
+							</requires>
+							<sourceDirectory>src/main/asciidoc/architecture</sourceDirectory>
+							<sourceDocumentName>fhlintstone-architecture.adoc</sourceDocumentName>
+							<outputDirectory>html/architecture</outputDirectory>
+							<backend>html</backend>
+						</configuration>
+					</execution>
+					<execution>
+						<id>architecture-pdf</id>
+						<phase>generate-resources</phase>
+						<goals>
+							<goal>process-asciidoc</goal>
+						</goals>
+						<configuration>
+							<requires>
+								<require>asciidoctor-diagram</require>
+								<require>asciidoctor-pdf</require>
+							</requires>
+							<sourceDirectory>src/main/asciidoc/architecture</sourceDirectory>
+							<sourceDocumentName>fhlintstone-architecture.adoc</sourceDocumentName>
+							<outputDirectory>target/docs</outputDirectory>
+							<backend>pdf</backend>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- configure the zip file generation -->
+			<plugin>
+				<artifactId>maven-assembly-plugin</artifactId>
+				<configuration>
+					<finalName>fhlintstone-doc-${project.version}</finalName>
+					<appendAssemblyId>false</appendAssemblyId>
+					<outputDirectory>${project.build.outputDirectory}</outputDirectory>
+					<descriptorSourceDirectory>src/main/asciidoc/</descriptorSourceDirectory>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>

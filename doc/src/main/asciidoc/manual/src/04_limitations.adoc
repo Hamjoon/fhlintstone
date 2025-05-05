@@ -1,0 +1,45 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-limitations]]
+== Limitations
+
+<<g-fhir>> is a very powerful framework that allows for the definition of complex structures. 
+Not all of the options provided by FHIR are currently available when using Fhlintstone. 
+You may want to check the https://codeberg.org/Fhlintstone/fhlintstone/issues[list of known issues].
+You should be especially aware of the following limtations:
+
+=== General Limitations
+
+* Currently only FHIR release R4 is fully supported. Support for Releases R4B and R5 is mostly implemented, but incomplete.
+  (https://codeberg.org/Fhlintstone/fhlintstone/issues/15[issue #15])
+
+=== StructureDefinition Class Generation
+
+* <<g-structuredefinition,StructureDefinitions>> that only contain <<g-differential,Differential statements>> are not supported at the moment.
+  The package has to contain a <<g-snapshot,Snapshot statement>>.
+  (https://codeberg.org/Fhlintstone/fhlintstone/issues/17[issue #17])
+* Generation of Builders is not yet implemented.
+  (https://codeberg.org/Fhlintstone/fhlintstone/issues/36[issue #36])
+* While it is possible to generate Java enums for <<g-valueset,ValueSets>>, the enums are currently not used in the generated classes. 
+  (https://codeberg.org/Fhlintstone/fhlintstone/issues/73[issue #73])
+* Typed references like `Reference(Organization|Practitioner|PractitionerRole)` are not yet fully supported.
+  (https://codeberg.org/Fhlintstone/fhlintstone/issues/50[issue #50], https://codeberg.org/Fhlintstone/fhlintstone/issues/72[issue #72])
+
+=== ValueSet Enum Generation
+
+* Support for filter specifications in <<g-valueset,ValueSets>> is limited:
+  * Currently only String and Integer are supported as data types for value set filter.
+    (https://codeberg.org/Fhlintstone/fhlintstone/issues/44[issue #44])
+  * The semantics for the filter "=" with values of type integer, dateTime and decimal are not implemented. 
+    (https://codeberg.org/Fhlintstone/fhlintstone/issues/34[issue #34])
+  * Designations for the filters "=" and "regex" are not implemented. 
+    (https://codeberg.org/Fhlintstone/fhlintstone/issues/33[issue #33])
+* <<g-valueset,ValueSets>> that use exclusions are currently not supported.
+  (https://codeberg.org/Fhlintstone/fhlintstone/issues/18[issue #18])
+* For <<g-structuredefinition,StructureDefinitions>>, not all attributes of the `@Child` annotation are generated.
+  (https://codeberg.org/Fhlintstone/fhlintstone/issues/39[issue #39])
+* Currently, the enum values can only be generated based on the code.  
+  (https://codeberg.org/Fhlintstone/fhlintstone/issues/9[issue #9])
+* The enum values are missing Javadoc comments. 
+  This is a limitation of the underlying code generator.  
+  (https://codeberg.org/Fhlintstone/fhlintstone/issues/5[issue #5])

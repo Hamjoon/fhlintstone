@@ -1,0 +1,55 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-sushi-setup]]
+=== Installing SUSHI
+
+Fhlintstone uses https://build.fhir.org/ig/HL7/fhir-shorthand/[FSH] and https://fshschool.org/docs/sushi/[SUSHI] to generate <<g-resource,resources>> for testing purposes. 
+
+Since SUSHI is not easily integrated into the main build process, the generated resources are kept in the main repository. 
+Developers should therefore be able to generate the package contents locally, especially when <<section-test-package,creating new test packages>>. 
+This section describes the process to setup the infrastructure required to do so.
+
+For macOS and Linux systems, it should be sufficient to follow the https://fshschool.org/docs/sushi/installation/[official installation instructions].
+For Windows, the process can be a bit more involved.
+The following instructions assume that you are able to use the Windows Subsystem for Linux (WSL). 
+This has the unfortunate downside of slowing SUSHI down, but the alternatives appear to be much more tedious to install.
+
+. Ensure that the base image is present (requires local admin privileges): 
++
+```
+wsl --install -d Ubuntu
+```
+. Install the WSL utilities:
++
+```
+sudo apt install -y wslu
+```
+. Install the Java Runtime Environment:
++
+```
+sudo apt update
+sudo apt install wget apt-transport-https gpg 
+wget -qO - https://packages.adoptium.net/artifactory/api/gpg/key/public | gpg --dearmor | sudo tee /etc/apt/trusted.gpg.d/adoptium.gpg > /dev/null
+echo "deb https://packages.adoptium.net/artifactory/deb $(awk -F= '/^VERSION_CODENAME/{print$2}' /etc/os-release) main" | tee /etc/apt/sources.list.d/adoptium.list
+sudo apt update
+sudo apt install temurin-21-jdk
+```
+. Install Ruby und Jekyll:
++
+```
+sudo apt install ruby-full build-essential zlib1g-dev
+echo '# Install Ruby Gems to ~/gems' >> ~/.bashrc
+echo 'export GEM_HOME="$HOME/gems"' >> ~/.bashrc
+echo 'export PATH="$HOME/gems/bin:$PATH"' >> ~/.bashrc
+source ~/.bashrc
+gem install jekyll bundler
+```
+. Install SUSHI:
++
+```
+sudo apt install nodejs
+npm install -g fsh-sushi
+```
+
+It is recommended to use https://code.visualstudio.com/[Visual Studio Code] with the https://marketplace.visualstudio.com/items?itemName=FHIR-Shorthand.vscode-fsh[HL7 FHIR Shorthand Extension] to edit the source files.
+

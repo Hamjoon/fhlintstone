@@ -1,0 +1,31 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-test-package]]
+=== Creating Test Packages
+
+Fhlintstone uses <<g-npm-package,NPM packages>> with custom-tailored resources to simulate specific conditions for testing purposes.
+New test packages for specific scenarios can be added whenever required; the process is described below. 
+The process is relatively straightforward, although it is a lot easier to copy an existing package and modify it than to start from scratch.
+Note that this description does not cover any edge cases (like packages that are deliberately broken).
+
+The test packages are stored in the submodule https://codeberg.org/Fhlintstone/fhlintstone/src/branch/master/fhlintstone-test-data[`fhlintstone-test-data`] and packaged using the https://maven.apache.org/plugins/maven-assembly-plugin/[Maven Assembly Plugin].
+The package files are then distributed to the various other submodules that use the packages using the https://maven.apache.org/plugins/maven-remote-resources-plugin[Maven Remote Resources Plugin]. 
+All of the actions described below assume that you're working in the base path https://codeberg.org/Fhlintstone/fhlintstone/src/branch/master/fhlintstone-test-data/src/main/fhir[`src/main/fhir`] of this submodule.
+
+**CAUTION:** Make sure that alls URLs and names new resources contain the new package name and number. 
+When copying from an existing package, ensure that you change the existing identifiers.
+URL collisions between packages can lead to very confusing errors in the integration tests.
+
+**CAUTION:** Use an editor that knows how Makefiles work and that doesn't try to convert tabs into spaces and vice versa where it shouldn't.
+
+. Select the next package number available and document the package in https://codeberg.org/Fhlintstone/fhlintstone/src/branch/master/fhlintstone-test-data/src/main/fhir/package-list.md[`package-list.md`] by adding a line to the table with the next number and a short description.
+. Create the package directory.
+. Create the input folder `input/fsh` and place whatever FSH source files required into this folder.
+. Create a new file `package.json` with the package manifest or copy and adapt an existing manifest.
+. Create a new file `sushi-config.yaml` or copy and adapt an existing SUSHI configuration.
+. Create a new file `assembly.xml` or copy and adapt an existing configuration for the https://maven.apache.org/plugins/maven-assembly-plugin/[Maven Assembly Plugin].
+. Add a `Makefile` - preferably by copying an existing one. Make sure that all source files are listed in the `SOURCE_FILES` variable.
+. Extend the `PACKAGES` variable in the main https://codeberg.org/Fhlintstone/fhlintstone/src/branch/master/fhlintstone-test-data/src/main/fhir/Makefile[`Makefile`] to include the package in the semi-automatic build process.
+. Execute `make` in the base path https://codeberg.org/Fhlintstone/fhlintstone/src/branch/master/fhlintstone-test-data/src/main/fhir[`src/main/fhir`] to automatically build the package contents.
+
+Note that you will have to execute the Maven build to ensure that the new package is distributed to the other submodules and can be used for local test executions.

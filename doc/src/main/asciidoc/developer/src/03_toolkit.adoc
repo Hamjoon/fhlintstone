@@ -1,0 +1,88 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-toolkit]]
+== Toolkit
+
+This section gives a brief overview of the external components and libraries that you should be familiar with when working on Fhlintstone.
+
+[[section-toolkit-hapi]]
+=== HAPI FHIR
+
+Since Fhlintstone generates code that is based on <<g-hapi>>, it is obvious that you should be familiar with at least the following sections of the HAPI documentation:
+
+* https://hapifhir.io/hapi-fhir/docs/getting_started[Getting Started]
+* https://hapifhir.io/hapi-fhir/docs/model[Working with the FHIR model]
+
+[[section-toolkit-logging]]
+=== Logging
+
+Fhlintstone uses https://www.slf4j.org/[SLF4J].
+The logger should be provisioned using <<section-toolkit-lombok>> by using the annotation `@XSlf4j`.
+Please make sure you add `logger.entry(...)` and `logger.exit()` for all but the most trivial methods.
+
+[[section-toolkit-di]]
+=== Dependency Injection
+
+Fhlintstone uses https://github.com/google/guice[Google Guice] in combination with https://eclipse.dev/sisu/[Eclipse Sisu] for dependency injection.
+Note that due to the Sisu version being currently used, you will still need to use the old annotations like `javax.inject.Named` - the newer annotations like `jakarta.inject.Name` are not yet supported (see also https://github.com/eclipse-sisu/sisu-project/issues/92[sisu issue #92]),
+
+[[section-toolkit-lombok]]
+=== Lombok
+
+https://projectlombok.org/[Project Lombok] is used to reduce the amount of boilerplate code required. 
+You should familiarize yourself with the following annotations that are currently being used:
+
+* stable features
+** https://projectlombok.org/features/GetterSetter[`@Getter` and `@Setter` with `@AccessLevel`]
+** https://projectlombok.org/features/EqualsAndHashCode[`@EqualsAndHashCode`]
+** https://projectlombok.org/features/constructor[`@NoArgsConstructor`]
+** https://projectlombok.org/features/Data[`@Data`]
+** https://projectlombok.org/features/Builder[`@Builder` and `@Singular`]
+** https://projectlombok.org/features/log[`@Xslf4j`]
+* experimental features
+** https://projectlombok.org/features/experimental/SuperBuilder[`@SuperBuilder`]
+
+Please be cautious when using new experimental features - always check the support status and possible stabilization issues in the Lombok documentation.
+
+[[section-toolkit-javapoet]]
+=== JavaPoet
+
+Fhlintstone uses https://github.com/palantir/javapoet[JavaPoet] to generate the source code. 
+Since this is a very crucial part of the entire operation, you should read the entire JavaPoet documentation at least once (it's not that long).
+
+[[section-toolkit-picocli]]
+=== picocli
+
+https://picocli.info/[picocli] is used to implement the command line interface.
+
+[[section-toolkit-testing]]
+=== Test Automation
+
+Fhlintstone uses https://junit.org/junit5/[JUnit 5] with a number of extensions and additions:
+
+* https://site.mockito.org/[Mockito] to generate mock objects
+* https://assertj.github.io/doc/[AssertJ] for a more fluent test code style
+* https://jqno.nl/equalsverifier/[EqualsVerifier] to automate tests of `equals()` and `hashCode()`
+* https://www.archunit.org/[ArchUnit] to prevent violations of certain architectural principles
+
+A few rules of thumb:
+
+* Use either AssertJ (preferred for new tests) or classic JUnit assertions, but do not mix if possible (for better readability and maintainability).
+* Use EqualsVerifier for all data-carrying classes (not required for process classes).
+* Use unit tests (`...Test`) to test an isolated class (i.e. mocking every surrounding object) and use integration tests (`...IT`) to test the class with only partial mocking. 
+  Integration tests are commonly used to load the test packages and ensure that the component works correctly with the contents.
+  This has turned out to be much more productive than attempting to mock large parts of the HAPI framework.
+
+[[section-toolkit-spotless]]
+=== Spotless
+
+Fhlintstone uses https://github.com/diffplug/spotless[Spotless] in combination with the lambda-friendly https://github.com/palantir/palantir-java-format[Palantir Java Format] to keep a consistent code formatting.
+Please ensure to apply the style before contributing code to keep the noise level in the changes down.
+The code style is applied automatically in every build process, so if you perform a complete build and test run before creating a PR (which you most definitely should!), this will not pose a problem.
+
+[[section-toolkit-asciidoctor]]
+=== Asciidoctor
+
+This document and its siblings are built using https://docs.asciidoctor.org/[Asciidoctor].
+
+When editing the Asciidoc sources, please keep each sentence to a single line to make PR reviews easier.
