@@ -1,0 +1,5 @@
+Output File                                          Name                 Type       FSH File        Lines
+StructureDefinition-test-extension-level-one.json    LevelOneExtension    Extension  extensions.fsh  1 - 14
+StructureDefinition-test-extension-level-three.json  LevelThreeExtension  Extension  extensions.fsh  31 - 43
+StructureDefinition-test-extension-level-two.json    LevelTwoExtension    Extension  extensions.fsh  16 - 29
+StructureDefinition-test-patient.json                TestPatient          Profile    profile.fsh     1 - 12

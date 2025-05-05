@@ -1,0 +1,34 @@
+[
+  {
+    "outputFile": "StructureDefinition-test-extension-level-one.json",
+    "fshName": "LevelOneExtension",
+    "fshType": "Extension",
+    "fshFile": "extensions.fsh",
+    "startLine": 1,
+    "endLine": 14
+  },
+  {
+    "outputFile": "StructureDefinition-test-extension-level-three.json",
+    "fshName": "LevelThreeExtension",
+    "fshType": "Extension",
+    "fshFile": "extensions.fsh",
+    "startLine": 31,
+    "endLine": 43
+  },
+  {
+    "outputFile": "StructureDefinition-test-extension-level-two.json",
+    "fshName": "LevelTwoExtension",
+    "fshType": "Extension",
+    "fshFile": "extensions.fsh",
+    "startLine": 16,
+    "endLine": 29
+  },
+  {
+    "outputFile": "StructureDefinition-test-patient.json",
+    "fshName": "TestPatient",
+    "fshType": "Profile",
+    "fshFile": "profile.fsh",
+    "startLine": 1,
+    "endLine": 12
+  }
+]

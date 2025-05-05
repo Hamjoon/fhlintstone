@@ -22,11 +22,11 @@
 | pkg0018 | FSH/sushi | extension of Patient that contains a multi-type element |
 | pkg0019 | FSH/sushi | two consecutive extensions of Patient with one extension each |
 | pkg0021 | FSH/sushi | contains a Patient Profile with with simple and complex extensions with dashes in names, depends on R4 core only |
-
+| pkg0022 | FSH/sushi | contains a Patient Profile with nested extensions (complex extensions that in turn contain extensions) |
 
 When using FSH/sushi, the generated package files are currently checked into the Git repository because the tooling is (not) yet integrated into the Maven build process.
 
-Caution: Always use `sushi -s` to ensure that a snapshot is generated. StructureDefinitions without snapshots are not supported at the moment.
+Caution: Always use `sushi -s` (or the Makefile) to ensure that a snapshot is generated. StructureDefinitions without snapshots are not supported at the moment.
 
 Unless stated otherwise, none of the package files contains a pre-generated index file.
 

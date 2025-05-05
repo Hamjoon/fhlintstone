@@ -448,32 +448,70 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         () -> new GeneratorException("A complex extension must have an Extension.extension element"));
         for (final var slice : extensionNode.getSlices()) {
             final var fhirName = slice.getSliceName().orElseThrow();
-            // Each slice has the type Extension - we have to get the
-            // Extension.extension.value[x] element to determine the type.
-            final var valueNode = slice.getChild("value[x]")
-                    .orElseThrow(() -> new GeneratorException(
-                            String.format("Element Extension.value[x] is missing in element %s", slice.getId())));
-            final var modelTypes = getModelTypes(valueNode.getSnapshotElement());
-            final var valueSet = getBindingValueSet(valueNode.getSnapshotElement());
-            final var element = slice.getSnapshotElement();
-            final var attributeType = getAttributeType(element, modelTypes);
-            logger.debug("Generating attribute for added element {}", slice.getId());
-            information.addAttribute(TypeAttribute.builder()
-                    .withJavaName(mapFhirNameToAttributeName(fhirName))
-                    .withFhirName(fhirName)
-                    .withElementId(slice.getId())
-                    .withElement(element)
-                    .withMin(mapMinCardinality(element))
-                    .withMax(mapMaxCardinality(element))
-                    .withAttributeType(attributeType)
-                    .withModelTypes(modelTypes)
-                    .withExtensionUrl(Optional.of(fhirName))
-                    .withExtension(true)
-                    .withModifier(false)
-                    .withDefinition(element.getDefinition())
-                    .withShortDefinition(element.getShort())
-                    .withBindingValueSet(valueSet)
-                    .build());
+            // Each slice has to have the the type Extension - check that first.
+            final var sliceTypes = slice.getSnapshotElement().getType();
+            if (sliceTypes.size() != 1) {
+                throw logger.throwing(new GeneratorException(String.format(
+                        "Slice %s has no or multiple type entries, expected exactly one", slice.getId())));
+            }
+            final var sliceTypeCode = sliceTypes.get(0).getCode().orElse("(not set)");
+            if (!sliceTypeCode.equals("Extension")) {
+                throw logger.throwing(new GeneratorException(
+                        String.format("Slice %s has type code %s, expected Extension", slice.getId(), sliceTypeCode)));
+            }
+            final var sliceTypeProfiles = sliceTypes.get(0).getProfile();
+            if (sliceTypeProfiles.isEmpty()) {
+                // This slice is an inline extension without a distinct type. We have to get the
+                // Extension.extension.value[x] element to determine the type.
+                final var valueNode = slice.getChild("value[x]")
+                        .orElseThrow(() -> new GeneratorException(
+                                String.format("Element Extension.value[x] is missing in element %s", slice.getId())));
+                final var modelTypes = getModelTypes(valueNode.getSnapshotElement());
+                final var valueSet = getBindingValueSet(valueNode.getSnapshotElement());
+                final var element = slice.getSnapshotElement();
+                final var attributeType = getAttributeType(slice.getId(), modelTypes);
+                logger.debug("Generating attribute for inline extension element {}", slice.getId());
+                information.addAttribute(TypeAttribute.builder()
+                        .withJavaName(mapFhirNameToAttributeName(fhirName))
+                        .withFhirName(fhirName)
+                        .withElementId(slice.getId())
+                        .withElement(element)
+                        .withMin(mapMinCardinality(element))
+                        .withMax(mapMaxCardinality(element))
+                        .withAttributeType(attributeType)
+                        .withModelTypes(modelTypes)
+                        .withExtensionUrl(Optional.of(fhirName))
+                        .withExtension(true)
+                        .withModifier(false)
+                        .withDefinition(element.getDefinition())
+                        .withShortDefinition(element.getShort())
+                        .withBindingValueSet(valueSet)
+                        .build());
+            } else {
+                // This slice is a nested extension with a distinct type.
+                final var modelTypes = getModelTypes(slice.getId(), sliceTypeProfiles);
+                final var element = slice.getSnapshotElement();
+                final var attributeType = getAttributeType(slice.getId(), modelTypes);
+                final var typeProfile = element.getType().stream()
+                        .flatMap(t -> t.getProfile().stream())
+                        .findFirst();
+                logger.debug("Generating attribute for nested extension element {}", slice.getId());
+                information.addAttribute(TypeAttribute.builder()
+                        .withJavaName(mapFhirNameToAttributeName(fhirName))
+                        .withFhirName(fhirName)
+                        .withElementId(slice.getId())
+                        .withElement(element)
+                        .withMin(mapMinCardinality(element))
+                        .withMax(mapMaxCardinality(element))
+                        .withAttributeType(attributeType)
+                        .withModelTypes(modelTypes)
+                        .withExtensionUrl(typeProfile)
+                        .withExtension(true)
+                        .withModifier(false)
+                        .withDefinition(element.getDefinition())
+                        .withShortDefinition(element.getShort())
+                        .build());
+            }
         }
         logger.exit();
     }
@@ -496,7 +534,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 final var modelTypes = getModelTypes(node.getSnapshotElement());
                 final var valueSet = getBindingValueSet(node.getSnapshotElement());
                 final var element = node.getSnapshotElement();
-                final var attributeType = getAttributeType(element, modelTypes);
+                final var attributeType = getAttributeType(node.getId(), modelTypes);
                 logger.debug("Generating attribute for added element {}", node.getId());
                 information.addAttribute(TypeAttribute.builder()
                         .withJavaName(mapFhirNameToAttributeName(fhirName))
@@ -556,8 +594,8 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                     String.format("Type of extension %s is not present or not unique", element.getId())));
         }
 
-        final var modelTypes = getModelTypes(element, extensionProfiles);
-        final var attributeType = getAttributeType(element, modelTypes);
+        final var modelTypes = getModelTypes(extensionNode.getId(), extensionProfiles);
+        final var attributeType = getAttributeType(extensionNode.getId(), modelTypes);
         final var valueSet = getBindingValueSet(element);
         information.addAttribute(TypeAttribute.builder()
                 .withJavaName(mapFhirNameToAttributeName(fhirName))
@@ -671,10 +709,11 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     /**
      * Determines the HAPI types that represent the FHIR types of an element for an
      * extension element.
+     * @param id the element/extension ID (only used for logging purposes)
      */
-    private ImmutableCollection<IMappedType> getModelTypes(
-            final IElementDefinitionAccessor element, final List<String> extensionProfiles) throws GeneratorException {
-        logger.entry(element);
+    private ImmutableCollection<IMappedType> getModelTypes(final String id, final List<String> extensionProfiles)
+            throws GeneratorException {
+        logger.entry(id);
         final ImmutableCollection<IMappedType> modelTypes;
         final var extensionProfile = extensionProfiles.getFirst();
         final var extensionURI = URI.create(extensionProfile);
@@ -682,11 +721,11 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         try {
             extensionResource = this.packageRegistry
                     .getUniqueResource(FhirResourceType.STRUCTURE_DEFINITION, extensionURI)
-                    .orElseThrow(() -> logger.throwing(new GeneratorException(
-                            String.format("Type of extension %s could not be located", element.getId()))));
+                    .orElseThrow(() -> logger.throwing(
+                            new GeneratorException(String.format("Type of extension %s could not be located", id))));
         } catch (final AmbiguousResourceURIException e) {
-            throw logger.throwing(new GeneratorException(
-                    String.format("Type of extension %s could not be located", element.getId()), e));
+            throw logger.throwing(
+                    new GeneratorException(String.format("Type of extension %s could not be located", id), e));
         }
         final var extensionAccessor = this.accessorProvider.provideStructureDefinitionAccessor(extensionResource);
         final var extensionType = this.structureDefinitionIntrospector.getExtensionType(extensionAccessor);
@@ -740,13 +779,13 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 
     /**
      * Determines Java type used to generate the attribute.
+     * @param id the element/extension ID (only used for logging purposes)
      */
-    private TypeName getAttributeType(IElementDefinitionAccessor element, ImmutableCollection<IMappedType> modelTypes)
+    private TypeName getAttributeType(String id, ImmutableCollection<IMappedType> modelTypes)
             throws GeneratorException {
-        logger.entry(element);
+        logger.entry(id);
         if (modelTypes.isEmpty()) {
-            throw logger.throwing(
-                    new GeneratorException(String.format("No type for element %s found", element.getId())));
+            throw logger.throwing(new GeneratorException(String.format("No type for element %s found", id)));
         } else if (modelTypes.size() > 1) {
             return this.typeLocatorSupplier.get().getGenericType();
         }
