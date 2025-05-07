@@ -25,20 +25,17 @@ import com.palantir.javapoet.TypeName;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.experimental.SuperBuilder;
 import org.fhlintstone.fhir.ClassAnnotation;
 
 /**
- * Default implementation of {@link IClassData}.
+ * Base class of {@link TopLevelClass} and {@link NestedClass}.
  */
 @EqualsAndHashCode
-@Builder(setterPrefix = "with")
-public final class ClassData implements IClassData {
-
-    @Getter
-    private final String outputPath;
+@SuperBuilder(setterPrefix = "with")
+public abstract class ClassData implements IClassData {
 
     @Getter
     private final ClassName className;
@@ -47,16 +44,7 @@ public final class ClassData implements IClassData {
     private final TypeName superclassName;
 
     @Getter
-    private final boolean abstractClasss;
-
-    @Getter
-    private final String structureDefinitionName;
-
-    @Getter
-    private final String structureDefinitionURL;
-
-    @Getter
-    private final Optional<String> description;
+    private final boolean abstractClass;
 
     @Getter
     private final Optional<ClassAnnotation> classAnnotation;

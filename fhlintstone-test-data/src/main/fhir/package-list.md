@@ -21,6 +21,7 @@
 | pkg0017 | FSH/sushi | extension of Patient that refers to a ValueSet based on a CodeSystem |
 | pkg0018 | FSH/sushi | extension of Patient that contains a multi-type element |
 | pkg0019 | FSH/sushi | two consecutive extensions of Patient with one extension each |
+| pkg0020 | FSH/sushi | Patient profile with extensions to the Patient (top-level), the name (derived from a top-level class) and the contact (derived from a nested class) |
 | pkg0021 | FSH/sushi | contains a Patient Profile with with simple and complex extensions with dashes in names, depends on R4 core only |
 | pkg0022 | FSH/sushi | contains a Patient Profile with nested extensions (complex extensions that in turn contain extensions) |
 

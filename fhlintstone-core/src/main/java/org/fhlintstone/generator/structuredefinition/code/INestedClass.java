@@ -19,18 +19,16 @@
  */
 package org.fhlintstone.generator.structuredefinition.code;
 
-import com.palantir.javapoet.ClassName;
-import com.palantir.javapoet.TypeName;
-import nl.jqno.equalsverifier.EqualsVerifier;
-import org.junit.jupiter.api.Test;
+import org.fhlintstone.generator.structuredefinition.IStructureDefinitionGenerator;
 
-class ClassDataTest {
+/**
+ * The description of a nested class transferred from the {@link IStructureDefinitionGenerator} to
+ * the {@link ICodeEmitter}.
+ */
+public interface INestedClass extends IClassData {
 
-    @Test
-    void test_EqualsContract() {
-        EqualsVerifier.forClass(ClassData.class)
-                .withPrefabValues(ClassName.class, ClassName.get("pkg1", "Class1"), ClassName.get("pkg2", "Class2"))
-                .withPrefabValues(TypeName.class, TypeName.CHAR, TypeName.INT)
-                .verify();
-    }
+    /**
+     * @return the ID of the element the nested class is generated for
+     */
+    String getElementId();
 }

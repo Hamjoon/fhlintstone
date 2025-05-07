@@ -27,15 +27,10 @@ import org.fhlintstone.fhir.ClassAnnotation;
 import org.fhlintstone.generator.structuredefinition.IStructureDefinitionGenerator;
 
 /**
- * The information transferred from the {@link IStructureDefinitionGenerator} to
- * the {@link ICodeEmitter}.
+ * The common class information transferred from the {@link IStructureDefinitionGenerator} to
+ * the {@link ICodeEmitter}. This interface describes either a {@link ITopLevelClass} or a {@link INestedClass}.
  */
 public interface IClassData {
-
-    /**
-     * @return the path to write the class to
-     */
-    String getOutputPath();
 
     /**
      * @return the name of the generated class
@@ -50,22 +45,7 @@ public interface IClassData {
     /**
      * @return <code>true</code> if an abstract class should be generated
      */
-    boolean isAbstractClasss();
-
-    /**
-     * @return the name of the FHIR StructureDefinition
-     */
-    String getStructureDefinitionName();
-
-    /**
-     * @return the URL of the FHIR StructureDefinition
-     */
-    String getStructureDefinitionURL();
-
-    /**
-     * @return the description of the StructureDefinition
-     */
-    Optional<String> getDescription();
+    boolean isAbstractClass();
 
     /**
      * @return the class annotation mode

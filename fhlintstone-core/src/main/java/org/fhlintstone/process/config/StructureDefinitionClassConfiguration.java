@@ -19,11 +19,13 @@
  */
 package org.fhlintstone.process.config;
 
+import com.google.common.collect.ImmutableList;
 import java.net.URI;
 import java.util.Optional;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.Singular;
 
 /**
  * This class describes the configuration used to generate an {@link Class} for
@@ -58,4 +60,11 @@ public final class StructureDefinitionClassConfiguration {
      */
     @Getter
     private final StructureClassInstantiation instantiation;
+
+    /**
+     * The nested classes that will be generated within the main class.
+     */
+    @Singular
+    @Getter
+    private final ImmutableList<NestedClassConfiguration> nestedClasses;
 }

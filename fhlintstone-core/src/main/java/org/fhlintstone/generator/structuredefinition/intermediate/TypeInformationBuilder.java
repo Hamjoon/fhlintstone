@@ -24,11 +24,13 @@ import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableSet;
+import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Named;
 import javax.lang.model.SourceVersion;
@@ -53,7 +55,9 @@ import org.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import org.fhlintstone.packages.AmbiguousResourceURIException;
 import org.fhlintstone.packages.FhirResourceType;
 import org.fhlintstone.packages.IPackageRegistry;
+import org.fhlintstone.process.config.NestedClassConfiguration;
 import org.fhlintstone.process.config.ProcessConfiguration;
+import org.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 import org.fhlintstone.utilities.StringUtilities;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 
@@ -121,7 +125,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         "TypeInformationBuilder for Structure Definitions called for unsupported resource type %s",
                         resourceType)));
             }
-            typeInformation = buildTypeInformation(configuration, dependencyNode, resource.get());
+            typeInformation = buildTopLevelType(configuration, dependencyNode, resource.get());
         } else {
             throw logger.throwing(new GeneratorException(
                     String.format("Resource %s can not be resolved", dependencyNode.getResourceURI())));
@@ -150,35 +154,112 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         return logger.exit(resource);
     }
 
-    private Optional<? extends ITypeInformation> buildTypeInformation(
+    /**
+     * Creates the top-level type information object for the configured StructureDefinition.
+     */
+    private Optional<? extends ITypeInformation> buildTopLevelType(
             ProcessConfiguration configuration, IDependencyNode dependencyNode, IBaseResource resource)
             throws GeneratorException {
         logger.entry(dependencyNode, resource);
-        Optional<? extends ITypeInformation> newType;
+        TypeInformation newType = null;
         final var uri = dependencyNode.getResourceURI();
         final var accessor = this.accessorProvider.provideStructureDefinitionAccessor(resource);
+        final var classConfiguration = configuration.getStructureDefinition(uri);
 
         // First check for framework types (which do not have to be generated) and wrap
         // them accordingly.
         final var frameworkType = dependencyNode.getFrameworkType();
         if (frameworkType.isPresent()) {
-            newType = buildFrameworkTypeInformation(resource, uri, accessor, frameworkType.get());
+            newType = buildTopLevelFrameworkType(resource, uri, accessor, frameworkType.get());
         } else {
             // Not a framework type - check for extensions (because we need to distinguish
             // between simple and complex extensions and non-extension types)
             final var extensionType = determineExtensionType(accessor);
-            switch (extensionType) {
-                case SIMPLE:
-                    newType = buildSimpleExtensionTypeInformation(resource, uri, accessor);
-                    break;
-                case COMPLEX:
-                    newType = buildComplexExtensionTypeInformation(configuration, resource, uri, accessor);
-                    break;
-                default:
-                    newType = buildStructureTypeInformation(configuration, resource, uri, accessor);
-                    break;
+            if (extensionType == ExtensionType.SIMPLE) {
+                newType = buildTopLevelSimpleExtension(resource, uri, accessor);
+            } else {
+                if (classConfiguration.isPresent()) {
+                    if (extensionType == ExtensionType.COMPLEX) {
+                        newType = buildTopLevelComplexExtension(classConfiguration.get(), resource, uri, accessor);
+                    } else {
+                        newType = buildTopLevelStructure(classConfiguration.get(), resource, uri, accessor);
+                    }
+                    // Add the nested types after the top-level type has been created.
+                    for (final var nestedConfiguration :
+                            classConfiguration.get().getNestedClasses()) {
+                        newType.addNestedType(buildNestedType(
+                                classConfiguration.get(), nestedConfiguration, resource, uri, accessor));
+                    }
+                } else {
+                    logger.warn(
+                            "No configuration entry found for StructureDefinition {}. No class will be generated for this StructureDefinition.",
+                            uri);
+                }
             }
         }
+        return logger.exit(Optional.ofNullable(newType));
+    }
+
+    /**
+     * Creates the nested type information object.
+     * @return
+     * @throws GeneratorException
+     */
+    private ITypeInformation buildNestedType(
+            StructureDefinitionClassConfiguration topLevelConfiguration,
+            NestedClassConfiguration nestedConfiguration,
+            IBaseResource resource,
+            URI uri,
+            IStructureDefinitionAccessor topLevelAccessor)
+            throws GeneratorException {
+        final var elementId = nestedConfiguration.getElementId();
+        logger.entry(uri, elementId);
+        logger.info("Adding nested type information for element {} of StructureDefinition {}", elementId, uri);
+
+        // The existence of a nested type configuration means that something has to be generated.
+        // Therefore we can disregard framework types here.
+
+        // Obtain the element tree node that the nested type configuration refers to.
+        final var elementTree = createElementTree(topLevelAccessor);
+        final var elementNode = elementTree
+                .getNode(elementId)
+                .orElseThrow(() -> new GeneratorException(String.format(
+                        "Unable to locate element %s in element tree of StructureDefinition %s",
+                        elementId, topLevelAccessor.getName().orElse("(none)"))));
+
+        // Determine the type code of the element (for now we assume there's only one type code and ignore the profile).
+        final var typeCodes = elementNode.getSnapshotElement().getType().stream()
+                .map(type -> type.getCode())
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .collect(Collectors.toSet());
+        if (typeCodes.isEmpty()) {
+            throw new GeneratorException(String.format(
+                    "Unable to determine type code of element %s in element tree of StructureDefinition %s",
+                    elementId, topLevelAccessor.getName().orElse("(none)")));
+        } else if (typeCodes.size() > 1) {
+            throw new GeneratorException(String.format(
+                    "Unable to process multiple type codes of element %s in element tree of StructureDefinition %s",
+                    elementId, topLevelAccessor.getName().orElse("(none)")));
+        }
+        final var typeCode = typeCodes.iterator().next();
+
+        final var nestedTypeName = this.generatedTypeNameRegistry
+                .getNestedClassName(uri, elementId)
+                .orElseThrow();
+        final var newType = TypeInformation.builder()
+                .withResourceURI(uri)
+                .withResource(resource)
+                .withElementId(Optional.of(elementId))
+                .withGenerated(true)
+                .withDefinitionName(typeCode)
+                .withTypeName(nestedTypeName)
+                .withClassAnnotation(Optional.of(ClassAnnotation.BLOCK))
+                .withTopLevelConfiguration(Optional.of(topLevelConfiguration))
+                .withNestedConfiguration(Optional.of(nestedConfiguration))
+                .withParentTypeName(Optional.of(ClassName.bestGuess(nestedConfiguration.getSuperClass())))
+                .build();
+        generateStructureAttributes(newType, elementNode);
         return logger.exit(newType);
     }
 
@@ -203,14 +284,13 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     /**
      * Creates the {@link ITypeInformation} for a framework type.
      */
-    private Optional<ITypeInformation> buildFrameworkTypeInformation(
+    private TypeInformation buildTopLevelFrameworkType(
             IBaseResource resource,
             final URI uri,
             final IStructureDefinitionAccessor accessor,
             final TypeName frameworkType)
             throws GeneratorException {
         logger.entry(uri);
-        Optional<ITypeInformation> newType;
         final Optional<ClassAnnotation> classAnnotation =
                 this.structureDefinitionIntrospector.getClassAnnotationForFrameworkType(frameworkType);
         if (accessor.getSnapshot().isEmpty()) {
@@ -218,7 +298,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                     "Unable to work with framework types where the FHIR package does not contain a snapshot.");
         }
         logger.info("StructureDefinition {} is a framework type that does not require a generated class", uri);
-        newType = Optional.of(TypeInformation.builder()
+        final var newType = TypeInformation.builder()
                 .withResourceURI(uri)
                 .withResource(resource)
                 .withDefinitionName(accessor.getName().orElseThrow())
@@ -226,7 +306,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withGenerated(false)
                 .withTypeName(frameworkType)
                 .withClassAnnotation(classAnnotation)
-                .build());
+                .build();
         return logger.exit(newType);
     }
 
@@ -234,7 +314,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * Creates the {@link ITypeInformation} for a StructureDefinition that describes
      * a simple extension.
      */
-    private Optional<ITypeInformation> buildSimpleExtensionTypeInformation(
+    private TypeInformation buildTopLevelSimpleExtension(
             IBaseResource resource, URI uri, IStructureDefinitionAccessor accessor) {
         logger.entry(uri);
         logger.info("StructureDefinition {} is a simple extension that does not require a generated class", uri);
@@ -246,30 +326,31 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withGenerated(false)
                 .withTypeName(this.typeLocatorSupplier.get().getExtensionType())
                 .build();
-        return logger.exit(Optional.of(newType));
+        return logger.exit(newType);
     }
 
     /**
      * Creates the {@link ITypeInformation} for a StructureDefinition that describes
      * a complex extension.
      *
-     * @param configuration
+     * @param classConfiguration
      * @throws GeneratorException
      */
-    private Optional<? extends ITypeInformation> buildComplexExtensionTypeInformation(
-            ProcessConfiguration configuration, IBaseResource resource, URI uri, IStructureDefinitionAccessor accessor)
+    private TypeInformation buildTopLevelComplexExtension(
+            StructureDefinitionClassConfiguration classConfiguration,
+            IBaseResource resource,
+            URI uri,
+            IStructureDefinitionAccessor accessor)
             throws GeneratorException {
         logger.entry(uri);
-        final var newType = prepareClassInformation(
-                configuration,
+        final var newType = prepareTopLevelClassInformation(
+                classConfiguration,
                 resource,
                 uri,
                 accessor,
                 this.typeLocatorSupplier.get().getBackboneElementType());
-        if (newType.isPresent()) {
-            final var elementTree = createElementTree(accessor);
-            generateExtensionAttributes(newType.get(), accessor, elementTree);
-        }
+        final var elementTree = createElementTree(accessor);
+        generateExtensionAttributes(newType, elementTree.getRootNode());
         return logger.exit(newType);
     }
 
@@ -277,19 +358,20 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * Creates the {@link ITypeInformation} for a StructureDefinition that describes
      * a non-extension structure
      *
-     * @param configuration
+     * @param classConfiguration
      * @throws GeneratorException
      */
-    private Optional<? extends ITypeInformation> buildStructureTypeInformation(
-            ProcessConfiguration configuration, IBaseResource resource, URI uri, IStructureDefinitionAccessor accessor)
+    private TypeInformation buildTopLevelStructure(
+            StructureDefinitionClassConfiguration classConfiguration,
+            IBaseResource resource,
+            URI uri,
+            IStructureDefinitionAccessor accessor)
             throws GeneratorException {
         logger.entry(uri);
-        final var newType =
-                prepareClassInformation(configuration, resource, uri, accessor, determineParentTypeName(accessor));
-        if (newType.isPresent()) {
-            final var elementTree = createElementTree(accessor);
-            generateStructureAttributes(newType.get(), accessor, elementTree);
-        }
+        final var newType = prepareTopLevelClassInformation(
+                classConfiguration, resource, uri, accessor, determineParentTypeName(accessor));
+        final var elementTree = createElementTree(accessor);
+        generateStructureAttributes(newType, elementTree.getRootNode());
         return logger.exit(newType);
     }
 
@@ -299,44 +381,33 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * structure or a complex extension (for simple extensions and framework types,
      * no class is generated).
      */
-    private Optional<TypeInformation> prepareClassInformation(
-            ProcessConfiguration configuration,
+    private TypeInformation prepareTopLevelClassInformation(
+            StructureDefinitionClassConfiguration classConfiguration,
             IBaseResource resource,
             final URI uri,
             final IStructureDefinitionAccessor accessor,
             TypeName parentTypeName)
             throws GeneratorException {
-        TypeInformation newType = null;
-        final var classConfiguration = configuration.getStructureDefinitionClasses().stream()
-                .filter(c -> c.getStructureDefinition().equals(uri))
-                .findAny();
-        if (classConfiguration.isPresent()) {
-            final var typeName = this.generatedTypeNameRegistry
-                    .getClassName(classConfiguration.get().getStructureDefinition())
-                    .orElseThrow();
-            final var classAnnotation = this.structureDefinitionIntrospector.getClassAnnotation(accessor);
-            ensureSnapshotExists(uri, accessor);
-            logger.info(
-                    "Building type information for class {} from StructureDefinition {}",
-                    typeName.canonicalName(),
-                    uri);
-            newType = TypeInformation.builder()
-                    .withResourceURI(uri)
-                    .withResource(resource)
-                    .withDefinitionName(accessor.getName().orElseThrow())
-                    .withDescription(accessor.getDescription())
-                    .withGenerated(true)
-                    .withTypeName(typeName)
-                    .withConfiguration(classConfiguration)
-                    .withParentTypeName(Optional.of(parentTypeName))
-                    .withClassAnnotation(classAnnotation)
-                    .build();
-        } else {
-            logger.warn(
-                    "No configuration entry found for StructureDefinition {}. No class will be generated for this StructureDefinition.",
-                    uri);
-        }
-        return Optional.ofNullable(newType);
+        logger.entry(uri);
+        final var typeName = this.generatedTypeNameRegistry
+                .getClassName(classConfiguration.getStructureDefinition())
+                .orElseThrow();
+        final var classAnnotation = this.structureDefinitionIntrospector.getClassAnnotation(accessor);
+        ensureSnapshotExists(uri, accessor);
+        logger.info(
+                "Building type information for class {} from StructureDefinition {}", typeName.canonicalName(), uri);
+        final var newType = TypeInformation.builder()
+                .withResourceURI(uri)
+                .withResource(resource)
+                .withDefinitionName(accessor.getName().orElseThrow())
+                .withDescription(accessor.getDescription())
+                .withGenerated(true)
+                .withTypeName(typeName)
+                .withTopLevelConfiguration(Optional.of(classConfiguration))
+                .withParentTypeName(Optional.of(parentTypeName))
+                .withClassAnnotation(classAnnotation)
+                .build();
+        return logger.exit(newType);
     }
 
     /**
@@ -436,14 +507,13 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * Generates the attributes used to represent the elements of a complex
      * extension.
      */
-    private void generateExtensionAttributes(
-            TypeInformation information, IStructureDefinitionAccessor accessor, IElementTree elementTree)
+    private void generateExtensionAttributes(TypeInformation information, IElementTreeNode elementTreeNode)
             throws GeneratorException {
-        logger.entry(accessor);
-        final var rootNode = elementTree.getRootNode();
+        logger.entry(elementTreeNode);
         // For a complex extension, we have to examine the slices of the element
         // Extension.extension.
-        final var extensionNode = rootNode.getChild("extension")
+        final var extensionNode = elementTreeNode
+                .getChild("extension")
                 .orElseThrow(
                         () -> new GeneratorException("A complex extension must have an Extension.extension element"));
         for (final var slice : extensionNode.getSlices()) {
@@ -520,15 +590,13 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * Generates the attributes used to represent the elements of a custom
      * structure.
      */
-    private void generateStructureAttributes(
-            TypeInformation information, IStructureDefinitionAccessor accessor, IElementTree elementTree)
+    private void generateStructureAttributes(TypeInformation information, IElementTreeNode elementTreeNode)
             throws GeneratorException {
-        logger.entry(accessor);
-        final var rootNode = elementTree.getRootNode();
+        logger.entry(elementTreeNode);
         // For a custom structure, check the entire element tree. Note: We
         // only create attributes for the added nodes and extensions of the root node,
         // not for any extension or addition lower down in the tree.
-        for (final var node : rootNode.getChildren()) {
+        for (final var node : elementTreeNode.getChildren()) {
             final var fhirName = node.getLocalName();
             if (node.getBaseRelationship() == ElementBaseRelationship.ADDED) {
                 final var modelTypes = getModelTypes(node.getSnapshotElement());
@@ -536,6 +604,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 final var element = node.getSnapshotElement();
                 final var attributeType = getAttributeType(node.getId(), modelTypes);
                 logger.debug("Generating attribute for added element {}", node.getId());
+
                 information.addAttribute(TypeAttribute.builder()
                         .withJavaName(mapFhirNameToAttributeName(fhirName))
                         .withFhirName(fhirName)

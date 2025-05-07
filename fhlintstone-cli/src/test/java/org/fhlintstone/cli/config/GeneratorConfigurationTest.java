@@ -19,6 +19,7 @@
  */
 package org.fhlintstone.cli.config;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -111,6 +112,46 @@ class GeneratorConfigurationTest {
         assertEquals(
                 namespaceName, structureDefinitionClassOut.getTargetNamespace().get());
         assertEquals(instantiation, structureDefinitionClassOut.getInstantiation());
+    }
+
+    @ParameterizedTest
+    @EnumSource(StructureClassInstantiation.class)
+    void test_NestedClasses_MustBeTransferred(StructureClassInstantiation instantiation) throws URISyntaxException {
+        final String className = "MyTestClass";
+        final String namespaceName = "foo.bar.baz";
+        final String uri = "http://fhlintstone.org/myTestUri";
+        final var structureDefinitionUri = new URI(uri);
+
+        final var nestedClass = new NestedClass();
+        final String nestedElementId = "The.Element.Id";
+        final String nestedSuperClass = "The.Super.Class";
+        final String nestedClassName = "MyNestedClass";
+        nestedClass.setElementId(nestedElementId);
+        nestedClass.setClassName(nestedClassName);
+        nestedClass.setSuperClass(nestedSuperClass);
+        nestedClass.setInstantiation(instantiation);
+
+        final var configIn = new GeneratorConfiguration();
+        final var structureDefinitionsClassIn = new StructureDefinitionClass();
+        structureDefinitionsClassIn.setStructureDefinition(structureDefinitionUri);
+        structureDefinitionsClassIn.setClassName(className);
+        structureDefinitionsClassIn.setTargetNamespace(namespaceName);
+        structureDefinitionsClassIn.setInstantiation(StructureClassInstantiation.DEFAULT);
+        structureDefinitionsClassIn.setNestedClasses(List.of(nestedClass));
+        configIn.setStructureDefinitionClasses(List.of(structureDefinitionsClassIn));
+
+        final var configOut = configIn.toProcessorConfiguration();
+
+        assertThat(configOut.getStructureDefinitionClasses()).singleElement().satisfies(structureDefinitionClassOut -> {
+            assertThat(structureDefinitionClassOut.getNestedClasses())
+                    .singleElement()
+                    .satisfies(nestedClassOut -> {
+                        assertThat(nestedClassOut.getElementId()).isEqualTo(nestedElementId);
+                        assertThat(nestedClassOut.getClassName()).isEqualTo(nestedClassName);
+                        assertThat(nestedClassOut.getSuperClass()).isEqualTo(nestedSuperClass);
+                        assertThat(nestedClassOut.getInstantiation()).isEqualTo(instantiation);
+                    });
+        });
     }
 
     @Test

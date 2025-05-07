@@ -20,6 +20,8 @@
 package org.fhlintstone.maven.plugin;
 
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Data;
 import org.apache.maven.plugins.annotations.Parameter;
 
@@ -53,4 +55,10 @@ public class StructureDefinitionClass {
      */
     @Parameter(name = "instantiation")
     private String instantiation;
+
+    /**
+     * The list of nested classes to generate.
+     */
+    @Parameter(name = "nestedClasses", required = false)
+    private final List<NestedClass> nestedClasses = new ArrayList<>();
 }

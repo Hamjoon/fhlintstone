@@ -22,6 +22,7 @@ package org.fhlintstone.generator;
 import com.google.common.base.Strings;
 import com.palantir.javapoet.ClassName;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -49,91 +50,133 @@ public class GeneratedTypeNameRegistry implements IGeneratedTypeNameRegistry {
         logger.entry(configuration);
         this.enumNames.clear();
         this.classNames.clear();
-        for (final var valueSetConfiguration : configuration.getValueSetEnums()) {
-            this.enumNames.put(
-                    valueSetConfiguration.getValueSet(), determineEnumName(configuration, valueSetConfiguration));
+        for (final var valueSet : configuration.getValueSetEnums()) {
+            processValueSet(configuration, valueSet);
         }
-        for (final var structureDefinitionConfiguration : configuration.getStructureDefinitionClasses()) {
-            this.classNames.put(
-                    structureDefinitionConfiguration.getStructureDefinition(),
-                    determineClassName(configuration, structureDefinitionConfiguration));
+        for (final var structureDefinition : configuration.getStructureDefinitionClasses()) {
+            processStructureDefinition(configuration, structureDefinition);
         }
         logger.exit();
     }
 
     @Override
     public Optional<ClassName> getEnumName(URI valueSetURI) {
+        logger.entry(valueSetURI);
         if (this.enumNames.containsKey(valueSetURI)) {
-            return Optional.of(this.enumNames.get(valueSetURI));
+            return logger.exit(Optional.of(this.enumNames.get(valueSetURI)));
         }
-        return Optional.empty();
+        return logger.exit(Optional.empty());
     }
 
     @Override
     public Optional<ClassName> getClassName(URI structureDefinitionURI) {
+        logger.entry(structureDefinitionURI);
         if (this.classNames.containsKey(structureDefinitionURI)) {
-            return Optional.of(this.classNames.get(structureDefinitionURI));
+            return logger.exit(Optional.of(this.classNames.get(structureDefinitionURI)));
         }
-        return Optional.empty();
+        return logger.exit(Optional.empty());
     }
 
-    private ClassName determineEnumName(
-            ProcessConfiguration globalConfiguration, ValueSetEnumConfiguration vsConfiguration)
+    @Override
+    public Optional<ClassName> getNestedClassName(URI parentURI, String elementId) {
+        logger.entry(parentURI, elementId);
+        final var searchURI = buildNestedURI(parentURI, elementId);
+        if (this.classNames.containsKey(searchURI)) {
+            return logger.exit(Optional.of(this.classNames.get(searchURI)));
+        }
+        return logger.exit(Optional.empty());
+    }
+
+    /**
+     * Processes a ValueSet configuration entry.
+     */
+    private void processValueSet(ProcessConfiguration configuration, final ValueSetEnumConfiguration valueSet)
             throws GeneratorException {
-        logger.entry(vsConfiguration);
-        var namespace = "";
-        final var localNamespace = vsConfiguration.getTargetNamespace();
+        logger.entry(valueSet);
+        final var valueSetURI = valueSet.getValueSet();
+        validateName(valueSet.getEnumName());
+        final var namespace = determineNamespace(configuration, valueSet.getTargetNamespace());
+        final var enumName = ClassName.get(namespace, valueSet.getEnumName());
+        logger.debug("Storing enum name {} for ValueSet {}", enumName, valueSetURI);
+        this.enumNames.put(valueSetURI, enumName);
+        logger.exit();
+    }
+
+    /**
+     * Processes a StructureDefinition configuration entry.
+     */
+    private void processStructureDefinition(
+            ProcessConfiguration configuration, final StructureDefinitionClassConfiguration structureDefinition)
+            throws GeneratorException {
+        logger.entry(structureDefinition);
+        final var structureDefinitionURI = structureDefinition.getStructureDefinition();
+        validateName(structureDefinition.getClassName());
+        final var namespace = determineNamespace(configuration, structureDefinition.getTargetNamespace());
+        final var className = ClassName.get(namespace, structureDefinition.getClassName());
+        logger.debug("Storing class name {} for StructureDefinition {}", className, structureDefinitionURI);
+        this.classNames.put(structureDefinitionURI, className);
+        for (final var nestedClass : structureDefinition.getNestedClasses()) {
+            validateName(nestedClass.getClassName());
+            final var nestedClassURI = buildNestedURI(structureDefinitionURI, nestedClass.getElementId());
+            final var nestedClassName = className.nestedClass(nestedClass.getClassName());
+            logger.debug("Storing nested class name {} for StructureDefinition {}", nestedClassName, nestedClassURI);
+            this.classNames.put(nestedClassURI, nestedClassName);
+        }
+
+        logger.exit();
+    }
+
+    /**
+     * Determines the namespace (either configured locally or from the global configuration default).
+     */
+    private String determineNamespace(ProcessConfiguration configuration, final Optional<String> localNamespace)
+            throws GeneratorException {
+        logger.entry(configuration, localNamespace);
+        String namespace;
         if (localNamespace.isPresent()) {
             namespace = localNamespace.get();
         } else {
-            final var globalNamespace = globalConfiguration.getDefaultNamespace();
+            final var globalNamespace = configuration.getDefaultNamespace();
             if (globalNamespace.isPresent()) {
                 namespace = globalNamespace.get();
             } else {
                 throw logger.throwing(
                         new GeneratorException(
-                                "The target namespace must be specified (either as global default or for each ValueSet individually."));
+                                "The target namespace must be specified (either as global default or for each configuration entry individually."));
             }
         }
-        final var name = vsConfiguration.getEnumName();
-        if (Strings.isNullOrEmpty(name)) {
-            throw logger.throwing(new GeneratorException("The target enum name must be specified."));
-        } else {
-            if (!SourceVersion.isName(name)) {
-                throw logger.throwing(new GeneratorException(
-                        String.format("The target enum name %s is not a valid Java type name.", name)));
-            }
-        }
-        return logger.exit(ClassName.get(namespace, name));
+        return logger.exit(namespace);
     }
 
-    private ClassName determineClassName(
-            ProcessConfiguration globalConfiguration, StructureDefinitionClassConfiguration sdConfiguration)
-            throws GeneratorException {
-        logger.entry(sdConfiguration);
-        var namespace = "";
-        final var localNamespace = sdConfiguration.getTargetNamespace();
-        if (localNamespace.isPresent()) {
-            namespace = localNamespace.get();
-        } else {
-            final var globalNamespace = globalConfiguration.getDefaultNamespace();
-            if (globalNamespace.isPresent()) {
-                namespace = globalNamespace.get();
-            } else {
-                throw logger.throwing(
-                        new GeneratorException(
-                                "The target namespace must be specified (either as global default or for each StructureDefinition individually."));
-            }
-        }
-        final var name = sdConfiguration.getClassName();
+    /**
+     * Ensures that the configured name is present and a valid Java class name.
+     */
+    private void validateName(final String name) throws GeneratorException {
+        logger.entry(name);
         if (Strings.isNullOrEmpty(name)) {
-            throw logger.throwing(new GeneratorException("The target class name must be specified."));
+            throw logger.throwing(new GeneratorException("The target name must be specified."));
         } else {
             if (!SourceVersion.isName(name)) {
                 throw logger.throwing(new GeneratorException(
-                        String.format("The target class name %s is not a valid Java type name.", name)));
+                        String.format("The target name %s is not a valid Java type name.", name)));
             }
         }
-        return logger.exit(ClassName.get(namespace, name));
+        logger.exit();
+    }
+
+    /**
+     * Assembles an URI for a nested class consisting of the URI of the StructureDefinition and the Element ID as a fragment (e.g. http://hl7.org/fhir/StructureDefinition/Patient#Patient.name).
+     */
+    private URI buildNestedURI(URI parentURI, String elementId) {
+        logger.entry(parentURI, elementId);
+        try {
+            return logger.exit(new URI(parentURI.getScheme(), parentURI.getSchemeSpecificPart(), elementId));
+        } catch (final URISyntaxException e) {
+            throw logger.throwing(new RuntimeException(
+                    String.format(
+                            "Unable to create URI for nested class of parent URI %s, element ID %s",
+                            parentURI, elementId),
+                    e));
+        }
     }
 }

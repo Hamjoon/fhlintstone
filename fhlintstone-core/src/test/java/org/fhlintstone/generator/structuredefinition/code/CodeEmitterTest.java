@@ -117,16 +117,17 @@ class CodeEmitterTest {
 
     @Test
     void test_ClassGeneration_Baseline() throws GeneratorException {
-        final IClassData classData = mock(IClassData.class);
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
         final ClassName className = ClassName.get(PACKAGE_NAME, "ClassGeneration_Baseline");
         when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
         when(classData.getClassName()).thenReturn(className);
         when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
-        when(classData.isAbstractClasss()).thenReturn(false);
+        when(classData.isAbstractClass()).thenReturn(false);
         when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
         when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
         when(classData.getDescription()).thenReturn(Optional.empty());
         when(classData.getAttributes()).thenReturn(ImmutableList.of());
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -137,16 +138,17 @@ class CodeEmitterTest {
 
     @Test
     void test_ClassGeneration_Abstract() throws GeneratorException {
-        final IClassData classData = mock(IClassData.class);
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
         final ClassName className = ClassName.get(PACKAGE_NAME, "ClassGeneration_Abstract");
         when(classData.getClassName()).thenReturn(className);
         when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
-        when(classData.isAbstractClasss()).thenReturn(true);
+        when(classData.isAbstractClass()).thenReturn(true);
         when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
         when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
         when(classData.getDescription()).thenReturn(Optional.empty());
         when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
         when(classData.getAttributes()).thenReturn(ImmutableList.of());
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -157,16 +159,17 @@ class CodeEmitterTest {
 
     @Test
     void test_ClassGeneration_ConcreteWithDescription() throws GeneratorException {
-        final IClassData classData = mock(IClassData.class);
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
         final ClassName className = ClassName.get(PACKAGE_NAME, "ClassGeneration_WithDescription");
         when(classData.getClassName()).thenReturn(className);
         when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
-        when(classData.isAbstractClasss()).thenReturn(false);
+        when(classData.isAbstractClass()).thenReturn(false);
         when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
         when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
         when(classData.getDescription()).thenReturn(Optional.of("The Description Of The StructureDefinition"));
         when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
         when(classData.getAttributes()).thenReturn(ImmutableList.of());
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         compileSourceFile(className);
@@ -176,17 +179,18 @@ class CodeEmitterTest {
 
     @Test
     void test_ClassGeneration_WithAnnotationResource() throws GeneratorException {
-        final IClassData classData = mock(IClassData.class);
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
         final ClassName className = ClassName.get(PACKAGE_NAME, "ClassGeneration_WithAnnotationResource");
         when(classData.getClassName()).thenReturn(className);
         when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
-        when(classData.isAbstractClasss()).thenReturn(false);
+        when(classData.isAbstractClass()).thenReturn(false);
         when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
         when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
         when(classData.getDescription()).thenReturn(Optional.empty());
         when(classData.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.RESOURCE));
         when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
         when(classData.getAttributes()).thenReturn(ImmutableList.of());
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -199,17 +203,18 @@ class CodeEmitterTest {
 
     @Test
     void test_ClassGeneration_WithAnnotationDatatype() throws GeneratorException {
-        final IClassData classData = mock(IClassData.class);
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
         final ClassName className = ClassName.get(PACKAGE_NAME, "TestClassGeneration_WithAnnotationDatatype");
         when(classData.getClassName()).thenReturn(className);
         when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
-        when(classData.isAbstractClasss()).thenReturn(false);
+        when(classData.isAbstractClass()).thenReturn(false);
         when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
         when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
         when(classData.getDescription()).thenReturn(Optional.empty());
         when(classData.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.DATATYPE));
         when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
         when(classData.getAttributes()).thenReturn(ImmutableList.of());
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -221,17 +226,18 @@ class CodeEmitterTest {
 
     @Test
     void test_ClassGeneration_WithAnnotationBlock() throws GeneratorException {
-        final IClassData classData = mock(IClassData.class);
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
         final ClassName className = ClassName.get(PACKAGE_NAME, "TestClassGeneration_WithAnnotationBlock");
         when(classData.getClassName()).thenReturn(className);
         when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "BackboneElement"));
-        when(classData.isAbstractClasss()).thenReturn(false);
+        when(classData.isAbstractClass()).thenReturn(false);
         when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
         when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
         when(classData.getDescription()).thenReturn(Optional.empty());
         when(classData.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.BLOCK));
         when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
         when(classData.getAttributes()).thenReturn(ImmutableList.of());
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -256,11 +262,11 @@ class CodeEmitterTest {
     @Test
     void test_AttributeGeneration_SingleTypeNonRepeatingPrimitive()
             throws GeneratorException, NoSuchFieldException, SecurityException, NoSuchMethodException {
-        final IClassData classData = mock(IClassData.class);
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
         final ClassName className = ClassName.get(PACKAGE_NAME, "AttributeGeneration_SingleTypeNonRepeatingPrimitive");
         when(classData.getClassName()).thenReturn(className);
         when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
-        when(classData.isAbstractClasss()).thenReturn(false);
+        when(classData.isAbstractClass()).thenReturn(false);
         when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
         when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
         when(classData.getDescription()).thenReturn(Optional.empty());
@@ -303,6 +309,7 @@ class CodeEmitterTest {
                 .thenReturn(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_PRIMITIVE);
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute1, inputAttribute2));
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -347,12 +354,12 @@ class CodeEmitterTest {
     @Test
     void test_AttributeGeneration_SingleTypeNonRepeatingPrimitive_WithAnnotations()
             throws GeneratorException, NoSuchFieldException, SecurityException {
-        final IClassData classData = mock(IClassData.class);
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
         final ClassName className =
                 ClassName.get(PACKAGE_NAME, "AttributeGeneration_SingleTypeNonRepeatingPrimitive_WithAnnotations");
         when(classData.getClassName()).thenReturn(className);
         when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
-        when(classData.isAbstractClasss()).thenReturn(false);
+        when(classData.isAbstractClass()).thenReturn(false);
         when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
         when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
         when(classData.getDescription()).thenReturn(Optional.empty());
@@ -381,6 +388,7 @@ class CodeEmitterTest {
                 .thenReturn(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_PRIMITIVE);
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -399,11 +407,11 @@ class CodeEmitterTest {
     @Test
     void test_AttributeGeneration_SingleTypeNonRepeatingElement()
             throws GeneratorException, NoSuchFieldException, SecurityException, NoSuchMethodException {
-        final IClassData classData = mock(IClassData.class);
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
         final ClassName className = ClassName.get(PACKAGE_NAME, "AttributeGeneration_SingleTypeNonRepeatingElement");
         when(classData.getClassName()).thenReturn(className);
         when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
-        when(classData.isAbstractClasss()).thenReturn(false);
+        when(classData.isAbstractClass()).thenReturn(false);
         when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
         when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
         when(classData.getDescription()).thenReturn(Optional.empty());
@@ -444,6 +452,7 @@ class CodeEmitterTest {
                 .thenReturn(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_ELEMENT);
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute1, inputAttribute2));
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -470,11 +479,11 @@ class CodeEmitterTest {
     @Test
     void test_AttributeGeneration_SingleTypeRepeatingPrimitive()
             throws GeneratorException, NoSuchFieldException, SecurityException, NoSuchMethodException {
-        final IClassData classData = mock(IClassData.class);
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
         final ClassName className = ClassName.get(PACKAGE_NAME, "AttributeGeneration_SingleTypeRepeatingPrimitive");
         when(classData.getClassName()).thenReturn(className);
         when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
-        when(classData.isAbstractClasss()).thenReturn(false);
+        when(classData.isAbstractClass()).thenReturn(false);
         when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
         when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
         when(classData.getDescription()).thenReturn(Optional.empty());
@@ -501,6 +510,7 @@ class CodeEmitterTest {
         when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of());
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -527,11 +537,11 @@ class CodeEmitterTest {
     @Test
     void test_AttributeGeneration_SingleTypeRepeatingElement()
             throws GeneratorException, NoSuchFieldException, SecurityException, NoSuchMethodException {
-        final IClassData classData = mock(IClassData.class);
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
         final ClassName className = ClassName.get(PACKAGE_NAME, "AttributeGeneration_SingleTypeRepeatingElement");
         when(classData.getClassName()).thenReturn(className);
         when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
-        when(classData.isAbstractClasss()).thenReturn(false);
+        when(classData.isAbstractClass()).thenReturn(false);
         when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
         when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
         when(classData.getDescription()).thenReturn(Optional.empty());
@@ -557,6 +567,7 @@ class CodeEmitterTest {
         when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of());
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -582,11 +593,11 @@ class CodeEmitterTest {
     @Test
     void test_AttributeGeneration_MultiTypeNonRepeating()
             throws GeneratorException, NoSuchFieldException, SecurityException, NoSuchMethodException {
-        final IClassData classData = mock(IClassData.class);
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
         final ClassName className = ClassName.get(PACKAGE_NAME, "AttributeGeneration_MultiTypeNonRepeating");
         when(classData.getClassName()).thenReturn(className);
         when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
-        when(classData.isAbstractClasss()).thenReturn(false);
+        when(classData.isAbstractClass()).thenReturn(false);
         when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
         when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
         when(classData.getDescription()).thenReturn(Optional.empty());
@@ -616,6 +627,7 @@ class CodeEmitterTest {
         when(inputAttribute.getAccessorGenerationMode()).thenReturn(AccessorGenerationMode.MULTI_TYPE_NON_REPEATING);
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -661,11 +673,11 @@ class CodeEmitterTest {
     @Test
     void test_AttributeGeneration_MultiTypeRepeating()
             throws GeneratorException, NoSuchFieldException, SecurityException, NoSuchMethodException {
-        final IClassData classData = mock(IClassData.class);
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
         final ClassName className = ClassName.get(PACKAGE_NAME, "AttributeGeneration_MultiTypeRepeating");
         when(classData.getClassName()).thenReturn(className);
         when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
-        when(classData.isAbstractClasss()).thenReturn(false);
+        when(classData.isAbstractClass()).thenReturn(false);
         when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
         when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
         when(classData.getDescription()).thenReturn(Optional.empty());
@@ -697,6 +709,7 @@ class CodeEmitterTest {
         when(inputAttribute.getAccessorGenerationMode()).thenReturn(AccessorGenerationMode.MULTI_TYPE_REPEATING);
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -740,11 +753,11 @@ class CodeEmitterTest {
     @Test
     void test_MethodGeneration_CommonMethodsAreOverridden()
             throws GeneratorException, SecurityException, NoSuchMethodException {
-        final IClassData classData = mock(IClassData.class);
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
         final ClassName className = ClassName.get(PACKAGE_NAME, "MethodGeneration_IsEmptyOverridden");
         when(classData.getClassName()).thenReturn(className);
         when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
-        when(classData.isAbstractClasss()).thenReturn(false);
+        when(classData.isAbstractClass()).thenReturn(false);
         when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
         when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
         when(classData.getDescription()).thenReturn(Optional.empty());
@@ -768,6 +781,7 @@ class CodeEmitterTest {
         when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of());
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -814,6 +828,84 @@ class CodeEmitterTest {
                         .getMethod("setProperty", String.class, Base.class)
                         .getDeclaringClass())
                 .isEqualTo(generatedClass);
+    }
+
+    // ======================================================================================================
+    // ==
+    // == nested classes
+    // ==
+    // ======================================================================================================
+
+    @Test
+    void test_NestedClass_ClassGeneration_AttributeUsage()
+            throws GeneratorException, NoSuchFieldException, SecurityException {
+
+        final ITopLevelClass topLevelClass = mock(ITopLevelClass.class);
+        final ClassName topLevelClassName = ClassName.get(PACKAGE_NAME, "NestedClass_ClassGeneration");
+        when(topLevelClass.getClassName()).thenReturn(topLevelClassName);
+        when(topLevelClass.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
+        when(topLevelClass.isAbstractClass()).thenReturn(false);
+        when(topLevelClass.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+        when(topLevelClass.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+        when(topLevelClass.getDescription()).thenReturn(Optional.empty());
+        when(topLevelClass.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+        final INestedClass nestedClass = mock(INestedClass.class);
+        final ClassName nestedClassName = topLevelClassName.nestedClass("MyNestedClass");
+        when(nestedClass.getClassName()).thenReturn(nestedClassName);
+        when(nestedClass.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "BackboneElement"));
+        when(nestedClass.getElementId()).thenReturn("My.Element.id");
+        when(nestedClass.isAbstractClass()).thenReturn(false);
+
+        final var nestedInputAttribute = mock(IClassAttribute.class);
+        when(nestedInputAttribute.getName()).thenReturn("name1");
+        when(nestedInputAttribute.getElementId()).thenReturn("MyNestedClass.Name1");
+        when(nestedInputAttribute.getFhirName()).thenReturn("Name1");
+        when(nestedInputAttribute.getDescription()).thenReturn(Optional.of("description 1"));
+        when(nestedInputAttribute.getAttributeType()).thenReturn(ClassName.get(Address.class));
+        when(nestedInputAttribute.getActualType()).thenReturn(ClassName.get(Address.class));
+        when(nestedInputAttribute.getCreationType()).thenReturn(ClassName.get(Address.class));
+        final var modelTypes1 = ImmutableList.of(mockAddressModelType());
+        when(nestedInputAttribute.getModelTypes()).thenReturn(modelTypes1);
+        when(nestedInputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("Address"));
+        when(nestedInputAttribute.getBaseCastingMethod()).thenReturn(Optional.of("castToAddress"));
+        when(nestedInputAttribute.getAnnotations()).thenReturn(ImmutableList.of());
+        when(nestedInputAttribute.isRepeating()).thenReturn(false);
+        when(nestedInputAttribute.getAccessorGenerationMode())
+                .thenReturn(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_ELEMENT);
+
+        final var topLevelinputAttribute = mock(IClassAttribute.class);
+        when(topLevelinputAttribute.getName()).thenReturn("name2");
+        when(topLevelinputAttribute.getElementId()).thenReturn("MyNestedClass.Name2");
+        when(topLevelinputAttribute.getFhirName()).thenReturn("Name2");
+        when(topLevelinputAttribute.getDescription()).thenReturn(Optional.of("description 2"));
+        when(topLevelinputAttribute.getAttributeType()).thenReturn(nestedClassName);
+        when(topLevelinputAttribute.getActualType()).thenReturn(nestedClassName);
+        when(topLevelinputAttribute.getCreationType()).thenReturn(nestedClassName);
+        final var modelTypes2 = ImmutableList.of(mockCodeableConceptModelType());
+        when(topLevelinputAttribute.getModelTypes()).thenReturn(modelTypes2);
+        when(topLevelinputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("BackboneElement"));
+        when(topLevelinputAttribute.getBaseCastingMethod()).thenReturn(Optional.empty());
+        when(topLevelinputAttribute.getAnnotations()).thenReturn(ImmutableList.of());
+        when(topLevelinputAttribute.isRepeating()).thenReturn(false);
+        when(topLevelinputAttribute.getAccessorGenerationMode())
+                .thenReturn(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_ELEMENT);
+
+        when(nestedClass.getAttributes()).thenReturn(ImmutableList.of(nestedInputAttribute));
+        when(topLevelClass.getAttributes()).thenReturn(ImmutableList.of(topLevelinputAttribute));
+        when(topLevelClass.getNestedClasses()).thenReturn(ImmutableList.of(nestedClass));
+
+        this.emitter.generate(topLevelClass);
+        final var generatedTopLevelClass = compileSourceFile(topLevelClassName);
+        assertThat(generatedTopLevelClass.getDeclaredClasses()).singleElement().satisfies(generatedNestedClass -> {
+            assertThat(generatedNestedClass.getCanonicalName()).isEqualTo(nestedClassName.canonicalName());
+            assertThat(generatedNestedClass.getSuperclass().getCanonicalName())
+                    .isEqualTo("org.hl7.fhir.r4.model.BackboneElement");
+            assertThat(Modifier.isAbstract(generatedNestedClass.getModifiers())).isFalse();
+            assertThat(generatedNestedClass.getDeclaredField("name1").getType()).isEqualTo(Address.class);
+        });
+        assertThat(generatedTopLevelClass.getDeclaredField("name2").getType().getCanonicalName())
+                .isEqualTo(nestedClassName.canonicalName());
     }
 
     // ======================================================================================================

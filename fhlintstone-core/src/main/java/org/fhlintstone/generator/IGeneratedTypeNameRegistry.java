@@ -47,12 +47,23 @@ public interface IGeneratedTypeNameRegistry {
     Optional<ClassName> getEnumName(URI valueSetURI);
 
     /**
-     * Returns the name of the class generated for a StructureDefinition Set with
-     * the given URI.
+     * Returns the name of the class generated for a StructureDefinition with
+     * the given URI. This method will only resolve top-level classes and ignore
+     * nested classes.
      *
      * @param structureDefinitionURI the URI of the StructureDefinition
      * @return the name of the class generated for a StructureDefinition with the
      *         given URI
      */
     Optional<ClassName> getClassName(URI structureDefinitionURI);
+
+    /**
+     * Returns the name of the nested class generated for an anonymous type within
+     * a StructureDefinition with the given URI.
+     *
+     * @param parentURI the URI of the StructureDefinition that contains the anonymous type
+     * @param elementId the ID of the element for which the nested class is generated
+     * @return the name of the nested class
+     */
+    Optional<ClassName> getNestedClassName(URI parentURI, String elementId);
 }

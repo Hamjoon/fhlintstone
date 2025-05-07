@@ -31,9 +31,8 @@ public interface ICodeEmitter {
     /**
      * Generates the Java code based on the input data provided.
      *
-     * @param classData
-     * @param enumData
+     * @param topLevelClass the information about the class to be generated
      * @throws GeneratorException
      */
-    void generate(IClassData classData) throws GeneratorException;
+    void generate(ITopLevelClass topLevelClass) throws GeneratorException;
 }

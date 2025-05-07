@@ -33,6 +33,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.cli.GenerateCodeCommand;
+import org.fhlintstone.process.config.NestedClassConfiguration;
 import org.fhlintstone.process.config.PackageSourceConfiguration;
 import org.fhlintstone.process.config.ProcessConfiguration;
 import org.fhlintstone.process.config.StructureDefinitionClassConfiguration;
@@ -112,12 +113,20 @@ public class GeneratorConfiguration {
         }
         final var structureDefinitionClassConfigurations = new ArrayList<StructureDefinitionClassConfiguration>();
         for (final var structureDefinitionClass : this.structureDefinitionClasses) {
-            structureDefinitionClassConfigurations.add(StructureDefinitionClassConfiguration.builder()
+            final var structureDefinitionClassBuilder = StructureDefinitionClassConfiguration.builder()
                     .withStructureDefinition(structureDefinitionClass.getStructureDefinition())
                     .withTargetNamespace(Optional.ofNullable(structureDefinitionClass.getTargetNamespace()))
                     .withClassName(structureDefinitionClass.getClassName())
-                    .withInstantiation(structureDefinitionClass.getInstantiation())
-                    .build());
+                    .withInstantiation(structureDefinitionClass.getInstantiation());
+            for (final var nestedClass : structureDefinitionClass.getNestedClasses()) {
+                structureDefinitionClassBuilder.withNestedClass(NestedClassConfiguration.builder()
+                        .withElementId(nestedClass.getElementId())
+                        .withClassName(nestedClass.getClassName())
+                        .withSuperClass(nestedClass.getSuperClass())
+                        .withInstantiation(nestedClass.getInstantiation())
+                        .build());
+            }
+            structureDefinitionClassConfigurations.add(structureDefinitionClassBuilder.build());
         }
         final var result = ProcessConfiguration.builder()
                 .withFhirVersion(this.fhirVersion)

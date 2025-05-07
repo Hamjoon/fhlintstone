@@ -21,17 +21,20 @@ package org.fhlintstone.process.config;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
 import com.google.common.collect.ImmutableList;
+import java.net.URI;
 import java.util.Optional;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Singular;
+import lombok.extern.slf4j.XSlf4j;
 
 /**
  * This class describes the configuration used to generate the source code.
  */
 @EqualsAndHashCode
 @Builder(setterPrefix = "with")
+@XSlf4j
 public final class ProcessConfiguration {
 
     /**
@@ -73,4 +76,16 @@ public final class ProcessConfiguration {
     @Getter
     @Singular
     private final ImmutableList<StructureDefinitionClassConfiguration> structureDefinitionClasses;
+
+    /**
+     * Attempts to find the configuration for a StructureDefinition identified by its URI.
+     * @param structureDefinitionURI the URI to search for
+     * @return the {@link StructureDefinitionClassConfiguration}, if an entry for the StructureDefinition exists
+     */
+    public Optional<StructureDefinitionClassConfiguration> getStructureDefinition(URI structureDefinitionURI) {
+        logger.entry(structureDefinitionURI);
+        return logger.exit(this.structureDefinitionClasses.stream()
+                .filter(c -> c.getStructureDefinition().equals(structureDefinitionURI))
+                .findAny());
+    }
 }

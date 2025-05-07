@@ -34,5 +34,5 @@ public class PackageSource {
      * The source file
      */
     @Parameter(name = "sourceFile")
-    private final File sourceFile = null;
+    private File sourceFile = null;
 }

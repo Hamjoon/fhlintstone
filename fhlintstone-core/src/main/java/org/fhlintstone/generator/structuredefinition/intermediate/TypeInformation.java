@@ -29,12 +29,12 @@ import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import org.fhlintstone.fhir.ClassAnnotation;
+import org.fhlintstone.process.config.NestedClassConfiguration;
 import org.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 
 /**
- * An {@link ITypeInformationBuilder} for a type that is provided by the HAPI
- * framework.
+ * Default implementation of {@link ITypeInformation}.
  */
 @EqualsAndHashCode
 @Builder(setterPrefix = "with")
@@ -45,6 +45,10 @@ public final class TypeInformation implements ITypeInformation {
 
     @Getter
     private final IBaseResource resource;
+
+    @Getter
+    @Builder.Default
+    private final Optional<String> elementId = Optional.empty();
 
     @Getter
     private final boolean generated;
@@ -65,7 +69,11 @@ public final class TypeInformation implements ITypeInformation {
 
     @Getter
     @Builder.Default
-    private final Optional<StructureDefinitionClassConfiguration> configuration = Optional.empty();
+    private final Optional<StructureDefinitionClassConfiguration> topLevelConfiguration = Optional.empty();
+
+    @Getter
+    @Builder.Default
+    private final Optional<NestedClassConfiguration> nestedConfiguration = Optional.empty();
 
     @Getter
     @Builder.Default
@@ -73,9 +81,16 @@ public final class TypeInformation implements ITypeInformation {
 
     private final List<ITypeAttribute> attributeList = new ArrayList<>();
 
+    private final List<ITypeInformation> nestedTypeList = new ArrayList<>();
+
     @Override
     public ImmutableList<ITypeAttribute> getAttributes() {
         return ImmutableList.copyOf(this.attributeList);
+    }
+
+    @Override
+    public ImmutableList<ITypeInformation> getNestedTypes() {
+        return ImmutableList.copyOf(this.nestedTypeList);
     }
 
     /**
@@ -85,5 +100,14 @@ public final class TypeInformation implements ITypeInformation {
      */
     public void addAttribute(ITypeAttribute attribute) {
         this.attributeList.add(attribute);
+    }
+
+    /**
+     * Adds a nested type to the type information.
+     *
+     * @param nestedType the nested type to add
+     */
+    public void addNestedType(ITypeInformation nestedType) {
+        this.nestedTypeList.add(nestedType);
     }
 }

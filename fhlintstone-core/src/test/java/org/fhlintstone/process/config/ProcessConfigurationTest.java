@@ -19,6 +19,11 @@
  */
 package org.fhlintstone.process.config;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import java.net.URI;
 import nl.jqno.equalsverifier.EqualsVerifier;
 import org.junit.jupiter.api.Test;
 
@@ -27,5 +32,23 @@ class ProcessConfigurationTest {
     @Test
     void test_EqualsContract() {
         EqualsVerifier.forClass(ProcessConfiguration.class).verify();
+    }
+
+    @Test
+    void test_GetStructureDefinition_WithExistingEntry() {
+        final var uri = mock(URI.class);
+        final var structureDefinitionClass = mock(StructureDefinitionClassConfiguration.class);
+        when(structureDefinitionClass.getStructureDefinition()).thenReturn(uri);
+        final var config = ProcessConfiguration.builder()
+                .withStructureDefinitionClass(structureDefinitionClass)
+                .build();
+        assertThat(config.getStructureDefinition(uri)).contains(structureDefinitionClass);
+    }
+
+    @Test
+    void test_GetStructureDefinition_WithNoEntry() {
+        final var uri = mock(URI.class);
+        final var config = ProcessConfiguration.builder().build();
+        assertThat(config.getStructureDefinition(uri)).isEmpty();
     }
 }

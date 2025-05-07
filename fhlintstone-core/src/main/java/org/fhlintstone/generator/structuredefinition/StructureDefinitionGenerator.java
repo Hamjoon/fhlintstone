@@ -42,6 +42,8 @@ import org.fhlintstone.generator.structuredefinition.code.ClassAttributeAnnotati
 import org.fhlintstone.generator.structuredefinition.code.ClassData;
 import org.fhlintstone.generator.structuredefinition.code.IClassAttributeAnnotation;
 import org.fhlintstone.generator.structuredefinition.code.ICodeEmitter;
+import org.fhlintstone.generator.structuredefinition.code.NestedClass;
+import org.fhlintstone.generator.structuredefinition.code.TopLevelClass;
 import org.fhlintstone.generator.structuredefinition.intermediate.ITypeAttribute;
 import org.fhlintstone.generator.structuredefinition.intermediate.ITypeInformation;
 import org.fhlintstone.process.config.ProcessConfiguration;
@@ -79,9 +81,10 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
                     "Generating class {} for StructureDefinition {}",
                     typeInformation.getTypeName(),
                     typeInformation.getResourceURI());
-            final var classData = createClassData(configuration, typeInformation, className);
-            createAttributes(classData, typeInformation);
-            this.codeEmitter.generate(classData);
+            final var topLevelClass = createTopLevelClass(configuration, typeInformation, className);
+            createAttributes(topLevelClass, typeInformation);
+            createNestedTypes(topLevelClass, typeInformation);
+            this.codeEmitter.generate(topLevelClass);
         } else {
             throw new GeneratorException(String.format(
                     "Target type name %s for StructureDefinition %s is not a ClassName",
@@ -94,18 +97,18 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
     /**
      * Creates the class header data.
      */
-    private ClassData createClassData(
+    private TopLevelClass createTopLevelClass(
             ProcessConfiguration configuration, ITypeInformation typeInformation, ClassName className) {
         logger.entry(className);
-        final var classConfig = typeInformation.getConfiguration().orElseThrow();
+        final var classConfig = typeInformation.getTopLevelConfiguration().orElseThrow();
         final var isAbstract = classConfig.getInstantiation() == StructureClassInstantiation.ABSTRACT;
         final var superClassName = typeInformation.getParentTypeName().orElseThrow();
 
-        final var classData = ClassData.builder()
+        final var classData = TopLevelClass.builder()
                 .withOutputPath(configuration.getOutputPath())
                 .withClassName(className)
                 .withSuperclassName(superClassName)
-                .withAbstractClasss(isAbstract)
+                .withAbstractClass(isAbstract)
                 .withStructureDefinitionURL(typeInformation.getResourceURI().toString())
                 .withStructureDefinitionName(typeInformation.getDefinitionName())
                 .withDescription(typeInformation.getDescription())
@@ -115,12 +118,12 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
     }
 
     /**
-     * Adds an attribute to the class data.
-     * @throws GeneratorException
+     * Adds the attributes to the class data.
      */
     private void createAttributes(ClassData classData, ITypeInformation typeInformation) throws GeneratorException {
         logger.entry(classData);
         for (final var sourceAttribute : typeInformation.getAttributes()) {
+            logger.debug("Transferring attribute {}", sourceAttribute.getJavaName());
             final var description = getAttributeDescription(sourceAttribute);
             final var annotations = getAttributeAnnotations(sourceAttribute);
             final var primitiveType = getAttributePrimitiveType(sourceAttribute);
@@ -145,6 +148,40 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
             classData.addAttribute(classAttribute);
         }
         logger.exit();
+    }
+
+    /**
+     * Adds the nested types to the class data.
+     * @throws GeneratorException
+     */
+    private void createNestedTypes(TopLevelClass topLevelClass, ITypeInformation typeInformation)
+            throws GeneratorException {
+        logger.entry(topLevelClass);
+        for (final var nestedType : typeInformation.getNestedTypes()) {
+            logger.debug("Transferring nested type {}", nestedType.getTypeName());
+            final var nestedClass = createNestedClass(nestedType, (ClassName) nestedType.getTypeName());
+            createAttributes(nestedClass, nestedType);
+            topLevelClass.addNestedClass(nestedClass);
+        }
+        logger.exit();
+    }
+
+    /**
+     * Creates the class header data.
+     */
+    private NestedClass createNestedClass(ITypeInformation typeInformation, ClassName className) {
+        logger.entry(className);
+        final var classConfig = typeInformation.getNestedConfiguration().orElseThrow();
+        final var isAbstract = classConfig.getInstantiation() == StructureClassInstantiation.ABSTRACT;
+        final var superClassName = typeInformation.getParentTypeName().orElseThrow();
+        final var classData = NestedClass.builder()
+                .withElementId(typeInformation.getElementId().orElseThrow())
+                .withClassName(className)
+                .withSuperclassName(superClassName)
+                .withAbstractClass(isAbstract)
+                .withClassAnnotation(typeInformation.getClassAnnotation())
+                .build();
+        return logger.exit(classData);
     }
 
     /**

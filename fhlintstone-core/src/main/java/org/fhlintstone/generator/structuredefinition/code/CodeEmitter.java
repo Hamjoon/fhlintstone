@@ -99,37 +99,32 @@ public class CodeEmitter implements ICodeEmitter {
             () -> getAccessorProvider().provideFrameworkTypeLocator().getPropertyType());
 
     @Override
-    public void generate(IClassData classData) throws GeneratorException {
-        final var qualifiedName = classData.getClassName();
+    public void generate(ITopLevelClass topLevelClass) throws GeneratorException {
         logger.info(
                 "Generating code of class {} for StructureDefinition {}",
-                qualifiedName.canonicalName(),
-                classData.getStructureDefinitionName());
-        final var classBuilder = initializeBuilder(classData);
-        addAttributes(classBuilder, classData);
-        addAccessors(classBuilder, classData);
-        generateMethodAddChild(classBuilder, classData);
-        generateMethodCopy(classBuilder, classData);
-        generateMethodEqualsDeep(classBuilder, classData);
-        generateMethodEqualsShallow(classBuilder, classData);
-        generateMethodFhirType(classBuilder, classData);
-        generateMethodIsEmpty(classBuilder, classData);
-        generateMethodGetNamedProperty(classBuilder, classData);
-        generateMethodGetProperty(classBuilder, classData);
-        generateMethodGetTypesForProperty(classBuilder, classData);
-        generateMethodListChildren(classBuilder, classData);
-        generateMethodMakeProperty(classBuilder, classData);
-        generateMethodRemoveChild(classBuilder, classData);
-        generateMethodSetPropertyByHash(classBuilder, classData);
-        generateMethodSetPropertyByName(classBuilder, classData);
-        writeEnumToFile(classBuilder, classData);
+                topLevelClass.getClassName().canonicalName(),
+                topLevelClass.getStructureDefinitionName());
+        final var topLevelClassBuilder = initializeTopLevelBuilder(topLevelClass);
+        generateCommonMethods(topLevelClassBuilder, topLevelClass);
+        generateMethodFhirType(topLevelClassBuilder, topLevelClass);
+        for (final var nestedClass : topLevelClass.getNestedClasses()) {
+            logger.info(
+                    "Adding nested class {} for element {}",
+                    nestedClass.getClassName().canonicalName(),
+                    nestedClass.getElementId());
+            final var nestedClassBuilder = initializeNestedBuilder(topLevelClass, nestedClass);
+            generateCommonMethods(nestedClassBuilder, nestedClass);
+            topLevelClassBuilder.addType(nestedClassBuilder.build());
+        }
+
+        writeClassToFile(topLevelClassBuilder, topLevelClass);
         logger.exit();
     }
 
     /**
-     * Initializes the class builder.
+     * Initializes the class builder for the top-level class.
      */
-    private TypeSpec.Builder initializeBuilder(IClassData classData) {
+    private TypeSpec.Builder initializeTopLevelBuilder(ITopLevelClass classData) {
         logger.entry(classData);
         final var classBuilder = TypeSpec.classBuilder(classData.getClassName())
                 .superclass(classData.getSuperclassName())
@@ -146,7 +141,7 @@ public class CodeEmitter implements ICodeEmitter {
         if (structureDefinitionDescription.isPresent()) {
             classBuilder.addJavadoc(structureDefinitionDescription.get());
         }
-        if (classData.isAbstractClasss()) {
+        if (classData.isAbstractClass()) {
             classBuilder.addModifiers(Modifier.ABSTRACT);
         }
         final var classAnnotation = classData.getClassAnnotation();
@@ -172,6 +167,53 @@ public class CodeEmitter implements ICodeEmitter {
             }
         }
         return logger.exit(classBuilder);
+    }
+
+    /**
+     * Initializes the class builder for a nested class.
+     */
+    private TypeSpec.Builder initializeNestedBuilder(ITopLevelClass topLevelClass, INestedClass nestedClass) {
+        logger.entry(topLevelClass, nestedClass);
+        final var classBuilder = TypeSpec.classBuilder(nestedClass.getClassName())
+                .superclass(nestedClass.getSuperclassName())
+                .addModifiers(Modifier.PUBLIC, Modifier.STATIC)
+                .addJavadoc("Representation of the element $L.\n", nestedClass.getElementId());
+        if (nestedClass.isAbstractClass()) {
+            classBuilder.addModifiers(Modifier.ABSTRACT);
+        }
+        final var classAnnotation = nestedClass.getClassAnnotation();
+        if (classAnnotation.isPresent()) {
+            switch (classAnnotation.get()) {
+                case RESOURCE -> logger.warn(
+                        "Adding @ResourceDef annotations to nested classes is not supported at the moment.");
+                case DATATYPE -> logger.warn(
+                        "Adding @DatatypeDef annotations to nested classes is not supported at the moment.");
+                case BLOCK -> classBuilder.addAnnotation(
+                        AnnotationSpec.builder(Block.class).build());
+            }
+        }
+        return logger.exit(classBuilder);
+    }
+
+    /**
+     * Generates the methods that are common to top-level and nested classes.
+     */
+    private void generateCommonMethods(final Builder classBuilder, IClassData classData) throws GeneratorException {
+        addAttributes(classBuilder, classData);
+        addAccessors(classBuilder, classData);
+        generateMethodAddChild(classBuilder, classData);
+        generateMethodCopy(classBuilder, classData);
+        generateMethodEqualsDeep(classBuilder, classData);
+        generateMethodEqualsShallow(classBuilder, classData);
+        generateMethodIsEmpty(classBuilder, classData);
+        generateMethodGetNamedProperty(classBuilder, classData);
+        generateMethodGetProperty(classBuilder, classData);
+        generateMethodGetTypesForProperty(classBuilder, classData);
+        generateMethodListChildren(classBuilder, classData);
+        generateMethodMakeProperty(classBuilder, classData);
+        generateMethodRemoveChild(classBuilder, classData);
+        generateMethodSetPropertyByHash(classBuilder, classData);
+        generateMethodSetPropertyByName(classBuilder, classData);
     }
 
     /**
@@ -927,7 +969,7 @@ public class CodeEmitter implements ICodeEmitter {
         logger.entry(classBuilder, classData);
 
         // only override copy() for non-abstract classes (contains instantiation)
-        if (!classData.isAbstractClasss()) {
+        if (!classData.isAbstractClass()) {
             classBuilder.addMethod(MethodSpec.methodBuilder("copy")
                     .addModifiers(Modifier.PUBLIC)
                     .returns(classData.getClassName())
@@ -1031,7 +1073,7 @@ public class CodeEmitter implements ICodeEmitter {
     /**
      * Generates the override of {@link Element#fhirType()}.
      */
-    private void generateMethodFhirType(Builder classBuilder, IClassData classData) {
+    private void generateMethodFhirType(Builder classBuilder, ITopLevelClass classData) {
         logger.entry(classBuilder, classData);
         classBuilder.addMethod(MethodSpec.methodBuilder("fhirType")
                 .addModifiers(Modifier.PUBLIC)
@@ -1573,7 +1615,7 @@ public class CodeEmitter implements ICodeEmitter {
      * @param outputPath
      * @throws GeneratorException
      */
-    private void writeEnumToFile(TypeSpec.Builder enumBuilder, IClassData classData) throws GeneratorException {
+    private void writeClassToFile(TypeSpec.Builder enumBuilder, ITopLevelClass classData) throws GeneratorException {
         logger.entry();
         final var enumSpec = enumBuilder.build();
         final JavaFile javaFile = JavaFile.builder(classData.getClassName().packageName(), enumSpec)

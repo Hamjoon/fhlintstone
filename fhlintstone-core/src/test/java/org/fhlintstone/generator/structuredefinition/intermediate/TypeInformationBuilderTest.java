@@ -392,7 +392,10 @@ class TypeInformationBuilderTest {
         final var classConfiguration =
                 mock(StructureDefinitionClassConfiguration.class, "config of " + structureDefinitionURI);
         when(classConfiguration.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        when(classConfiguration.getNestedClasses()).thenReturn(ImmutableList.of());
         when(this.configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(classConfiguration));
+        when(this.configuration.getStructureDefinition(structureDefinitionURI))
+                .thenReturn(Optional.of(classConfiguration));
         when(this.generatedTypeNameRegistry.getClassName(structureDefinitionURI))
                 .thenReturn(Optional.of(className));
         return className;

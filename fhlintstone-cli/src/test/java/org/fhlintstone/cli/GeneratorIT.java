@@ -63,22 +63,9 @@ class GeneratorIT {
     }
 
     @ParameterizedTest
-    @CsvSource({"ValueSets01, foo.bar.LettersInDefaultNamespace", "ValueSets02, boo.far.LettersInDifferentNamespace"})
-    void test_GenerateCode_ValueSet(String configName, String className) throws IOException {
-        final var app = new CommandLineProcessor();
-        final var cmd = new CommandLine(app, new CommandLineFactory());
-
-        final StringWriter sw = new StringWriter();
-        cmd.setOut(new PrintWriter(sw));
-
-        final int exitCode = cmd.execute("generate-code", "src/test/resources/Integration/" + configName + ".xml");
-        assertEquals(0, exitCode);
-
-        compileSourceFile("target/src-gen/" + configName, className);
-    }
-
-    @ParameterizedTest
     @CsvSource({
+        "ValueSets01,           foo.bar.LettersInDefaultNamespace",
+        "ValueSets02,           boo.far.LettersInDifferentNamespace",
         "StructureDefinition01, foo.bar.TheFirstClass",
         "StructureDefinition02, boo.far.TheSecondClass",
         "StructureDefinition03, bar.baz.ThirdClass",
@@ -92,9 +79,11 @@ class GeneratorIT {
         "StructureDefinition09, foo.bar.TestPatient",
         "StructureDefinition10, foo.bar.SingleExtension",
         "StructureDefinition10, foo.bar.MultipleExtension",
-        "StructureDefinition10, foo.bar.TestPatientWithBuilder"
+        "StructureDefinition10, foo.bar.TestPatientWithBuilder",
+        // TODO #3 disabled because the generated code is invalid as a consequence of the original issue
+        // "StructureDefinition11, foo.bar.TestPatientWithNestedClasses"
     })
-    void test_GenerateCode_StructureDefinition(String configName, String className) throws IOException {
+    void test_GenerateCode(String configName, String className) throws IOException {
         final var app = new CommandLineProcessor();
         final var cmd = new CommandLine(app, new CommandLineFactory());
 

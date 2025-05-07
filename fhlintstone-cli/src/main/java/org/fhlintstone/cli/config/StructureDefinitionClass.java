@@ -22,7 +22,10 @@ package org.fhlintstone.cli.config;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlElement;
+import jakarta.xml.bind.annotation.XmlElementWrapper;
 import java.net.URI;
+import java.util.ArrayList;
+import java.util.List;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.fhlintstone.process.config.StructureClassInstantiation;
@@ -59,4 +62,11 @@ public class StructureDefinitionClass {
      */
     @XmlElement(name = "instantiation")
     private StructureClassInstantiation instantiation;
+
+    /**
+     * The nested classes that will be generated within the main class.
+     */
+    @XmlElementWrapper(name = "nestedClasses")
+    @XmlElement(name = "nestedClass")
+    private List<NestedClass> nestedClasses = new ArrayList<>();
 }

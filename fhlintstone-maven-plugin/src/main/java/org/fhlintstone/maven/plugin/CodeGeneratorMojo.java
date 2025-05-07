@@ -34,6 +34,7 @@ import org.apache.maven.plugins.annotations.Mojo;
 import org.apache.maven.plugins.annotations.Parameter;
 import org.fhlintstone.process.IProcessor;
 import org.fhlintstone.process.ProcessException;
+import org.fhlintstone.process.config.NestedClassConfiguration;
 import org.fhlintstone.process.config.PackageSourceConfiguration;
 import org.fhlintstone.process.config.ProcessConfiguration;
 import org.fhlintstone.process.config.StructureClassInstantiation;
@@ -100,7 +101,21 @@ public class CodeGeneratorMojo extends AbstractMojo {
     @Override
     public void execute() throws MojoExecutionException {
         logger.entry();
+        final var config = convertToCoreConfiguration();
+        try {
+            this.processor.execute(config);
+        } catch (final ProcessException e) {
+            throw new MojoExecutionException(e.getMessage(), e);
+        }
+        logger.exit();
+    }
 
+    /**
+     * Converts the configuration of this Mojo to the config object used by the Fhlintstone core.
+     * @return the converted configuration
+     */
+    public ProcessConfiguration convertToCoreConfiguration() {
+        logger.entry();
         final var packageSourceConfigurations = new ArrayList<PackageSourceConfiguration>();
         for (final var packageSource : this.packageSources) {
             packageSourceConfigurations.add(PackageSourceConfiguration.builder()
@@ -118,16 +133,20 @@ public class CodeGeneratorMojo extends AbstractMojo {
         }
         final var structureDefinitionClassConfigurations = new ArrayList<StructureDefinitionClassConfiguration>();
         for (final var structureDefinitionClass : this.structureDefinitionClasses) {
-            final var instantiationString = structureDefinitionClass.getInstantiation();
-            final var instantiationEnum = Strings.isNullOrEmpty(instantiationString)
-                    ? StructureClassInstantiation.DEFAULT
-                    : StructureClassInstantiation.fromString(instantiationString);
-            structureDefinitionClassConfigurations.add(StructureDefinitionClassConfiguration.builder()
+            final var classBuilder = StructureDefinitionClassConfiguration.builder()
                     .withStructureDefinition(structureDefinitionClass.getStructureDefinition())
                     .withTargetNamespace(Optional.ofNullable(structureDefinitionClass.getTargetNamespace()))
                     .withClassName(structureDefinitionClass.getClassName())
-                    .withInstantiation(instantiationEnum)
-                    .build());
+                    .withInstantiation(convertInstantiationMode(structureDefinitionClass.getInstantiation()));
+            for (final var nestedClass : structureDefinitionClass.getNestedClasses()) {
+                classBuilder.withNestedClass(NestedClassConfiguration.builder()
+                        .withElementId(nestedClass.getElementId())
+                        .withClassName(nestedClass.getClassName())
+                        .withSuperClass(nestedClass.getSuperClass())
+                        .withInstantiation(convertInstantiationMode(nestedClass.getInstantiation()))
+                        .build());
+            }
+            structureDefinitionClassConfigurations.add(classBuilder.build());
         }
         final var config = ProcessConfiguration.builder()
                 .withFhirVersion(this.fhirVersion)
@@ -137,11 +156,14 @@ public class CodeGeneratorMojo extends AbstractMojo {
                 .withValueSetEnums(valueSetEnumConfigurations)
                 .withStructureDefinitionClasses(structureDefinitionClassConfigurations)
                 .build();
-        try {
-            this.processor.execute(config);
-        } catch (final ProcessException e) {
-            throw new MojoExecutionException(e.getMessage(), e);
-        }
-        logger.exit();
+        return logger.exit(config);
+    }
+
+    private StructureClassInstantiation convertInstantiationMode(String mode) {
+        logger.entry(mode);
+        final var instantiationEnum = Strings.isNullOrEmpty(mode)
+                ? StructureClassInstantiation.DEFAULT
+                : StructureClassInstantiation.fromString(mode);
+        return logger.exit(instantiationEnum);
     }
 }

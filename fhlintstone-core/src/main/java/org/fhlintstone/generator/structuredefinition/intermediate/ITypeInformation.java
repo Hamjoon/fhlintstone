@@ -25,6 +25,7 @@ import java.net.URI;
 import java.util.Optional;
 import org.fhlintstone.fhir.ClassAnnotation;
 import org.fhlintstone.fhir.dependencies.IDependencyGraph;
+import org.fhlintstone.process.config.NestedClassConfiguration;
 import org.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 
@@ -38,6 +39,7 @@ public interface ITypeInformation {
 
     /**
      * Returns the URI identifying the resource that contains the type.
+     * For nested types, this method returns the URI of the top-level type.
      *
      * @return the URI identifying the resource
      */
@@ -45,10 +47,18 @@ public interface ITypeInformation {
 
     /**
      * Returns the FHIR resource containing the type
+     * For nested types, this method returns the resource of the top-level type.
      *
      * @return the FHIR resource containing the type
      */
     IBaseResource getResource();
+
+    /**
+     * For nested types, the ID of the element in the parent type the nested type is used for.
+     *
+     * @return the ID of the element the type is used for
+     */
+    Optional<String> getElementId();
 
     /**
      * Returns <code>true</code> if the generator is supposed to produce code for
@@ -61,6 +71,8 @@ public interface ITypeInformation {
 
     /**
      * Returns the name of the underlying FHIR definition, e.g. Patient.
+     * For (anonymous) nested types, this returns the type specified for the target element
+     * (e.g. HumanName if the nested type is built for Patient.name).
      *
      * @return the name of the underlying FHIR definition
      */
@@ -68,6 +80,7 @@ public interface ITypeInformation {
 
     /**
      * Returns the description of the underlying FHIR definition.
+     * For (anonymous) nested types, this method currently does not return anything.
      *
      * @return the description of the underlying FHIR definition
      */
@@ -90,11 +103,19 @@ public interface ITypeInformation {
     Optional<ClassAnnotation> getClassAnnotation();
 
     /**
-     * Returns the configuration entry for the type, if present.
+     * Returns the configuration entry for the top-level type, if present.
+     * For nested types, this method returns the configuration entry of the containing top-level type.
      *
-     * @return the configuration entry for the type, if present
+     * @return the configuration entry for the top-level type, if present
      */
-    Optional<StructureDefinitionClassConfiguration> getConfiguration();
+    Optional<StructureDefinitionClassConfiguration> getTopLevelConfiguration();
+
+    /**
+     * Returns the configuration entry for the nested type, if present.
+     *
+     * @return the configuration entry for the nested type, if present
+     */
+    Optional<NestedClassConfiguration> getNestedConfiguration();
 
     /**
      * Returns the name of the parent type this type is derived from.
@@ -110,4 +131,11 @@ public interface ITypeInformation {
      * @return the list of attributes that have to be generated for this type
      */
     ImmutableList<ITypeAttribute> getAttributes();
+
+    /**
+     * Returns the list of nested types that have to be generated for this type.
+     *
+     * @return the list of nested types that have to be generated for this type
+     */
+    ImmutableList<ITypeInformation> getNestedTypes();
 }

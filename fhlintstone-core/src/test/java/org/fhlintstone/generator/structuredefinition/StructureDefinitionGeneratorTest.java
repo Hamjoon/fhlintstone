@@ -41,10 +41,11 @@ import org.fhlintstone.accessors.implementations.IMappedType;
 import org.fhlintstone.fhir.ClassAnnotation;
 import org.fhlintstone.generator.GeneratorException;
 import org.fhlintstone.generator.structuredefinition.code.AccessorGenerationMode;
-import org.fhlintstone.generator.structuredefinition.code.IClassData;
 import org.fhlintstone.generator.structuredefinition.code.ICodeEmitter;
+import org.fhlintstone.generator.structuredefinition.code.ITopLevelClass;
 import org.fhlintstone.generator.structuredefinition.intermediate.ITypeAttribute;
 import org.fhlintstone.generator.structuredefinition.intermediate.ITypeInformation;
+import org.fhlintstone.process.config.NestedClassConfiguration;
 import org.fhlintstone.process.config.ProcessConfiguration;
 import org.fhlintstone.process.config.StructureClassInstantiation;
 import org.fhlintstone.process.config.StructureDefinitionClassConfiguration;
@@ -88,7 +89,7 @@ class StructureDefinitionGeneratorTest {
                 .initMocks(this)
                 .strictness(Strictness.LENIENT)
                 .startMocking();
-        when(this.typeInformation.getConfiguration()).thenReturn(Optional.of(this.classConfiguration));
+        when(this.typeInformation.getTopLevelConfiguration()).thenReturn(Optional.of(this.classConfiguration));
         when(this.accessorProvider.provideFrameworkTypeLocator()).thenReturn(this.frameworkTypeLocator);
         this.generator = new StructureDefinitionGenerator(this.accessorProvider, this.codeEmitter);
     }
@@ -117,8 +118,9 @@ class StructureDefinitionGeneratorTest {
         when(this.typeInformation.getParentTypeName()).thenReturn(Optional.of(parentClassName));
 
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
-        final var argument = ArgumentCaptor.forClass(IClassData.class);
+        final var argument = ArgumentCaptor.forClass(ITopLevelClass.class);
         this.generator.generate(this.processConfiguration, this.typeInformation);
         verify(this.codeEmitter, times(1)).generate(argument.capture());
         final var classData = argument.getValue();
@@ -127,29 +129,31 @@ class StructureDefinitionGeneratorTest {
         assertThat(classData.getSuperclassName()).isEqualTo(parentClassName);
         assertThat(classData.getStructureDefinitionURL()).isEqualTo(uri);
         assertThat(classData.getStructureDefinitionName()).isEqualTo(definitionName);
-        assertThat(classData.isAbstractClasss()).isFalse();
+        assertThat(classData.isAbstractClass()).isFalse();
     }
 
     @Test
     void test_MustFlagClassAsAbstract() throws GeneratorException {
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
         when(this.classConfiguration.getInstantiation()).thenReturn(StructureClassInstantiation.ABSTRACT);
 
-        final var argument = ArgumentCaptor.forClass(IClassData.class);
+        final var argument = ArgumentCaptor.forClass(ITopLevelClass.class);
         this.generator.generate(this.processConfiguration, this.typeInformation);
         verify(this.codeEmitter, times(1)).generate(argument.capture());
         final var classData = argument.getValue();
-        assertThat(classData.isAbstractClasss()).isTrue();
+        assertThat(classData.isAbstractClass()).isTrue();
     }
 
     @Test
     void test_MustTransferClassAnnotation() throws GeneratorException {
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.RESOURCE));
 
-        final var argument = ArgumentCaptor.forClass(IClassData.class);
+        final var argument = ArgumentCaptor.forClass(ITopLevelClass.class);
         this.generator.generate(this.processConfiguration, this.typeInformation);
         verify(this.codeEmitter, times(1)).generate(argument.capture());
         final var classData = argument.getValue();
@@ -169,8 +173,9 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
-        final var argument = ArgumentCaptor.forClass(IClassData.class);
+        final var argument = ArgumentCaptor.forClass(ITopLevelClass.class);
         this.generator.generate(this.processConfiguration, this.typeInformation);
         verify(this.codeEmitter, times(1)).generate(argument.capture());
         final var classData = argument.getValue();
@@ -201,8 +206,9 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
-        final var argument = ArgumentCaptor.forClass(IClassData.class);
+        final var argument = ArgumentCaptor.forClass(ITopLevelClass.class);
         this.generator.generate(this.processConfiguration, this.typeInformation);
         verify(this.codeEmitter, times(1)).generate(argument.capture());
         final var classData = argument.getValue();
@@ -237,12 +243,9 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
-        final var argument = ArgumentCaptor.forClass(IClassData.class);
-        this.generator.generate(this.processConfiguration, this.typeInformation);
-        verify(this.codeEmitter, times(1)).generate(argument.capture());
-        final var classData = argument.getValue();
-
+        final var classData = executeGenerator();
         assertThat(classData.getAttributes())
                 .filteredOn(a -> a.getName().equals("attribName"))
                 .hasSize(1)
@@ -265,12 +268,9 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
-        final var argument = ArgumentCaptor.forClass(IClassData.class);
-        this.generator.generate(this.processConfiguration, this.typeInformation);
-        verify(this.codeEmitter, times(1)).generate(argument.capture());
-        final var classData = argument.getValue();
-
+        final var classData = executeGenerator();
         assertThat(classData.getAttributes())
                 .filteredOn(a -> a.getName().equals("attribName"))
                 .hasSize(1)
@@ -292,12 +292,9 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
-        final var argument = ArgumentCaptor.forClass(IClassData.class);
-        this.generator.generate(this.processConfiguration, this.typeInformation);
-        verify(this.codeEmitter, times(1)).generate(argument.capture());
-        final var classData = argument.getValue();
-
+        final var classData = executeGenerator();
         assertThat(classData.getAttributes())
                 .filteredOn(a -> a.getName().equals("attribName"))
                 .hasSize(1)
@@ -322,12 +319,9 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
-        final var argument = ArgumentCaptor.forClass(IClassData.class);
-        this.generator.generate(this.processConfiguration, this.typeInformation);
-        verify(this.codeEmitter, times(1)).generate(argument.capture());
-        final var classData = argument.getValue();
-
+        final var classData = executeGenerator();
         assertThat(classData.getAttributes())
                 .filteredOn(a -> a.getName().equals("attribName"))
                 .hasSize(1)
@@ -351,12 +345,9 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
-        final var argument = ArgumentCaptor.forClass(IClassData.class);
-        this.generator.generate(this.processConfiguration, this.typeInformation);
-        verify(this.codeEmitter, times(1)).generate(argument.capture());
-        final var classData = argument.getValue();
-
+        final var classData = executeGenerator();
         assertThat(classData.getAttributes())
                 .filteredOn(classAttribute -> classAttribute.getName().equals("attribName"))
                 .hasSize(1)
@@ -394,12 +385,9 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
-        final var argument = ArgumentCaptor.forClass(IClassData.class);
-        this.generator.generate(this.processConfiguration, this.typeInformation);
-        verify(this.codeEmitter, times(1)).generate(argument.capture());
-        final var classData = argument.getValue();
-
+        final var classData = executeGenerator();
         assertThat(classData.getAttributes())
                 .filteredOn(at -> at.getName().equals("attribName"))
                 .hasSize(1)
@@ -437,12 +425,9 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
-        final var argument = ArgumentCaptor.forClass(IClassData.class);
-        this.generator.generate(this.processConfiguration, this.typeInformation);
-        verify(this.codeEmitter, times(1)).generate(argument.capture());
-        final var classData = argument.getValue();
-
+        final var classData = executeGenerator();
         assertThat(classData.getAttributes())
                 .filteredOn(at -> at.getName().equals("attribName"))
                 .hasSize(1)
@@ -464,12 +449,9 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
-        final var argument = ArgumentCaptor.forClass(IClassData.class);
-        this.generator.generate(this.processConfiguration, this.typeInformation);
-        verify(this.codeEmitter, times(1)).generate(argument.capture());
-        final var classData = argument.getValue();
-
+        final var classData = executeGenerator();
         assertThat(classData.getAttributes())
                 .filteredOn(at -> at.getName().equals("attribName"))
                 .hasSize(1)
@@ -493,12 +475,9 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
-        final var argument = ArgumentCaptor.forClass(IClassData.class);
-        this.generator.generate(this.processConfiguration, this.typeInformation);
-        verify(this.codeEmitter, times(1)).generate(argument.capture());
-        final var classData = argument.getValue();
-
+        final var classData = executeGenerator();
         assertThat(classData.getAttributes())
                 .filteredOn(at -> at.getName().equals("attribName"))
                 .hasSize(1)
@@ -523,12 +502,9 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
-        final var argument = ArgumentCaptor.forClass(IClassData.class);
-        this.generator.generate(this.processConfiguration, this.typeInformation);
-        verify(this.codeEmitter, times(1)).generate(argument.capture());
-        final var classData = argument.getValue();
-
+        final var classData = executeGenerator();
         assertThat(classData.getAttributes())
                 .filteredOn(at -> at.getName().equals("attribName"))
                 .hasSize(1)
@@ -537,11 +513,68 @@ class StructureDefinitionGeneratorTest {
                 });
     }
 
+    @Test
+    void test_MustTransferNestedType() throws GeneratorException {
+        final var attributeType = mock(TypeName.class);
+        final var modelType = mock(IMappedType.class);
+        final var typeAttribute = mock(ITypeAttribute.class);
+        when(typeAttribute.getJavaName()).thenReturn("attribName");
+        when(typeAttribute.getFhirName()).thenReturn("fhirName");
+        when(typeAttribute.getAttributeType()).thenReturn(attributeType);
+        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
+        when(typeAttribute.getMax()).thenReturn(1);
+
+        final var nestedType = mock(ITypeInformation.class);
+        when(nestedType.getResourceURI()).thenReturn(URI.create("http://foo.bar"));
+        when(nestedType.getDefinitionName()).thenReturn("TheDefinition");
+        final var nestedConfiguration = mock(NestedClassConfiguration.class);
+        when(nestedConfiguration.getInstantiation()).thenReturn(StructureClassInstantiation.DEFAULT);
+        when(nestedType.getNestedConfiguration()).thenReturn(Optional.of(nestedConfiguration));
+        when(nestedType.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.BLOCK));
+        final var nestedTypeClassName = mock(ClassName.class);
+        when(nestedType.getTypeName()).thenReturn(nestedTypeClassName);
+        final var nestedTypeSuperclass = mock(ClassName.class);
+        when(nestedType.getParentTypeName()).thenReturn(Optional.of(nestedTypeSuperclass));
+        when(nestedType.getElementId()).thenReturn(Optional.of("The.Element.Id"));
+        when(nestedType.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+
+        mockDefaultClassHeader();
+        when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of(nestedType));
+
+        final var classData = executeGenerator();
+        assertThat(classData.getNestedClasses()).singleElement().satisfies(nestedClass -> {
+            assertThat(nestedClass.getElementId()).contains("The.Element.Id");
+            assertThat(nestedClass.getClassName()).isEqualTo(nestedTypeClassName);
+            assertThat(nestedClass.getSuperclassName()).isEqualTo(nestedTypeSuperclass);
+            assertThat(nestedClass.isAbstractClass()).isFalse();
+            assertThat(nestedClass.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
+            assertThat(nestedClass.getAttributes())
+                    .filteredOn(at -> at.getName().equals("attribName"))
+                    .hasSize(1)
+                    .allSatisfy(classAttribute -> {
+                        assertThat(classAttribute.getAttributeType()).isEqualTo(attributeType);
+                        assertThat(classAttribute.isRepeating()).isFalse();
+                        assertThat(classAttribute.getActualType()).isEqualTo(attributeType);
+                        assertThat(classAttribute.getCreationType()).isEqualTo(attributeType);
+                        assertThat(classAttribute.getAccessorGenerationMode())
+                                .isEqualTo(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_ELEMENT);
+                    });
+        });
+    }
+
     private void mockDefaultClassHeader() {
         when(this.processConfiguration.getOutputPath()).thenReturn("the/path");
         when(this.typeInformation.getResourceURI()).thenReturn(URI.create("http://foo.bar"));
         when(this.typeInformation.getDefinitionName()).thenReturn("TheDefinition");
         when(this.typeInformation.getTypeName()).thenReturn(mock(ClassName.class));
         when(this.typeInformation.getParentTypeName()).thenReturn(Optional.of(mock(ClassName.class)));
+    }
+
+    private ITopLevelClass executeGenerator() throws GeneratorException {
+        final var argument = ArgumentCaptor.forClass(ITopLevelClass.class);
+        this.generator.generate(this.processConfiguration, this.typeInformation);
+        verify(this.codeEmitter, times(1)).generate(argument.capture());
+        return argument.getValue();
     }
 }
