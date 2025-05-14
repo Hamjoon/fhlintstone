@@ -20,6 +20,7 @@
 package org.fhlintstone.generator.valueset;
 
 import com.palantir.javapoet.AnnotationSpec;
+import com.palantir.javapoet.CodeBlock;
 import com.palantir.javapoet.JavaFile;
 import com.palantir.javapoet.MethodSpec;
 import com.palantir.javapoet.TypeSpec;
@@ -29,6 +30,7 @@ import java.io.File;
 import java.io.IOException;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Optional;
 import javax.inject.Named;
 import javax.lang.model.element.Modifier;
@@ -50,14 +52,17 @@ public class CodeEmitter implements ICodeEmitter {
                 "Generating code of enum {} for ValueSet {}",
                 qualifiedName.canonicalName(),
                 enumData.getValueSetName());
+        final var sortedConstants = enumData.getEnumConstants().stream()
+                .sorted((c1, c2) -> c1.getConstantName().compareTo(c2.getConstantName()))
+                .toList();
         final var enumBuilder = initializeBuilder(enumData);
-        addConstants(enumBuilder, enumData);
-        generateMethodFromCode(enumBuilder, enumData);
-        generateMethodToCode(enumBuilder, enumData);
-        generateMethodFromCoding(enumBuilder, enumData);
-        generateMethodToCoding(enumBuilder, enumData);
-        generateMethodGetSystem(enumBuilder, enumData);
-        generateMethodGetDisplay(enumBuilder, enumData);
+        addConstants(enumBuilder, sortedConstants);
+        generateMethodFromCode(enumBuilder, enumData, sortedConstants);
+        generateMethodToCode(enumBuilder, sortedConstants);
+        generateMethodFromCoding(enumBuilder, enumData, sortedConstants);
+        generateMethodToCoding(enumBuilder, enumData, sortedConstants);
+        generateMethodGetSystem(enumBuilder, sortedConstants);
+        generateMethodGetDisplay(enumBuilder, sortedConstants);
         writeEnumToFile(enumBuilder, enumData);
         logger.exit();
     }
@@ -86,20 +91,28 @@ public class CodeEmitter implements ICodeEmitter {
 
     /**
      * Generates the enum constants.
+     * @param sortedConstants
      */
-    private void addConstants(Builder enumBuilder, EnumData enumData) {
+    private void addConstants(Builder enumBuilder, List<EnumConstant> sortedConstants) {
         logger.entry();
-        for (final var constant : enumData.getEnumConstants()) {
-            enumBuilder.addEnumConstant(constant.getConstantName());
-            // TODO #5 generate Javadoc comment (not supported by Javapoet yet)
+        for (final var constant : sortedConstants) {
+            enumBuilder.addEnumConstant(
+                    constant.getConstantName(),
+                    TypeSpec.anonymousClassBuilder(CodeBlock.of(""))
+                            .addJavadoc(
+                                    "$L ($L)",
+                                    constant.getCode(),
+                                    constant.getDisplay().orElse("?"))
+                            .build());
         }
         logger.exit();
     }
 
     /**
      * Generates the static method fromCode.
+     * @param sortedConstants
      */
-    private void generateMethodFromCode(Builder enumBuilder, EnumData enumData) {
+    private void generateMethodFromCode(Builder enumBuilder, EnumData enumData, List<EnumConstant> sortedConstants) {
         logger.entry();
         final var methodBuilder = MethodSpec.methodBuilder("fromCode")
                 .addModifiers(Modifier.PUBLIC, Modifier.STATIC)
@@ -109,7 +122,7 @@ public class CodeEmitter implements ICodeEmitter {
                 .beginControlFlow("if (codeString == null || \"\".equals(codeString))")
                 .addStatement("return null")
                 .endControlFlow();
-        for (final var constant : enumData.getEnumConstants()) {
+        for (final var constant : sortedConstants) {
             methodBuilder
                     .beginControlFlow("if ($S.equals(codeString))", constant.getCode())
                     .addStatement("return $L", constant.getConstantName())
@@ -129,13 +142,13 @@ public class CodeEmitter implements ICodeEmitter {
      * @param enumBuilder
      * @param enumConstants
      */
-    private void generateMethodToCode(Builder enumBuilder, EnumData enumData) {
+    private void generateMethodToCode(Builder enumBuilder, List<EnumConstant> sortedConstants) {
         logger.entry();
         final var methodBuilder = MethodSpec.methodBuilder("toCode")
                 .addModifiers(Modifier.PUBLIC)
                 .returns(String.class)
                 .beginControlFlow("switch(this)");
-        for (final var constant : enumData.getEnumConstants()) {
+        for (final var constant : sortedConstants) {
             methodBuilder.addStatement("case $L: return $S", constant.getConstantName(), constant.getCode());
         }
         methodBuilder.addStatement("default: return \"?\"");
@@ -152,14 +165,14 @@ public class CodeEmitter implements ICodeEmitter {
      * @param enumConstants
      * @param qualifiedName
      */
-    private void generateMethodFromCoding(Builder enumBuilder, EnumData enumData) {
+    private void generateMethodFromCoding(Builder enumBuilder, EnumData enumData, List<EnumConstant> sortedConstants) {
         logger.entry();
         final var methodBuilder = MethodSpec.methodBuilder("fromCoding")
                 .addModifiers(Modifier.PUBLIC, Modifier.STATIC)
                 .returns(enumData.getClassName())
                 .addParameter(enumData.getCodingType(), "coding")
                 .addException(FHIRException.class);
-        for (final var constant : enumData.getEnumConstants()) {
+        for (final var constant : sortedConstants) {
             methodBuilder
                     .beginControlFlow("if (coding.is($S, $S))", constant.getSystem(), constant.getCode())
                     .addStatement("return $L", constant.getConstantName())
@@ -180,13 +193,13 @@ public class CodeEmitter implements ICodeEmitter {
      * @param accessor
      * @param enumConstants
      */
-    private void generateMethodToCoding(Builder enumBuilder, EnumData enumData) {
+    private void generateMethodToCoding(Builder enumBuilder, EnumData enumData, List<EnumConstant> sortedConstants) {
         logger.entry();
         final var methodBuilder = MethodSpec.methodBuilder("toCoding")
                 .addModifiers(Modifier.PUBLIC)
                 .returns(enumData.getCodingType())
                 .beginControlFlow("switch(this)");
-        for (final var constant : enumData.getEnumConstants()) {
+        for (final var constant : sortedConstants) {
             methodBuilder.addStatement(
                     "case $L: return new $T($S, $S, $S)",
                     constant.getConstantName(),
@@ -207,13 +220,13 @@ public class CodeEmitter implements ICodeEmitter {
      * @param enumBuilder
      * @param enumConstants
      */
-    private void generateMethodGetSystem(Builder enumBuilder, EnumData enumData) {
+    private void generateMethodGetSystem(Builder enumBuilder, List<EnumConstant> sortedConstants) {
         logger.entry();
         final var methodBuilder = MethodSpec.methodBuilder("getSystem")
                 .addModifiers(Modifier.PUBLIC)
                 .returns(String.class)
                 .beginControlFlow("switch(this)");
-        for (final var constant : enumData.getEnumConstants()) {
+        for (final var constant : sortedConstants) {
             methodBuilder.addStatement("case $L: return $S", constant.getConstantName(), constant.getSystem());
         }
         methodBuilder.addStatement("default: return \"?\"");
@@ -228,13 +241,13 @@ public class CodeEmitter implements ICodeEmitter {
      * @param enumBuilder
      * @param enumConstants
      */
-    private void generateMethodGetDisplay(Builder enumBuilder, EnumData enumData) {
+    private void generateMethodGetDisplay(Builder enumBuilder, List<EnumConstant> sortedConstants) {
         logger.entry();
         final var methodBuilder = MethodSpec.methodBuilder("getDisplay")
                 .addModifiers(Modifier.PUBLIC)
                 .returns(String.class)
                 .beginControlFlow("switch(this)");
-        for (final var constant : enumData.getEnumConstants()) {
+        for (final var constant : sortedConstants) {
             methodBuilder.addStatement(
                     "case $L: return $S",
                     constant.getConstantName(),
