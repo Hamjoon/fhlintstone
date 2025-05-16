@@ -197,7 +197,7 @@ public abstract class FrameworkTypeLocatorBase implements IFrameworkTypeLocator 
                                 .build());
                         typeFound = true;
                     } else {
-                        logger.warn(
+                        logger.debug(
                                 "Type profile {} of element {} is neither a generated type nor a framework type",
                                 profile,
                                 elementId);

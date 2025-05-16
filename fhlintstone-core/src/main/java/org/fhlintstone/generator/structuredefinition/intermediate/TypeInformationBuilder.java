@@ -297,7 +297,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             throw new GeneratorException(
                     "Unable to work with framework types where the FHIR package does not contain a snapshot.");
         }
-        logger.info("StructureDefinition {} is a framework type that does not require a generated class", uri);
+        logger.debug("StructureDefinition {} is a framework type that does not require a generated class", uri);
         final var newType = TypeInformation.builder()
                 .withResourceURI(uri)
                 .withResource(resource)
@@ -317,7 +317,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     private TypeInformation buildTopLevelSimpleExtension(
             IBaseResource resource, URI uri, IStructureDefinitionAccessor accessor) {
         logger.entry(uri);
-        logger.info("StructureDefinition {} is a simple extension that does not require a generated class", uri);
+        logger.debug("StructureDefinition {} is a simple extension that does not require a generated class", uri);
         final var newType = TypeInformation.builder()
                 .withResourceURI(uri)
                 .withResource(resource)
@@ -394,7 +394,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .orElseThrow();
         final var classAnnotation = this.structureDefinitionIntrospector.getClassAnnotation(accessor);
         ensureSnapshotExists(uri, accessor);
-        logger.info(
+        logger.debug(
                 "Building type information for class {} from StructureDefinition {}", typeName.canonicalName(), uri);
         final var newType = TypeInformation.builder()
                 .withResourceURI(uri)

@@ -82,6 +82,9 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
             IStructureDefinitionAccessor structureDefinition,
             Optional<IStructureDefinitionAccessor> baseStructure) {
         logger.entry();
+        logger.debug(
+                "Building element tree for StructureDefinition {}",
+                structureDefinition.getUrl().orElse("(no URL)"));
         validateStructures(structureDefinition, baseStructure);
 
         // build some maps (Element ID --> Element) to look up the elements later on
@@ -112,9 +115,17 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
             } else {
                 // remaining element: traverse the tree to locate the parent element, then
                 // create the node there
+                logger.debug("Creating node {}", elementId);
                 final var insertionPoint = determineInsertionPoint(rootNode, snapshotElement);
                 final var baseRelationship =
                         determineBaseRelationship(elementLookupTables, snapshotElement, Optional.of(insertionPoint));
+                logger.debug(
+                        "New node {} is a {} named {} of node {} with relationship {}",
+                        elementId,
+                        insertionPoint.mode(),
+                        insertionPoint.subId(),
+                        insertionPoint.parent().getId(),
+                        baseRelationship);
                 addElementToTree(
                         tree, insertionPoint, snapshotElement, differentialElement, baseElement, baseRelationship);
             }
@@ -455,8 +466,10 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
                             .collect(Collectors.toMap(e -> e.getId().orElseThrow(), e -> e))
                     : new HashMap<>();
             logger.debug(
-                    "snapshot: %d entries, differential element index: %d entries, base element index: %d entries",
-                    snapshotElements.size(), this.differentialElementIndex.size(), this.baseElementIndex.size());
+                    "snapshot: {} entries, differential element index: {} entries, base element index: {} entries",
+                    snapshotElements.size(),
+                    this.differentialElementIndex.size(),
+                    this.baseElementIndex.size());
             logger.exit();
         }
 

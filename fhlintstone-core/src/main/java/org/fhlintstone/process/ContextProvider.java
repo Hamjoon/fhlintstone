@@ -106,7 +106,7 @@ public class ContextProvider implements IContextProvider {
         try {
             return logger.exit(Optional.ofNullable(get().getResourceDefinition(theResourceName)));
         } catch (final Exception e) {
-            logger.debug("Unable to load resource definition for {}", theResourceName, e);
+            logger.debug("Unable to load resource definition for {}: {}", theResourceName, e.getMessage());
             return logger.exit(Optional.empty());
         }
     }
@@ -117,7 +117,7 @@ public class ContextProvider implements IContextProvider {
         try {
             return logger.exit(Optional.ofNullable(get().getResourceDefinition(theResource)));
         } catch (final Exception e) {
-            logger.debug("Unable to load resource definition for {}", theResource, e);
+            logger.debug("Unable to load resource definition for {}: {}", theResource, e.getMessage());
             return logger.exit(Optional.empty());
         }
     }

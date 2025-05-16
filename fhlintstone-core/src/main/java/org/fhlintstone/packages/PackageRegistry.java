@@ -206,7 +206,7 @@ public class PackageRegistry implements IPackageRegistry {
         final var entries = manifest.getStrings("canonical");
         switch (entries.size()) {
             case 0:
-                logger.warn("Manifest of package file {} does not contain a canonical URL", packageFileName);
+                logger.debug("Manifest of package file {} does not contain a canonical URL", packageFileName);
                 return logger.exit(Optional.empty());
             case 1:
                 final var canonical = entries.getFirst();
@@ -282,7 +282,7 @@ public class PackageRegistry implements IPackageRegistry {
                     final var resourceURI = this.resourceUtilities.readResourceURI(resource);
                     final Optional<URI> uri = resourceURI.uri();
                     if (uri.isEmpty()) {
-                        logger.warn("Unable to determine URI of resource contained in {}, file is ignored", nextFile);
+                        logger.debug("Unable to determine URI of resource contained in {}, file is ignored", nextFile);
                     } else {
                         final var info = new ResourceInformation(
                                 resourceType.get(), uri.get(), resourceURI.version(), fhirPackage, resource);

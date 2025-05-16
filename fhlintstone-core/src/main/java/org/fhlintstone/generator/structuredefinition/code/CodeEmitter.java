@@ -19,10 +19,29 @@
  */
 package org.fhlintstone.generator.structuredefinition.code;
 
-import ca.uhn.fhir.model.api.annotation.Block;
-import ca.uhn.fhir.model.api.annotation.DatatypeDef;
-import ca.uhn.fhir.model.api.annotation.ResourceDef;
-import ca.uhn.fhir.util.ElementUtil;
+import java.io.File;
+import java.io.IOException;
+import java.lang.reflect.Array;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import javax.inject.Inject;
+import javax.inject.Named;
+import javax.lang.model.element.Modifier;
+
+import org.fhlintstone.accessors.IAccessorProvider;
+import org.fhlintstone.accessors.implementations.IMappedType;
+import org.fhlintstone.generator.GeneratorException;
+import org.fhlintstone.utilities.StringUtilities;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.r4.model.Base;
+import org.hl7.fhir.r4.model.Element;
+
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.Lists;
@@ -36,30 +55,15 @@ import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
 import com.palantir.javapoet.TypeSpec;
 import com.palantir.javapoet.TypeSpec.Builder;
+
+import ca.uhn.fhir.model.api.annotation.Block;
+import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import ca.uhn.fhir.model.api.annotation.ResourceDef;
+import ca.uhn.fhir.util.ElementUtil;
 import jakarta.annotation.Generated;
-import java.io.File;
-import java.io.IOException;
-import java.lang.reflect.Array;
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
-import javax.inject.Inject;
-import javax.inject.Named;
-import javax.lang.model.element.Modifier;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.extern.slf4j.XSlf4j;
-import org.fhlintstone.accessors.IAccessorProvider;
-import org.fhlintstone.accessors.implementations.IMappedType;
-import org.fhlintstone.generator.GeneratorException;
-import org.fhlintstone.utilities.StringUtilities;
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4.model.Base;
-import org.hl7.fhir.r4.model.Element;
 
 /**
  * Default implementation of {@link ICodeEmitter}.
@@ -100,7 +104,7 @@ public class CodeEmitter implements ICodeEmitter {
 
     @Override
     public void generate(ITopLevelClass topLevelClass) throws GeneratorException {
-        logger.info(
+        logger.debug(
                 "Generating code of class {} for StructureDefinition {}",
                 topLevelClass.getClassName().canonicalName(),
                 topLevelClass.getStructureDefinitionName());
@@ -222,6 +226,7 @@ public class CodeEmitter implements ICodeEmitter {
     private void addAttributes(TypeSpec.Builder classBuilder, IClassData classData) {
         logger.entry();
         for (final var attribute : classData.getAttributes()) {
+            logger.debug("Adding attribute {}", attribute.getName());
             final var attributeBuilder =
                     FieldSpec.builder(attribute.getActualType(), attribute.getName(), Modifier.PRIVATE);
 
@@ -341,6 +346,7 @@ public class CodeEmitter implements ICodeEmitter {
     private void addAdderForNewSingleType(Builder classBuilder, IClassAttribute attribute) {
         logger.entry(attribute);
         final var methodName = getAdderForNewSingleTypeName(attribute);
+        logger.debug("Generating method {}", methodName);
         classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
                 .addModifiers(Modifier.PUBLIC)
                 .returns(attribute.getAttributeType())
@@ -382,6 +388,7 @@ public class CodeEmitter implements ICodeEmitter {
         for (final var modelType : attribute.getModelTypes()) {
             final var mappedModelType = getMappedModelType(modelType);
             final var methodName = getAdderForNewMultiTypeName(attribute, modelType);
+            logger.debug("Generating method {}", methodName);
             classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
                     .addModifiers(Modifier.PUBLIC)
                     .returns(attribute.getAttributeType())
@@ -425,7 +432,9 @@ public class CodeEmitter implements ICodeEmitter {
     private void addAdderForExistingSinglePrimitiveType(
             Builder classBuilder, IClassData classData, IClassAttribute attribute) {
         logger.entry(attribute);
-        classBuilder.addMethod(MethodSpec.methodBuilder(getMethodName("add", attribute))
+        final var methodName = getMethodName("add", attribute);
+        logger.debug("Generating method {}", methodName);
+        classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
                 .addModifiers(Modifier.PUBLIC)
                 .returns(classData.getClassName())
                 .addJavadoc(
@@ -455,7 +464,9 @@ public class CodeEmitter implements ICodeEmitter {
     private void addAdderForExistingSingleElementType(
             Builder classBuilder, IClassData classData, IClassAttribute attribute) {
         logger.entry(attribute);
-        classBuilder.addMethod(MethodSpec.methodBuilder(getMethodName("add", attribute))
+        final var methodName = getMethodName("add", attribute);
+        logger.debug("Generating method {}", methodName);
+        classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
                 .addModifiers(Modifier.PUBLIC)
                 .returns(classData.getClassName())
                 .addParameter(attribute.getAttributeType(), "value")
@@ -492,7 +503,9 @@ public class CodeEmitter implements ICodeEmitter {
             if (!(mappedModelType instanceof final ClassName modelClass)) {
                 throw new GeneratorException("Model type must refer to a class");
             }
-            classBuilder.addMethod(MethodSpec.methodBuilder(getMethodName("add", attribute))
+            final var methodName = getMethodName("add", attribute);
+            logger.debug("Generating method {}", methodName);
+            classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
                     .addModifiers(Modifier.PUBLIC)
                     .returns(classData.getClassName())
                     .addParameter(modelClass, "value")
@@ -524,7 +537,9 @@ public class CodeEmitter implements ICodeEmitter {
      */
     private void addGetterForSinglePrimitiveType(Builder classBuilder, IClassAttribute attribute) {
         logger.entry(attribute);
-        classBuilder.addMethod(MethodSpec.methodBuilder(getGetterForGenericMultiTypeName(attribute))
+        final var methodName = getGetterForGenericMultiTypeName(attribute);
+        logger.debug("Generating method {}", methodName);
+        classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
                 .addModifiers(Modifier.PUBLIC)
                 .returns(attribute.getPrimitiveType().orElseThrow())
                 .addJavadoc(
@@ -547,7 +562,9 @@ public class CodeEmitter implements ICodeEmitter {
     private void addGetterForSingleElementType(Builder classBuilder, IClassAttribute attribute) {
         logger.entry(attribute);
         final var configurationClass = this.configurationTypeSupplier.get();
-        classBuilder.addMethod(MethodSpec.methodBuilder(getGetterForSingleElementTypeName(attribute))
+        final var methodName = getGetterForSingleElementTypeName(attribute);
+        logger.debug("Generating method {}", methodName);
+        classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
                 .addModifiers(Modifier.PUBLIC)
                 .returns(attribute.getAttributeType())
                 .addException(FHIRException.class)
@@ -595,7 +612,9 @@ public class CodeEmitter implements ICodeEmitter {
      */
     private void addGetterForRepeatingElement(Builder classBuilder, IClassAttribute attribute) {
         logger.entry(attribute);
-        classBuilder.addMethod(MethodSpec.methodBuilder(getGetterForGenericMultiTypeName(attribute))
+        final var methodName = getGetterForGenericMultiTypeName(attribute);
+        logger.debug("Generating method {}", methodName);
+        classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
                 .addModifiers(Modifier.PUBLIC)
                 .returns(attribute.getActualType())
                 .addJavadoc(
@@ -624,7 +643,9 @@ public class CodeEmitter implements ICodeEmitter {
         final var listAdderName = attribute.getPrimitiveType().isPresent()
                 ? getMethodName("add", attribute, "Element")
                 : getMethodName("add", attribute);
-        classBuilder.addMethod(MethodSpec.methodBuilder(getMethodName("get", attribute, "FirstRep"))
+        final var methodName = getMethodName("get", attribute, "FirstRep");
+        logger.debug("Generating method {}", methodName);
+        classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
                 .addModifiers(Modifier.PUBLIC)
                 .returns(attribute.getAttributeType())
                 .addJavadoc(
@@ -651,7 +672,9 @@ public class CodeEmitter implements ICodeEmitter {
         logger.entry(attribute);
 
         // generate a generic getter, returning only a Type, without auto-creation
-        classBuilder.addMethod(MethodSpec.methodBuilder(getGetterForGenericMultiTypeName(attribute))
+        final var methodName = getGetterForGenericMultiTypeName(attribute);
+        logger.debug("Generating method {}", methodName);
+        classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
                 .addModifiers(Modifier.PUBLIC)
                 .returns(this.genericTypeSupplier.get())
                 .addJavadoc("@return the value of the field $L", attribute.getElementId())
@@ -664,7 +687,9 @@ public class CodeEmitter implements ICodeEmitter {
             if (!(mappedModelType instanceof final ClassName modelClass)) {
                 throw new GeneratorException("Model type must refer to a class");
             }
-            classBuilder.addMethod(MethodSpec.methodBuilder(getMethodName("get", attribute, modelClass.simpleName()))
+            final var methodName2 = getMethodName("get", attribute, modelClass.simpleName());
+            logger.debug("Generating method {}", methodName2);
+            classBuilder.addMethod(MethodSpec.methodBuilder(methodName2)
                     .addModifiers(Modifier.PUBLIC)
                     .returns(modelClass)
                     .addException(FHIRException.class)
@@ -709,7 +734,9 @@ public class CodeEmitter implements ICodeEmitter {
      */
     private void addCheckerForSingle(Builder classBuilder, IClassAttribute attribute, String suffix) {
         logger.entry(attribute);
-        classBuilder.addMethod(MethodSpec.methodBuilder(getMethodName("has", attribute, suffix))
+        final var methodName = getMethodName("has", attribute, suffix);
+        logger.debug("Generating method {}", methodName);
+        classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
                 .addModifiers(Modifier.PUBLIC)
                 .returns(TypeName.BOOLEAN)
                 .addJavadoc(
@@ -728,7 +755,9 @@ public class CodeEmitter implements ICodeEmitter {
      */
     private void addCheckerForRepeating(Builder classBuilder, IClassAttribute attribute) {
         logger.entry(attribute);
-        classBuilder.addMethod(MethodSpec.methodBuilder(getMethodName("has", attribute))
+        final var methodName = getMethodName("has", attribute);
+        logger.debug("Generating method {}", methodName);
+        classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
                 .addModifiers(Modifier.PUBLIC)
                 .returns(TypeName.BOOLEAN)
                 .addJavadoc(
@@ -763,7 +792,9 @@ public class CodeEmitter implements ICodeEmitter {
                 throw new GeneratorException("Model type must refer to a class");
             }
             // see also https://github.com/hapifhir/org.hl7.fhir.core/issues/1953
-            classBuilder.addMethod(MethodSpec.methodBuilder(getMethodName("has", attribute, modelClass.simpleName()))
+            final var methodName = getMethodName("has", attribute, modelClass.simpleName());
+            logger.debug("Generating method {}", methodName);
+            classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
                     .addModifiers(Modifier.PUBLIC)
                     .returns(TypeName.BOOLEAN)
                     .addJavadoc(
@@ -789,7 +820,9 @@ public class CodeEmitter implements ICodeEmitter {
     private void addSetterForElement(
             Builder classBuilder, IClassData classData, IClassAttribute attribute, String suffix) {
         logger.entry(attribute);
-        classBuilder.addMethod(MethodSpec.methodBuilder(getMethodName("set", attribute, suffix))
+        final var methodName = getMethodName("set", attribute, suffix);
+        logger.debug("Generating method {}", methodName);
+        classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
                 .addModifiers(Modifier.PUBLIC)
                 .returns(classData.getClassName())
                 .addParameter(attribute.getActualType(), "value")
@@ -813,7 +846,9 @@ public class CodeEmitter implements ICodeEmitter {
     private void addSetterForSinglePrimitiveType(
             Builder classBuilder, IClassData classData, IClassAttribute attribute) {
         logger.entry(attribute);
-        classBuilder.addMethod(MethodSpec.methodBuilder(getMethodName("set", attribute))
+        final var methodName = getMethodName("set", attribute);
+        logger.debug("Generating method {}", methodName);
+        classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
                 .addModifiers(Modifier.PUBLIC)
                 .returns(classData.getClassName())
                 .addParameter(attribute.getPrimitiveType().orElseThrow(), "value")
@@ -845,7 +880,9 @@ public class CodeEmitter implements ICodeEmitter {
         logger.entry(attribute);
         for (final var modelType : attribute.getModelTypes()) {
             final var mappedModelType = getMappedModelType(modelType);
-            classBuilder.addMethod(MethodSpec.methodBuilder(getMethodName("set", attribute))
+            final var methodName = getMethodName("set", attribute);
+            logger.debug("Generating method {}", methodName);
+            classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
                     .addModifiers(Modifier.PUBLIC)
                     .returns(classData.getClassName())
                     .addParameter(mappedModelType, "value")
@@ -872,7 +909,9 @@ public class CodeEmitter implements ICodeEmitter {
     private void addSettersForGenericTypeWithCheck(
             Builder classBuilder, IClassData classData, IClassAttribute attribute) throws GeneratorException {
         logger.entry(attribute);
-        final var method = MethodSpec.methodBuilder(getMethodName("set", attribute))
+        final var methodName = getMethodName("set", attribute);
+        logger.debug("Generating method {}", methodName);
+        final var method = MethodSpec.methodBuilder(methodName)
                 .addModifiers(Modifier.PUBLIC)
                 .returns(classData.getClassName())
                 .addParameter(attribute.getAttributeType(), "value")
@@ -912,6 +951,7 @@ public class CodeEmitter implements ICodeEmitter {
         final var attributes = classData.getAttributes();
         if (!attributes.isEmpty()) {
             final var baseType = this.baseTypeSupplier.get();
+            logger.debug("Generating method addChild");
             final var addChildMethod = MethodSpec.methodBuilder("addChild")
                     .addModifiers(Modifier.PUBLIC)
                     .returns(baseType)
@@ -970,6 +1010,7 @@ public class CodeEmitter implements ICodeEmitter {
 
         // only override copy() for non-abstract classes (contains instantiation)
         if (!classData.isAbstractClass()) {
+            logger.debug("Generating method copy");
             classBuilder.addMethod(MethodSpec.methodBuilder("copy")
                     .addModifiers(Modifier.PUBLIC)
                     .returns(classData.getClassName())
@@ -983,6 +1024,7 @@ public class CodeEmitter implements ICodeEmitter {
         // only override copyValues() if there are additional attributes to cover
         final var attributes = classData.getAttributes();
         if (!attributes.isEmpty()) {
+            logger.debug("Generating method copyValues");
             final var copyValuesMethod = MethodSpec.methodBuilder("copyValues")
                     .addModifiers(Modifier.PUBLIC)
                     .addParameter(classData.getClassName(), "dst")
@@ -1013,6 +1055,7 @@ public class CodeEmitter implements ICodeEmitter {
         logger.entry(classBuilder, classData);
         final var attributes = classData.getAttributes();
         if (!attributes.isEmpty()) {
+            logger.debug("Generating method equalsDeep");
             final var equalsDeepMethod = MethodSpec.methodBuilder("equalsDeep")
                     .addModifiers(Modifier.PUBLIC)
                     .returns(TypeName.BOOLEAN)
@@ -1043,6 +1086,7 @@ public class CodeEmitter implements ICodeEmitter {
         logger.entry(classBuilder, classData);
         final var attributes = classData.getAttributes();
         if (!attributes.isEmpty()) {
+            logger.debug("Generating method equalsShallow");
             final var equalsShallowMethod = MethodSpec.methodBuilder("equalsShallow")
                     .addModifiers(Modifier.PUBLIC)
                     .returns(TypeName.BOOLEAN)
@@ -1055,6 +1099,7 @@ public class CodeEmitter implements ICodeEmitter {
                     .addStatement("return false")
                     .endControlFlow();
             for (final var attribute : attributes) {
+            	// FIXME #91 currently, calling FTL.isDerivedFromPrimitiveType for a generated type yields the error "Unable to resolve class ...")
                 if (getAccessorProvider()
                         .provideFrameworkTypeLocator()
                         .isDerivedFromPrimitiveType(attribute.getAttributeType())) {
@@ -1075,6 +1120,7 @@ public class CodeEmitter implements ICodeEmitter {
      */
     private void generateMethodFhirType(Builder classBuilder, ITopLevelClass classData) {
         logger.entry(classBuilder, classData);
+        logger.debug("Generating method fhirType");
         classBuilder.addMethod(MethodSpec.methodBuilder("fhirType")
                 .addModifiers(Modifier.PUBLIC)
                 .returns(ClassName.get(String.class))
@@ -1106,6 +1152,7 @@ public class CodeEmitter implements ICodeEmitter {
                     .collect(Collectors.toCollection(() -> new ArrayList<Object>()));
             parameters.add(0, ClassName.get(ElementUtil.class));
 
+            logger.debug("Generating method isEmpty");
             classBuilder.addMethod(MethodSpec.methodBuilder("isEmpty")
                     .addModifiers(Modifier.PUBLIC)
                     .returns(TypeName.BOOLEAN)
@@ -1128,6 +1175,7 @@ public class CodeEmitter implements ICodeEmitter {
             // For a reference, the typeCode should be something like
             // "Reference(Organization|Practitioner|PractitionerRole)".
             // We don't supply this information at the moment.
+            logger.debug("Generating method getNamedProperty");
             final var getNamedPropertMethod = MethodSpec.methodBuilder("getNamedProperty")
                     .addModifiers(Modifier.PUBLIC)
                     .returns(this.propertyTypeSupplier.get())
@@ -1210,6 +1258,7 @@ public class CodeEmitter implements ICodeEmitter {
         logger.entry(classBuilder, classData);
         final var attributes = classData.getAttributes();
         if (!attributes.isEmpty()) {
+            logger.debug("Generating method getProperty");
             final var getPropertMethod = MethodSpec.methodBuilder("getProperty")
                     .addModifiers(Modifier.PUBLIC)
                     .returns(ArrayTypeName.of(this.baseTypeSupplier.get()))
@@ -1257,6 +1306,7 @@ public class CodeEmitter implements ICodeEmitter {
         logger.entry(classBuilder, classData);
         final var attributes = classData.getAttributes();
         if (!attributes.isEmpty()) {
+            logger.debug("Generating method getTypesForProperty");
             final var getPropertMethod = MethodSpec.methodBuilder("getTypesForProperty")
                     .addModifiers(Modifier.PUBLIC)
                     .returns(ArrayTypeName.of(ClassName.get(String.class)))
@@ -1299,6 +1349,7 @@ public class CodeEmitter implements ICodeEmitter {
             // For a reference, the typeCode should be something like
             // "Reference(Organization|Practitioner|PractitionerRole)".
             // We don't supply this information at the moment.
+            logger.debug("Generating method listChildren");
             final var listChildrenMethod = MethodSpec.methodBuilder("listChildren")
                     .addModifiers(Modifier.PROTECTED)
                     .addParameter(
@@ -1334,6 +1385,7 @@ public class CodeEmitter implements ICodeEmitter {
         logger.entry(classBuilder, classData);
         final var attributes = classData.getAttributes();
         if (!attributes.isEmpty()) {
+            logger.debug("Generating method makeProperty");
             final var makePropertyMethod = MethodSpec.methodBuilder("makeProperty")
                     .addModifiers(Modifier.PUBLIC)
                     .returns(this.baseTypeSupplier.get())
@@ -1386,6 +1438,7 @@ public class CodeEmitter implements ICodeEmitter {
         final var attributes = classData.getAttributes();
         if (!attributes.isEmpty()) {
             final var baseType = this.baseTypeSupplier.get();
+            logger.debug("Generating method removeChild");
             final var removeChildMethod = MethodSpec.methodBuilder("removeChild")
                     .addModifiers(Modifier.PUBLIC)
                     .addParameter(String.class, "name")
@@ -1443,6 +1496,7 @@ public class CodeEmitter implements ICodeEmitter {
         final var attributes = classData.getAttributes();
         if (!attributes.isEmpty()) {
             final var baseType = this.baseTypeSupplier.get();
+            logger.debug("Generating method setProperty");
             final var removeChildMethod = MethodSpec.methodBuilder("setProperty")
                     .addModifiers(Modifier.PUBLIC)
                     .returns(this.baseTypeSupplier.get())
@@ -1512,6 +1566,7 @@ public class CodeEmitter implements ICodeEmitter {
         final var attributes = classData.getAttributes();
         if (!attributes.isEmpty()) {
             final var baseType = this.baseTypeSupplier.get();
+            logger.debug("Generating method setProperty");
             final var removeChildMethod = MethodSpec.methodBuilder("setProperty")
                     .addModifiers(Modifier.PUBLIC)
                     .returns(this.baseTypeSupplier.get())
