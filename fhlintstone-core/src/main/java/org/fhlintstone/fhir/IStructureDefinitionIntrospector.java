@@ -21,6 +21,7 @@ package org.fhlintstone.fhir;
 
 import com.palantir.javapoet.TypeName;
 import java.util.Optional;
+import org.fhlintstone.accessors.structuredefinition.IElementDefinitionAccessor;
 import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
 import org.fhlintstone.generator.GeneratorException;
 
@@ -56,4 +57,15 @@ public interface IStructureDefinitionIntrospector {
      */
     Optional<ClassAnnotation> getClassAnnotation(IStructureDefinitionAccessor structureDefinition)
             throws GeneratorException;
+
+    /**
+     * Determines whether the type of the element referred to will be derived from the HAPI PrimititveType.
+     * This is used to implement the equality checks because certain methods are only available for PrimitiveTypes and Lists thereof.
+     * Note that for this reason this method has to return false for multi-type attributes.
+     * @param elementDefinition the element definition to examine
+     * @return <code>true</code> if the type of the element will be derived from the HAPI PrimititveType
+     * @throws GeneratorException
+     * @see {@link org.fhlintstone.accessors.implementations.IFrameworkTypeLocator#isDerivedFromPrimitiveType(TypeName)}
+     */
+    boolean isDerivedFromPrimitiveType(IElementDefinitionAccessor elementDefinition) throws GeneratorException;
 }

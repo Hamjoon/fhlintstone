@@ -19,29 +19,10 @@
  */
 package org.fhlintstone.generator.structuredefinition.code;
 
-import java.io.File;
-import java.io.IOException;
-import java.lang.reflect.Array;
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
-import java.util.stream.Collectors;
-
-import javax.inject.Inject;
-import javax.inject.Named;
-import javax.lang.model.element.Modifier;
-
-import org.fhlintstone.accessors.IAccessorProvider;
-import org.fhlintstone.accessors.implementations.IMappedType;
-import org.fhlintstone.generator.GeneratorException;
-import org.fhlintstone.utilities.StringUtilities;
-import org.hl7.fhir.exceptions.FHIRException;
-import org.hl7.fhir.r4.model.Base;
-import org.hl7.fhir.r4.model.Element;
-
+import ca.uhn.fhir.model.api.annotation.Block;
+import ca.uhn.fhir.model.api.annotation.DatatypeDef;
+import ca.uhn.fhir.model.api.annotation.ResourceDef;
+import ca.uhn.fhir.util.ElementUtil;
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.Lists;
@@ -55,15 +36,30 @@ import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
 import com.palantir.javapoet.TypeSpec;
 import com.palantir.javapoet.TypeSpec.Builder;
-
-import ca.uhn.fhir.model.api.annotation.Block;
-import ca.uhn.fhir.model.api.annotation.DatatypeDef;
-import ca.uhn.fhir.model.api.annotation.ResourceDef;
-import ca.uhn.fhir.util.ElementUtil;
 import jakarta.annotation.Generated;
+import java.io.File;
+import java.io.IOException;
+import java.lang.reflect.Array;
+import java.time.ZonedDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+import javax.inject.Inject;
+import javax.inject.Named;
+import javax.lang.model.element.Modifier;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.extern.slf4j.XSlf4j;
+import org.fhlintstone.accessors.IAccessorProvider;
+import org.fhlintstone.accessors.implementations.IMappedType;
+import org.fhlintstone.generator.GeneratorException;
+import org.fhlintstone.utilities.StringUtilities;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.r4.model.Base;
+import org.hl7.fhir.r4.model.Element;
 
 /**
  * Default implementation of {@link ICodeEmitter}.
@@ -1098,17 +1094,12 @@ public class CodeEmitter implements ICodeEmitter {
                     .beginControlFlow("if (!(other instanceof $T castOther))", classData.getClassName())
                     .addStatement("return false")
                     .endControlFlow();
-            for (final var attribute : attributes) {
-            	// FIXME #91 currently, calling FTL.isDerivedFromPrimitiveType for a generated type yields the error "Unable to resolve class ...")
-                if (getAccessorProvider()
-                        .provideFrameworkTypeLocator()
-                        .isDerivedFromPrimitiveType(attribute.getAttributeType())) {
-                    equalsShallowMethod
+            attributes.stream()
+                    .filter(IClassAttribute::isDerivedFromPrimitiveType)
+                    .forEach(attribute -> equalsShallowMethod
                             .beginControlFlow("if (!compareValues(this.$1N, castOther.$1N, true))", attribute.getName())
                             .addStatement("return false")
-                            .endControlFlow();
-                }
-            }
+                            .endControlFlow());
             equalsShallowMethod.addStatement("return true");
             classBuilder.addMethod(equalsShallowMethod.build());
         }

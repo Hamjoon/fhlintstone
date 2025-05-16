@@ -83,6 +83,9 @@ public final class ClassAttribute implements IClassAttribute {
     private final int max;
 
     @Getter
+    private final boolean derivedFromPrimitiveType;
+
+    @Getter
     @Builder.Default
     private final Optional<String> definition = Optional.empty();
 

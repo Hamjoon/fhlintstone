@@ -35,6 +35,7 @@ import javax.inject.Named;
 import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.accessors.IAccessorProvider;
 import org.fhlintstone.accessors.implementations.IMappedType;
+import org.fhlintstone.fhir.IStructureDefinitionIntrospector;
 import org.fhlintstone.generator.GeneratorException;
 import org.fhlintstone.generator.structuredefinition.code.AccessorGenerationMode;
 import org.fhlintstone.generator.structuredefinition.code.ClassAttribute;
@@ -57,17 +58,23 @@ import org.fhlintstone.process.config.StructureClassInstantiation;
 public class StructureDefinitionGenerator implements IStructureDefinitionGenerator {
 
     private final IAccessorProvider accessorProvider;
+    private final IStructureDefinitionIntrospector structureDefinitionIntrospector;
     private final ICodeEmitter codeEmitter;
 
     /**
      * Constructor for dependency injection.
      * @param accessorProvider the {@link IAccessorProvider} to use
+     * @param structureDefinitionIntrospector the {@link IStructureDefinitionIntrospector} to use
      * @param codeEmitter the {@link ICodeEmitter} to use
      */
     @Inject
-    public StructureDefinitionGenerator(IAccessorProvider accessorProvider, ICodeEmitter codeEmitter) {
+    public StructureDefinitionGenerator(
+            IAccessorProvider accessorProvider,
+            IStructureDefinitionIntrospector structureDefinitionIntrospector,
+            ICodeEmitter codeEmitter) {
         super();
         this.accessorProvider = accessorProvider;
+        this.structureDefinitionIntrospector = structureDefinitionIntrospector;
         this.codeEmitter = codeEmitter;
     }
 
@@ -143,6 +150,8 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
                     .withDefinition(sourceAttribute.getDefinition())
                     .withMin(sourceAttribute.getMin())
                     .withMax(sourceAttribute.getMax())
+                    .withDerivedFromPrimitiveType(this.structureDefinitionIntrospector.isDerivedFromPrimitiveType(
+                            sourceAttribute.getElement()))
                     .withAnnotations(annotations)
                     .build();
             classData.addAttribute(classAttribute);

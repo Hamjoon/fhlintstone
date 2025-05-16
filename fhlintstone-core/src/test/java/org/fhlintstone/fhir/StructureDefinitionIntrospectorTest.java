@@ -22,7 +22,6 @@ package org.fhlintstone.fhir;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.palantir.javapoet.ClassName;
-import java.util.Optional;
 import org.fhlintstone.accessors.IAccessorProvider;
 import org.fhlintstone.packages.IPackageRegistry;
 import org.hl7.fhir.r4.model.Address;
@@ -70,25 +69,25 @@ class StructureDefinitionIntrospectorTest {
     @Test
     void test_determineClassAnnotationForFrameworkType_ForResource() {
         final var annotation = this.introspector.getClassAnnotationForFrameworkType(ClassName.get(Patient.class));
-        assertThat(annotation.orElseThrow()).isEqualTo(ClassAnnotation.RESOURCE);
+        assertThat(annotation).contains(ClassAnnotation.RESOURCE);
     }
 
     @Test
     void test_determineClassAnnotationForFrameworkType_ForDatatype() {
         final var annotation = this.introspector.getClassAnnotationForFrameworkType(ClassName.get(Address.class));
-        assertThat(annotation.orElseThrow()).isEqualTo(ClassAnnotation.DATATYPE);
+        assertThat(annotation).contains(ClassAnnotation.DATATYPE);
     }
 
     @Test
     void test_determineClassAnnotationForFrameworkType_ForBlock() {
         final var annotation = this.introspector.getClassAnnotationForFrameworkType(
                 ClassName.get(PatientCommunicationComponent.class));
-        assertThat(annotation.orElseThrow()).isEqualTo(ClassAnnotation.BLOCK);
+        assertThat(annotation).contains(ClassAnnotation.BLOCK);
     }
 
     @Test
     void test_determineClassAnnotationForFrameworkType_ForOtherType() {
         final var annotation = this.introspector.getClassAnnotationForFrameworkType(ClassName.get(Base.class));
-        assertThat(annotation).isEqualTo(Optional.empty());
+        assertThat(annotation).isEmpty();
     }
 }

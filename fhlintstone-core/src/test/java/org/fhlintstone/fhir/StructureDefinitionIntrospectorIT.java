@@ -19,8 +19,7 @@
  */
 package org.fhlintstone.fhir;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
 import java.io.File;
@@ -105,38 +104,46 @@ class StructureDefinitionIntrospectorIT {
                 packageRegistry.getUniqueResource(URI.create(resourceURI)).orElseThrow();
         final var accessor = accessorProvider.provideStructureDefinitionAccessor(resource);
         final var type = this.introspector.getExtensionType(accessor);
-        assertEquals(ExtensionType.valueOf(expectedExtensionType), type);
+        assertThat(type).isEqualTo(ExtensionType.valueOf(expectedExtensionType));
     }
 
     @ParameterizedTest
     @CsvSource({
         "http://hl7.org/fhir/StructureDefinition/Patient, RESOURCE",
-        "http://hl7.org/fhir/StructureDefinition/BackboneElement, DATATYPE"
-    })
-    void test_GetClassAnnotation_ForCoreTypes(String resourceURI, String expectedAnnotation)
-            throws AmbiguousResourceURIException, GeneratorException {
-        final var resource =
-                packageRegistry.getUniqueResource(URI.create(resourceURI)).orElseThrow();
-        final var accessor = accessorProvider.provideStructureDefinitionAccessor(resource);
-        final var annotation = this.introspector.getClassAnnotation(accessor);
-        assertTrue(annotation.isPresent());
-        assertEquals(ClassAnnotation.valueOf(expectedAnnotation), annotation.get());
-    }
-
-    @ParameterizedTest
-    @CsvSource({
+        "http://hl7.org/fhir/StructureDefinition/BackboneElement, DATATYPE",
         "http://fhlintstone.org/test/pkg0016/test-patient, RESOURCE",
         "http://fhlintstone.org/test/pkg0016/test-sub-patient, RESOURCE",
         "http://fhlintstone.org/test/pkg0016/test-extension-simple, BLOCK",
         "http://fhlintstone.org/test/pkg0016/test-extension-complex, BLOCK"
     })
-    void test_GetClassAnnotation_ForCustomTypes(String resourceURI, String expectedAnnotation)
+    void test_GetClassAnnotation(String resourceURI, String expectedAnnotation)
             throws AmbiguousResourceURIException, GeneratorException {
         final var resource =
                 packageRegistry.getUniqueResource(URI.create(resourceURI)).orElseThrow();
         final var accessor = accessorProvider.provideStructureDefinitionAccessor(resource);
         final var annotation = this.introspector.getClassAnnotation(accessor);
-        assertTrue(annotation.isPresent());
-        assertEquals(ClassAnnotation.valueOf(expectedAnnotation), annotation.get());
+        assertThat(annotation).contains(ClassAnnotation.valueOf(expectedAnnotation));
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "http://fhlintstone.org/test/pkg0010/test-patient, Patient.id, true",
+        "http://fhlintstone.org/test/pkg0010/test-patient, Patient.meta, false",
+        "http://fhlintstone.org/test/pkg0010/test-extension-string, Extension.value[x], true",
+        "http://fhlintstone.org/test/pkg0011/test-patient, Patient.extension:singleExt, false",
+        "http://fhlintstone.org/test/pkg0011/test-extension-single, Extension.extension:fieldOne, false",
+        "http://fhlintstone.org/test/pkg0011/test-extension-single, Extension.extension:fieldOne.value[x], true",
+    })
+    void test_IsDerivedFromPrimitiveTypen(String resourceURI, String elementId, boolean expected)
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var resource =
+                packageRegistry.getUniqueResource(URI.create(resourceURI)).orElseThrow();
+        final var structureDefinition = accessorProvider.provideStructureDefinitionAccessor(resource);
+        final var elementDefinition = structureDefinition.getSnapshot().orElseThrow().getElement().stream()
+                .filter(ed -> ed.getId().orElseThrow().equals(elementId))
+                .findFirst()
+                .orElseThrow();
+        assertThat(this.introspector.isDerivedFromPrimitiveType(elementDefinition))
+                .isEqualTo(expected);
     }
 }

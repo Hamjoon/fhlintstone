@@ -147,6 +147,16 @@ public interface IClassAttribute {
     int getMax();
 
     /**
+     * Determines whether the type of the attribute provided is derived from the HAPI PrimititveType.
+     * This is used to implement the equality checks because certain methods are only available for PrimitiveTypes and Lists thereof.
+     * Note that for this reason this method has to return false for multi-type attributes.
+     * @return <code>true</code> if the type of the attribute is derived from the HAPI PrimititveType
+     * @see #getAttributeType()
+     * @see {@link org.fhlintstone.accessors.implementations.IFrameworkTypeLocator#isDerivedFromPrimitiveType(TypeName)}
+     */
+    boolean isDerivedFromPrimitiveType();
+
+    /**
      * Returns a definition of the attribute. This corresponds to the FHIR element
      * ElementDefinition.definition.
      *

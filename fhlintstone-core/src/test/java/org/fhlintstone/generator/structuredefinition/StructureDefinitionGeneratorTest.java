@@ -39,6 +39,7 @@ import org.fhlintstone.accessors.IAccessorProvider;
 import org.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import org.fhlintstone.accessors.implementations.IMappedType;
 import org.fhlintstone.fhir.ClassAnnotation;
+import org.fhlintstone.fhir.IStructureDefinitionIntrospector;
 import org.fhlintstone.generator.GeneratorException;
 import org.fhlintstone.generator.structuredefinition.code.AccessorGenerationMode;
 import org.fhlintstone.generator.structuredefinition.code.ICodeEmitter;
@@ -63,6 +64,9 @@ class StructureDefinitionGeneratorTest {
 
     @Mock
     ICodeEmitter codeEmitter;
+
+    @Mock
+    IStructureDefinitionIntrospector structureDefinitionIntrospector;
 
     @Mock
     ProcessConfiguration processConfiguration;
@@ -91,7 +95,8 @@ class StructureDefinitionGeneratorTest {
                 .startMocking();
         when(this.typeInformation.getTopLevelConfiguration()).thenReturn(Optional.of(this.classConfiguration));
         when(this.accessorProvider.provideFrameworkTypeLocator()).thenReturn(this.frameworkTypeLocator);
-        this.generator = new StructureDefinitionGenerator(this.accessorProvider, this.codeEmitter);
+        this.generator = new StructureDefinitionGenerator(
+                this.accessorProvider, this.structureDefinitionIntrospector, this.codeEmitter);
     }
 
     @AfterEach

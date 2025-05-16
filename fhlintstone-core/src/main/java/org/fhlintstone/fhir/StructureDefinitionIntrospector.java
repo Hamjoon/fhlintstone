@@ -30,13 +30,19 @@ import com.google.common.cache.LoadingCache;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
 import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Named;
 import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.accessors.IAccessorProvider;
+import org.fhlintstone.accessors.UnresolvableURIException;
 import org.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
+import org.fhlintstone.accessors.structuredefinition.IElementDefinitionAccessor;
+import org.fhlintstone.accessors.structuredefinition.IElementTypeRefComponentAccessor;
 import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
 import org.fhlintstone.generator.GeneratorException;
 import org.fhlintstone.packages.AmbiguousResourceURIException;
@@ -74,7 +80,110 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
             CacheBuilder.newBuilder().build(new CacheLoader<IStructureDefinitionAccessor, ExtensionType>() {
                 @Override
                 public ExtensionType load(IStructureDefinitionAccessor accessor) throws Exception {
-                    return getExtensionTypeForCache(accessor);
+                    logger.entry(accessor);
+                    final var url = accessor.getUrl()
+                            .orElseThrow(() -> logger.throwing(
+                                    new IllegalArgumentException("Unable to determine URL of StructureDefinition")));
+                    final var type = accessor.getType()
+                            .orElseThrow(() -> logger.throwing(
+                                    new IllegalArgumentException("Unable to determine type of StructureDefinition")));
+                    if (type.equals("Extension")) {
+
+                        final var snapshot = accessor.getSnapshot();
+                        final var differential = accessor.getDifferential();
+                        if (snapshot.isPresent()) {
+                            return logger.exit(getExtensionTypeFromSnapshot(accessor));
+                        } else if (differential.isPresent()) {
+                            return logger.exit(getExtensionTypeFromDifferential(accessor));
+                        } else {
+                            throw new IllegalArgumentException(String.format(
+                                    "StructureDefinition %s does not have snapshot or differential view", url));
+                        }
+                    } else {
+                        return logger.exit(ExtensionType.NONE);
+                    }
+                }
+
+                private ExtensionType getExtensionTypeFromSnapshot(IStructureDefinitionAccessor accessor) {
+                    logger.entry(accessor);
+                    final var url = accessor.getUrl().orElseThrow();
+                    final var elements = accessor.getSnapshot().orElseThrow().getElement();
+                    if (elements.isEmpty()) {
+                        throw logger.throwing(new IllegalStateException(
+                                String.format("StructureDefinition %s has empty snapshot", url)));
+                    } else {
+                        // https://hl7.org/fhir/elementdefinition.html#min-max:
+                        // "In StructureDefinition.snapshot: min and max are always required" -
+                        // hence the liberal use of .orElseThrow
+                        final var extensionsElement = elements.stream()
+                                .filter(e -> e.getId().orElseThrow().equals("Extension.extension"))
+                                .findFirst()
+                                .orElseThrow(() -> logger.throwing(new IllegalArgumentException(String.format(
+                                        "Extension.extension is missing in StructureDefinition %s", url))));
+                        final var valueElement = elements.stream()
+                                .filter(e -> e.getId().orElseThrow().equals("Extension.value[x]"))
+                                .findFirst()
+                                .orElseThrow(() -> logger.throwing(new IllegalArgumentException(String.format(
+                                        "Extension.value[x] is missing in StructureDefinition %s", url))));
+                        final var maxExtensions = extensionsElement.getMax().orElseThrow();
+                        final var maxValues = valueElement.getMax().orElseThrow();
+                        return mapMaxValuesToExtensionType(url, maxExtensions, maxValues);
+                    }
+                }
+
+                private ExtensionType getExtensionTypeFromDifferential(IStructureDefinitionAccessor accessor) {
+                    logger.entry(accessor);
+                    final var url = accessor.getUrl().orElseThrow();
+                    final var elements =
+                            accessor.getDifferential().orElseThrow().getElement();
+                    if (elements.isEmpty()) {
+                        throw logger.throwing(new IllegalStateException(
+                                String.format("StructureDefinition %s has empty differential", url)));
+                    } else {
+                        // https://hl7.org/fhir/elementdefinition.html#min-max:
+                        // "If there is no StructureDefinition.baseDefinition: min and max are always
+                        // required. Otherwise, in StructureDefinition.differential: min and max are
+                        // always optional; if they are not present, they default to the min and max
+                        // from the base definition."
+
+                        // FIXME #6 implement the min/max access logic documented above
+                        // for now, the values from Extension and Element are hard-coded here
+
+                        final var extensionsElement = elements.stream()
+                                .filter(e -> e.getId().orElseThrow().equals("Extension.extension"))
+                                .findFirst();
+                        final var maxExtensions = extensionsElement.isPresent()
+                                ? extensionsElement.get().getMax().orElse("*")
+                                : "*";
+
+                        final var valueElement = elements.stream()
+                                .filter(e -> e.getId().orElseThrow().equals("Extension.value[x]"))
+                                .findFirst();
+                        final var maxValues = valueElement.isPresent()
+                                ? valueElement.get().getMax().orElse("1")
+                                : "1";
+
+                        return mapMaxValuesToExtensionType(url, maxExtensions, maxValues);
+                    }
+                }
+
+                private ExtensionType mapMaxValuesToExtensionType(
+                        String url, final String maxExtensions, final String maxValues) {
+                    // simple extensions have the value[x] element unrestricted and the extension
+                    // element restricted to ..0
+                    if (!maxValues.equals("0") && maxExtensions.equals("0")) {
+                        return logger.exit(ExtensionType.SIMPLE);
+                    }
+
+                    // complex extensions have the value[x] element restricted to ..0 and an
+                    // unrestricted extension element
+                    if (maxValues.equals("0") && !maxExtensions.equals("0")) {
+                        return logger.exit(ExtensionType.COMPLEX);
+                    }
+
+                    // any other constellation should not occur
+                    throw logger.throwing(new IllegalStateException(
+                            String.format("Unable to determine whether extension %s is simple or complex", url)));
                 }
             });
 
@@ -89,110 +198,6 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
                             accessor.getName().orElseThrow()),
                     e);
         }
-    }
-
-    private ExtensionType getExtensionTypeForCache(IStructureDefinitionAccessor accessor) {
-        logger.entry(accessor);
-        final var url = accessor.getUrl()
-                .orElseThrow(() -> logger.throwing(
-                        new IllegalArgumentException("Unable to determine URL of StructureDefinition")));
-        final var type = accessor.getType()
-                .orElseThrow(() -> logger.throwing(
-                        new IllegalArgumentException("Unable to determine type of StructureDefinition")));
-        if (type.equals("Extension")) {
-
-            final var snapshot = accessor.getSnapshot();
-            final var differential = accessor.getDifferential();
-            if (snapshot.isPresent()) {
-                return logger.exit(getExtensionTypeFromSnapshot(accessor));
-            } else if (differential.isPresent()) {
-                return logger.exit(getExtensionTypeFromDifferential(accessor));
-            } else {
-                throw new IllegalArgumentException(
-                        String.format("StructureDefinition %s does not have snapshot or differential view", url));
-            }
-        } else {
-            return logger.exit(ExtensionType.NONE);
-        }
-    }
-
-    private ExtensionType getExtensionTypeFromSnapshot(IStructureDefinitionAccessor accessor) {
-        logger.entry(accessor);
-        final var url = accessor.getUrl().orElseThrow();
-        final var elements = accessor.getSnapshot().orElseThrow().getElement();
-        if (elements.isEmpty()) {
-            throw logger.throwing(
-                    new IllegalStateException(String.format("StructureDefinition %s has empty snapshot", url)));
-        } else {
-            // https://hl7.org/fhir/elementdefinition.html#min-max:
-            // "In StructureDefinition.snapshot: min and max are always required" -
-            // hence the liberal use of .orElseThrow
-            final var extensionsElement = elements.stream()
-                    .filter(e -> e.getId().orElseThrow().equals("Extension.extension"))
-                    .findFirst()
-                    .orElseThrow(() -> logger.throwing(new IllegalArgumentException(
-                            String.format("Extension.extension is missing in StructureDefinition %s", url))));
-            final var valueElement = elements.stream()
-                    .filter(e -> e.getId().orElseThrow().equals("Extension.value[x]"))
-                    .findFirst()
-                    .orElseThrow(() -> logger.throwing(new IllegalArgumentException(
-                            String.format("Extension.value[x] is missing in StructureDefinition %s", url))));
-            final var maxExtensions = extensionsElement.getMax().orElseThrow();
-            final var maxValues = valueElement.getMax().orElseThrow();
-            return mapMaxValuesToExtensionType(url, maxExtensions, maxValues);
-        }
-    }
-
-    private ExtensionType getExtensionTypeFromDifferential(IStructureDefinitionAccessor accessor) {
-        logger.entry(accessor);
-        final var url = accessor.getUrl().orElseThrow();
-        final var elements = accessor.getDifferential().orElseThrow().getElement();
-        if (elements.isEmpty()) {
-            throw logger.throwing(
-                    new IllegalStateException(String.format("StructureDefinition %s has empty differential", url)));
-        } else {
-            // https://hl7.org/fhir/elementdefinition.html#min-max:
-            // "If there is no StructureDefinition.baseDefinition: min and max are always
-            // required. Otherwise, in StructureDefinition.differential: min and max are
-            // always optional; if they are not present, they default to the min and max
-            // from the base definition."
-
-            // FIXME #6 implement the min/max access logic documented above
-            // for now, the values from Extension and Element are hard-coded here
-
-            final var extensionsElement = elements.stream()
-                    .filter(e -> e.getId().orElseThrow().equals("Extension.extension"))
-                    .findFirst();
-            final var maxExtensions = extensionsElement.isPresent()
-                    ? extensionsElement.get().getMax().orElse("*")
-                    : "*";
-
-            final var valueElement = elements.stream()
-                    .filter(e -> e.getId().orElseThrow().equals("Extension.value[x]"))
-                    .findFirst();
-            final var maxValues =
-                    valueElement.isPresent() ? valueElement.get().getMax().orElse("1") : "1";
-
-            return mapMaxValuesToExtensionType(url, maxExtensions, maxValues);
-        }
-    }
-
-    private ExtensionType mapMaxValuesToExtensionType(String url, final String maxExtensions, final String maxValues) {
-        // simple extensions have the value[x] element unrestricted and the extension
-        // element restricted to ..0
-        if (!maxValues.equals("0") && maxExtensions.equals("0")) {
-            return logger.exit(ExtensionType.SIMPLE);
-        }
-
-        // complex extensions have the value[x] element restricted to ..0 and an
-        // unrestricted extension element
-        if (maxValues.equals("0") && !maxExtensions.equals("0")) {
-            return logger.exit(ExtensionType.COMPLEX);
-        }
-
-        // any other constellation should not occur
-        throw logger.throwing(new IllegalStateException(
-                String.format("Unable to determine whether extension %s is simple or complex", url)));
     }
 
     @Override
@@ -234,59 +239,116 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
             // Inherit the annotation type from the parent type. In order to do so, we need
             // to trace back (possibly through multiple levels of derivation) to its
             // framework type.
-            return logger.exit(getClassAnnotationRecursively(structureDefinition));
+            final var result = seachBaseStructureHierarchy(structureDefinition, sd -> {
+                final var uri = URI.create(sd.getUrl().orElseThrow());
+                final var frameworkType =
+                        this.frameworkTypeLocatorSupplier.get().determineType(uri);
+                return frameworkType.isPresent()
+                        ? getClassAnnotationForFrameworkType(frameworkType.get())
+                        : Optional.empty();
+            });
+            return logger.exit(result);
         }
     }
 
-    private Optional<ClassAnnotation> getClassAnnotationRecursively(IStructureDefinitionAccessor structureDefinition)
+    @Override
+    public boolean isDerivedFromPrimitiveType(IElementDefinitionAccessor elementDefinition) throws GeneratorException {
+        logger.entry(elementDefinition);
+        final var typeCodes = elementDefinition.getType().stream()
+                .map(IElementTypeRefComponentAccessor::getCode)
+                .filter(Optional::isPresent)
+                .map(Optional::get)
+                .collect(Collectors.toSet());
+        switch (typeCodes.size()) {
+            case 0:
+                throw logger.throwing(new GeneratorException(String.format(
+                        "Element %s does not have a type code assigned",
+                        elementDefinition.getId().orElse("(no ID)"))));
+            case 1:
+                final var typeCode = typeCodes.iterator().next();
+                try {
+                    final var typeReference =
+                            this.frameworkTypeLocatorSupplier.get().makeAbsoluteStructureDefinitionReference(typeCode);
+                    // catch stuff like http://hl7.org/fhirpath/System.String which can't be loaded
+                    final var frameworkType =
+                            this.frameworkTypeLocatorSupplier.get().determineType(typeReference);
+                    if (frameworkType.isPresent()) {
+                        return logger.exit(this.frameworkTypeLocatorSupplier
+                                .get()
+                                .isDerivedFromPrimitiveType(frameworkType.get()));
+                    }
+                    final var structureDefinition =
+                            this.accessorProvider.provideStructureDefinitionAccessor(typeReference);
+                    final var result = seachBaseStructureHierarchy(structureDefinition, sd -> {
+                        final var uri = URI.create(sd.getUrl().orElseThrow());
+                        final var type = this.frameworkTypeLocatorSupplier.get().determineType(uri);
+                        return type.isPresent()
+                                ? Optional.of(
+                                        this.frameworkTypeLocatorSupplier.get().isDerivedFromPrimitiveType(type.get()))
+                                : Optional.empty();
+                    });
+                    return result.orElse(false);
+                } catch (UnresolvableURIException | URISyntaxException e) {
+                    throw logger.throwing(new GeneratorException(
+                            String.format(
+                                    "Unable to resolve type reference %s of element %s",
+                                    typeCode, elementDefinition.getId().orElse("(no ID)")),
+                            e));
+                }
+            default:
+                // An element with multiple types can never be derived from a single primitive type.
+                // (Even if all of the individual types are derived from PrimitiveType, the supertype Type isn't...)
+                return logger.exit(false);
+        }
+    }
+
+    /**
+     * Traverse the derivation tree of a StructureDefinition upwards (following the baseDefinition towards Element) and apply an operation to each StructureDefinition in turn.
+     * If the operation returns a value, that value is returned, otherwise the traversal is continued until no further baseDefinition can be found.
+     */
+    private <T> Optional<T> seachBaseStructureHierarchy(
+            IStructureDefinitionAccessor structureDefinition,
+            Function<IStructureDefinitionAccessor, Optional<T>> operation)
             throws GeneratorException {
         logger.entry(structureDefinition);
-        // check whether the StructureDefinition is represented by a framework type
-        final var structureDefinitionURI =
-                URI.create(structureDefinition.getUrl().orElseThrow());
-        final var frameworkType = this.frameworkTypeLocatorSupplier.get().determineType(structureDefinitionURI);
-        if (frameworkType.isPresent()) {
-            return logger.exit(getClassAnnotationForFrameworkType(frameworkType.get()));
-        } else {
-            // not a framework type - check the base definition
-            final var baseDefinition = structureDefinition.getBaseDefinition();
-            if (baseDefinition.isEmpty()) {
-                logger.warn(
-                        "Unable to determine class annotation for {} because the StructureDefinition does not have a baseDefinition",
-                        structureDefinition.getUrl().orElse("(unknown)"));
-                return logger.exit(Optional.empty());
+        var currentStructureDefinition = Optional.of(structureDefinition);
+        while (currentStructureDefinition.isPresent()) {
+            final var structureName = currentStructureDefinition.get().getName().orElse("(no name)");
+            logger.debug("Checking StructureDefinition {}", structureName);
+            final var result = operation.apply(currentStructureDefinition.get());
+            if (result.isPresent()) {
+                return logger.exit(result);
             } else {
-                // check whether the base type is a framework type
-                final var baseDefinitionURI = URI.create(baseDefinition.get());
-                final var baseFrameworkType =
-                        this.frameworkTypeLocatorSupplier.get().determineType(baseDefinitionURI);
-                if (baseFrameworkType.isPresent()) {
-                    return logger.exit(getClassAnnotationForFrameworkType(baseFrameworkType.get()));
+                final var baseDefinition = currentStructureDefinition.get().getBaseDefinition();
+                if (baseDefinition.isEmpty()) {
+                    logger.debug("StructureDefinition {} does not have a baseDefinition", structureName);
+                    return logger.exit(Optional.empty());
                 } else {
-                    // nope - get the accessor for the base and move on to the next iteration
                     try {
+                        final var baseDefinitionURI = URI.create(baseDefinition.get());
                         final var baseResource = this.packageRegistry.getUniqueResource(
                                 FhirResourceType.STRUCTURE_DEFINITION, baseDefinitionURI);
                         if (baseResource.isPresent()) {
                             final var baseAccessor =
                                     this.accessorProvider.provideStructureDefinitionAccessor(baseResource.get());
-                            return logger.exit(getClassAnnotationRecursively(baseAccessor));
+                            currentStructureDefinition = Optional.of(baseAccessor);
                         } else {
                             logger.warn(
-                                    "Unable to determine class annotation for {} because {} cannot be resolved",
-                                    structureDefinition.getUrl().orElse("(unknown)"),
-                                    baseDefinitionURI);
-                            return logger.exit(Optional.empty());
+                                    "baseDefinition {} of StructureDefinition {} cannot be resolved",
+                                    baseDefinitionURI,
+                                    structureName);
+                            currentStructureDefinition = Optional.empty();
                         }
                     } catch (final AmbiguousResourceURIException e) {
                         throw logger.throwing(new GeneratorException(
                                 String.format(
                                         "Ambiguous resource encountered when resolving bases of StructureDefinition %s",
-                                        structureDefinition.getUrl().orElse("(unknown)")),
+                                        structureName),
                                 e));
                     }
                 }
             }
         }
+        return logger.exit(Optional.empty());
     }
 }
