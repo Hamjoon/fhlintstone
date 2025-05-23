@@ -377,7 +377,7 @@ class CodeGeneratorMojoIT extends AbstractMojoTestCase {
         "StructureDefinition10, foo.bar.SingleExtension",
         "StructureDefinition10, foo.bar.MultipleExtension",
         "StructureDefinition10, foo.bar.TestPatientWithBuilder",
-        // TODO #3 disabled because the generated code is invalid as a consequence of the original issue
+        // TODO #83 disabled because the generated code is invalid as a consequence of the original issue
         //        "StructureDefinition11, foo.bar.TestPatientWithNestedClasses"
     })
     void test_GenerateCode(String folderName, String className) throws Exception {

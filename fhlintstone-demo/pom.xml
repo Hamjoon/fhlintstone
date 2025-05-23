@@ -186,7 +186,7 @@
 								http://fhlintstone.org/demo/StructureDefinition/GeneralPatient</structureDefinition>
 							<className>GeneralPatient</className>
 							<instantiation>abstract</instantiation>
-							<!-- TODO #3 disabled until main issue is fixed -->
+							<!-- TODO #83 disabled until main issue is fixed -->
 							<!--
 							<nestedClasses>
 								<nestedClass>
@@ -203,7 +203,7 @@
 								http://fhlintstone.org/demo/StructureDefinition/SpecializedPatient</structureDefinition>
 							<className>SpecializedPatient</className>
 							<instantiation>builder</instantiation>
-							<!-- TODO #3 disabled until main issue is fixed -->
+							<!-- TODO #83 disabled until main issue is fixed -->
 							<!--
 							<nestedClasses>
 								<nestedClass>
