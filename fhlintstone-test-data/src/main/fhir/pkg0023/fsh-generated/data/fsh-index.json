@@ -1,0 +1,18 @@
+[
+  {
+    "outputFile": "StructureDefinition-test-extension-patient.json",
+    "fshName": "PatientExtension",
+    "fshType": "Extension",
+    "fshFile": "extensions.fsh",
+    "startLine": 1,
+    "endLine": 20
+  },
+  {
+    "outputFile": "StructureDefinition-test-patient.json",
+    "fshName": "TestPatient",
+    "fshType": "Profile",
+    "fshFile": "profile.fsh",
+    "startLine": 1,
+    "endLine": 37
+  }
+]
