@@ -51,6 +51,8 @@ public abstract class ClassData implements IClassData {
 
     private final List<IClassAttribute> attributeList = new ArrayList<>();
 
+    private final List<IFixedValueRule> fixedValueRuleList = new ArrayList<>();
+
     @Override
     public ImmutableList<IClassAttribute> getAttributes() {
         return ImmutableList.copyOf(this.attributeList);
@@ -63,5 +65,19 @@ public abstract class ClassData implements IClassData {
      */
     public void addAttribute(IClassAttribute attribute) {
         this.attributeList.add(attribute);
+    }
+
+    @Override
+    public ImmutableList<IFixedValueRule> getFixedValueRules() {
+        return ImmutableList.copyOf(this.fixedValueRuleList);
+    }
+
+    /**
+     * Adds a fixed value rule to the class.
+     *
+     * @param rule the rule to add
+     */
+    public void addFixedValueRule(IFixedValueRule rule) {
+        this.fixedValueRuleList.add(rule);
     }
 }

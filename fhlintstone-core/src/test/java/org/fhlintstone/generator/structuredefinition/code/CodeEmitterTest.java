@@ -57,12 +57,16 @@ import org.fhlintstone.generator.GeneratorException;
 import org.hl7.fhir.r4.model.Address;
 import org.hl7.fhir.r4.model.Base;
 import org.hl7.fhir.r4.model.BooleanType;
+import org.hl7.fhir.r4.model.CodeType;
 import org.hl7.fhir.r4.model.CodeableConcept;
+import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.Configuration;
 import org.hl7.fhir.r4.model.IntegerType;
+import org.hl7.fhir.r4.model.PositiveIntType;
 import org.hl7.fhir.r4.model.Property;
 import org.hl7.fhir.r4.model.StringType;
 import org.hl7.fhir.r4.model.Type;
+import org.hl7.fhir.r4.model.UriType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -88,7 +92,7 @@ class CodeEmitterTest {
     private CodeEmitter emitter;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         this.mockito = Mockito.mockitoSession()
                 .initMocks(this)
                 .strictness(Strictness.LENIENT)
@@ -104,7 +108,7 @@ class CodeEmitterTest {
     }
 
     @AfterEach
-    public void tearDown() throws IOException {
+    void tearDown() throws IOException {
         this.fileManager.close();
         this.mockito.finishMocking();
     }
@@ -128,6 +132,7 @@ class CodeEmitterTest {
         when(classData.getDescription()).thenReturn(Optional.empty());
         when(classData.getAttributes()).thenReturn(ImmutableList.of());
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -149,6 +154,7 @@ class CodeEmitterTest {
         when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
         when(classData.getAttributes()).thenReturn(ImmutableList.of());
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -170,6 +176,7 @@ class CodeEmitterTest {
         when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
         when(classData.getAttributes()).thenReturn(ImmutableList.of());
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         compileSourceFile(className);
@@ -191,6 +198,7 @@ class CodeEmitterTest {
         when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
         when(classData.getAttributes()).thenReturn(ImmutableList.of());
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -215,6 +223,7 @@ class CodeEmitterTest {
         when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
         when(classData.getAttributes()).thenReturn(ImmutableList.of());
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -238,6 +247,7 @@ class CodeEmitterTest {
         when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
         when(classData.getAttributes()).thenReturn(ImmutableList.of());
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -310,6 +320,7 @@ class CodeEmitterTest {
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute1, inputAttribute2));
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -389,6 +400,7 @@ class CodeEmitterTest {
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -453,6 +465,7 @@ class CodeEmitterTest {
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute1, inputAttribute2));
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -511,6 +524,7 @@ class CodeEmitterTest {
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -568,6 +582,7 @@ class CodeEmitterTest {
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -628,6 +643,7 @@ class CodeEmitterTest {
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -710,6 +726,7 @@ class CodeEmitterTest {
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -782,6 +799,7 @@ class CodeEmitterTest {
 
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
@@ -892,8 +910,11 @@ class CodeEmitterTest {
                 .thenReturn(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_ELEMENT);
 
         when(nestedClass.getAttributes()).thenReturn(ImmutableList.of(nestedInputAttribute));
+        when(nestedClass.getFixedValueRules()).thenReturn(ImmutableList.of());
+
         when(topLevelClass.getAttributes()).thenReturn(ImmutableList.of(topLevelinputAttribute));
         when(topLevelClass.getNestedClasses()).thenReturn(ImmutableList.of(nestedClass));
+        when(topLevelClass.getFixedValueRules()).thenReturn(ImmutableList.of());
 
         this.emitter.generate(topLevelClass);
         final var generatedTopLevelClass = compileSourceFile(topLevelClassName);
@@ -906,6 +927,166 @@ class CodeEmitterTest {
         });
         assertThat(generatedTopLevelClass.getDeclaredField("name2").getType().getCanonicalName())
                 .isEqualTo(nestedClassName.canonicalName());
+    }
+
+    // ======================================================================================================
+    // ==
+    // == fixed / pattern values
+    // ==
+    // ======================================================================================================
+
+    @Test
+    void test_FixedValueRules_SimpleType_String() throws GeneratorException, SecurityException, NoSuchMethodException {
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
+        final ClassName className = ClassName.get(PACKAGE_NAME, "FixedValueRules_SimpleType_String");
+        when(classData.getClassName()).thenReturn(className);
+        when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Identifier"));
+        when(classData.isAbstractClass()).thenReturn(false);
+        when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+        when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+        when(classData.getDescription()).thenReturn(Optional.empty());
+        when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+        final var rule = mock(IFixedValueRule.class);
+        when(rule.getPropertyName()).thenReturn("value");
+        when(rule.getPath()).thenReturn("Identifier.value");
+        when(rule.getPrefix()).thenReturn(Optional.empty());
+        when(rule.getPropertyType()).thenReturn(ClassName.get(StringType.class));
+        when(rule.getValue()).thenReturn(Optional.of("some value"));
+        when(rule.isLiteral()).thenReturn(false);
+        when(rule.getProperties()).thenReturn(ImmutableList.of());
+
+        when(classData.getAttributes()).thenReturn(ImmutableList.of());
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of(rule));
+
+        this.emitter.generate(classData);
+        final var generatedClass = compileSourceFile(className);
+
+        // can't really check the implementations here, at least not without parsing the source code
+        assertThat(generatedClass.getMethod("create").getDeclaringClass()).isEqualTo(generatedClass);
+    }
+
+    @Test
+    void test_FixedValueRules_SimpleType_Integer() throws GeneratorException, SecurityException, NoSuchMethodException {
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
+        final ClassName className = ClassName.get(PACKAGE_NAME, "FixedValueRules_SimpleType_Integer");
+        when(classData.getClassName()).thenReturn(className);
+        when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "ContactPoint"));
+        when(classData.isAbstractClass()).thenReturn(false);
+        when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+        when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+        when(classData.getDescription()).thenReturn(Optional.empty());
+        when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+        final var rule = mock(IFixedValueRule.class);
+        when(rule.getPropertyName()).thenReturn("rank");
+        when(rule.getPath()).thenReturn("ContactPoint.rank");
+        when(rule.getPrefix()).thenReturn(Optional.empty());
+        when(rule.getPropertyType()).thenReturn(ClassName.get(PositiveIntType.class));
+        when(rule.getValue()).thenReturn(Optional.of("42"));
+        when(rule.isLiteral()).thenReturn(true);
+        when(rule.getProperties()).thenReturn(ImmutableList.of());
+
+        when(classData.getAttributes()).thenReturn(ImmutableList.of());
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of(rule));
+
+        this.emitter.generate(classData);
+        final var generatedClass = compileSourceFile(className);
+
+        // can't really check the implementations here, at least not without parsing the source code
+        assertThat(generatedClass.getMethod("create").getDeclaringClass()).isEqualTo(generatedClass);
+    }
+
+    @Test
+    void test_FixedValueRules_SimpleType_Boolean() throws GeneratorException, SecurityException, NoSuchMethodException {
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
+        final ClassName className = ClassName.get(PACKAGE_NAME, "FixedValueRules_SimpleType_Coding");
+        when(classData.getClassName()).thenReturn(className);
+        when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Coding"));
+        when(classData.isAbstractClass()).thenReturn(false);
+        when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+        when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+        when(classData.getDescription()).thenReturn(Optional.empty());
+        when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+        final var rule = mock(IFixedValueRule.class);
+        when(rule.getPropertyName()).thenReturn("userSelected");
+        when(rule.getPath()).thenReturn("Coding.userSelected");
+        when(rule.getPrefix()).thenReturn(Optional.empty());
+        when(rule.getPropertyType()).thenReturn(ClassName.get(BooleanType.class));
+        when(rule.getValue()).thenReturn(Optional.of("true"));
+        when(rule.isLiteral()).thenReturn(true);
+        when(rule.getProperties()).thenReturn(ImmutableList.of());
+
+        when(classData.getAttributes()).thenReturn(ImmutableList.of());
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of(rule));
+
+        this.emitter.generate(classData);
+        final var generatedClass = compileSourceFile(className);
+
+        // can't really check the implementations here, at least not without parsing the source code
+        assertThat(generatedClass.getMethod("create").getDeclaringClass()).isEqualTo(generatedClass);
+    }
+
+    @Test
+    void test_FixedValueRules_ComplexType() throws GeneratorException, SecurityException, NoSuchMethodException {
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
+        final ClassName className = ClassName.get(PACKAGE_NAME, "FixedValueRules_ComplexType");
+        when(classData.getClassName()).thenReturn(className);
+        when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "CodeableConcept"));
+        when(classData.isAbstractClass()).thenReturn(false);
+        when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+        when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+        when(classData.getDescription()).thenReturn(Optional.empty());
+        when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+        final var ruleSystem = mock(IFixedValueRule.class);
+        when(ruleSystem.getPropertyName()).thenReturn("system");
+        when(ruleSystem.getPath()).thenReturn("CodeableConcept.coding.system");
+        when(ruleSystem.getPrefix()).thenReturn(Optional.of("coding"));
+        when(ruleSystem.getPropertyType()).thenReturn(ClassName.get(UriType.class));
+        when(ruleSystem.getValue()).thenReturn(Optional.of("http://some.wehere"));
+        when(ruleSystem.isLiteral()).thenReturn(false);
+        when(ruleSystem.getProperties()).thenReturn(ImmutableList.of());
+
+        final var ruleCode = mock(IFixedValueRule.class);
+        when(ruleCode.getPropertyName()).thenReturn("code");
+        when(ruleCode.getPath()).thenReturn("CodeableConcept.coding.code");
+        when(ruleCode.getPrefix()).thenReturn(Optional.of("coding"));
+        when(ruleCode.getPropertyType()).thenReturn(ClassName.get(CodeType.class));
+        when(ruleCode.getValue()).thenReturn(Optional.of("some code"));
+        when(ruleCode.isLiteral()).thenReturn(false);
+        when(ruleCode.getProperties()).thenReturn(ImmutableList.of());
+
+        final var ruleUserSelected = mock(IFixedValueRule.class);
+        when(ruleUserSelected.getPropertyName()).thenReturn("userSelected");
+        when(ruleUserSelected.getPath()).thenReturn("CodeableConcept.coding.userSelected");
+        when(ruleUserSelected.getPrefix()).thenReturn(Optional.of("coding"));
+        when(ruleUserSelected.getPropertyType()).thenReturn(ClassName.get(BooleanType.class));
+        when(ruleUserSelected.getValue()).thenReturn(Optional.of("false"));
+        when(ruleUserSelected.isLiteral()).thenReturn(true);
+        when(ruleUserSelected.getProperties()).thenReturn(ImmutableList.of());
+
+        final var rule = mock(IFixedValueRule.class);
+        when(rule.getPropertyName()).thenReturn("coding");
+        when(rule.getPath()).thenReturn("CodeableConcept.coding");
+        when(rule.getPrefix()).thenReturn(Optional.empty());
+        when(rule.getPropertyType()).thenReturn(ClassName.get(Coding.class));
+        when(rule.getValue()).thenReturn(Optional.empty());
+        when(rule.getProperties()).thenReturn(ImmutableList.of(ruleSystem, ruleCode, ruleUserSelected));
+
+        when(classData.getAttributes()).thenReturn(ImmutableList.of());
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of(rule));
+
+        this.emitter.generate(classData);
+        final var generatedClass = compileSourceFile(className);
+
+        // can't really check the implementations here, at least not without parsing the source code
+        assertThat(generatedClass.getMethod("create").getDeclaringClass()).isEqualTo(generatedClass);
     }
 
     // ======================================================================================================

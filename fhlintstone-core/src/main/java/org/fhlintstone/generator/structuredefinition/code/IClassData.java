@@ -57,4 +57,9 @@ public interface IClassData {
      * @return the list of attributes
      */
     ImmutableList<IClassAttribute> getAttributes();
+
+    /**
+     * @return the list of rules to generate the fixed or pattern value supply method
+     */
+    ImmutableList<IFixedValueRule> getFixedValueRules();
 }

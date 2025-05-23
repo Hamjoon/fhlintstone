@@ -74,6 +74,7 @@ public class CodeEmitter implements ICodeEmitter {
 
     /**
      * Constructor for dependency injection.
+     *
      * @param accessorProvider the {@link IAccessorProvider} to use
      */
     @Inject
@@ -214,6 +215,7 @@ public class CodeEmitter implements ICodeEmitter {
         generateMethodRemoveChild(classBuilder, classData);
         generateMethodSetPropertyByHash(classBuilder, classData);
         generateMethodSetPropertyByName(classBuilder, classData);
+        generateMethodCreate(classBuilder, classData);
     }
 
     /**
@@ -254,6 +256,7 @@ public class CodeEmitter implements ICodeEmitter {
 
     /**
      * Generates the accessor methods to expose the attributes.
+     *
      * @throws GeneratorException
      */
     private void addAccessors(Builder classBuilder, IClassData classData) throws GeneratorException {
@@ -337,7 +340,8 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Adds a no-argument adder method that creates a new element for a single-type element.
+     * Adds a no-argument adder method that creates a new element for a single-type
+     * element.
      */
     private void addAdderForNewSingleType(Builder classBuilder, IClassAttribute attribute) {
         logger.entry(attribute);
@@ -348,10 +352,10 @@ public class CodeEmitter implements ICodeEmitter {
                 .returns(attribute.getAttributeType())
                 .addJavadoc(
                         """
-                        Creates a new $1L entry and adds it to the list of existing entries.
-                        This method will create a new list if necessary.
-                        @return the newly created $1L entry
-                        """,
+						Creates a new $1L entry and adds it to the list of existing entries.
+						This method will create a new list if necessary.
+						@return the newly created $1L entry
+						""",
                         attribute.getElementId())
                 .addStatement("$1T t = new $1T()", attribute.getAttributeType())
                 .beginControlFlow("if (this.$N == null)", attribute.getName())
@@ -364,7 +368,9 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Determines the name of the no-argument adder method that creates a new element for a single-type element.
+     * Determines the name of the no-argument adder method that creates a new
+     * element for a single-type element.
+     *
      * @see #addAdderForNewSingleType(Builder, IClassAttribute)
      */
     private String getAdderForNewSingleTypeName(IClassAttribute attribute) {
@@ -376,7 +382,9 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Adds a no-argument adder methods that create new elements for a multi-type-type element.
+     * Adds a no-argument adder methods that create new elements for a
+     * multi-type-type element.
+     *
      * @throws GeneratorException
      */
     private void addAddersForNewMultiType(Builder classBuilder, IClassAttribute attribute) throws GeneratorException {
@@ -390,10 +398,10 @@ public class CodeEmitter implements ICodeEmitter {
                     .returns(attribute.getAttributeType())
                     .addJavadoc(
                             """
-                        Creates a new $1L entry of type $2T and adds it to the list of existing entries.
-                        This method will create a new list if necessary.
-                        @return the newly created $1L entry of type $2T
-                        """,
+							Creates a new $1L entry of type $2T and adds it to the list of existing entries.
+							This method will create a new list if necessary.
+							@return the newly created $1L entry of type $2T
+							""",
                             attribute.getElementId(),
                             mappedModelType)
                     .addStatement("$1T t = new $1T()", mappedModelType)
@@ -408,7 +416,9 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Determines the name of the no-argument adder method that creates a new element for a single-type element.
+     * Determines the name of the no-argument adder method that creates a new
+     * element for a single-type element.
+     *
      * @throws GeneratorException
      * @see #addAdderForNewSingleType(Builder, IClassAttribute)
      */
@@ -423,7 +433,8 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Adds an adder method that adds an existing element for a single-type element with a primitive type.
+     * Adds an adder method that adds an existing element for a single-type element
+     * with a primitive type.
      */
     private void addAdderForExistingSinglePrimitiveType(
             Builder classBuilder, IClassData classData, IClassAttribute attribute) {
@@ -435,11 +446,11 @@ public class CodeEmitter implements ICodeEmitter {
                 .returns(classData.getClassName())
                 .addJavadoc(
                         """
-                        Adds an existing $1L entry to the list of existing entries.
-                        This method will create a new list if necessary.
-                        @param value the existing value to add to the element $1L
-                        @return the parent $2T object to allow for method chaining
-                        """,
+						Adds an existing $1L entry to the list of existing entries.
+						This method will create a new list if necessary.
+						@param value the existing value to add to the element $1L
+						@return the parent $2T object to allow for method chaining
+						""",
                         attribute.getElementId(),
                         classData.getClassName())
                 .addParameter(attribute.getPrimitiveType().orElseThrow(), "value")
@@ -468,11 +479,11 @@ public class CodeEmitter implements ICodeEmitter {
                 .addParameter(attribute.getAttributeType(), "value")
                 .addJavadoc(
                         """
-                        Adds an existing $1L entry to the list of existing entries.
-                        This method will create a new list if necessary.
-                        @param value the existing value to add to the element $1L
-                        @return the parent $2T object to allow for method chaining
-                        """,
+						Adds an existing $1L entry to the list of existing entries.
+						This method will create a new list if necessary.
+						@param value the existing value to add to the element $1L
+						@return the parent $2T object to allow for method chaining
+						""",
                         attribute.getElementId(),
                         classData.getClassName())
                 .beginControlFlow("if (value == null)")
@@ -489,6 +500,7 @@ public class CodeEmitter implements ICodeEmitter {
 
     /**
      * Adds an adder method for each type of a multi-typed repeating element.
+     *
      * @throws GeneratorException
      */
     private void addAddersForRepeatingMultiType(Builder classBuilder, IClassData classData, IClassAttribute attribute)
@@ -507,11 +519,11 @@ public class CodeEmitter implements ICodeEmitter {
                     .addParameter(modelClass, "value")
                     .addJavadoc(
                             """
-                            Adds an existing $1L entry of type $2L to the list of existing entries.
-                            This method will create a new list if necessary.
-                            @param value the existing $2L value to add to the element $1L
-                            @return the parent $3T object to allow for method chaining
-                            """,
+							Adds an existing $1L entry of type $2L to the list of existing entries.
+							This method will create a new list if necessary.
+							@param value the existing $2L value to add to the element $1L
+							@return the parent $3T object to allow for method chaining
+							""",
                             attribute.getElementId(),
                             modelClass.simpleName(),
                             classData.getClassName())
@@ -529,7 +541,8 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Adds a getter for a single type non-repeating attribute that has a primitive value assigned.
+     * Adds a getter for a single type non-repeating attribute that has a primitive
+     * value assigned.
      */
     private void addGetterForSinglePrimitiveType(Builder classBuilder, IClassAttribute attribute) {
         logger.entry(attribute);
@@ -540,10 +553,10 @@ public class CodeEmitter implements ICodeEmitter {
                 .returns(attribute.getPrimitiveType().orElseThrow())
                 .addJavadoc(
                         """
-                        Retrieves the value of the element $1L.
-                        This method will return <code>null</code> if the element is empty.
-                        @return the value of the element $1L
-                        """,
+						Retrieves the value of the element $1L.
+						This method will return <code>null</code> if the element is empty.
+						@return the value of the element $1L
+						""",
                         attribute.getElementId())
                 .addStatement(
                         "return this.$1N == null || this.$1N.isEmpty() ? null : this.$1N.getValue()",
@@ -553,7 +566,8 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Adds a getter for a single type non-repeating attribute that has a primitive value assigned.
+     * Adds a getter for a single type non-repeating attribute that has a primitive
+     * value assigned.
      */
     private void addGetterForSingleElementType(Builder classBuilder, IClassAttribute attribute) {
         logger.entry(attribute);
@@ -566,12 +580,12 @@ public class CodeEmitter implements ICodeEmitter {
                 .addException(FHIRException.class)
                 .addJavadoc(
                         """
-                        Retrieves the value of the element $1L.
-                        This method will automatically create an entry or raise an error according to the
-                        settings provided by $2T.
-                        @return the value of the element $1L
-                        @throws $3T if the element $1L is not yet initialized and auto-creation is disabled.
-                        """,
+						Retrieves the value of the element $1L.
+						This method will automatically create an entry or raise an error according to the
+						settings provided by $2T.
+						@return the value of the element $1L
+						@throws $3T if the element $1L is not yet initialized and auto-creation is disabled.
+						""",
                         attribute.getElementId(),
                         configurationClass,
                         ClassName.get(FHIRException.class))
@@ -591,7 +605,8 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Determines the name of a getter for a single type non-repeating attribute that has a primitive value assigned.
+     * Determines the name of a getter for a single type non-repeating attribute
+     * that has a primitive value assigned.
      */
     private String getGetterForSingleElementTypeName(IClassAttribute attribute) {
         logger.entry(attribute);
@@ -615,10 +630,10 @@ public class CodeEmitter implements ICodeEmitter {
                 .returns(attribute.getActualType())
                 .addJavadoc(
                         """
-                        Retrieves the list of entries of the element $1L.
-                        This method will create a new empty list if necessary.
-                        @return the list of entries of the element $1L
-                        """,
+						Retrieves the list of entries of the element $1L.
+						This method will create a new empty list if necessary.
+						@return the list of entries of the element $1L
+						""",
                         attribute.getElementId())
                 .beginControlFlow("if (this.$N == null)", attribute.getName())
                 .addStatement("this.$N = new $T()", attribute.getName(), attribute.getCreationType())
@@ -629,7 +644,8 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Adds a getter for the first instance of a repeating-attribute (single-type variant only!).
+     * Adds a getter for the first instance of a repeating-attribute (single-type
+     * variant only!).
      */
     private void addGetterForRepeatingElementFirst(Builder classBuilder, IClassAttribute attribute) {
         logger.entry(attribute);
@@ -646,11 +662,11 @@ public class CodeEmitter implements ICodeEmitter {
                 .returns(attribute.getAttributeType())
                 .addJavadoc(
                         """
-                        Retrieves the first entry in the list of entries of the element $1L.
-                        This method will create a new list if necessary and will also create
-                        a new $1L element if the list is empty.
-                        @return the first entry in the list of $1L entries
-                        """,
+						Retrieves the first entry in the list of entries of the element $1L.
+						This method will create a new list if necessary and will also create
+						a new $1L element if the list is empty.
+						@return the first entry in the list of $1L entries
+						""",
                         attribute.getElementId())
                 .beginControlFlow("if (this.$N().isEmpty())", listGetterName)
                 .addStatement("$N()", listAdderName)
@@ -661,7 +677,9 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Adds the generic getter and the type-specific getters for a non-repeating multi-type element.
+     * Adds the generic getter and the type-specific getters for a non-repeating
+     * multi-type element.
+     *
      * @throws GeneratorException
      */
     private void addGettersForMultiType(Builder classBuilder, IClassAttribute attribute) throws GeneratorException {
@@ -691,11 +709,11 @@ public class CodeEmitter implements ICodeEmitter {
                     .addException(FHIRException.class)
                     .addJavadoc(
                             """
-                            Retrieves the value of the element $1L as type $2T.
-                            This method will create a instance of $2T if necessary.
-                            @return the value of the field $1L as a $2T
-                            @throws $3T if the element $1L already contains an instance of a different type
-                            """,
+							Retrieves the value of the element $1L as type $2T.
+							This method will create a instance of $2T if necessary.
+							@return the value of the field $1L as a $2T
+							@throws $3T if the element $1L already contains an instance of a different type
+							""",
                             attribute.getElementId(),
                             modelClass,
                             ClassName.get(FHIRException.class))
@@ -719,14 +737,16 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Determines the name for the generic getter for a non-repeating multi-type element.
+     * Determines the name for the generic getter for a non-repeating multi-type
+     * element.
      */
     private String getGetterForGenericMultiTypeName(IClassAttribute attribute) {
         return getMethodName("get", attribute);
     }
 
     /**
-     * Adds an existence check for a single-occurence value (which may be a single or multi type element, we don't care at this point).
+     * Adds an existence check for a single-occurence value (which may be a single
+     * or multi type element, we don't care at this point).
      */
     private void addCheckerForSingle(Builder classBuilder, IClassAttribute attribute, String suffix) {
         logger.entry(attribute);
@@ -737,9 +757,9 @@ public class CodeEmitter implements ICodeEmitter {
                 .returns(TypeName.BOOLEAN)
                 .addJavadoc(
                         """
-                        Determines whether the element $1L is present and contains a value.
-                        @return <code>true<code> if the element $1L is present and contains a value
-                        """,
+						Determines whether the element $1L is present and contains a value.
+						@return <code>true<code> if the element $1L is present and contains a value
+						""",
                         attribute.getElementId())
                 .addStatement("return this.$1N != null && !this.$1N.isEmpty()", attribute.getName())
                 .build());
@@ -747,7 +767,8 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Adds an existence check for a single-occurence value (which may be a single or multi type element, we don't care at this point).
+     * Adds an existence check for a single-occurence value (which may be a single
+     * or multi type element, we don't care at this point).
      */
     private void addCheckerForRepeating(Builder classBuilder, IClassAttribute attribute) {
         logger.entry(attribute);
@@ -758,10 +779,10 @@ public class CodeEmitter implements ICodeEmitter {
                 .returns(TypeName.BOOLEAN)
                 .addJavadoc(
                         """
-                        Determines whether the element $1L is present and contains at least one value.
-                        This method will return <code>false</code> if the list only contains empty items.
-                        @return <code>true<code> if the element $1L is present and contains a value
-                        """,
+						Determines whether the element $1L is present and contains at least one value.
+						This method will return <code>false</code> if the list only contains empty items.
+						@return <code>true<code> if the element $1L is present and contains a value
+						""",
                         attribute.getElementId())
                 .beginControlFlow("if (this.$N == null)", attribute.getName())
                 .addStatement("return false")
@@ -777,7 +798,10 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Adds type checks for a single-occurrence multi-type field. This method does NOT check the actual attribute contents to keep consistent with the HAPI implementations.
+     * Adds type checks for a single-occurrence multi-type field. This method does
+     * NOT check the actual attribute contents to keep consistent with the HAPI
+     * implementations.
+     *
      * @throws GeneratorException
      */
     private void addCheckersForMultiTypes(Builder classBuilder, IClassAttribute attribute) throws GeneratorException {
@@ -795,15 +819,16 @@ public class CodeEmitter implements ICodeEmitter {
                     .returns(TypeName.BOOLEAN)
                     .addJavadoc(
                             """
-                            Determines whether the element $1L is present and of type $2T.
-                            Note that this method will return <code>true</code> even if the actual
-                            value is empty; this is in accordance with the behaviour of the HAPI
-                            implementations.
-                            @return <code>true<code> if the element $1L is present and of type $2T
-                            """,
+							Determines whether the element $1L is present and of type $2T.
+							Note that this method will return <code>true</code> even if the actual
+							value is empty; this is in accordance with the behaviour of the HAPI
+							implementations.
+							@return <code>true<code> if the element $1L is present and of type $2T
+							""",
                             attribute.getElementId(),
                             modelClass)
-                    // null check omitted to keep SonarQube silent (or rather because it's superfluous)
+                    // null check omitted to keep SonarQube silent (or rather because it's
+                    // superfluous)
                     .addStatement("return this.$1N instanceof $2T", attribute.getName(), modelClass)
                     .build());
         }
@@ -824,10 +849,10 @@ public class CodeEmitter implements ICodeEmitter {
                 .addParameter(attribute.getActualType(), "value")
                 .addJavadoc(
                         """
-                        Changes the value of the element $1L.
-                        @param value the new value of the element $1L
-                        @return the parent $2T object to allow for method chaining
-                        """,
+						Changes the value of the element $1L.
+						@param value the new value of the element $1L
+						@return the parent $2T object to allow for method chaining
+						""",
                         attribute.getElementId(),
                         classData.getClassName())
                 .addStatement("this.$N = value", attribute.getName())
@@ -850,11 +875,11 @@ public class CodeEmitter implements ICodeEmitter {
                 .addParameter(attribute.getPrimitiveType().orElseThrow(), "value")
                 .addJavadoc(
                         """
-                        Changes the value of the element $1L.
-                        This method will create a new $2T instance if required and transfer the value.
-                        @param value the new value of the element $1L
-                        @return the parent $3T object to allow for method chaining
-                        """,
+						Changes the value of the element $1L.
+						This method will create a new $2T instance if required and transfer the value.
+						@param value the new value of the element $1L
+						@return the parent $3T object to allow for method chaining
+						""",
                         attribute.getElementId(),
                         attribute.getAttributeType(),
                         classData.getClassName())
@@ -869,6 +894,7 @@ public class CodeEmitter implements ICodeEmitter {
 
     /**
      * Adds a setter for each supported type of a multi-type element.
+     *
      * @throws GeneratorException
      */
     private void addSettersForMultiTypes(Builder classBuilder, IClassData classData, IClassAttribute attribute)
@@ -884,10 +910,10 @@ public class CodeEmitter implements ICodeEmitter {
                     .addParameter(mappedModelType, "value")
                     .addJavadoc(
                             """
-                            Changes the value of the element $1L.
-                            @param value the new value of the element $1L of type $2T
-                            @return the parent $3T object to allow for method chaining
-                            """,
+							Changes the value of the element $1L.
+							@param value the new value of the element $1L of type $2T
+							@return the parent $3T object to allow for method chaining
+							""",
                             attribute.getElementId(),
                             mappedModelType,
                             classData.getClassName())
@@ -899,7 +925,9 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Adds a generic setter for a multi-type element that checks the type of the parameter.
+     * Adds a generic setter for a multi-type element that checks the type of the
+     * parameter.
+     *
      * @throws GeneratorException
      */
     private void addSettersForGenericTypeWithCheck(
@@ -914,12 +942,12 @@ public class CodeEmitter implements ICodeEmitter {
                 .addException(FHIRException.class)
                 .addJavadoc(
                         """
-                        Changes the value of the element $1L. This method accepts a generic parameter,
-                        but performs a check to only allow compatible types.
-                        @param value the new value of the element $1L
-                        @return the parent $2T object to allow for method chaining
-                        @throws $3T if the value is of an unsupported type
-                        """,
+					Changes the value of the element $1L. This method accepts a generic parameter,
+					but performs a check to only allow compatible types.
+					@param value the new value of the element $1L
+					@return the parent $2T object to allow for method chaining
+					@throws $3T if the value is of an unsupported type
+					""",
                         attribute.getElementId(),
                         classData.getClassName(),
                         ClassName.get(FHIRException.class));
@@ -999,7 +1027,8 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Generates the overrides of {@link Element#copy()} and {@link Element#copyValues(Element)} if necessary.
+     * Generates the overrides of {@link Element#copy()} and
+     * {@link Element#copyValues(Element)} if necessary.
      */
     private void generateMethodCopy(Builder classBuilder, IClassData classData) {
         logger.entry(classBuilder, classData);
@@ -1128,7 +1157,8 @@ public class CodeEmitter implements ICodeEmitter {
         logger.entry(classBuilder, classData);
         final var attributes = classData.getAttributes();
         if (!attributes.isEmpty()) {
-            // We need a format string for the varargs call to ElementUtil.isEmpty: As many $N (name references) as we
+            // We need a format string for the varargs call to ElementUtil.isEmpty: As many
+            // $N (name references) as we
             // have custom attributes, separated by comma.
             final var attributeFormatEntries = new String[attributes.size()];
             Arrays.fill(attributeFormatEntries, "$N");
@@ -1136,7 +1166,8 @@ public class CodeEmitter implements ICodeEmitter {
             final var statement = String.format(
                     "return super.isEmpty() && $T.isEmpty(%s)", String.join(", ", attributeFormatEntries));
 
-            // The first parameter is the ElementUtil type reference ($T above), the remaining ones are the names of the
+            // The first parameter is the ElementUtil type reference ($T above), the
+            // remaining ones are the names of the
             // attributes.
             final var parameters = attributes.stream()
                     .map(a -> a.getName())
@@ -1155,7 +1186,9 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Generates the override of {@link Element#getNamedProperty(int, String, boolean)} if required.
+     * Generates the override of
+     * {@link Element#getNamedProperty(int, String, boolean)} if required.
+     *
      * @throws GeneratorException
      */
     private void generateMethodGetNamedProperty(Builder classBuilder, IClassData classData) throws GeneratorException {
@@ -1179,7 +1212,8 @@ public class CodeEmitter implements ICodeEmitter {
                 final var modelTypes = attribute.getModelTypes();
                 if (attribute.isMultiType()) {
                     // multi-type attribute
-                    // The HAPI framework classes supply the same information for all variants of the
+                    // The HAPI framework classes supply the same information for all variants of
+                    // the
                     // property name, so we'll just do the same.
                     final var propertyNames =
                             Lists.newArrayList(attribute.getFhirName(), attribute.getFhirName() + "[x]");
@@ -1188,7 +1222,8 @@ public class CodeEmitter implements ICodeEmitter {
                             .filter(Optional::isPresent)
                             .map(tc -> attribute.getFhirName() + StringUtilities.toFirstUpper(tc.get()))
                             .forEach(propertyNames::add);
-                    // All of the properties are generated with the same type information like "boolean|integer".
+                    // All of the properties are generated with the same type information like
+                    // "boolean|integer".
                     final var typeCodes = String.join(
                             "|", attribute.getPropertyTypes().stream().toList());
                     for (final var propertyName : propertyNames) {
@@ -1242,7 +1277,9 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Generates the override of {@link Element#getProperty(int, String, boolean)} if required.
+     * Generates the override of {@link Element#getProperty(int, String, boolean)}
+     * if required.
+     *
      * @throws GeneratorException
      */
     private void generateMethodGetProperty(Builder classBuilder, IClassData classData) throws GeneratorException {
@@ -1289,7 +1326,9 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Generates the override of {@link Element#getTypesForProperty(int, String)} if required.
+     * Generates the override of {@link Element#getTypesForProperty(int, String)} if
+     * required.
+     *
      * @throws GeneratorException
      */
     private void generateMethodGetTypesForProperty(Builder classBuilder, IClassData classData)
@@ -1330,6 +1369,7 @@ public class CodeEmitter implements ICodeEmitter {
 
     /**
      * Generates the override of {@link Resource#listChildren(String)} if required.
+     *
      * @throws GeneratorException
      */
     private void generateMethodListChildren(Builder classBuilder, IClassData classData) throws GeneratorException {
@@ -1369,7 +1409,9 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Generates the override of {@link Element#makeProperty(int, String)} if required.
+     * Generates the override of {@link Element#makeProperty(int, String)} if
+     * required.
+     *
      * @throws GeneratorException
      */
     private void generateMethodMakeProperty(Builder classBuilder, IClassData classData) throws GeneratorException {
@@ -1388,7 +1430,8 @@ public class CodeEmitter implements ICodeEmitter {
             for (final var attribute : attributes) {
                 final var propertyNames = Lists.newArrayList(attribute.getFhirName());
                 if (attribute.isMultiType()) {
-                    // multi-type attribute: add both fooBar and fooBar[X] as property name alternatives
+                    // multi-type attribute: add both fooBar and fooBar[X] as property name
+                    // alternatives
                     propertyNames.add(attribute.getFhirName() + "[x]");
                 }
                 for (final var propertyName : propertyNames) {
@@ -1421,7 +1464,8 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Generates the override of {@link Base#removeChild(String, Base)} if necessary.
+     * Generates the override of {@link Base#removeChild(String, Base)} if
+     * necessary.
      */
     private void generateMethodRemoveChild(Builder classBuilder, IClassData classData) throws GeneratorException {
         logger.entry(classBuilder, classData);
@@ -1440,7 +1484,8 @@ public class CodeEmitter implements ICodeEmitter {
             for (final var attribute : attributes) {
                 final var propertyNames = Lists.newArrayList(attribute.getFhirName());
                 if (attribute.isMultiType()) {
-                    // multi-type attribute: add both fooBar and fooBar[X] as property name alternatives
+                    // multi-type attribute: add both fooBar and fooBar[X] as property name
+                    // alternatives
                     propertyNames.add(attribute.getFhirName() + "[x]");
                 }
                 for (final var propertyName : propertyNames) {
@@ -1473,7 +1518,8 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Generates the override of {@link Base#setProperty(int, String, Base)} if necessary.
+     * Generates the override of {@link Base#setProperty(int, String, Base)} if
+     * necessary.
      */
     @SuppressWarnings("java:S125") // see comment below
     private void generateMethodSetPropertyByHash(Builder classBuilder, IClassData classData) throws GeneratorException {
@@ -1501,13 +1547,19 @@ public class CodeEmitter implements ICodeEmitter {
                 final var castingMethod = attribute.getBaseCastingMethod();
                 final var propertyNames = Lists.newArrayList(attribute.getFhirName());
                 if (attribute.isMultiType()) {
-                    // multi-type attribute: add both fooBar and fooBar[X] as property name alternatives
+                    // multi-type attribute: add both fooBar and fooBar[X] as property name
+                    // alternatives
                     propertyNames.add(attribute.getFhirName() + "[x]");
                 }
                 for (final var propertyName : propertyNames) {
                     removeChildMethod
                             .addCode("case $L:\n", propertyName.hashCode())
-                            .addCode("$>// $N\n", propertyName); // addComment doesn't get the indentation right
+                            .addCode("$>// $N\n", propertyName); // addComment
+                    // doesn't
+                    // get
+                    // the
+                    // indentation
+                    // right
                     if (attribute.isRepeating()) {
                         if (castingMethod.isPresent()) {
                             removeChildMethod.addStatement(
@@ -1543,7 +1595,8 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Generates the override of {@link Base#setProperty(String, Base)} if necessary.
+     * Generates the override of {@link Base#setProperty(String, Base)} if
+     * necessary.
      */
     @SuppressWarnings("java:S125") // see comment below
     private void generateMethodSetPropertyByName(Builder classBuilder, IClassData classData) throws GeneratorException {
@@ -1570,7 +1623,8 @@ public class CodeEmitter implements ICodeEmitter {
                 final var castingMethod = attribute.getBaseCastingMethod();
                 final var propertyNames = Lists.newArrayList(attribute.getFhirName());
                 if (attribute.isMultiType()) {
-                    // multi-type attribute: add both fooBar and fooBar[X] as property name alternatives
+                    // multi-type attribute: add both fooBar and fooBar[X] as property name
+                    // alternatives
                     propertyNames.add(attribute.getFhirName() + "[x]");
                 }
                 for (final var propertyName : propertyNames) {
@@ -1609,8 +1663,84 @@ public class CodeEmitter implements ICodeEmitter {
         logger.exit();
     }
 
+    /*
+     * Generates the factory method create() if necessary.
+     */
+    private void generateMethodCreate(Builder classBuilder, IClassData classData) {
+        logger.entry(classBuilder, classData);
+
+        final var rules = classData.getFixedValueRules();
+        if (!rules.isEmpty()) {
+            logger.debug("Generating factory method create");
+            final var generatedClassName = classData.getClassName();
+            final var createMethod = MethodSpec.methodBuilder("create")
+                    .addModifiers(Modifier.PUBLIC, Modifier.STATIC)
+                    .returns(generatedClassName);
+
+            // generate Javadoc comment
+            createMethod.addJavadoc(
+                    "Creates a new instance of $T with the following fixed or pattern values already preset:\n<ul>\n",
+                    generatedClassName);
+            rules.forEach(rule -> addValueJavadocForCreateMethod(createMethod, rule));
+            createMethod.addJavadoc(
+                    "</ul>\n@return a new instance of $T with the fixed/pattern values preset", generatedClassName);
+
+            // generate method body
+            createMethod.addStatement("final var _result = new $T()", generatedClassName);
+            rules.forEach(rule -> addValueTransferForCreateMethod(createMethod, rule, "_result"));
+            createMethod.addStatement("return _result");
+
+            classBuilder.addMethod(createMethod.build());
+        }
+        logger.exit();
+    }
+
+    private void addValueJavadocForCreateMethod(final MethodSpec.Builder createMethod, final IFixedValueRule rule) {
+        logger.entry(rule);
+        final var value = rule.getValue();
+        if (value.isPresent()) {
+            if (rule.isLiteral()) {
+                createMethod.addJavadoc("<li>$L = $L</li>\n", rule.getPath(), value.get());
+            } else {
+                createMethod.addJavadoc("<li>$L = $S</li>\n", rule.getPath(), value.get());
+            }
+        } else {
+            for (final var property : rule.getProperties()) {
+                addValueJavadocForCreateMethod(createMethod, property);
+            }
+        }
+        logger.exit();
+    }
+
+    private void addValueTransferForCreateMethod(MethodSpec.Builder createMethod, IFixedValueRule rule, String target) {
+        logger.entry(rule);
+        final var prefix = rule.getPrefix();
+        final var variableName =
+                prefix.isPresent() ? prefix.get() + "_" + rule.getPropertyName() : rule.getPropertyName();
+        final var value = rule.getValue();
+        createMethod.addComment(rule.getPath());
+        if (value.isPresent()) {
+            if (rule.isLiteral()) {
+                createMethod.addStatement(
+                        "final var $N = new $T($L)", variableName, rule.getPropertyType(), value.get());
+            } else {
+                createMethod.addStatement(
+                        "final var $N = new $T($S)", variableName, rule.getPropertyType(), value.get());
+            }
+        } else {
+            createMethod.addStatement("final var $N = new $T()", variableName, rule.getPropertyType());
+            for (final var property : rule.getProperties()) {
+                addValueTransferForCreateMethod(createMethod, property, variableName);
+            }
+        }
+        createMethod.addStatement("$1N.setProperty($2S, $3N)", target, rule.getPropertyName(), variableName);
+        logger.exit();
+    }
+
     /**
-     * Determines the format string used to transfer a value as a generated parameter.
+     * Determines the format string used to transfer a value as a generated
+     * parameter.
+     *
      * @param value
      * @return
      */
@@ -1631,7 +1761,9 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Determines the format string used to transfer an array of values as a generated parameter.
+     * Determines the format string used to transfer an array of values as a
+     * generated parameter.
+     *
      * @param array
      * @return
      */
