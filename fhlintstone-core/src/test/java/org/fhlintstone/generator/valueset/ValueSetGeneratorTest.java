@@ -34,7 +34,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Optional;
 import org.fhlintstone.accessors.IAccessorProvider;
-import org.fhlintstone.accessors.valueset.IValueSetAccessor;
+import org.fhlintstone.accessors.model.IValueSetAccessor;
 import org.fhlintstone.generator.GeneratorException;
 import org.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import org.fhlintstone.packages.AmbiguousResourceURIException;

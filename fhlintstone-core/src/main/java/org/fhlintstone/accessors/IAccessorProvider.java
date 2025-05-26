@@ -20,11 +20,11 @@
 package org.fhlintstone.accessors;
 
 import java.net.URI;
-import org.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
 import org.fhlintstone.accessors.dependencies.IDependencyResourceVisitor;
 import org.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
-import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
-import org.fhlintstone.accessors.valueset.IValueSetAccessor;
+import org.fhlintstone.accessors.model.ICodeSystemAccessor;
+import org.fhlintstone.accessors.model.IStructureDefinitionAccessor;
+import org.fhlintstone.accessors.model.IValueSetAccessor;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 
 /**

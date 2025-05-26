@@ -27,12 +27,12 @@ import static org.mockito.Mockito.when;
 import com.google.common.collect.ImmutableList;
 import java.util.List;
 import java.util.Optional;
-import org.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
-import org.fhlintstone.accessors.codesystem.IConceptDefinitionComponentAccessor;
-import org.fhlintstone.accessors.codesystem.IConceptPropertyComponentAccessor;
+import org.fhlintstone.accessors.model.FilterOperator;
+import org.fhlintstone.accessors.model.ICodeSystemAccessor;
+import org.fhlintstone.accessors.model.IConceptDefinitionComponentAccessor;
+import org.fhlintstone.accessors.model.IConceptPropertyComponentAccessor;
+import org.fhlintstone.accessors.model.IConceptSetFilterComponentAccessor;
 import org.fhlintstone.accessors.model.ITypeAccessor;
-import org.fhlintstone.accessors.valueset.FilterOperator;
-import org.fhlintstone.accessors.valueset.IConceptSetFilterComponentAccessor;
 import org.fhlintstone.generator.GeneratorException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -95,14 +95,15 @@ class FilterCalculatorTest {
         final var concept3 =
                 mockConceptDefinitionComponent("concept-3", ImmutableList.of(), ImmutableList.of(unrelatedProperty2));
 
-        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3));
+        when(this.codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3));
 
-        when(filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.EQUAL));
-        when(filterAccessor.getProperty()).thenReturn(Optional.of(propertyName));
-        when(filterAccessor.getValue()).thenReturn(Optional.of(propertyValue));
+        when(this.filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.EQUAL));
+        when(this.filterAccessor.getProperty()).thenReturn(Optional.of(propertyName));
+        when(this.filterAccessor.getValue()).thenReturn(Optional.of(propertyValue));
 
         final var filterCalculator = new FilterCalculator();
-        final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
+        final var result =
+                filterCalculator.getMatchingConcepts("my-value-set", this.filterAccessor, this.codeSystemAccessor);
 
         assertThat(result).hasSize(1).hasSameElementsAs(List.of(concept1));
     }
@@ -124,14 +125,15 @@ class FilterCalculatorTest {
         final var unrelatedConcept =
                 mockConceptDefinitionComponent("unrelated", ImmutableList.of(), ImmutableList.of());
 
-        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(parentConcept, unrelatedConcept));
+        when(this.codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(parentConcept, unrelatedConcept));
 
-        when(filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.ISA));
-        when(filterAccessor.getProperty()).thenReturn(Optional.of("concept"));
-        when(filterAccessor.getValue()).thenReturn(Optional.of(parentCode));
+        when(this.filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.ISA));
+        when(this.filterAccessor.getProperty()).thenReturn(Optional.of("concept"));
+        when(this.filterAccessor.getValue()).thenReturn(Optional.of(parentCode));
 
         final var filterCalculator = new FilterCalculator();
-        final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
+        final var result =
+                filterCalculator.getMatchingConcepts("my-value-set", this.filterAccessor, this.codeSystemAccessor);
 
         assertThat(result).hasSize(3).hasSameElementsAs(List.of(parentConcept, childConcept, grandchildConcept));
     }
@@ -153,14 +155,15 @@ class FilterCalculatorTest {
         final var unrelatedConcept =
                 mockConceptDefinitionComponent("unrelated", ImmutableList.of(), ImmutableList.of());
 
-        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(parentConcept, unrelatedConcept));
+        when(this.codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(parentConcept, unrelatedConcept));
 
-        when(filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.DESCENDENTOF));
-        when(filterAccessor.getProperty()).thenReturn(Optional.of("concept"));
-        when(filterAccessor.getValue()).thenReturn(Optional.of(parentCode));
+        when(this.filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.DESCENDENTOF));
+        when(this.filterAccessor.getProperty()).thenReturn(Optional.of("concept"));
+        when(this.filterAccessor.getValue()).thenReturn(Optional.of(parentCode));
 
         final var filterCalculator = new FilterCalculator();
-        final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
+        final var result =
+                filterCalculator.getMatchingConcepts("my-value-set", this.filterAccessor, this.codeSystemAccessor);
 
         assertThat(result).hasSize(2).hasSameElementsAs(List.of(childConcept, grandchildConcept));
     }
@@ -182,14 +185,15 @@ class FilterCalculatorTest {
         final var unrelatedConcept =
                 mockConceptDefinitionComponent("unrelated", ImmutableList.of(), ImmutableList.of());
 
-        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(parentConcept, unrelatedConcept));
+        when(this.codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(parentConcept, unrelatedConcept));
 
-        when(filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.ISNOTA));
-        when(filterAccessor.getProperty()).thenReturn(Optional.of("concept"));
-        when(filterAccessor.getValue()).thenReturn(Optional.of(parentCode));
+        when(this.filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.ISNOTA));
+        when(this.filterAccessor.getProperty()).thenReturn(Optional.of("concept"));
+        when(this.filterAccessor.getValue()).thenReturn(Optional.of(parentCode));
 
         final var filterCalculator = new FilterCalculator();
-        final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
+        final var result =
+                filterCalculator.getMatchingConcepts("my-value-set", this.filterAccessor, this.codeSystemAccessor);
 
         assertThat(result).hasSize(1).hasSameElementsAs(List.of(unrelatedConcept));
     }
@@ -213,14 +217,15 @@ class FilterCalculatorTest {
         final var concept3 =
                 mockConceptDefinitionComponent("concept-3", ImmutableList.of(), ImmutableList.of(unrelatedProperty2));
 
-        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3));
+        when(this.codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3));
 
-        when(filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.REGEX));
-        when(filterAccessor.getProperty()).thenReturn(Optional.of(propertyName));
-        when(filterAccessor.getValue()).thenReturn(Optional.of("^my-.*$"));
+        when(this.filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.REGEX));
+        when(this.filterAccessor.getProperty()).thenReturn(Optional.of(propertyName));
+        when(this.filterAccessor.getValue()).thenReturn(Optional.of("^my-.*$"));
 
         final var filterCalculator = new FilterCalculator();
-        final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
+        final var result =
+                filterCalculator.getMatchingConcepts("my-value-set", this.filterAccessor, this.codeSystemAccessor);
 
         assertThat(result).hasSize(1).hasSameElementsAs(List.of(concept1));
     }
@@ -235,14 +240,15 @@ class FilterCalculatorTest {
         final var concept2 = mockConceptDefinitionComponent("concept-2", ImmutableList.of(), ImmutableList.of());
         final var concept3 = mockConceptDefinitionComponent("concept-3", ImmutableList.of(), ImmutableList.of());
 
-        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3));
+        when(this.codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3));
 
-        when(filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.REGEX));
-        when(filterAccessor.getProperty()).thenReturn(Optional.of("code"));
-        when(filterAccessor.getValue()).thenReturn(Optional.of("^concept-[12]$"));
+        when(this.filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.REGEX));
+        when(this.filterAccessor.getProperty()).thenReturn(Optional.of("code"));
+        when(this.filterAccessor.getValue()).thenReturn(Optional.of("^concept-[12]$"));
 
         final var filterCalculator = new FilterCalculator();
-        final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
+        final var result =
+                filterCalculator.getMatchingConcepts("my-value-set", this.filterAccessor, this.codeSystemAccessor);
 
         assertThat(result).hasSize(2).hasSameElementsAs(List.of(concept1, concept2));
     }
@@ -269,14 +275,15 @@ class FilterCalculatorTest {
         final var concept4 =
                 mockConceptDefinitionComponent("concept-4", ImmutableList.of(), ImmutableList.of(unrelatedProperty2));
 
-        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3, concept4));
+        when(this.codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3, concept4));
 
-        when(filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.IN));
-        when(filterAccessor.getProperty()).thenReturn(Optional.of(propertyName));
-        when(filterAccessor.getValue()).thenReturn(Optional.of(" value1, value2, value3 "));
+        when(this.filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.IN));
+        when(this.filterAccessor.getProperty()).thenReturn(Optional.of(propertyName));
+        when(this.filterAccessor.getValue()).thenReturn(Optional.of(" value1, value2, value3 "));
 
         final var filterCalculator = new FilterCalculator();
-        final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
+        final var result =
+                filterCalculator.getMatchingConcepts("my-value-set", this.filterAccessor, this.codeSystemAccessor);
 
         assertThat(result).hasSize(2).hasSameElementsAs(List.of(concept1, concept2));
     }
@@ -303,14 +310,15 @@ class FilterCalculatorTest {
         final var concept4 =
                 mockConceptDefinitionComponent("concept-4", ImmutableList.of(), ImmutableList.of(unrelatedProperty2));
 
-        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3, concept4));
+        when(this.codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3, concept4));
 
-        when(filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.NOTIN));
-        when(filterAccessor.getProperty()).thenReturn(Optional.of(propertyName));
-        when(filterAccessor.getValue()).thenReturn(Optional.of(" value2, value4 "));
+        when(this.filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.NOTIN));
+        when(this.filterAccessor.getProperty()).thenReturn(Optional.of(propertyName));
+        when(this.filterAccessor.getValue()).thenReturn(Optional.of(" value2, value4 "));
 
         final var filterCalculator = new FilterCalculator();
-        final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
+        final var result =
+                filterCalculator.getMatchingConcepts("my-value-set", this.filterAccessor, this.codeSystemAccessor);
 
         assertThat(result).hasSize(2).hasSameElementsAs(List.of(concept1, concept4));
     }
@@ -332,14 +340,15 @@ class FilterCalculatorTest {
         final var unrelatedConcept =
                 mockConceptDefinitionComponent("unrelated", ImmutableList.of(), ImmutableList.of());
 
-        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(parentConcept, unrelatedConcept));
+        when(this.codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(parentConcept, unrelatedConcept));
 
-        when(filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.GENERALIZES));
-        when(filterAccessor.getProperty()).thenReturn(Optional.of("concept"));
-        when(filterAccessor.getValue()).thenReturn(Optional.of(grandchildCode));
+        when(this.filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.GENERALIZES));
+        when(this.filterAccessor.getProperty()).thenReturn(Optional.of("concept"));
+        when(this.filterAccessor.getValue()).thenReturn(Optional.of(grandchildCode));
 
         final var filterCalculator = new FilterCalculator();
-        final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
+        final var result =
+                filterCalculator.getMatchingConcepts("my-value-set", this.filterAccessor, this.codeSystemAccessor);
 
         assertThat(result).hasSize(3).hasSameElementsAs(List.of(parentConcept, childConcept, grandchildConcept));
     }
@@ -364,14 +373,15 @@ class FilterCalculatorTest {
         final var concept4 =
                 mockConceptDefinitionComponent("concept-4", ImmutableList.of(), ImmutableList.of(unrelatedProperty));
 
-        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3, concept4));
+        when(this.codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3, concept4));
 
-        when(filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.EXISTS));
-        when(filterAccessor.getProperty()).thenReturn(Optional.of(propertyName));
-        when(filterAccessor.getValue()).thenReturn(Optional.of("true"));
+        when(this.filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.EXISTS));
+        when(this.filterAccessor.getProperty()).thenReturn(Optional.of(propertyName));
+        when(this.filterAccessor.getValue()).thenReturn(Optional.of("true"));
 
         final var filterCalculator = new FilterCalculator();
-        final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
+        final var result =
+                filterCalculator.getMatchingConcepts("my-value-set", this.filterAccessor, this.codeSystemAccessor);
 
         assertThat(result).hasSize(2).hasSameElementsAs(List.of(concept1, concept2));
     }
@@ -396,14 +406,15 @@ class FilterCalculatorTest {
         final var concept4 =
                 mockConceptDefinitionComponent("concept-4", ImmutableList.of(), ImmutableList.of(unrelatedProperty));
 
-        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3, concept4));
+        when(this.codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3, concept4));
 
-        when(filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.EXISTS));
-        when(filterAccessor.getProperty()).thenReturn(Optional.of(propertyName));
-        when(filterAccessor.getValue()).thenReturn(Optional.of("false"));
+        when(this.filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.EXISTS));
+        when(this.filterAccessor.getProperty()).thenReturn(Optional.of(propertyName));
+        when(this.filterAccessor.getValue()).thenReturn(Optional.of("false"));
 
         final var filterCalculator = new FilterCalculator();
-        final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
+        final var result =
+                filterCalculator.getMatchingConcepts("my-value-set", this.filterAccessor, this.codeSystemAccessor);
 
         assertThat(result).hasSize(2).hasSameElementsAs(List.of(concept3, concept4));
     }
@@ -425,14 +436,15 @@ class FilterCalculatorTest {
         final var unrelatedConcept =
                 mockConceptDefinitionComponent("unrelated", ImmutableList.of(), ImmutableList.of());
 
-        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(parentConcept, unrelatedConcept));
+        when(this.codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(parentConcept, unrelatedConcept));
 
-        when(filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.CHILDOF));
-        when(filterAccessor.getProperty()).thenReturn(Optional.of("concept"));
-        when(filterAccessor.getValue()).thenReturn(Optional.of(parentCode));
+        when(this.filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.CHILDOF));
+        when(this.filterAccessor.getProperty()).thenReturn(Optional.of("concept"));
+        when(this.filterAccessor.getValue()).thenReturn(Optional.of(parentCode));
 
         final var filterCalculator = new FilterCalculator();
-        final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
+        final var result =
+                filterCalculator.getMatchingConcepts("my-value-set", this.filterAccessor, this.codeSystemAccessor);
 
         assertThat(result).hasSize(1).hasSameElementsAs(List.of(childConcept));
     }
@@ -455,14 +467,15 @@ class FilterCalculatorTest {
         final var unrelatedConcept =
                 mockConceptDefinitionComponent("unrelated", ImmutableList.of(), ImmutableList.of());
 
-        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(parentConcept, unrelatedConcept));
+        when(this.codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(parentConcept, unrelatedConcept));
 
-        when(filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.DESCENDENTLEAF));
-        when(filterAccessor.getProperty()).thenReturn(Optional.of("concept"));
-        when(filterAccessor.getValue()).thenReturn(Optional.of(parentCode));
+        when(this.filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.DESCENDENTLEAF));
+        when(this.filterAccessor.getProperty()).thenReturn(Optional.of("concept"));
+        when(this.filterAccessor.getValue()).thenReturn(Optional.of(parentCode));
 
         final var filterCalculator = new FilterCalculator();
-        final var result = filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor);
+        final var result =
+                filterCalculator.getMatchingConcepts("my-value-set", this.filterAccessor, this.codeSystemAccessor);
 
         assertThat(result).hasSize(1).hasSameElementsAs(List.of(grandchildConcept));
     }
@@ -472,13 +485,13 @@ class FilterCalculatorTest {
      */
     @Test
     void test_GetMatchingConcepts_EmptyFilter() {
-        when(filterAccessor.getOp()).thenReturn(Optional.empty());
-        when(filterAccessor.getProperty()).thenReturn(Optional.empty());
-        when(filterAccessor.getValue()).thenReturn(Optional.empty());
+        when(this.filterAccessor.getOp()).thenReturn(Optional.empty());
+        when(this.filterAccessor.getProperty()).thenReturn(Optional.empty());
+        when(this.filterAccessor.getValue()).thenReturn(Optional.empty());
 
         final var filterCalculator = new FilterCalculator();
-        assertThatThrownBy(
-                        () -> filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor))
+        assertThatThrownBy(() -> filterCalculator.getMatchingConcepts(
+                        "my-value-set", this.filterAccessor, this.codeSystemAccessor))
                 .isInstanceOf(GeneratorException.class)
                 .hasMessage("Filter filterAccessor on value set my-value-set is invalid");
     }
@@ -488,15 +501,15 @@ class FilterCalculatorTest {
             value = FilterOperator.class,
             names = {"ISA", "DESCENDENTOF", "ISNOTA", "GENERALIZES", "CHILDOF", "DESCENDENTLEAF"})
     void test_GetMatchingConcepts_NotAConcept_WhenOnlyConceptAllowed(FilterOperator filterOperator) {
-        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of());
+        when(this.codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of());
 
-        when(filterAccessor.getOp()).thenReturn(Optional.of(filterOperator));
-        when(filterAccessor.getProperty()).thenReturn(Optional.of("my-property"));
-        when(filterAccessor.getValue()).thenReturn(Optional.of("parent"));
+        when(this.filterAccessor.getOp()).thenReturn(Optional.of(filterOperator));
+        when(this.filterAccessor.getProperty()).thenReturn(Optional.of("my-property"));
+        when(this.filterAccessor.getValue()).thenReturn(Optional.of("parent"));
 
         final var filterCalculator = new FilterCalculator();
-        assertThatThrownBy(
-                        () -> filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor))
+        assertThatThrownBy(() -> filterCalculator.getMatchingConcepts(
+                        "my-value-set", this.filterAccessor, this.codeSystemAccessor))
                 .isInstanceOf(GeneratorException.class)
                 .hasMessage(String.format(
                         "Value set my-value-set: %s filter are only allowed for property 'concept', but provided 'my-property'",
@@ -505,15 +518,15 @@ class FilterCalculatorTest {
 
     @Test
     void test_GetMatchingConcepts_RegexFilter_InvalidRegex() {
-        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of());
+        when(this.codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of());
 
-        when(filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.REGEX));
-        when(filterAccessor.getProperty()).thenReturn(Optional.of("code"));
-        when(filterAccessor.getValue()).thenReturn(Optional.of("\\"));
+        when(this.filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.REGEX));
+        when(this.filterAccessor.getProperty()).thenReturn(Optional.of("code"));
+        when(this.filterAccessor.getValue()).thenReturn(Optional.of("\\"));
 
         final var filterCalculator = new FilterCalculator();
-        assertThatThrownBy(
-                        () -> filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor))
+        assertThatThrownBy(() -> filterCalculator.getMatchingConcepts(
+                        "my-value-set", this.filterAccessor, this.codeSystemAccessor))
                 .isInstanceOf(GeneratorException.class)
                 .hasMessage(
                         "Value set my-value-set: The provided value \\ for the regex filter on code is not a valid regex");
@@ -535,15 +548,15 @@ class FilterCalculatorTest {
         final var concept4 =
                 mockConceptDefinitionComponent("concept-4", ImmutableList.of(), ImmutableList.of(unrelatedProperty));
 
-        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3, concept4));
+        when(this.codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(concept1, concept2, concept3, concept4));
 
-        when(filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.EXISTS));
-        when(filterAccessor.getProperty()).thenReturn(Optional.of(propertyName));
-        when(filterAccessor.getValue()).thenReturn(Optional.of("invalid"));
+        when(this.filterAccessor.getOp()).thenReturn(Optional.of(FilterOperator.EXISTS));
+        when(this.filterAccessor.getProperty()).thenReturn(Optional.of(propertyName));
+        when(this.filterAccessor.getValue()).thenReturn(Optional.of("invalid"));
 
         final var filterCalculator = new FilterCalculator();
-        assertThatThrownBy(
-                        () -> filterCalculator.getMatchingConcepts("my-value-set", filterAccessor, codeSystemAccessor))
+        assertThatThrownBy(() -> filterCalculator.getMatchingConcepts(
+                        "my-value-set", this.filterAccessor, this.codeSystemAccessor))
                 .isInstanceOf(GeneratorException.class)
                 .hasMessage(
                         "Value set my-value-set: The provided value for the exists filter on my-wanted-property must be 'true' or 'false', was 'invalid'");

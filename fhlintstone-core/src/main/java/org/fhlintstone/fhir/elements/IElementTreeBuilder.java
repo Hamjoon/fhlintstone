@@ -19,7 +19,7 @@
  */
 package org.fhlintstone.fhir.elements;
 
-import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
+import org.fhlintstone.accessors.model.IStructureDefinitionAccessor;
 
 /**
  * Examines the snapshot of a StructureDefinition and creates an

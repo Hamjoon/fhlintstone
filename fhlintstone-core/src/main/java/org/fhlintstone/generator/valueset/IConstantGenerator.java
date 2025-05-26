@@ -20,7 +20,7 @@
 package org.fhlintstone.generator.valueset;
 
 import com.google.common.collect.ImmutableList;
-import org.fhlintstone.accessors.valueset.IValueSetAccessor;
+import org.fhlintstone.accessors.model.IValueSetAccessor;
 import org.fhlintstone.generator.GeneratorException;
 
 /**

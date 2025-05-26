@@ -27,7 +27,7 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Singular;
 import org.fhlintstone.accessors.implementations.IMappedType;
-import org.fhlintstone.accessors.structuredefinition.IElementDefinitionAccessor;
+import org.fhlintstone.accessors.model.IElementDefinitionAccessor;
 
 /**
  * Default implementation of {@link ITypeAttribute}.

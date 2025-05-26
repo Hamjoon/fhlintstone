@@ -29,11 +29,11 @@ import java.util.regex.PatternSyntaxException;
 import javax.inject.Inject;
 import javax.inject.Named;
 import lombok.extern.slf4j.XSlf4j;
-import org.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
-import org.fhlintstone.accessors.codesystem.IConceptDefinitionComponentAccessor;
-import org.fhlintstone.accessors.codesystem.IConceptPropertyComponentAccessor;
-import org.fhlintstone.accessors.valueset.FilterOperator;
-import org.fhlintstone.accessors.valueset.IConceptSetFilterComponentAccessor;
+import org.fhlintstone.accessors.model.FilterOperator;
+import org.fhlintstone.accessors.model.ICodeSystemAccessor;
+import org.fhlintstone.accessors.model.IConceptDefinitionComponentAccessor;
+import org.fhlintstone.accessors.model.IConceptPropertyComponentAccessor;
+import org.fhlintstone.accessors.model.IConceptSetFilterComponentAccessor;
 import org.fhlintstone.fhir.FhirUtilities;
 import org.fhlintstone.generator.GeneratorException;
 

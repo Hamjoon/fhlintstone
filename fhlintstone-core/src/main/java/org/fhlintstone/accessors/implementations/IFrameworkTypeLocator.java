@@ -25,7 +25,7 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Optional;
 import java.util.function.Function;
-import org.fhlintstone.accessors.structuredefinition.IElementDefinitionAccessor;
+import org.fhlintstone.accessors.model.IElementDefinitionAccessor;
 
 /**
  * Utility to determine the HAPI framework class that represents a resource.

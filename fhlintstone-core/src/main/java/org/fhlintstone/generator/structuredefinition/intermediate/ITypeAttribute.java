@@ -27,7 +27,7 @@ import com.google.common.collect.ImmutableCollection;
 import com.palantir.javapoet.TypeName;
 import java.util.Optional;
 import org.fhlintstone.accessors.implementations.IMappedType;
-import org.fhlintstone.accessors.structuredefinition.IElementDefinitionAccessor;
+import org.fhlintstone.accessors.model.IElementDefinitionAccessor;
 
 /**
  * Describes an attribute of a {@link ITypeInformation}. This may be an

@@ -25,7 +25,7 @@ import javax.inject.Inject;
 import javax.inject.Named;
 import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.accessors.IAccessorProvider;
-import org.fhlintstone.accessors.valueset.IValueSetAccessor;
+import org.fhlintstone.accessors.model.IValueSetAccessor;
 import org.fhlintstone.generator.GeneratorException;
 import org.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import org.fhlintstone.packages.AmbiguousResourceURIException;

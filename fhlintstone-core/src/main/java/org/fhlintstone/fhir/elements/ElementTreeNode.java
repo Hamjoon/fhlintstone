@@ -33,7 +33,7 @@ import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.extern.slf4j.XSlf4j;
-import org.fhlintstone.accessors.structuredefinition.IElementDefinitionAccessor;
+import org.fhlintstone.accessors.model.IElementDefinitionAccessor;
 
 /**
  * Default implementation of {@link IElementTreeNode}.

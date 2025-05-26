@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import lombok.extern.slf4j.XSlf4j;
-import org.fhlintstone.accessors.codesystem.IConceptDefinitionComponentAccessor;
+import org.fhlintstone.accessors.model.IConceptDefinitionComponentAccessor;
 
 /**
  * Provides utilitiy functions for the handling of FHIR resources

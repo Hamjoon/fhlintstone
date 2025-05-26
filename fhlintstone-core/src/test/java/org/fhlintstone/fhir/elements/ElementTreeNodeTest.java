@@ -29,7 +29,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.Optional;
 import nl.jqno.equalsverifier.EqualsVerifier;
-import org.fhlintstone.accessors.structuredefinition.IElementDefinitionAccessor;
+import org.fhlintstone.accessors.model.IElementDefinitionAccessor;
 import org.junit.jupiter.api.Test;
 
 class ElementTreeNodeTest {

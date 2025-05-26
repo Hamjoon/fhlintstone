@@ -20,9 +20,9 @@
 package org.fhlintstone.generator.valueset;
 
 import com.google.common.collect.ImmutableList;
-import org.fhlintstone.accessors.codesystem.ICodeSystemAccessor;
-import org.fhlintstone.accessors.codesystem.IConceptDefinitionComponentAccessor;
-import org.fhlintstone.accessors.valueset.IConceptSetFilterComponentAccessor;
+import org.fhlintstone.accessors.model.ICodeSystemAccessor;
+import org.fhlintstone.accessors.model.IConceptDefinitionComponentAccessor;
+import org.fhlintstone.accessors.model.IConceptSetFilterComponentAccessor;
 import org.fhlintstone.generator.GeneratorException;
 
 /**

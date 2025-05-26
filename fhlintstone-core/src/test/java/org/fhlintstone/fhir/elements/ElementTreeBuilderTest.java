@@ -25,9 +25,9 @@ import static org.mockito.Mockito.when;
 
 import java.util.Optional;
 import org.fhlintstone.accessors.IAccessorProvider;
-import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
-import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionDifferentialComponentAccessor;
-import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionSnapshotComponentAccessor;
+import org.fhlintstone.accessors.model.IStructureDefinitionAccessor;
+import org.fhlintstone.accessors.model.IStructureDefinitionDifferentialComponentAccessor;
+import org.fhlintstone.accessors.model.IStructureDefinitionSnapshotComponentAccessor;
 import org.fhlintstone.packages.IPackageRegistry;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

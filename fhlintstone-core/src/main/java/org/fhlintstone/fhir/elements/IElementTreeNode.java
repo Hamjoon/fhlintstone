@@ -21,7 +21,7 @@ package org.fhlintstone.fhir.elements;
 
 import com.google.common.collect.ImmutableList;
 import java.util.Optional;
-import org.fhlintstone.accessors.structuredefinition.IElementDefinitionAccessor;
+import org.fhlintstone.accessors.model.IElementDefinitionAccessor;
 
 /**
  * A node of the element tree, built from the snapshot of a StructureDefinition.

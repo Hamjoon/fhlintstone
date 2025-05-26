@@ -30,8 +30,8 @@ import java.util.HashSet;
 import java.util.Optional;
 import java.util.function.Function;
 import lombok.extern.slf4j.XSlf4j;
-import org.fhlintstone.accessors.structuredefinition.IElementDefinitionAccessor;
-import org.fhlintstone.accessors.structuredefinition.IElementTypeRefComponentAccessor;
+import org.fhlintstone.accessors.model.IElementDefinitionAccessor;
+import org.fhlintstone.accessors.model.IElementTypeRefComponentAccessor;
 import org.fhlintstone.process.IContextProvider;
 
 /**

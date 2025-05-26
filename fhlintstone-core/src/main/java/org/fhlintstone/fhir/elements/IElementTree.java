@@ -20,8 +20,8 @@
 package org.fhlintstone.fhir.elements;
 
 import java.util.Optional;
-import org.fhlintstone.accessors.structuredefinition.IElementDefinitionAccessor;
-import org.fhlintstone.accessors.structuredefinition.IStructureDefinitionAccessor;
+import org.fhlintstone.accessors.model.IElementDefinitionAccessor;
+import org.fhlintstone.accessors.model.IStructureDefinitionAccessor;
 
 /**
  * Provides access to the snapshot elements of a FHIR StructureDefinition,
