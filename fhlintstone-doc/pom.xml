@@ -9,22 +9,13 @@
 		<version>0.0.1-SNAPSHOT</version>
 	</parent>
 
-	<artifactId>doc</artifactId>
+	<artifactId>fhlintstone-doc</artifactId>
 
 	<name>Fhlintstone Documentation</name>
 
-	<packaging>zip</packaging>
+	<packaging>pom</packaging>
 
 	<build>
-		<extensions>
-			<!-- register the custom packaging extension -->
-			<extension>
-				<groupId>org.fhlintstone</groupId>
-				<artifactId>maven-zip-packaging</artifactId>
-				<version>${project.version}</version>
-			</extension>
-		</extensions>
-
 		<plugins>
 			<!-- build the documentation -->
 			<plugin>
@@ -43,7 +34,7 @@
 							</requires>
 							<sourceDirectory>src/main/asciidoc/manual</sourceDirectory>
 							<sourceDocumentName>fhlintstone-manual.adoc</sourceDocumentName>
-							<outputDirectory>html/manual</outputDirectory>
+							<outputDirectory>target/docs</outputDirectory>
 							<backend>html</backend>
 						</configuration>
 					</execution>
@@ -76,7 +67,7 @@
 							</requires>
 							<sourceDirectory>src/main/asciidoc/developer</sourceDirectory>
 							<sourceDocumentName>fhlintstone-developer.adoc</sourceDocumentName>
-							<outputDirectory>html/developer</outputDirectory>
+							<outputDirectory>target/docs</outputDirectory>
 							<backend>html</backend>
 						</configuration>
 					</execution>
@@ -109,7 +100,7 @@
 							</requires>
 							<sourceDirectory>src/main/asciidoc/architecture</sourceDirectory>
 							<sourceDocumentName>fhlintstone-architecture.adoc</sourceDocumentName>
-							<outputDirectory>html/architecture</outputDirectory>
+							<outputDirectory>target/docs</outputDirectory>
 							<backend>html</backend>
 						</configuration>
 					</execution>
@@ -142,6 +133,15 @@
 					<outputDirectory>${project.build.outputDirectory}</outputDirectory>
 					<descriptorSourceDirectory>src/main/asciidoc/</descriptorSourceDirectory>
 				</configuration>
+				<executions>
+					<execution>
+						<id>make-assembly</id>
+						<phase>package</phase>
+						<goals>
+							<goal>single</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 		</plugins>
 	</build>

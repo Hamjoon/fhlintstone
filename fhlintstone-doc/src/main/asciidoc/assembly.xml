@@ -11,6 +11,8 @@
 			<directory>target/docs/</directory>
 			<includes>
 				<include>*.pdf</include>
+				<include>*.html</include>
+				<include>images/*</include>
 			</includes>
 			<outputDirectory>fhlintstone-doc</outputDirectory>
 		</fileSet>
