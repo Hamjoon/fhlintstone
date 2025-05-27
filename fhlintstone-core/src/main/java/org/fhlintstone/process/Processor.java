@@ -143,6 +143,7 @@ public class Processor implements IProcessor {
         if (packageSources.isEmpty()) {
             throw logger.throwing(new ProcessException("No source packages have been specified"));
         }
+        this.packageRegistry.clear();
         for (final var packageSource : packageSources) {
             final Optional<File> sourceFile = packageSource.getSourceFile();
             if (sourceFile.isPresent()) {

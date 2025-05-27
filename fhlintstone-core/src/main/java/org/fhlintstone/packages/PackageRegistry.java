@@ -94,6 +94,16 @@ public class PackageRegistry implements IPackageRegistry {
     }
 
     @Override
+    public void clear() {
+        logger.entry();
+        this.packages.clear();
+        this.resourcesByPackage.clear();
+        this.resourcesByURI.clear();
+        this.resourcesByType.clear();
+        logger.exit();
+    }
+
+    @Override
     public IFhirPackage register(File packageFile) throws PackageFileException {
         logger.entry(packageFile);
 

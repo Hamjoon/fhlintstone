@@ -95,7 +95,7 @@ class ProcessorTest {
     IProcessor processor;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         this.mockito = Mockito.mockitoSession()
                 .initMocks(this)
                 .strictness(Strictness.LENIENT)
@@ -111,8 +111,32 @@ class ProcessorTest {
     }
 
     @AfterEach
-    public void tearDown() {
+    void tearDown() {
         this.mockito.finishMocking();
+    }
+
+    @ParameterizedTest
+    @EnumSource(
+            value = FhirVersionEnum.class,
+            names = {"R4", "R4B", "R5"})
+    void test_Execute_MustClearPackageRegistry(FhirVersionEnum theVersion)
+            throws ProcessException, DependencyException, GeneratorException {
+        final var sourceFile = mock(File.class);
+        final var sourcePkg1 = mock(PackageSourceConfiguration.class);
+        when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
+        final var sourcePkg = sourcePkg1;
+        final var configuration = mock(ProcessConfiguration.class);
+        when(configuration.getFhirVersion()).thenReturn(theVersion);
+        when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
+        when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of());
+        when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
+        when(this.dependencyGraphBuilder.build()).thenReturn(this.dependencyGraph);
+        when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of(this.dependencyNode));
+        when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of(this.dependencyNode));
+        when(this.dependencyGraph.getDependentOrigins(any())).thenReturn(ImmutableSet.of());
+        this.processor.execute(configuration);
+        verify(this.packageRegistry).clear();
     }
 
     @ParameterizedTest

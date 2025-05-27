@@ -33,6 +33,11 @@ import org.hl7.fhir.instance.model.api.IBaseResource;
 public interface IPackageRegistry {
 
     /**
+     * Removes all registered packages from the registry and returns it to its initial state.
+     */
+    void clear();
+
+    /**
      * Adds a package (contained in a NPM package file) to the registry.
      *
      * @param packageFile

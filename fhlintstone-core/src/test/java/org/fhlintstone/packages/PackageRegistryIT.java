@@ -19,6 +19,7 @@
  */
 package org.fhlintstone.packages;
 
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -61,7 +62,7 @@ class PackageRegistryIT {
     private PackageRegistry registry;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         this.mockito = Mockito.mockitoSession()
                 .initMocks(this)
                 .strictness(Strictness.STRICT_STUBS)
@@ -75,7 +76,7 @@ class PackageRegistryIT {
     }
 
     @AfterEach
-    public void tearDown() {
+    void tearDown() {
         this.mockito.finishMocking();
     }
 
@@ -146,6 +147,17 @@ class PackageRegistryIT {
         assertThrows(PackageFileException.class, () -> {
             this.registry.register(invalidPackageFile);
         });
+    }
+
+    @Test
+    void test_Clear_MustRemovePackages() throws PackageFileException {
+        final var packageFile = new File(String.format("target/maven-shared-archive-resources/test-data-pkg0003.tgz"));
+        final var fhirPackage = this.registry.register(packageFile);
+        final var resources = this.registry.getResources(fhirPackage);
+        assertEquals(2, resources.size());
+        this.registry.clear();
+        assertThatExceptionOfType(IllegalArgumentException.class)
+                .isThrownBy(() -> this.registry.getResources(fhirPackage));
     }
 
     @Test
