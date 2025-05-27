@@ -6,5 +6,4 @@
 **/.wtpmodules
 
 fhlintstone-doc/html/**/.asciidoctor/**
-fhlintstone-demo/src/gen/java/**/*.java
 fhlintstone-test-data/src/main/resources/**/input-cache/
