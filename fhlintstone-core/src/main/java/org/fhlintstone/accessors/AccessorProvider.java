@@ -20,10 +20,14 @@
 package org.fhlintstone.accessors;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
+import com.google.common.base.Supplier;
+import com.google.common.base.Suppliers;
 import java.net.URI;
 import javax.inject.Inject;
 import javax.inject.Named;
+import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
+import lombok.Getter;
 import lombok.extern.slf4j.XSlf4j;
 import org.fhlintstone.accessors.dependencies.DependencyResourceVisitorR4;
 import org.fhlintstone.accessors.dependencies.DependencyResourceVisitorR4B;
@@ -56,7 +60,10 @@ import org.hl7.fhir.instance.model.api.IBaseResource;
 @XSlf4j
 public final class AccessorProvider implements IAccessorProvider {
 
+    @Getter(AccessLevel.PRIVATE)
     private final IContextProvider contextProvider;
+
+    @Getter(AccessLevel.PRIVATE)
     private final IPackageRegistry packageRegistry;
 
     /**
@@ -217,4 +224,26 @@ public final class AccessorProvider implements IAccessorProvider {
             throw logger.throwing(new UnresolvableURIException(String.format("Resource URI %s is not unique", uri), e));
         }
     }
+
+    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
+    private final Supplier<IAccessorCache> cacheSupplier = Suppliers.memoize(() -> {
+        logger.entry();
+        IAccessorCache result;
+        final FhirVersionEnum fhirVersion =
+                getContextProvider().getFhirVersion().orElseThrow();
+        switch (fhirVersion) {
+            case R4:
+                result = new AccessorCacheR4();
+                break;
+            case R4B:
+                result = new AccessorCacheR4B();
+                break;
+            case R5:
+                result = new AccessorCacheR5();
+                break;
+            default:
+                throw logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
+        }
+        return logger.exit(result);
+    });
 }
