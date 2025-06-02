@@ -1,0 +1,47 @@
+{
+  "resourceType": "CodeSystem",
+  "status": "draft",
+  "content": "complete",
+  "name": "FhlintstoneTestHierarchyCS",
+  "id": "fhlintstone-test-hierarchy-cs",
+  "title": "A CodeSystem with a simple hierarchy",
+  "version": "0.1.0",
+  "url": "http://fhlintstone.org/test/pkg0024/cs/hierarchy",
+  "concept": [
+    {
+      "code": "Parent",
+      "display": "The Parent",
+      "concept": [
+        {
+          "code": "Child1",
+          "display": "Child 1"
+        },
+        {
+          "code": "Child2",
+          "display": "Child 2",
+          "concept": [
+            {
+              "code": "Grandchild",
+              "display": "Grandchild of Child 2",
+              "property": [
+                {
+                  "code": "exampleProperty",
+                  "valueString": "myExampleValue"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "caseSensitive": false,
+  "property": [
+    {
+      "code": "exampleProperty",
+      "description": "An example property for demonstration",
+      "type": "string"
+    }
+  ],
+  "count": 4
+}

@@ -1,0 +1,16 @@
+{
+  "resourceType": "ValueSet",
+  "status": "draft",
+  "name": "FhlintstoneTestLettersVS",
+  "id": "fhlintstone-test-letters-vs",
+  "title": "Letters according to NATO phonetic alphabet.",
+  "version": "0.1.0",
+  "url": "http://fhlintstone.org/test/pkg0024/letters",
+  "compose": {
+    "include": [
+      {
+        "system": "http://fhlintstone.org/test/pkg0024/cs/letters"
+      }
+    ]
+  }
+}

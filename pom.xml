@@ -31,9 +31,10 @@
 		<module>fhlintstone-test-data</module>
 		<module>fhlintstone-core</module>
 		<module>fhlintstone-maven-plugin</module>
+		<module>fhlintstone-cli</module>
+		<module>fhlintstone-system-test</module>
 		<module>fhlintstone-demo-data</module>
 		<module>fhlintstone-demo</module>
-		<module>fhlintstone-cli</module>
 		<module>fhlintstone-doc</module>
 	</modules>
 

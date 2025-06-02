@@ -1,0 +1,181 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>org.fhlintstone</groupId>
+		<artifactId>fhlintstone</artifactId>
+		<version>0.0.1-SNAPSHOT</version>
+	</parent>
+
+	<artifactId>fhlintstone-system-test</artifactId>
+	<name>Fhlintstone System Test</name>
+
+	<dependencies>
+		<!-- sources of FHIR NPM packages -->
+		<dependency>
+			<groupId>org.fhlintstone</groupId>
+			<artifactId>hl7-fhir-core-data</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>org.fhlintstone</groupId>
+			<artifactId>fhlintstone-test-data</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<!-- HAPI FHIR -->
+		<dependency>
+			<groupId>ca.uhn.hapi.fhir</groupId>
+			<artifactId>hapi-fhir-base</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>ca.uhn.hapi.fhir</groupId>
+			<artifactId>hapi-fhir-structures-r4</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>ca.uhn.hapi.fhir</groupId>
+			<artifactId>org.hl7.fhir.r4</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>ca.uhn.hapi.fhir</groupId>
+			<artifactId>org.hl7.fhir.utilities</artifactId>
+		</dependency>
+		<!-- test-only dependencies -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-simple</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.junit.jupiter</groupId>
+			<artifactId>junit-jupiter</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.mockito</groupId>
+			<artifactId>mockito-core</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.assertj</groupId>
+			<artifactId>assertj-core</artifactId>
+			<scope>test</scope>
+		</dependency>
+		<dependency>
+			<groupId>org.assertj</groupId>
+			<artifactId>assertj-guava</artifactId>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<!-- enforce consistent code style -->
+			<plugin>
+				<groupId>com.diffplug.spotless</groupId>
+				<artifactId>spotless-maven-plugin</artifactId>
+			</plugin>
+
+			<!-- include the generated source folder in the compilation -->
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>build-helper-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>add-source</id>
+						<phase>initialize</phase>
+						<goals>
+							<goal>add-source</goal>
+						</goals>
+						<configuration>
+							<sources>
+								<source>${project.build.directory}/generated-sources/fhir</source>
+							</sources>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!--  fetch the FHIR NPM packages -->
+			<plugin>
+				<artifactId>maven-remote-resources-plugin</artifactId>
+				<configuration>
+					<resourcesDirectory>${project.build.directory}</resourcesDirectory>
+					<resourceBundles>
+						<resourceBundle>
+							org.fhlintstone:hl7-fhir-core-data:${project.version}</resourceBundle>
+						<resourceBundle>
+							org.fhlintstone:fhlintstone-test-data:${project.version}</resourceBundle>
+					</resourceBundles>
+				</configuration>
+				<executions>
+					<execution>
+						<!-- moved forward so that the resources are present
+						when the following plug-in is executed -->
+						<phase>initialize</phase>
+						<goals>
+							<goal>process</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- generate the Java implementations -->
+			<plugin>
+				<groupId>org.fhlintstone</groupId>
+				<artifactId>fhlintstone-maven-plugin</artifactId>
+				<version>0.0.1-SNAPSHOT</version>
+				<configuration>
+					<fhirVersion>R4</fhirVersion>
+					<outputPath>${project.build.directory}/generated-sources/fhir</outputPath>
+					<defaultNamespace>org.fhlintstone.systemtest</defaultNamespace>
+					<packageSources>
+						<packageSource>
+							<sourceFile>target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz</sourceFile>
+						</packageSource>
+						<packageSource>
+							<sourceFile>target/maven-shared-archive-resources/test-data-pkg0024.tgz</sourceFile>
+						</packageSource>
+					</packageSources>
+					<valueSetEnums>
+						<valueSetEnum>
+							<valueSet>http://fhlintstone.org/test/pkg0024/letters</valueSet>
+							<enumName>LettersValueSet</enumName>
+						</valueSetEnum>
+						<valueSetEnum>
+							<valueSet>http://fhlintstone.org/test/pkg0024/referenced-value-sets</valueSet>
+							<enumName>ReferencedValueSet</enumName>
+						</valueSetEnum>
+						<valueSetEnum>
+							<valueSet>http://fhlintstone.org/test/pkg0024/hierarchical-value-set</valueSet>
+							<enumName>HierarchicalValueSet</enumName>
+						</valueSetEnum>
+						<valueSetEnum>
+							<valueSet>http://fhlintstone.org/test/pkg0024/filtered-value-set</valueSet>
+							<enumName>FilteredValueSet</enumName>
+						</valueSetEnum>
+					</valueSetEnums>
+				</configuration>
+				<executions>
+					<execution>
+						<goals>
+							<goal>generate-code</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- skip artifact installation -->
+			<plugin>
+				<artifactId>maven-install-plugin</artifactId>
+				<configuration>
+					<skip>true</skip>
+				</configuration>
+			</plugin>
+
+		</plugins>
+
+	</build>
+
+</project>
