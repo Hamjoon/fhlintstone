@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "test-extension-level-two",
-  "url": "http://fhlintstone.org/test/pkg0022/test-extension-level-two",
+  "url": "http://fhlintstone.de/test/pkg0022/test-extension-level-two",
   "version": "0.1.0",
   "name": "LevelTwoExtension",
   "title": "Level Two Extension",
@@ -420,7 +420,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0022/test-extension-level-three"
+              "http://fhlintstone.de/test/pkg0022/test-extension-level-three"
             ]
           }
         ],
@@ -478,7 +478,7 @@
             ]
           }
         ],
-        "fixedUri": "http://fhlintstone.org/test/pkg0022/test-extension-level-two",
+        "fixedUri": "http://fhlintstone.de/test/pkg0022/test-extension-level-two",
         "mapping": [
           {
             "identity": "rim",
@@ -734,7 +734,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0022/test-extension-level-three"
+              "http://fhlintstone.de/test/pkg0022/test-extension-level-three"
             ]
           }
         ]
@@ -742,7 +742,7 @@
       {
         "id": "Extension.url",
         "path": "Extension.url",
-        "fixedUri": "http://fhlintstone.org/test/pkg0022/test-extension-level-two"
+        "fixedUri": "http://fhlintstone.de/test/pkg0022/test-extension-level-two"
       },
       {
         "id": "Extension.value[x]",

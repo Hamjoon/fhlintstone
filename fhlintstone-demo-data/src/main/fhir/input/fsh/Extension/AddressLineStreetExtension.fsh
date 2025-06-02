@@ -6,7 +6,7 @@ Id: ext-address-line-street
 Context: Address.line
 Title: "Street Name"
 Description: "Isolated street name within an address line"
-* ^url = "http://fhlintstone.org/StructureDefinition/AddressLineStreetExtension"
+* ^url = "http://fhlintstone.de/StructureDefinition/AddressLineStreetExtension"
 
 * value[x] 1..1
 * value[x] only string

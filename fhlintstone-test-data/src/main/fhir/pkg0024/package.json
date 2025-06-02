@@ -1,10 +1,10 @@
 {
-  "name": "org.fhlintstone.test.pkg0024",
+  "name": "de.fhlintstone.test.pkg0024",
   "version": "0.1.0",
   "dependencies": {
     "hl7.fhir.r4.core": "4.0.1"
   },
   "author": "Fhlintstone Project",
   "description": "Test Data Package 0024",
-  "canonical": "http://fhlintstone.org/test/pkg0024"
+  "canonical": "http://fhlintstone.de/test/pkg0024"
 }

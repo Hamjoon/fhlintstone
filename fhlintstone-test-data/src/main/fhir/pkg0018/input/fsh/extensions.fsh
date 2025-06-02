@@ -3,7 +3,7 @@ Id: test-extension-simple
 Context: Patient
 Title: "Simple Extension"
 Description: "Simple Extension with multi-type element"
-* ^url = "http://fhlintstone.org/test/pkg0018/test-extension-simple"
+* ^url = "http://fhlintstone.de/test/pkg0018/test-extension-simple"
 * value[x] 0..1
 * value[x] only string or dateTime or boolean
 
@@ -12,7 +12,7 @@ Id: test-extension-complex
 Context: Patient
 Title: "Complex Extension"
 Description: "Complex Extension with multi-type element"
-* ^url = "http://fhlintstone.org/test/pkg0018/test-extension-complex"
+* ^url = "http://fhlintstone.de/test/pkg0018/test-extension-complex"
 * extension contains
     data 0..1 and
     validity 1..1

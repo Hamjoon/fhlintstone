@@ -5,11 +5,11 @@
   "id": "fhlintstone-intersection-vs3",
   "title": "A Referenced ValueSet used for intersection with a CodeSystem concept",
   "version": "0.1.0",
-  "url": "http://fhlintstone.org/test/pkg0024/letters3",
+  "url": "http://fhlintstone.de/test/pkg0024/letters3",
   "compose": {
     "include": [
       {
-        "system": "http://fhlintstone.org/test/pkg0024/cs/letters",
+        "system": "http://fhlintstone.de/test/pkg0024/cs/letters",
         "concept": [
           {
             "code": "D"

@@ -3,7 +3,7 @@ Id: test-extension-patient
 Context: Patient
 Title: "Patient Extension"
 Description: "Complex Extension (extends Patient)"
-* ^url = "http://fhlintstone.org/test/pkg0023/test-extension-patient"
+* ^url = "http://fhlintstone.de/test/pkg0023/test-extension-patient"
 * extension contains 
     stringField 0..* and
     fixedStringField 1..1

@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "test-patient",
-  "url": "http://fhlintstone.org/test/pkg0010/test-patient",
+  "url": "http://fhlintstone.de/test/pkg0010/test-patient",
   "version": "0.1.0",
   "name": "TestPatient",
   "title": "Test Patient",
@@ -416,7 +416,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0010/test-extension-string"
+              "http://fhlintstone.de/test/pkg0010/test-extension-string"
             ]
           }
         ],
@@ -469,7 +469,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0010/test-extension-date"
+              "http://fhlintstone.de/test/pkg0010/test-extension-date"
             ]
           }
         ],
@@ -522,7 +522,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0010/test-extension-integer"
+              "http://fhlintstone.de/test/pkg0010/test-extension-integer"
             ]
           }
         ],
@@ -575,7 +575,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0010/test-extension-boolean"
+              "http://fhlintstone.de/test/pkg0010/test-extension-boolean"
             ]
           }
         ],
@@ -3039,7 +3039,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0010/test-extension-string"
+              "http://fhlintstone.de/test/pkg0010/test-extension-string"
             ]
           }
         ]
@@ -3057,7 +3057,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0010/test-extension-date"
+              "http://fhlintstone.de/test/pkg0010/test-extension-date"
             ]
           }
         ]
@@ -3075,7 +3075,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0010/test-extension-integer"
+              "http://fhlintstone.de/test/pkg0010/test-extension-integer"
             ]
           }
         ]
@@ -3093,7 +3093,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0010/test-extension-boolean"
+              "http://fhlintstone.de/test/pkg0010/test-extension-boolean"
             ]
           }
         ]

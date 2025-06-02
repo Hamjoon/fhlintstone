@@ -3,12 +3,12 @@ Id: test-patient
 Parent: Patient
 Title: "Test Patient"
 Description: "Test Patient with adaptations to existing components"
-* ^url = "http://fhlintstone.org/test/pkg0009/test-patient"
+* ^url = "http://fhlintstone.de/test/pkg0009/test-patient"
 
 // enforce the profile in the metadata
 * meta 1..1
 * meta.profile 1..1
-* meta.profile = "http://fhlintstone.org/test/pkg0009/test-patient" (exactly)
+* meta.profile = "http://fhlintstone.de/test/pkg0009/test-patient" (exactly)
 
 // make the identifier mandatory
 * identifier 1..*

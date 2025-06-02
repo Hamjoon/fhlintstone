@@ -4,7 +4,7 @@
 CodeSystem: NamedColorsBasicCS
 Id: cs-named-colors-basic
 Title: "Basic named colors available in a variety of UI frameworks"
-* ^url = "http://fhlintstone.org/demo/CodeSystem/NamedColorsBasic"
+* ^url = "http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic"
 
 * ^caseSensitive = false
 * #Black    "Black (#000000FF)"

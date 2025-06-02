@@ -4,7 +4,7 @@
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
-		<groupId>org.fhlintstone</groupId>
+		<groupId>de.fhlintstone</groupId>
 		<artifactId>fhlintstone</artifactId>
 		<version>0.0.1-SNAPSHOT</version>
 	</parent>
@@ -17,7 +17,7 @@
 
 	<dependencies>
 		<dependency>
-			<groupId>org.fhlintstone</groupId>
+			<groupId>de.fhlintstone</groupId>
 			<artifactId>fhlintstone-core</artifactId>
 			<version>${project.version}</version>
 		</dependency>
@@ -106,13 +106,13 @@
 
 		<!-- test-only dependencies -->
 		<dependency>
-			<groupId>org.fhlintstone</groupId>
+			<groupId>de.fhlintstone</groupId>
 			<artifactId>hl7-fhir-core-data</artifactId>
 			<version>0.0.1-SNAPSHOT</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
-			<groupId>org.fhlintstone</groupId>
+			<groupId>de.fhlintstone</groupId>
 			<artifactId>fhlintstone-test-data</artifactId>
 			<version>0.0.1-SNAPSHOT</version>
 			<scope>test</scope>
@@ -158,8 +158,8 @@
 				<configuration>
 					<resourcesDirectory>${project.build.directory}</resourcesDirectory>
 					<resourceBundles>
-						<resourceBundle>org.fhlintstone:hl7-fhir-core-data:${project.version}</resourceBundle>
-						<resourceBundle>org.fhlintstone:fhlintstone-test-data:${project.version}</resourceBundle>
+						<resourceBundle>de.fhlintstone:hl7-fhir-core-data:${project.version}</resourceBundle>
+						<resourceBundle>de.fhlintstone:fhlintstone-test-data:${project.version}</resourceBundle>
 					</resourceBundles>
 				</configuration>
 				<executions>
@@ -245,7 +245,7 @@
 					<daemons>
 						<daemon>
 							<id>fhlintstone</id>
-							<mainClass>org.fhlintstone.cli.CommandLineProcessor</mainClass>
+							<mainClass>de.fhlintstone.cli.CommandLineProcessor</mainClass>
 							<platforms>
 								<platform>booter-unix</platform>
 								<platform>booter-windows</platform>

@@ -5,11 +5,11 @@
   "id": "vs-phonetic-alphabet",
   "title": "Letters according to NATO phonetic alphabet",
   "version": "0.1.0",
-  "url": "http://fhlintstone.org/demo/ValueSet/PhoneticAlphabet",
+  "url": "http://fhlintstone.de/demo/ValueSet/PhoneticAlphabet",
   "compose": {
     "include": [
       {
-        "system": "http://fhlintstone.org/demo/CodeSystem/PhoneticAlphabet"
+        "system": "http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet"
       }
     ]
   }

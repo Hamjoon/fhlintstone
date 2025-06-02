@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "test-extension-child",
-  "url": "http://fhlintstone.org/test/pkg0019/test-extension-child",
+  "url": "http://fhlintstone.de/test/pkg0019/test-extension-child",
   "version": "0.1.0",
   "name": "TestExtensionChild",
   "title": "Extension of Child",
@@ -194,7 +194,7 @@
             ]
           }
         ],
-        "fixedUri": "http://fhlintstone.org/test/pkg0019/test-extension-child",
+        "fixedUri": "http://fhlintstone.de/test/pkg0019/test-extension-child",
         "mapping": [
           {
             "identity": "rim",
@@ -272,7 +272,7 @@
       {
         "id": "Extension.url",
         "path": "Extension.url",
-        "fixedUri": "http://fhlintstone.org/test/pkg0019/test-extension-child"
+        "fixedUri": "http://fhlintstone.de/test/pkg0019/test-extension-child"
       },
       {
         "id": "Extension.value[x]",

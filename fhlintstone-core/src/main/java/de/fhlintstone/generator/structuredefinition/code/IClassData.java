@@ -1,0 +1,65 @@
+/*
+ *
+ * Fhlintstone FHIR implementation generator
+ *
+ * Copyright (C) 2025 Fhlintstone authors and contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ */
+package de.fhlintstone.generator.structuredefinition.code;
+
+import com.google.common.collect.ImmutableList;
+import com.palantir.javapoet.ClassName;
+import com.palantir.javapoet.TypeName;
+import de.fhlintstone.fhir.ClassAnnotation;
+import de.fhlintstone.generator.structuredefinition.IStructureDefinitionGenerator;
+import java.util.Optional;
+
+/**
+ * The common class information transferred from the {@link IStructureDefinitionGenerator} to
+ * the {@link ICodeEmitter}. This interface describes either a {@link ITopLevelClass} or a {@link INestedClass}.
+ */
+public interface IClassData {
+
+    /**
+     * @return the name of the generated class
+     */
+    ClassName getClassName();
+
+    /**
+     * @return the type the class is derived from
+     */
+    TypeName getSuperclassName();
+
+    /**
+     * @return <code>true</code> if an abstract class should be generated
+     */
+    boolean isAbstractClass();
+
+    /**
+     * @return the class annotation mode
+     * @see ClassAnnotation
+     */
+    Optional<ClassAnnotation> getClassAnnotation();
+
+    /**
+     * @return the list of attributes
+     */
+    ImmutableList<IClassAttribute> getAttributes();
+
+    /**
+     * @return the list of rules to generate the fixed or pattern value supply method
+     */
+    ImmutableList<IFixedValueRule> getFixedValueRules();
+}

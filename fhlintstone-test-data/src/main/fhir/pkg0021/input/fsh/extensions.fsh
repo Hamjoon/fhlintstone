@@ -3,7 +3,7 @@ Id: test-extension-simple
 Context: Patient
 Title: "Simple Extension"
 Description: "Simple Extension"
-* ^url = "http://fhlintstone.org/test/pkg0021/test-extension-simple"
+* ^url = "http://fhlintstone.de/test/pkg0021/test-extension-simple"
 * value[x] 0..1
 * value[x] only string
 
@@ -12,7 +12,7 @@ Id: test-extension-complex
 Context: Patient
 Title: "Complex Extension"
 Description: "Complex Extension"
-* ^url = "http://fhlintstone.org/test/pkg0021/test-extension-complex"
+* ^url = "http://fhlintstone.de/test/pkg0021/test-extension-complex"
 * extension contains 
     field-One 0..* and
     field-Two 0..1 and

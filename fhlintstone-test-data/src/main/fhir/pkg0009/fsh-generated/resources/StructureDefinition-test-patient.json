@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "test-patient",
-  "url": "http://fhlintstone.org/test/pkg0009/test-patient",
+  "url": "http://fhlintstone.de/test/pkg0009/test-patient",
   "version": "0.1.0",
   "name": "TestPatient",
   "title": "Test Patient",
@@ -386,7 +386,7 @@
             ]
           }
         ],
-        "fixedCanonical": "http://fhlintstone.org/test/pkg0009/test-patient",
+        "fixedCanonical": "http://fhlintstone.de/test/pkg0009/test-patient",
         "constraint": [
           {
             "key": "ele-1",
@@ -3191,7 +3191,7 @@
         "path": "Patient.meta.profile",
         "min": 1,
         "max": "1",
-        "fixedCanonical": "http://fhlintstone.org/test/pkg0009/test-patient"
+        "fixedCanonical": "http://fhlintstone.de/test/pkg0009/test-patient"
       },
       {
         "id": "Patient.identifier",

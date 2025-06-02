@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "test-extension",
-  "url": "http://fhlintstone.org/test/pkg0017/test-extension",
+  "url": "http://fhlintstone.de/test/pkg0017/test-extension",
   "version": "0.1.0",
   "name": "TestExtension",
   "title": "Extension with ValueSet Binding",
@@ -389,7 +389,7 @@
         "isModifier": false,
         "binding": {
           "strength": "required",
-          "valueSet": "http://fhlintstone.org/test/pkg0017/letters"
+          "valueSet": "http://fhlintstone.de/test/pkg0017/letters"
         },
         "mapping": [
           {
@@ -891,7 +891,7 @@
             ]
           }
         ],
-        "fixedUri": "http://fhlintstone.org/test/pkg0017/test-extension",
+        "fixedUri": "http://fhlintstone.de/test/pkg0017/test-extension",
         "mapping": [
           {
             "identity": "rim",
@@ -1142,7 +1142,7 @@
         ],
         "binding": {
           "strength": "required",
-          "valueSet": "http://fhlintstone.org/test/pkg0017/letters"
+          "valueSet": "http://fhlintstone.de/test/pkg0017/letters"
         }
       },
       {
@@ -1205,7 +1205,7 @@
       {
         "id": "Extension.url",
         "path": "Extension.url",
-        "fixedUri": "http://fhlintstone.org/test/pkg0017/test-extension"
+        "fixedUri": "http://fhlintstone.de/test/pkg0017/test-extension"
       },
       {
         "id": "Extension.value[x]",

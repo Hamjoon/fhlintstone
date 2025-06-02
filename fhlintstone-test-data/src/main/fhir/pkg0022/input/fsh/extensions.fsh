@@ -3,7 +3,7 @@ Id: test-extension-level-one
 Context: Patient
 Title: "Level One Extension"
 Description: "Complex Extension on Level One (extends Patient)"
-* ^url = "http://fhlintstone.org/test/pkg0022/test-extension-level-one"
+* ^url = "http://fhlintstone.de/test/pkg0022/test-extension-level-one"
 * extension contains 
     stringField 0..* and
     LevelTwoExtension named levelTwo 0..*
@@ -18,7 +18,7 @@ Id: test-extension-level-two
 Context: Extension
 Title: "Level Two Extension"
 Description: "Complex Extension on Level Two (extends the Level One Extension)"
-* ^url = "http://fhlintstone.org/test/pkg0022/test-extension-level-two"
+* ^url = "http://fhlintstone.de/test/pkg0022/test-extension-level-two"
 * extension contains 
     stringField 0..* and
     LevelThreeExtension named levelThree 0..*
@@ -33,7 +33,7 @@ Id: test-extension-level-three
 Context: Extension
 Title: "Level Three Extension"
 Description: "Complex Extension on Level Three (extends the Level Two Extension)"
-* ^url = "http://fhlintstone.org/test/pkg0022/test-extension-level-three"
+* ^url = "http://fhlintstone.de/test/pkg0022/test-extension-level-three"
 * extension contains 
     stringField 0..*  
 * extension[stringField]

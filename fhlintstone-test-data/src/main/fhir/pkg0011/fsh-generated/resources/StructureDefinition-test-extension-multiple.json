@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "test-extension-multiple",
-  "url": "http://fhlintstone.org/test/pkg0011/test-extension-multiple",
+  "url": "http://fhlintstone.de/test/pkg0011/test-extension-multiple",
   "version": "0.1.0",
   "name": "TestMultipleExtension",
   "title": "Multiple Extension",
@@ -1118,7 +1118,7 @@
             ]
           }
         ],
-        "fixedUri": "http://fhlintstone.org/test/pkg0011/test-extension-multiple",
+        "fixedUri": "http://fhlintstone.de/test/pkg0011/test-extension-multiple",
         "mapping": [
           {
             "identity": "rim",
@@ -1459,7 +1459,7 @@
       {
         "id": "Extension.url",
         "path": "Extension.url",
-        "fixedUri": "http://fhlintstone.org/test/pkg0011/test-extension-multiple"
+        "fixedUri": "http://fhlintstone.de/test/pkg0011/test-extension-multiple"
       },
       {
         "id": "Extension.value[x]",

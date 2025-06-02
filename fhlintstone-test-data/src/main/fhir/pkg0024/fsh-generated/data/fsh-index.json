@@ -16,20 +16,20 @@
     "endLine": 32
   },
   {
-    "outputFile": "ValueSet-fhlintstone-Hierarchical-vs.json",
-    "fshName": "FhlintstoneHierarchicalVS",
-    "fshType": "ValueSet",
-    "fshFile": "valueset.fsh",
-    "startLine": 34,
-    "endLine": 38
-  },
-  {
     "outputFile": "ValueSet-fhlintstone-filtered-vs.json",
     "fshName": "FhlintstoneFilteredVS",
     "fshType": "ValueSet",
     "fshFile": "valueset.fsh",
     "startLine": 40,
     "endLine": 45
+  },
+  {
+    "outputFile": "ValueSet-fhlintstone-hierarchical-vs.json",
+    "fshName": "FhlintstoneHierarchicalVS",
+    "fshType": "ValueSet",
+    "fshFile": "valueset.fsh",
+    "startLine": 34,
+    "endLine": 38
   },
   {
     "outputFile": "ValueSet-fhlintstone-intersection-vs1.json",

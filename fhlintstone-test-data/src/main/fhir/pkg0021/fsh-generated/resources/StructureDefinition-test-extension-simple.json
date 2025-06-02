@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "test-extension-simple",
-  "url": "http://fhlintstone.org/test/pkg0021/test-extension-simple",
+  "url": "http://fhlintstone.de/test/pkg0021/test-extension-simple",
   "version": "0.1.0",
   "name": "TestSimpleExtension",
   "title": "Simple Extension",
@@ -194,7 +194,7 @@
             ]
           }
         ],
-        "fixedUri": "http://fhlintstone.org/test/pkg0021/test-extension-simple",
+        "fixedUri": "http://fhlintstone.de/test/pkg0021/test-extension-simple",
         "mapping": [
           {
             "identity": "rim",
@@ -272,7 +272,7 @@
       {
         "id": "Extension.url",
         "path": "Extension.url",
-        "fixedUri": "http://fhlintstone.org/test/pkg0021/test-extension-simple"
+        "fixedUri": "http://fhlintstone.de/test/pkg0021/test-extension-simple"
       },
       {
         "id": "Extension.value[x]",

@@ -4,7 +4,7 @@
 CodeSystem: NamedColorsExtendedCS
 Id: cs-named-colors-extended
 Title: "Extended named colors available in a variety of UI frameworks"
-* ^url = "http://fhlintstone.org/demo/CodeSystem/NamedColorsExtended"
+* ^url = "http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended"
 
 * ^caseSensitive = false
 * #Alice_Blue "AliceBlue (#F0F8FFFF)"

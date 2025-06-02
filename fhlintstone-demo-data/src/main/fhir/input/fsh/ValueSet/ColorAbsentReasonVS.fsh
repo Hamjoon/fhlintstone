@@ -4,7 +4,7 @@
 ValueSet: ColorAbsentReasonVS
 Id: vs-color-absent-reason
 Title: "Reasons why a color might not be documented"
-* ^url = "http://fhlintstone.org/demo/ValueSet/ColorAbsentReason"
+* ^url = "http://fhlintstone.de/demo/ValueSet/ColorAbsentReason"
 
 * $DataAbsentReason#asked-unknown
 * $DataAbsentReason#asked-declined

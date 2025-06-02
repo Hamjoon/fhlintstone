@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "test-extension-complex",
-  "url": "http://fhlintstone.org/test/pkg0016/test-extension-complex",
+  "url": "http://fhlintstone.de/test/pkg0016/test-extension-complex",
   "version": "0.1.0",
   "name": "TestExtensionComplex",
   "title": "Complex Extension",
@@ -656,7 +656,7 @@
             ]
           }
         ],
-        "fixedUri": "http://fhlintstone.org/test/pkg0016/test-extension-complex",
+        "fixedUri": "http://fhlintstone.de/test/pkg0016/test-extension-complex",
         "mapping": [
           {
             "identity": "rim",
@@ -928,7 +928,7 @@
       {
         "id": "Extension.url",
         "path": "Extension.url",
-        "fixedUri": "http://fhlintstone.org/test/pkg0016/test-extension-complex"
+        "fixedUri": "http://fhlintstone.de/test/pkg0016/test-extension-complex"
       },
       {
         "id": "Extension.value[x]",

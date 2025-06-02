@@ -5,11 +5,11 @@
   "id": "vs-gray-colors",
   "title": "Shades of gray available in a variety of UI frameworks",
   "version": "0.1.0",
-  "url": "http://fhlintstone.org/demo/ValueSet/GrayColors",
+  "url": "http://fhlintstone.de/demo/ValueSet/GrayColors",
   "compose": {
     "include": [
       {
-        "system": "http://fhlintstone.org/demo/CodeSystem/NamedColorsBasic",
+        "system": "http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic",
         "concept": [
           {
             "code": "Black"
@@ -20,7 +20,7 @@
         ]
       },
       {
-        "system": "http://fhlintstone.org/demo/CodeSystem/NamedColorsExtended",
+        "system": "http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended",
         "concept": [
           {
             "code": "Dark_Gray"

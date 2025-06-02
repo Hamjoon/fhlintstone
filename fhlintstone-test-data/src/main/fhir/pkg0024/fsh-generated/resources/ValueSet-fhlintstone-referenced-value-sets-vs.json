@@ -5,19 +5,19 @@
   "id": "fhlintstone-referenced-value-sets-vs",
   "title": "A ValueSet containing two other referenced ValueSets",
   "version": "0.1.0",
-  "url": "http://fhlintstone.org/test/pkg0024/referenced-value-sets",
+  "url": "http://fhlintstone.de/test/pkg0024/referenced-value-sets",
   "compose": {
     "include": [
       {
         "valueSet": [
-          "http://fhlintstone.org/test/pkg0024/letters1",
-          "http://fhlintstone.org/test/pkg0024/letters2"
+          "http://fhlintstone.de/test/pkg0024/letters1",
+          "http://fhlintstone.de/test/pkg0024/letters2"
         ]
       },
       {
-        "system": "http://fhlintstone.org/test/pkg0024/cs/letters",
+        "system": "http://fhlintstone.de/test/pkg0024/cs/letters",
         "valueSet": [
-          "http://fhlintstone.org/test/pkg0024/letters3"
+          "http://fhlintstone.de/test/pkg0024/letters3"
         ],
         "concept": [
           {

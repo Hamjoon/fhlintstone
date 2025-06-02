@@ -4,7 +4,7 @@
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 
-	<groupId>org.fhlintstone</groupId>
+	<groupId>de.fhlintstone</groupId>
 	<artifactId>project-to-test</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 	<packaging>jar</packaging>
@@ -13,7 +13,7 @@
 	<build>
 		<plugins>
 			<plugin>
-				<groupId>org.fhlintstone</groupId>
+				<groupId>de.fhlintstone</groupId>
 				<artifactId>fhlintstone-maven-plugin</artifactId>
 				<version>0.0.1-SNAPSHOT</version>
 				<configuration>
@@ -31,13 +31,13 @@
 					</packageSources>
 					<structureDefinitionClasses>
 						<structureDefinitionClass>
-							<structureDefinition>http://fhlintstone.org/test/pkg0008/test-model</structureDefinition>
+							<structureDefinition>http://fhlintstone.de/test/pkg0008/test-model</structureDefinition>
 							<targetNamespace>bar.baz</targetNamespace>
 							<className>ThirdClass</className>
 							<instantiation>builder</instantiation>
 						</structureDefinitionClass>
 						<structureDefinitionClass>
-							<structureDefinition>http://fhlintstone.org/test/pkg0008/test-submodel</structureDefinition>
+							<structureDefinition>http://fhlintstone.de/test/pkg0008/test-submodel</structureDefinition>
 							<className>TheSecondClass</className>
 							<instantiation>default</instantiation>
 						</structureDefinitionClass>

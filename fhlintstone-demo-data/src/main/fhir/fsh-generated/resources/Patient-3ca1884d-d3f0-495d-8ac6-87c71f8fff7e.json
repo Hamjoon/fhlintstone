@@ -3,7 +3,7 @@
   "id": "3ca1884d-d3f0-495d-8ac6-87c71f8fff7e",
   "meta": {
     "profile": [
-      "http://fhlintstone.org/demo/StructureDefinition/SpecializedPatient"
+      "http://fhlintstone.de/demo/StructureDefinition/SpecializedPatient"
     ]
   },
   "identifier": [
@@ -38,11 +38,11 @@
         {
           "extension": [
             {
-              "url": "http://fhlintstone.org/StructureDefinition/AddressLineStreetExtension",
+              "url": "http://fhlintstone.de/StructureDefinition/AddressLineStreetExtension",
               "valueString": "Stone Road"
             },
             {
-              "url": "http://fhlintstone.org/StructureDefinition/AddressLineHouseNumberExtension",
+              "url": "http://fhlintstone.de/StructureDefinition/AddressLineHouseNumberExtension",
               "valueString": "1"
             }
           ]
@@ -68,7 +68,7 @@
   ],
   "extension": [
     {
-      "url": "http://fhlintstone.org/StructureDefinition/PhoneticLetterExtension",
+      "url": "http://fhlintstone.de/StructureDefinition/PhoneticLetterExtension",
       "valueString": "S"
     },
     {
@@ -97,7 +97,7 @@
           "url": "validity"
         }
       ],
-      "url": "http://fhlintstone.org/StructureDefinition/ColorExtension"
+      "url": "http://fhlintstone.de/StructureDefinition/ColorExtension"
     }
   ],
   "active": true,

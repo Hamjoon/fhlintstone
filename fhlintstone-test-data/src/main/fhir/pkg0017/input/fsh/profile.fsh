@@ -3,7 +3,7 @@ Id: test-patient
 Parent: Patient
 Title: "Test Patient"
 Description: "Test Patient"
-* ^url = "http://fhlintstone.org/test/pkg0017/test-patient"
+* ^url = "http://fhlintstone.de/test/pkg0017/test-patient"
 
 * extension contains
     TestExtension named letter 0..1

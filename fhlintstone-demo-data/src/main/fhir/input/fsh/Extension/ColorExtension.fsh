@@ -6,7 +6,7 @@ Id: ext-color
 Context: SpecializedPatient
 Title: "Color Information"
 Description: "Color values assigned to a Patient"
-* ^url = "http://fhlintstone.org/StructureDefinition/ColorExtension"
+* ^url = "http://fhlintstone.de/StructureDefinition/ColorExtension"
 
 // define four elements within the extension
 * extension contains

@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "test-patient",
-  "url": "http://fhlintstone.org/test/pkg0020/test-patient",
+  "url": "http://fhlintstone.de/test/pkg0020/test-patient",
   "version": "0.1.0",
   "name": "TestPatient",
   "title": "Test Patient",
@@ -416,7 +416,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0020/test-extension-patient"
+              "http://fhlintstone.de/test/pkg0020/test-extension-patient"
             ]
           }
         ],
@@ -825,7 +825,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0020/test-extension-name"
+              "http://fhlintstone.de/test/pkg0020/test-extension-name"
             ]
           }
         ],
@@ -1975,7 +1975,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0020/test-extension-contact"
+              "http://fhlintstone.de/test/pkg0020/test-extension-contact"
             ]
           }
         ],
@@ -3437,7 +3437,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0020/test-extension-patient"
+              "http://fhlintstone.de/test/pkg0020/test-extension-patient"
             ]
           }
         ]
@@ -3452,7 +3452,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0020/test-extension-name"
+              "http://fhlintstone.de/test/pkg0020/test-extension-name"
             ]
           }
         ]
@@ -3467,7 +3467,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0020/test-extension-contact"
+              "http://fhlintstone.de/test/pkg0020/test-extension-contact"
             ]
           }
         ]

@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "prof-general-patient",
-  "url": "http://fhlintstone.org/demo/StructureDefinition/GeneralPatient",
+  "url": "http://fhlintstone.de/demo/StructureDefinition/GeneralPatient",
   "version": "0.1.0",
   "name": "GeneralPatient",
   "title": "General Profile of Patient",
@@ -416,7 +416,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/StructureDefinition/PhoneticLetterExtension"
+              "http://fhlintstone.de/StructureDefinition/PhoneticLetterExtension"
             ]
           }
         ],
@@ -2457,7 +2457,7 @@
             ]
           }
         ],
-        "fixedString": "http://fhlintstone.org/demo/StructureDefinition/SpecializedPatient#preferredCommunication",
+        "fixedString": "http://fhlintstone.de/demo/StructureDefinition/SpecializedPatient#preferredCommunication",
         "isModifier": false,
         "isSummary": false,
         "mapping": [
@@ -3216,7 +3216,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/StructureDefinition/PhoneticLetterExtension"
+              "http://fhlintstone.de/StructureDefinition/PhoneticLetterExtension"
             ]
           }
         ]
@@ -3258,7 +3258,7 @@
       {
         "id": "Patient.communication:preferred.id",
         "path": "Patient.communication.id",
-        "fixedString": "http://fhlintstone.org/demo/StructureDefinition/SpecializedPatient#preferredCommunication"
+        "fixedString": "http://fhlintstone.de/demo/StructureDefinition/SpecializedPatient#preferredCommunication"
       },
       {
         "id": "Patient.communication:preferred.language",

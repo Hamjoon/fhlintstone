@@ -5,11 +5,11 @@
   "id": "fhlintstone-intersection-vs1",
   "title": "A Referenced ValueSet used for intersection with FhlintstoneIntersectionVS2",
   "version": "0.1.0",
-  "url": "http://fhlintstone.org/test/pkg0014/letters1",
+  "url": "http://fhlintstone.de/test/pkg0014/letters1",
   "compose": {
     "include": [
       {
-        "system": "http://fhlintstone.org/test/pkg0014/cs/letters",
+        "system": "http://fhlintstone.de/test/pkg0014/cs/letters",
         "concept": [
           {
             "code": "A"

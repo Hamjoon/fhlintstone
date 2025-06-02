@@ -1,11 +1,11 @@
 {
-  "name": "org.fhlintstone.test.pkg0015",
+  "name": "de.fhlintstone.test.pkg0015",
   "version": "0.1.0",
   "dependencies": {
     "hl7.fhir.r4.core": "4.0.1",
-    "org.fhlintstone.test.pkg0003": "0.1.0"
+    "de.fhlintstone.test.pkg0003": "0.1.0"
   },
   "author": "Fhlintstone Project",
   "description": "Test Data Package 0015",
-  "canonical": "http://fhlintstone.org/test/pkg0015"
+  "canonical": "http://fhlintstone.de/test/pkg0015"
 }

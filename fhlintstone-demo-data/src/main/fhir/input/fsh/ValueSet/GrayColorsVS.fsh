@@ -4,7 +4,7 @@
 ValueSet: GrayColorsVS
 Id: vs-gray-colors
 Title: "Shades of gray available in a variety of UI frameworks"
-* ^url = "http://fhlintstone.org/demo/ValueSet/GrayColors"
+* ^url = "http://fhlintstone.de/demo/ValueSet/GrayColors"
 
 * NamedColorsBasicCS#Black
 * NamedColorsBasicCS#White

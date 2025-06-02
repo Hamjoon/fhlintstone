@@ -7,7 +7,7 @@ Id: prof-general-patient
 Parent: Patient
 Title: "General Profile of Patient"
 Description: "Profile of the standard Patient to demonstrate some capabilities."
-* ^url = "http://fhlintstone.org/demo/StructureDefinition/GeneralPatient"
+* ^url = "http://fhlintstone.de/demo/StructureDefinition/GeneralPatient"
 
 // make the identifier mandatory
 * identifier 1..*
@@ -33,7 +33,7 @@ Description: "Profile of the standard Patient to demonstrate some capabilities."
 * communication[preferred]
   * ^short = "Preferred Communication Language"
   * ^definition = "The patient's preferred communication language."
-  * id = "http://fhlintstone.org/demo/StructureDefinition/SpecializedPatient#preferredCommunication" (exactly)
+  * id = "http://fhlintstone.de/demo/StructureDefinition/SpecializedPatient#preferredCommunication" (exactly)
   * preferred 1..1
   * preferred = true (exactly)
   * language from $CommonLanguages (required)

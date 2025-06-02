@@ -6,7 +6,7 @@ Id: prof-custom-address
 Parent: Address
 Title: "Custom Address"
 Description: "Extended address structure"
-* ^url = "http://fhlintstone.org/demo/StructureDefinition/CustomAddress"
+* ^url = "http://fhlintstone.de/demo/StructureDefinition/CustomAddress"
 
 * line
   * extension contains

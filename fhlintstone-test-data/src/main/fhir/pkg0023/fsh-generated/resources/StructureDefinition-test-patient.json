@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "test-patient",
-  "url": "http://fhlintstone.org/test/pkg0023/test-patient",
+  "url": "http://fhlintstone.de/test/pkg0023/test-patient",
   "version": "0.1.0",
   "name": "TestPatient",
   "title": "Test Patient",
@@ -386,7 +386,7 @@
             ]
           }
         ],
-        "patternCanonical": "http://fhlintstone.org/test/pkg0023/test-patient",
+        "patternCanonical": "http://fhlintstone.de/test/pkg0023/test-patient",
         "constraint": [
           {
             "key": "ele-1",
@@ -789,7 +789,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0023/test-extension-patient"
+              "http://fhlintstone.de/test/pkg0023/test-extension-patient"
             ]
           }
         ],
@@ -4226,7 +4226,7 @@
       {
         "id": "Patient.meta.profile",
         "path": "Patient.meta.profile",
-        "patternCanonical": "http://fhlintstone.org/test/pkg0023/test-patient"
+        "patternCanonical": "http://fhlintstone.de/test/pkg0023/test-patient"
       },
       {
         "id": "Patient.language",
@@ -4246,7 +4246,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0023/test-extension-patient"
+              "http://fhlintstone.de/test/pkg0023/test-extension-patient"
             ]
           }
         ]

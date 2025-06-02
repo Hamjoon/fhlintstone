@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "ext-phonetic-letter",
-  "url": "http://fhlintstone.org/StructureDefinition/PhoneticLetterExtension",
+  "url": "http://fhlintstone.de/StructureDefinition/PhoneticLetterExtension",
   "version": "0.1.0",
   "name": "PhoneticLetterExtension",
   "title": "Phonetic Letters",
@@ -194,7 +194,7 @@
             ]
           }
         ],
-        "fixedUri": "http://fhlintstone.org/StructureDefinition/PhoneticLetterExtension",
+        "fixedUri": "http://fhlintstone.de/StructureDefinition/PhoneticLetterExtension",
         "mapping": [
           {
             "identity": "rim",
@@ -245,7 +245,7 @@
         "isModifier": false,
         "binding": {
           "strength": "required",
-          "valueSet": "http://fhlintstone.org/demo/ValueSet/PhoneticAlphabet"
+          "valueSet": "http://fhlintstone.de/demo/ValueSet/PhoneticAlphabet"
         },
         "mapping": [
           {
@@ -276,7 +276,7 @@
       {
         "id": "Extension.url",
         "path": "Extension.url",
-        "fixedUri": "http://fhlintstone.org/StructureDefinition/PhoneticLetterExtension"
+        "fixedUri": "http://fhlintstone.de/StructureDefinition/PhoneticLetterExtension"
       },
       {
         "id": "Extension.value[x]",
@@ -289,7 +289,7 @@
         ],
         "binding": {
           "strength": "required",
-          "valueSet": "http://fhlintstone.org/demo/ValueSet/PhoneticAlphabet"
+          "valueSet": "http://fhlintstone.de/demo/ValueSet/PhoneticAlphabet"
         }
       }
     ]

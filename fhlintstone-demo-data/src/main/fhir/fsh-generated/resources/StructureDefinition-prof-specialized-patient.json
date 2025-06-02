@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "prof-specialized-patient",
-  "url": "http://fhlintstone.org/demo/StructureDefinition/SpecializedPatient",
+  "url": "http://fhlintstone.de/demo/StructureDefinition/SpecializedPatient",
   "version": "0.1.0",
   "name": "SpecializedPatient",
   "title": "Specialized Profile of Patient",
@@ -38,7 +38,7 @@
   "kind": "resource",
   "abstract": false,
   "type": "Patient",
-  "baseDefinition": "http://fhlintstone.org/demo/StructureDefinition/GeneralPatient",
+  "baseDefinition": "http://fhlintstone.de/demo/StructureDefinition/GeneralPatient",
   "derivation": "constraint",
   "snapshot": {
     "element": [
@@ -386,7 +386,7 @@
             ]
           }
         ],
-        "fixedCanonical": "http://fhlintstone.org/demo/StructureDefinition/SpecializedPatient",
+        "fixedCanonical": "http://fhlintstone.de/demo/StructureDefinition/SpecializedPatient",
         "constraint": [
           {
             "key": "ele-1",
@@ -788,7 +788,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/StructureDefinition/PhoneticLetterExtension"
+              "http://fhlintstone.de/StructureDefinition/PhoneticLetterExtension"
             ]
           }
         ],
@@ -841,7 +841,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/StructureDefinition/ColorExtension"
+              "http://fhlintstone.de/StructureDefinition/ColorExtension"
             ]
           }
         ],
@@ -1256,7 +1256,7 @@
           {
             "code": "ContactPoint",
             "profile": [
-              "http://fhlintstone.org/demo/StructureDefinition/ContactPointPhone"
+              "http://fhlintstone.de/demo/StructureDefinition/ContactPointPhone"
             ]
           }
         ],
@@ -1520,7 +1520,7 @@
           {
             "code": "Address",
             "profile": [
-              "http://fhlintstone.org/demo/StructureDefinition/CustomAddress"
+              "http://fhlintstone.de/demo/StructureDefinition/CustomAddress"
             ]
           }
         ],
@@ -2982,7 +2982,7 @@
             ]
           }
         ],
-        "fixedString": "http://fhlintstone.org/demo/StructureDefinition/SpecializedPatient#preferredCommunication",
+        "fixedString": "http://fhlintstone.de/demo/StructureDefinition/SpecializedPatient#preferredCommunication",
         "isModifier": false,
         "isSummary": false,
         "mapping": [
@@ -4090,7 +4090,7 @@
         "path": "Patient.meta.profile",
         "min": 1,
         "max": "1",
-        "fixedCanonical": "http://fhlintstone.org/demo/StructureDefinition/SpecializedPatient"
+        "fixedCanonical": "http://fhlintstone.de/demo/StructureDefinition/SpecializedPatient"
       },
       {
         "id": "Patient.extension:color",
@@ -4105,7 +4105,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/StructureDefinition/ColorExtension"
+              "http://fhlintstone.de/StructureDefinition/ColorExtension"
             ]
           }
         ]
@@ -4135,7 +4135,7 @@
           {
             "code": "ContactPoint",
             "profile": [
-              "http://fhlintstone.org/demo/StructureDefinition/ContactPointPhone"
+              "http://fhlintstone.de/demo/StructureDefinition/ContactPointPhone"
             ]
           }
         ]
@@ -4148,7 +4148,7 @@
           {
             "code": "Address",
             "profile": [
-              "http://fhlintstone.org/demo/StructureDefinition/CustomAddress"
+              "http://fhlintstone.de/demo/StructureDefinition/CustomAddress"
             ]
           }
         ]

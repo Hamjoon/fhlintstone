@@ -4,7 +4,7 @@
 CodeSystem: PhoneticAlphabetCS
 Id: cs-phonetic-alphabet
 Title: "Letters according to NATO phonetic alphabet"
-* ^url = "http://fhlintstone.org/demo/CodeSystem/PhoneticAlphabet"
+* ^url = "http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet"
 
 * ^caseSensitive = true
 * ^content = #complete

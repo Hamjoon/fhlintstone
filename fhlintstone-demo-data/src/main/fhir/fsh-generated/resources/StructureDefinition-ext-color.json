@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "ext-color",
-  "url": "http://fhlintstone.org/StructureDefinition/ColorExtension",
+  "url": "http://fhlintstone.de/StructureDefinition/ColorExtension",
   "version": "0.1.0",
   "name": "ColorExtension",
   "title": "Color Information",
@@ -19,7 +19,7 @@
   "abstract": false,
   "context": [
     {
-      "expression": "http://fhlintstone.org/demo/StructureDefinition/SpecializedPatient#Patient",
+      "expression": "http://fhlintstone.de/demo/StructureDefinition/SpecializedPatient#Patient",
       "type": "element"
     }
   ],
@@ -389,7 +389,7 @@
         "isModifier": false,
         "binding": {
           "strength": "required",
-          "valueSet": "http://fhlintstone.org/demo/ValueSet/BasicColors"
+          "valueSet": "http://fhlintstone.de/demo/ValueSet/BasicColors"
         },
         "mapping": [
           {
@@ -624,7 +624,7 @@
         "isModifier": false,
         "binding": {
           "strength": "required",
-          "valueSet": "http://fhlintstone.org/demo/ValueSet/NamedColors"
+          "valueSet": "http://fhlintstone.de/demo/ValueSet/NamedColors"
         },
         "mapping": [
           {
@@ -862,7 +862,7 @@
         "isModifier": false,
         "binding": {
           "strength": "required",
-          "valueSet": "http://fhlintstone.org/demo/ValueSet/ColorAbsentReason"
+          "valueSet": "http://fhlintstone.de/demo/ValueSet/ColorAbsentReason"
         },
         "mapping": [
           {
@@ -1133,7 +1133,7 @@
             ]
           }
         ],
-        "fixedUri": "http://fhlintstone.org/StructureDefinition/ColorExtension",
+        "fixedUri": "http://fhlintstone.de/StructureDefinition/ColorExtension",
         "mapping": [
           {
             "identity": "rim",
@@ -1385,7 +1385,7 @@
         ],
         "binding": {
           "strength": "required",
-          "valueSet": "http://fhlintstone.org/demo/ValueSet/BasicColors"
+          "valueSet": "http://fhlintstone.de/demo/ValueSet/BasicColors"
         }
       },
       {
@@ -1418,7 +1418,7 @@
         ],
         "binding": {
           "strength": "required",
-          "valueSet": "http://fhlintstone.org/demo/ValueSet/NamedColors"
+          "valueSet": "http://fhlintstone.de/demo/ValueSet/NamedColors"
         }
       },
       {
@@ -1454,7 +1454,7 @@
         ],
         "binding": {
           "strength": "required",
-          "valueSet": "http://fhlintstone.org/demo/ValueSet/ColorAbsentReason"
+          "valueSet": "http://fhlintstone.de/demo/ValueSet/ColorAbsentReason"
         }
       },
       {
@@ -1489,7 +1489,7 @@
       {
         "id": "Extension.url",
         "path": "Extension.url",
-        "fixedUri": "http://fhlintstone.org/StructureDefinition/ColorExtension"
+        "fixedUri": "http://fhlintstone.de/StructureDefinition/ColorExtension"
       },
       {
         "id": "Extension.value[x]",

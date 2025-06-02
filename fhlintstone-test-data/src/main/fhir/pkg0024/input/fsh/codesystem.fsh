@@ -1,7 +1,7 @@
 CodeSystem: FhlintstoneTestLettersCS
 Id: fhlintstone-test-letters-cs
 Title: "Letters according to NATO phonetic alphabet."
-* ^url = "http://fhlintstone.org/test/pkg0024/cs/letters"
+* ^url = "http://fhlintstone.de/test/pkg0024/cs/letters"
 * ^caseSensitive = false
 * ^content = #complete
 * #A "Alfa"
@@ -34,7 +34,7 @@ Title: "Letters according to NATO phonetic alphabet."
 CodeSystem: FhlintstoneTestHierarchyCS
 Id: fhlintstone-test-hierarchy-cs
 Title: "A CodeSystem with a simple hierarchy"
-* ^url = "http://fhlintstone.org/test/pkg0024/cs/hierarchy"
+* ^url = "http://fhlintstone.de/test/pkg0024/cs/hierarchy"
 * ^caseSensitive = false
 * ^content = #complete
 * ^property[0].code = #exampleProperty

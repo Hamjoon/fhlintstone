@@ -6,7 +6,7 @@
   "id": "cs-named-colors-basic",
   "title": "Basic named colors available in a variety of UI frameworks",
   "version": "0.1.0",
-  "url": "http://fhlintstone.org/demo/CodeSystem/NamedColorsBasic",
+  "url": "http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic",
   "concept": [
     {
       "code": "Black",

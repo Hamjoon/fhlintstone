@@ -7,7 +7,7 @@ Id: prof-contact-point-phone
 Parent: ContactPoint
 Title: "Phone Number"
 Description: "German phone number as a ContactPoint"
-* ^url = "http://fhlintstone.org/demo/StructureDefinition/ContactPointPhone"
+* ^url = "http://fhlintstone.de/demo/StructureDefinition/ContactPointPhone"
 
 * value 1..1 
 * value obeys phone-ger-1

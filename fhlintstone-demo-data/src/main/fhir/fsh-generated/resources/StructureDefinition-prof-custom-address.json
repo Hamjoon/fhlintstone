@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "prof-custom-address",
-  "url": "http://fhlintstone.org/demo/StructureDefinition/CustomAddress",
+  "url": "http://fhlintstone.de/demo/StructureDefinition/CustomAddress",
   "version": "0.1.0",
   "name": "CustomAddress",
   "title": "Custom Address",
@@ -527,7 +527,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/StructureDefinition/AddressLineStreetExtension"
+              "http://fhlintstone.de/StructureDefinition/AddressLineStreetExtension"
             ]
           }
         ],
@@ -580,7 +580,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/StructureDefinition/AddressLineHouseNumberExtension"
+              "http://fhlintstone.de/StructureDefinition/AddressLineHouseNumberExtension"
             ]
           }
         ],
@@ -1015,7 +1015,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/StructureDefinition/AddressLineStreetExtension"
+              "http://fhlintstone.de/StructureDefinition/AddressLineStreetExtension"
             ]
           }
         ]
@@ -1032,7 +1032,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/StructureDefinition/AddressLineHouseNumberExtension"
+              "http://fhlintstone.de/StructureDefinition/AddressLineHouseNumberExtension"
             ]
           }
         ]

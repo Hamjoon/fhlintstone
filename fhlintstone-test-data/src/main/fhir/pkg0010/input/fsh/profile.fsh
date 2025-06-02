@@ -3,7 +3,7 @@ Id: test-patient
 Parent: Patient
 Title: "Test Patient"
 Description: "Test Patient with some simple extensions"
-* ^url = "http://fhlintstone.org/test/pkg0010/test-patient"
+* ^url = "http://fhlintstone.de/test/pkg0010/test-patient"
 
 * extension contains
     TestExtensionString  named stringExt  0..* and

@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "test-patient",
-  "url": "http://fhlintstone.org/test/pkg0017/test-patient",
+  "url": "http://fhlintstone.de/test/pkg0017/test-patient",
   "version": "0.1.0",
   "name": "TestPatient",
   "title": "Test Patient",
@@ -416,7 +416,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0017/test-extension"
+              "http://fhlintstone.de/test/pkg0017/test-extension"
             ]
           }
         ],
@@ -2875,7 +2875,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0017/test-extension"
+              "http://fhlintstone.de/test/pkg0017/test-extension"
             ]
           }
         ]

@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "test-extension-level-three",
-  "url": "http://fhlintstone.org/test/pkg0022/test-extension-level-three",
+  "url": "http://fhlintstone.de/test/pkg0022/test-extension-level-three",
   "version": "0.1.0",
   "name": "LevelThreeExtension",
   "title": "Level Three Extension",
@@ -425,7 +425,7 @@
             ]
           }
         ],
-        "fixedUri": "http://fhlintstone.org/test/pkg0022/test-extension-level-three",
+        "fixedUri": "http://fhlintstone.de/test/pkg0022/test-extension-level-three",
         "mapping": [
           {
             "identity": "rim",
@@ -674,7 +674,7 @@
       {
         "id": "Extension.url",
         "path": "Extension.url",
-        "fixedUri": "http://fhlintstone.org/test/pkg0022/test-extension-level-three"
+        "fixedUri": "http://fhlintstone.de/test/pkg0022/test-extension-level-three"
       },
       {
         "id": "Extension.value[x]",

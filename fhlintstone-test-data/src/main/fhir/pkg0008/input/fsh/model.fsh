@@ -3,7 +3,7 @@ Id: test-submodel
 Parent: Element
 Title: "A Sub-Structure of a Logical Model"
 Description: "A Sub-Structure to be included in a Logical Model"
-* ^url = "http://fhlintstone.org/test/pkg0008/test-submodel"
+* ^url = "http://fhlintstone.de/test/pkg0008/test-submodel"
 * FieldNine 0..* string "any number of strings"
 * FieldTen 0..1 date "an optional date"
 
@@ -12,7 +12,7 @@ Id: test-model
 Parent: Element
 Title: "A Logical Model"
 Description: "A Logical Model For Testing With Some Fields"
-* ^url = "http://fhlintstone.org/test/pkg0008/test-model"
+* ^url = "http://fhlintstone.de/test/pkg0008/test-model"
 * FieldOne 0..* string "any number of strings"
 * FieldTwo 0..1 date "an optional date"
 * FieldThree 1..* integer "one or multiple integers"

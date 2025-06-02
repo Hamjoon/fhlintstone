@@ -1,0 +1,16 @@
+{
+  "resourceType": "ValueSet",
+  "status": "draft",
+  "name": "FhlintstoneHierarchicalVS",
+  "id": "fhlintstone-hierarchical-vs",
+  "title": "A ValueSet containing a hierarchical CodeSystem",
+  "version": "0.1.0",
+  "url": "http://fhlintstone.de/test/pkg0024/hierarchical-value-set",
+  "compose": {
+    "include": [
+      {
+        "system": "http://fhlintstone.de/test/pkg0024/cs/hierarchy"
+      }
+    ]
+  }
+}

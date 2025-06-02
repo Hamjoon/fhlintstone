@@ -1,5 +1,5 @@
 ValueSet: FhlintstoneTestLettersVS
 Id: fhlintstone-test-letters-vs
 Title: "Letters according to NATO phonetic alphabet."
-* ^url = "http://fhlintstone.org/test/pkg0017/letters"
+* ^url = "http://fhlintstone.de/test/pkg0017/letters"
 * include codes from system FhlintstoneTestLettersCS

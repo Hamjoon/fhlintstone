@@ -3,7 +3,7 @@ Id: test-extension
 Context: Patient
 Title: "Extension with ValueSet Binding"
 Description: "Extension with ValueSet Binding"
-* ^url = "http://fhlintstone.org/test/pkg0017/test-extension"
+* ^url = "http://fhlintstone.de/test/pkg0017/test-extension"
 * extension contains
     letter 0..1 and
     class 0..1 and

@@ -3,7 +3,7 @@ Id: test-address
 Parent: Address
 Title: "Test Address"
 Description: "Test Address with extensions to a string field"
-* ^url = "http://fhlintstone.org/test/pkg0012/test-address"
+* ^url = "http://fhlintstone.de/test/pkg0012/test-address"
 
 * line.extension contains
     TestExtensionString  named stringExt  0..* and

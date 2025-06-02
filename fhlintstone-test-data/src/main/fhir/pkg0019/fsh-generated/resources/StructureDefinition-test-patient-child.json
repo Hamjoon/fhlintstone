@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "test-patient-child",
-  "url": "http://fhlintstone.org/test/pkg0019/test-patient-child",
+  "url": "http://fhlintstone.de/test/pkg0019/test-patient-child",
   "version": "0.1.0",
   "name": "TestPatientChild",
   "title": "Child Patient",
@@ -38,7 +38,7 @@
   "kind": "resource",
   "abstract": false,
   "type": "Patient",
-  "baseDefinition": "http://fhlintstone.org/test/pkg0019/test-patient-parent",
+  "baseDefinition": "http://fhlintstone.de/test/pkg0019/test-patient-parent",
   "derivation": "constraint",
   "snapshot": {
     "element": [
@@ -416,7 +416,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0019/test-extension-parent"
+              "http://fhlintstone.de/test/pkg0019/test-extension-parent"
             ]
           }
         ],
@@ -469,7 +469,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0019/test-extension-child"
+              "http://fhlintstone.de/test/pkg0019/test-extension-child"
             ]
           }
         ],
@@ -2925,7 +2925,7 @@
           {
             "code": "Extension",
             "profile": [
-              "http://fhlintstone.org/test/pkg0019/test-extension-child"
+              "http://fhlintstone.de/test/pkg0019/test-extension-child"
             ]
           }
         ]

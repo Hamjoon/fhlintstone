@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "prof-contact-point-phone",
-  "url": "http://fhlintstone.org/demo/StructureDefinition/ContactPointPhone",
+  "url": "http://fhlintstone.de/demo/StructureDefinition/ContactPointPhone",
   "version": "0.1.0",
   "name": "ContactPointPhone",
   "title": "Phone Number",
@@ -269,7 +269,7 @@
           {
             "key": "phone-ger-1",
             "human": "Phone number must have the prefix +49 for Germany and no separation characters. A maximum of 15 digits area allowed by ITU-T E.164.",
-            "source": "http://fhlintstone.org/demo/StructureDefinition/ContactPointPhone",
+            "source": "http://fhlintstone.de/demo/StructureDefinition/ContactPointPhone",
             "severity": "warning",
             "expression": "\"matches('\\+49[0-9]{3,13}')\""
           }
@@ -485,7 +485,7 @@
           {
             "key": "phone-ger-1",
             "human": "Phone number must have the prefix +49 for Germany and no separation characters. A maximum of 15 digits area allowed by ITU-T E.164.",
-            "source": "http://fhlintstone.org/demo/StructureDefinition/ContactPointPhone",
+            "source": "http://fhlintstone.de/demo/StructureDefinition/ContactPointPhone",
             "severity": "warning",
             "expression": "\"matches('\\+49[0-9]{3,13}')\""
           }

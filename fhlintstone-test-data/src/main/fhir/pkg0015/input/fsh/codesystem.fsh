@@ -1,7 +1,7 @@
 CodeSystem: FhlintstoneTestHierarchyCS
 Id: fhlintstone-test-hierarchy-cs
 Title: "A CodeSystem with a simple hierarchy"
-* ^url = "http://fhlintstone.org/test/pkg0015/cs/hierarchy"
+* ^url = "http://fhlintstone.de/test/pkg0015/cs/hierarchy"
 * ^caseSensitive = false
 * ^content = #complete
 * ^property[0].code = #exampleProperty

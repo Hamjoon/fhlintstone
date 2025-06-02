@@ -5,11 +5,11 @@
   "id": "fhlintstone-filtered-vs",
   "title": "A ValueSet containing a CodeSystem with filters",
   "version": "0.1.0",
-  "url": "http://fhlintstone.org/test/pkg0015/filtered-value-set",
+  "url": "http://fhlintstone.de/test/pkg0015/filtered-value-set",
   "compose": {
     "include": [
       {
-        "system": "http://fhlintstone.org/test/pkg0015/cs/hierarchy",
+        "system": "http://fhlintstone.de/test/pkg0015/cs/hierarchy",
         "filter": [
           {
             "property": "concept",

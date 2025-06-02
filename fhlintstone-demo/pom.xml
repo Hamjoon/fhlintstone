@@ -4,7 +4,7 @@
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
-		<groupId>org.fhlintstone</groupId>
+		<groupId>de.fhlintstone</groupId>
 		<artifactId>fhlintstone</artifactId>
 		<version>0.0.1-SNAPSHOT</version>
 	</parent>
@@ -15,12 +15,12 @@
 	<dependencies>
 		<!-- sources of FHIR NPM packages -->
 		<dependency>
-			<groupId>org.fhlintstone</groupId>
+			<groupId>de.fhlintstone</groupId>
 			<artifactId>hl7-fhir-core-data</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>org.fhlintstone</groupId>
+			<groupId>de.fhlintstone</groupId>
 			<artifactId>fhlintstone-demo-data</artifactId>
 			<version>${project.version}</version>
 		</dependency>
@@ -110,9 +110,9 @@
 					<resourcesDirectory>${project.build.directory}</resourcesDirectory>
 					<resourceBundles>
 						<resourceBundle>
-							org.fhlintstone:hl7-fhir-core-data:${project.version}</resourceBundle>
+							de.fhlintstone:hl7-fhir-core-data:${project.version}</resourceBundle>
 						<resourceBundle>
-							org.fhlintstone:fhlintstone-demo-data:${project.version}</resourceBundle>
+							de.fhlintstone:fhlintstone-demo-data:${project.version}</resourceBundle>
 					</resourceBundles>
 				</configuration>
 				<executions>
@@ -129,13 +129,13 @@
 
 			<!-- generate the Java implementations -->
 			<plugin>
-				<groupId>org.fhlintstone</groupId>
+				<groupId>de.fhlintstone</groupId>
 				<artifactId>fhlintstone-maven-plugin</artifactId>
 				<version>0.0.1-SNAPSHOT</version>
 				<configuration>
 					<fhirVersion>R4</fhirVersion>
 					<outputPath>${project.basedir}/src/gen/java</outputPath>
-					<defaultNamespace>org.fhlintstone.demo</defaultNamespace>
+					<defaultNamespace>de.fhlintstone.demo</defaultNamespace>
 					<packageSources>
 						<packageSource>
 							<!-- TODO #24 support variables here - ${project.build} does not seem to work -->
@@ -150,40 +150,40 @@
 					<valueSetEnums>
 						<valueSetEnum>
 							<valueSet>
-								http://fhlintstone.org/demo/ValueSet/BasicColors</valueSet>
+								http://fhlintstone.de/demo/ValueSet/BasicColors</valueSet>
 							<enumName>BasicColors</enumName>
 						</valueSetEnum>
 						<valueSetEnum>
 							<valueSet>
-								http://fhlintstone.org/demo/ValueSet/ColorAbsentReason</valueSet>
+								http://fhlintstone.de/demo/ValueSet/ColorAbsentReason</valueSet>
 							<enumName>ColorAbsentReason</enumName>
 						</valueSetEnum>
 						<valueSetEnum>
 							<valueSet>
-								http://fhlintstone.org/demo/ValueSet/GrayColors</valueSet>
+								http://fhlintstone.de/demo/ValueSet/GrayColors</valueSet>
 							<enumName>GrayColors</enumName>
 						</valueSetEnum>
 						<valueSetEnum>
 							<valueSet>
-								http://fhlintstone.org/demo/ValueSet/NamedColors</valueSet>
+								http://fhlintstone.de/demo/ValueSet/NamedColors</valueSet>
 							<enumName>NamedColors</enumName>
 						</valueSetEnum>
 						<valueSetEnum>
 							<valueSet>
-								http://fhlintstone.org/demo/ValueSet/PhoneticAlphabet</valueSet>
+								http://fhlintstone.de/demo/ValueSet/PhoneticAlphabet</valueSet>
 							<enumName>PhoneticAlphabet</enumName>
 						</valueSetEnum>
 					</valueSetEnums>
 					<structureDefinitionClasses>
 						<structureDefinitionClass>
 							<structureDefinition>
-								http://fhlintstone.org/StructureDefinition/ColorExtension</structureDefinition>
+								http://fhlintstone.de/StructureDefinition/ColorExtension</structureDefinition>
 							<className>ColorExtension</className>
 							<instantiation>builder</instantiation>
 						</structureDefinitionClass>
 						<structureDefinitionClass>
 							<structureDefinition>
-								http://fhlintstone.org/demo/StructureDefinition/GeneralPatient</structureDefinition>
+								http://fhlintstone.de/demo/StructureDefinition/GeneralPatient</structureDefinition>
 							<className>GeneralPatient</className>
 							<instantiation>abstract</instantiation>
 							<!-- TODO #83 disabled until main issue is fixed -->
@@ -200,7 +200,7 @@
 						</structureDefinitionClass>
 						<structureDefinitionClass>
 							<structureDefinition>
-								http://fhlintstone.org/demo/StructureDefinition/SpecializedPatient</structureDefinition>
+								http://fhlintstone.de/demo/StructureDefinition/SpecializedPatient</structureDefinition>
 							<className>SpecializedPatient</className>
 							<instantiation>builder</instantiation>
 							<!-- TODO #83 disabled until main issue is fixed -->

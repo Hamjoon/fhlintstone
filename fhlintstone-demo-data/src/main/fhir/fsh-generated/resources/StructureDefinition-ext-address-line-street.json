@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "ext-address-line-street",
-  "url": "http://fhlintstone.org/StructureDefinition/AddressLineStreetExtension",
+  "url": "http://fhlintstone.de/StructureDefinition/AddressLineStreetExtension",
   "version": "0.1.0",
   "name": "AddressLineStreetExtension",
   "title": "Street Name",
@@ -194,7 +194,7 @@
             ]
           }
         ],
-        "fixedUri": "http://fhlintstone.org/StructureDefinition/AddressLineStreetExtension",
+        "fixedUri": "http://fhlintstone.de/StructureDefinition/AddressLineStreetExtension",
         "mapping": [
           {
             "identity": "rim",
@@ -272,7 +272,7 @@
       {
         "id": "Extension.url",
         "path": "Extension.url",
-        "fixedUri": "http://fhlintstone.org/StructureDefinition/AddressLineStreetExtension"
+        "fixedUri": "http://fhlintstone.de/StructureDefinition/AddressLineStreetExtension"
       },
       {
         "id": "Extension.value[x]",

@@ -3,7 +3,7 @@ Id: test-extension-string
 Context: Patient
 Title: "String Extension"
 Description: "Optional String Extension"
-* ^url = "http://fhlintstone.org/test/pkg0010/test-extension-string"
+* ^url = "http://fhlintstone.de/test/pkg0010/test-extension-string"
 * value[x] 0..1
 * value[x] only string
 
@@ -12,7 +12,7 @@ Id: test-extension-date
 Context: Patient
 Title: "Date Extension"
 Description: "Optional Date Extension"
-* ^url = "http://fhlintstone.org/test/pkg0010/test-extension-date"
+* ^url = "http://fhlintstone.de/test/pkg0010/test-extension-date"
 * value[x] 0..1
 * value[x] only date
 
@@ -21,7 +21,7 @@ Id: test-extension-integer
 Context: Patient
 Title: "Integer Extension"
 Description: "Mandatory Integer Extension"
-* ^url = "http://fhlintstone.org/test/pkg0010/test-extension-integer"
+* ^url = "http://fhlintstone.de/test/pkg0010/test-extension-integer"
 * value[x] 1..1
 * value[x] only integer
 
@@ -30,6 +30,6 @@ Id: test-extension-boolean
 Context: Patient
 Title: "Boolean Extension"
 Description: "Mandatory Boolean Extension"
-* ^url = "http://fhlintstone.org/test/pkg0010/test-extension-boolean"
+* ^url = "http://fhlintstone.de/test/pkg0010/test-extension-boolean"
 * value[x] 1..1
 * value[x] only boolean

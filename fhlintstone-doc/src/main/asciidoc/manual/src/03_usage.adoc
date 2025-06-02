@@ -205,7 +205,7 @@ To use Fhlintstone in your Maven build, add a plugin to your POM:
 [source, xml]
 ----
 <plugin>
-	<groupId>org.fhlintstone</groupId>
+	<groupId>de.fhlintstone</groupId>
 	<artifactId>fhlintstone-maven-plugin</artifactId>
 	<version>x.y.z</version>
 	<configuration>

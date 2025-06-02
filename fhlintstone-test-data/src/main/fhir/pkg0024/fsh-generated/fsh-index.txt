@@ -1,8 +1,8 @@
 Output File                                         Name                              Type        FSH File        Lines
 CodeSystem-fhlintstone-test-hierarchy-cs.json       FhlintstoneTestHierarchyCS        CodeSystem  codesystem.fsh  34 - 48
 CodeSystem-fhlintstone-test-letters-cs.json         FhlintstoneTestLettersCS          CodeSystem  codesystem.fsh  1 - 32
-ValueSet-fhlintstone-Hierarchical-vs.json           FhlintstoneHierarchicalVS         ValueSet    valueset.fsh    34 - 38
 ValueSet-fhlintstone-filtered-vs.json               FhlintstoneFilteredVS             ValueSet    valueset.fsh    40 - 45
+ValueSet-fhlintstone-hierarchical-vs.json           FhlintstoneHierarchicalVS         ValueSet    valueset.fsh    34 - 38
 ValueSet-fhlintstone-intersection-vs1.json          FhlintstoneIntersectionVS1        ValueSet    valueset.fsh    10 - 16
 ValueSet-fhlintstone-intersection-vs2.json          FhlintstoneIntersectionVS2        ValueSet    valueset.fsh    18 - 24
 ValueSet-fhlintstone-intersection-vs3.json          FhlintstoneIntersectionVS3        ValueSet    valueset.fsh    26 - 32

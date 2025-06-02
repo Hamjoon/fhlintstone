@@ -1,6 +1,6 @@
 Output File                                         Name                              Type        FSH File        Lines
 CodeSystem-fhlintstone-test-letters-cs.json         FhlintstoneTestLettersCS          CodeSystem  codesystem.fsh  1 - 32
-ValueSet-fhlintstone-intersection-vs1.json          FhlintstoneIntersectionVS1        ValueSet    valueset.fsh    9 - 15
-ValueSet-fhlintstone-intersection-vs2.json          FhlintstoneIntersectionVS2        ValueSet    valueset.fsh    17 - 23
-ValueSet-fhlintstone-intersection-vs3.json          FhlintstoneIntersectionVS3        ValueSet    valueset.fsh    25 - 31
-ValueSet-fhlintstone-referenced-value-sets-vs.json  FhlintstoneReferencedValueSetsVS  ValueSet    valueset.fsh    1 - 7
+ValueSet-fhlintstone-intersection-vs1.json          FhlintstoneIntersectionVS1        ValueSet    valueset.fsh    10 - 16
+ValueSet-fhlintstone-intersection-vs2.json          FhlintstoneIntersectionVS2        ValueSet    valueset.fsh    18 - 24
+ValueSet-fhlintstone-intersection-vs3.json          FhlintstoneIntersectionVS3        ValueSet    valueset.fsh    26 - 32
+ValueSet-fhlintstone-referenced-value-sets-vs.json  FhlintstoneReferencedValueSetsVS  ValueSet    valueset.fsh    1 - 8

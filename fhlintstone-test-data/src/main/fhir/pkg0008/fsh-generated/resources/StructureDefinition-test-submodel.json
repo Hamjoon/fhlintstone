@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "test-submodel",
-  "url": "http://fhlintstone.org/test/pkg0008/test-submodel",
+  "url": "http://fhlintstone.de/test/pkg0008/test-submodel",
   "version": "0.1.0",
   "name": "TestSubModel",
   "title": "A Sub-Structure of a Logical Model",
@@ -17,7 +17,7 @@
   ],
   "kind": "logical",
   "abstract": false,
-  "type": "http://fhlintstone.org/test/pkg0008/test-submodel",
+  "type": "http://fhlintstone.de/test/pkg0008/test-submodel",
   "baseDefinition": "http://hl7.org/fhir/StructureDefinition/Element",
   "derivation": "specialization",
   "snapshot": {

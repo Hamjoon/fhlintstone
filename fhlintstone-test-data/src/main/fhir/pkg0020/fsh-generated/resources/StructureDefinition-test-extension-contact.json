@@ -1,7 +1,7 @@
 {
   "resourceType": "StructureDefinition",
   "id": "test-extension-contact",
-  "url": "http://fhlintstone.org/test/pkg0020/test-extension-contact",
+  "url": "http://fhlintstone.de/test/pkg0020/test-extension-contact",
   "version": "0.1.0",
   "name": "TestExtensionContact",
   "title": "Extension of Patient.contaxt",
@@ -194,7 +194,7 @@
             ]
           }
         ],
-        "fixedUri": "http://fhlintstone.org/test/pkg0020/test-extension-contact",
+        "fixedUri": "http://fhlintstone.de/test/pkg0020/test-extension-contact",
         "mapping": [
           {
             "identity": "rim",
@@ -272,7 +272,7 @@
       {
         "id": "Extension.url",
         "path": "Extension.url",
-        "fixedUri": "http://fhlintstone.org/test/pkg0020/test-extension-contact"
+        "fixedUri": "http://fhlintstone.de/test/pkg0020/test-extension-contact"
       },
       {
         "id": "Extension.value[x]",

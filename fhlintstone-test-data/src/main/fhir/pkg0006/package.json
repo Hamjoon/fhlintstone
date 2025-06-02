@@ -1,5 +1,5 @@
 {
-  "name": "org.fhlintstone.test.pkg0005",
+  "name": "de.fhlintstone.test.pkg0005",
   "version": "0.1.0",
   "dependencies": {
     "hl7.fhir.r4.core": "4.0.1",

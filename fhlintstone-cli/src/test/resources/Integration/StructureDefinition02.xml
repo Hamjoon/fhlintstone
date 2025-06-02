@@ -14,13 +14,13 @@
 	</packageSources>
 	<structureDefinitionClasses>
 		<structureDefinitionClass>
-			<structureDefinition>http://fhlintstone.org/test/pkg0008/test-model</structureDefinition>
+			<structureDefinition>http://fhlintstone.de/test/pkg0008/test-model</structureDefinition>
 			<targetNamespace>boo.far</targetNamespace>
 			<className>TheSecondClass</className>
 			<instantiation>default</instantiation>
 		</structureDefinitionClass>
 		<structureDefinitionClass>
-			<structureDefinition>http://fhlintstone.org/test/pkg0008/test-submodel</structureDefinition>
+			<structureDefinition>http://fhlintstone.de/test/pkg0008/test-submodel</structureDefinition>
 			<className>TheSecondClass</className>
 			<instantiation>default</instantiation>
 		</structureDefinitionClass>

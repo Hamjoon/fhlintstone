@@ -5,7 +5,7 @@
   "id": "vs-color-absent-reason",
   "title": "Reasons why a color might not be documented",
   "version": "0.1.0",
-  "url": "http://fhlintstone.org/demo/ValueSet/ColorAbsentReason",
+  "url": "http://fhlintstone.de/demo/ValueSet/ColorAbsentReason",
   "compose": {
     "include": [
       {

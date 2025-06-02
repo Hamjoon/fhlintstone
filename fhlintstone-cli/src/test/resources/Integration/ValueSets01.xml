@@ -14,7 +14,7 @@
 	</packageSources>
 	<valueSetEnums>
 		<valueSetEnum>
-			<valueSet>http://fhlintstone.org/test/pkg0003/letters</valueSet>
+			<valueSet>http://fhlintstone.de/test/pkg0003/letters</valueSet>
 			<enumName>LettersInDefaultNamespace</enumName>
 		</valueSetEnum>
 	</valueSetEnums>

@@ -4,7 +4,7 @@
 	<modelVersion>4.0.0</modelVersion>
 
 	<parent>
-		<groupId>org.fhlintstone</groupId>
+		<groupId>de.fhlintstone</groupId>
 		<artifactId>fhlintstone</artifactId>
 		<version>0.0.1-SNAPSHOT</version>
 	</parent>
@@ -15,12 +15,12 @@
 	<dependencies>
 		<!-- sources of FHIR NPM packages -->
 		<dependency>
-			<groupId>org.fhlintstone</groupId>
+			<groupId>de.fhlintstone</groupId>
 			<artifactId>hl7-fhir-core-data</artifactId>
 			<version>${project.version}</version>
 		</dependency>
 		<dependency>
-			<groupId>org.fhlintstone</groupId>
+			<groupId>de.fhlintstone</groupId>
 			<artifactId>fhlintstone-test-data</artifactId>
 			<version>${project.version}</version>
 		</dependency>
@@ -104,9 +104,9 @@
 					<resourcesDirectory>${project.build.directory}</resourcesDirectory>
 					<resourceBundles>
 						<resourceBundle>
-							org.fhlintstone:hl7-fhir-core-data:${project.version}</resourceBundle>
+							de.fhlintstone:hl7-fhir-core-data:${project.version}</resourceBundle>
 						<resourceBundle>
-							org.fhlintstone:fhlintstone-test-data:${project.version}</resourceBundle>
+							de.fhlintstone:fhlintstone-test-data:${project.version}</resourceBundle>
 					</resourceBundles>
 				</configuration>
 				<executions>
@@ -123,13 +123,13 @@
 
 			<!-- generate the Java implementations -->
 			<plugin>
-				<groupId>org.fhlintstone</groupId>
+				<groupId>de.fhlintstone</groupId>
 				<artifactId>fhlintstone-maven-plugin</artifactId>
 				<version>0.0.1-SNAPSHOT</version>
 				<configuration>
 					<fhirVersion>R4</fhirVersion>
 					<outputPath>${project.build.directory}/generated-sources/fhir</outputPath>
-					<defaultNamespace>org.fhlintstone.systemtest</defaultNamespace>
+					<defaultNamespace>de.fhlintstone.systemtest</defaultNamespace>
 					<packageSources>
 						<packageSource>
 							<sourceFile>target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz</sourceFile>
@@ -140,19 +140,19 @@
 					</packageSources>
 					<valueSetEnums>
 						<valueSetEnum>
-							<valueSet>http://fhlintstone.org/test/pkg0024/letters</valueSet>
+							<valueSet>http://fhlintstone.de/test/pkg0024/letters</valueSet>
 							<enumName>LettersValueSet</enumName>
 						</valueSetEnum>
 						<valueSetEnum>
-							<valueSet>http://fhlintstone.org/test/pkg0024/referenced-value-sets</valueSet>
+							<valueSet>http://fhlintstone.de/test/pkg0024/referenced-value-sets</valueSet>
 							<enumName>ReferencedValueSet</enumName>
 						</valueSetEnum>
 						<valueSetEnum>
-							<valueSet>http://fhlintstone.org/test/pkg0024/hierarchical-value-set</valueSet>
+							<valueSet>http://fhlintstone.de/test/pkg0024/hierarchical-value-set</valueSet>
 							<enumName>HierarchicalValueSet</enumName>
 						</valueSetEnum>
 						<valueSetEnum>
-							<valueSet>http://fhlintstone.org/test/pkg0024/filtered-value-set</valueSet>
+							<valueSet>http://fhlintstone.de/test/pkg0024/filtered-value-set</valueSet>
 							<enumName>FilteredValueSet</enumName>
 						</valueSetEnum>
 					</valueSetEnums>

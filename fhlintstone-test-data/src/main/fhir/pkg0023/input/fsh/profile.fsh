@@ -3,10 +3,10 @@ Id: test-patient
 Parent: Patient
 Title: "Test Patient"
 Description: "Test Patient with fixed values"
-* ^url = "http://fhlintstone.org/test/pkg0023/test-patient"
+* ^url = "http://fhlintstone.de/test/pkg0023/test-patient"
 
 // meta.profile is excluded from the fixed values because it is set via annotation
-* meta.profile = "http://fhlintstone.org/test/pkg0023/test-patient"
+* meta.profile = "http://fhlintstone.de/test/pkg0023/test-patient"
 
 * extension contains
     PatientExtension named myExtension 0..*   
