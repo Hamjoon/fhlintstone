@@ -118,9 +118,7 @@ class ConstantGeneratorTest {
                         conceptReferenceComponent1, conceptReferenceComponent2, conceptReferenceComponent3));
 
         final var composeComponent = mock(IValueSetComposeComponentAccessor.class);
-        when(composeComponent.hasInclude()).thenReturn(true);
         when(composeComponent.getInclude()).thenReturn(ImmutableList.of(includeConceptSetComponent1));
-        when(composeComponent.hasExclude()).thenReturn(false);
         when(composeComponent.getExclude()).thenReturn(ImmutableList.of());
 
         final var valueSetAccessor = mock(IValueSetAccessor.class);
@@ -194,9 +192,7 @@ class ConstantGeneratorTest {
         when(includeConceptSetComponent1.getConcept()).thenReturn(ImmutableList.of());
 
         final var composeComponent = mock(IValueSetComposeComponentAccessor.class);
-        when(composeComponent.hasInclude()).thenReturn(true);
         when(composeComponent.getInclude()).thenReturn(ImmutableList.of(includeConceptSetComponent1));
-        when(composeComponent.hasExclude()).thenReturn(false);
         when(composeComponent.getExclude()).thenReturn(ImmutableList.of());
 
         final var accessor = mock(IValueSetAccessor.class);
@@ -291,9 +287,7 @@ class ConstantGeneratorTest {
         when(includeConceptSetComponent1.getConcept()).thenReturn(ImmutableList.of());
 
         final var composeComponent = mock(IValueSetComposeComponentAccessor.class);
-        when(composeComponent.hasInclude()).thenReturn(true);
         when(composeComponent.getInclude()).thenReturn(ImmutableList.of(includeConceptSetComponent1));
-        when(composeComponent.hasExclude()).thenReturn(false);
         when(composeComponent.getExclude()).thenReturn(ImmutableList.of());
 
         // Set up the referenced ValueSet
@@ -322,9 +316,7 @@ class ConstantGeneratorTest {
         when(includeConceptSetComponent2.getConcept()).thenReturn(ImmutableList.of());
 
         final var composeComponent2 = mock(IValueSetComposeComponentAccessor.class);
-        when(composeComponent2.hasInclude()).thenReturn(true);
         when(composeComponent2.getInclude()).thenReturn(ImmutableList.of(includeConceptSetComponent2));
-        when(composeComponent2.hasExclude()).thenReturn(false);
         when(composeComponent2.getExclude()).thenReturn(ImmutableList.of());
 
         // Set up the base ValueSet

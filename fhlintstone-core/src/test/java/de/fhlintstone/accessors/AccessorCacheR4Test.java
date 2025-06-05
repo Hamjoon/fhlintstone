@@ -23,21 +23,61 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 
+import de.fhlintstone.accessors.model.IBackboneElementAccessor;
+import de.fhlintstone.accessors.model.IBackboneTypeAccessor;
 import de.fhlintstone.accessors.model.IBaseAccessor;
+import de.fhlintstone.accessors.model.ICanonicalResourceAccessor;
+import de.fhlintstone.accessors.model.ICanonicalTypeAccessor;
+import de.fhlintstone.accessors.model.ICodeSystemAccessor;
+import de.fhlintstone.accessors.model.IConceptDefinitionComponentAccessor;
+import de.fhlintstone.accessors.model.IConceptPropertyComponentAccessor;
+import de.fhlintstone.accessors.model.IConceptReferenceComponentAccessor;
+import de.fhlintstone.accessors.model.IConceptSetComponentAccessor;
+import de.fhlintstone.accessors.model.IConceptSetFilterComponentAccessor;
 import de.fhlintstone.accessors.model.IDomainResourceAccessor;
 import de.fhlintstone.accessors.model.IElementAccessor;
+import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
+import de.fhlintstone.accessors.model.IElementDefinitionBindingComponentAccessor;
+import de.fhlintstone.accessors.model.IElementTypeRefComponentAccessor;
+import de.fhlintstone.accessors.model.IExtensionAccessor;
 import de.fhlintstone.accessors.model.IMetadataResourceAccessor;
+import de.fhlintstone.accessors.model.IPrimitiveTypeAccessor;
 import de.fhlintstone.accessors.model.IPropertyAccessor;
 import de.fhlintstone.accessors.model.IResourceAccessor;
+import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
+import de.fhlintstone.accessors.model.IStructureDefinitionDifferentialComponentAccessor;
+import de.fhlintstone.accessors.model.IStructureDefinitionSnapshotComponentAccessor;
+import de.fhlintstone.accessors.model.ITypeAccessor;
+import de.fhlintstone.accessors.model.IUriTypeAccessor;
+import de.fhlintstone.accessors.model.IValueSetAccessor;
+import de.fhlintstone.accessors.model.IValueSetComposeComponentAccessor;
 import java.util.List;
 import java.util.stream.Stream;
 import org.hl7.fhir.r4.model.Address;
 import org.hl7.fhir.r4.model.Base;
 import org.hl7.fhir.r4.model.Bundle;
+import org.hl7.fhir.r4.model.CanonicalType;
+import org.hl7.fhir.r4.model.CodeSystem;
+import org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent;
+import org.hl7.fhir.r4.model.CodeSystem.ConceptPropertyComponent;
+import org.hl7.fhir.r4.model.ElementDefinition;
+import org.hl7.fhir.r4.model.ElementDefinition.ElementDefinitionBindingComponent;
+import org.hl7.fhir.r4.model.ElementDefinition.TypeRefComponent;
+import org.hl7.fhir.r4.model.Extension;
 import org.hl7.fhir.r4.model.Patient;
 import org.hl7.fhir.r4.model.Property;
 import org.hl7.fhir.r4.model.Questionnaire;
 import org.hl7.fhir.r4.model.StringType;
+import org.hl7.fhir.r4.model.StructureDefinition;
+import org.hl7.fhir.r4.model.StructureDefinition.StructureDefinitionDifferentialComponent;
+import org.hl7.fhir.r4.model.StructureDefinition.StructureDefinitionSnapshotComponent;
+import org.hl7.fhir.r4.model.Timing;
+import org.hl7.fhir.r4.model.UriType;
+import org.hl7.fhir.r4.model.ValueSet;
+import org.hl7.fhir.r4.model.ValueSet.ConceptReferenceComponent;
+import org.hl7.fhir.r4.model.ValueSet.ConceptSetComponent;
+import org.hl7.fhir.r4.model.ValueSet.ConceptSetFilterComponent;
+import org.hl7.fhir.r4.model.ValueSet.ValueSetComposeComponent;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -71,15 +111,61 @@ class AccessorCacheR4Test {
 
     private static Stream<Arguments> wrappableTypeProvider() {
         return Stream.of(
+                arguments(IBackboneElementAccessor.class, new ValueSetComposeComponent(), IPropertyAccessor.class),
+                arguments(IBackboneTypeAccessor.class, new Timing(), IPropertyAccessor.class),
+                arguments(IBaseAccessor.class, new MyBase(), IPropertyAccessor.class),
+                arguments(ICanonicalResourceAccessor.class, new CodeSystem(), IPropertyAccessor.class),
+                arguments(ICanonicalTypeAccessor.class, new CanonicalType("red"), IPropertyAccessor.class),
+                arguments(ICodeSystemAccessor.class, new CodeSystem(), IPropertyAccessor.class),
+                arguments(
+                        IConceptDefinitionComponentAccessor.class,
+                        new ConceptDefinitionComponent(),
+                        IPropertyAccessor.class),
+                arguments(
+                        IConceptPropertyComponentAccessor.class,
+                        new ConceptPropertyComponent(),
+                        IPropertyAccessor.class),
+                arguments(
+                        IConceptReferenceComponentAccessor.class,
+                        new ConceptReferenceComponent(),
+                        IPropertyAccessor.class),
+                arguments(IConceptSetComponentAccessor.class, new ConceptSetComponent(), IPropertyAccessor.class),
+                arguments(
+                        IConceptSetFilterComponentAccessor.class,
+                        new ConceptSetFilterComponent(),
+                        IPropertyAccessor.class),
+                arguments(IDomainResourceAccessor.class, new Patient(), IPropertyAccessor.class),
+                arguments(IElementAccessor.class, new Address(), IPropertyAccessor.class),
+                arguments(IElementDefinitionAccessor.class, new ElementDefinition(), IPropertyAccessor.class),
+                arguments(
+                        IElementDefinitionBindingComponentAccessor.class,
+                        new ElementDefinitionBindingComponent(),
+                        IPropertyAccessor.class),
+                arguments(IElementTypeRefComponentAccessor.class, new TypeRefComponent(), IPropertyAccessor.class),
+                arguments(IExtensionAccessor.class, new Extension(), IPropertyAccessor.class),
+                arguments(IMetadataResourceAccessor.class, new Questionnaire(), IPropertyAccessor.class),
+                arguments(IPrimitiveTypeAccessor.class, new StringType("red"), IPropertyAccessor.class),
                 arguments(
                         IPropertyAccessor.class,
                         new Property("red", "red", "red", 0, 2, new StringType("red")),
                         IBaseAccessor.class),
-                arguments(IMetadataResourceAccessor.class, new Questionnaire(), IPropertyAccessor.class),
-                arguments(IDomainResourceAccessor.class, new Patient(), IPropertyAccessor.class),
                 arguments(IResourceAccessor.class, new Bundle(), IPropertyAccessor.class),
-                arguments(IElementAccessor.class, new Address(), IPropertyAccessor.class),
-                arguments(IBaseAccessor.class, new MyBase(), IPropertyAccessor.class));
+                arguments(IStructureDefinitionAccessor.class, new StructureDefinition(), IPropertyAccessor.class),
+                arguments(
+                        IStructureDefinitionDifferentialComponentAccessor.class,
+                        new StructureDefinitionDifferentialComponent(),
+                        IPropertyAccessor.class),
+                arguments(
+                        IStructureDefinitionSnapshotComponentAccessor.class,
+                        new StructureDefinitionSnapshotComponent(),
+                        IPropertyAccessor.class),
+                arguments(ITypeAccessor.class, new StringType("red"), IPropertyAccessor.class),
+                arguments(IUriTypeAccessor.class, new UriType("red"), IPropertyAccessor.class),
+                arguments(IValueSetAccessor.class, new ValueSet(), IPropertyAccessor.class),
+                arguments(
+                        IValueSetComposeComponentAccessor.class,
+                        new ValueSetComposeComponent(),
+                        IPropertyAccessor.class));
     }
 
     static class MyBase extends Base {

@@ -20,19 +20,37 @@
 package de.fhlintstone.accessors.model;
 
 import nl.jqno.equalsverifier.EqualsVerifier;
-import org.hl7.fhir.r5.model.Element;
+import org.hl7.fhir.r5.model.Base;
+import org.hl7.fhir.r5.model.CanonicalResource;
+import org.hl7.fhir.r5.model.DomainResource;
+import org.hl7.fhir.r5.model.MetadataResource;
+import org.hl7.fhir.r5.model.NamingSystem;
+import org.hl7.fhir.r5.model.Resource;
 import org.hl7.fhir.r5.model.StringType;
-import org.junit.jupiter.api.Disabled;
+import org.hl7.fhir.r5.model.ValueSet;
 import org.junit.jupiter.api.Test;
 
 class MetadataResourceAccessorR5Test {
 
     @Test
-    @Disabled("until subclasses of MetadataResourceAccessorR5 exist")
     void test_EqualsContract() {
         EqualsVerifier.forClass(MetadataResourceAccessorR5.class)
                 .withRedefinedSuperclass()
-                .withPrefabValues(Element.class, new StringType("red"), new StringType("blue"))
+                .withRedefinedSubclass(ValueSetAccessorR5.class)
+                .withPrefabValues(
+                        MetadataResource.class, (MetadataResource) new NamingSystem().setId("red"), (MetadataResource)
+                                new NamingSystem().setId("blue"))
+                .withPrefabValues(
+                        CanonicalResource.class,
+                        (CanonicalResource) new NamingSystem().setId("red"),
+                        (CanonicalResource) new NamingSystem().setId("blue"))
+                .withPrefabValues(
+                        DomainResource.class, (DomainResource) new NamingSystem().setId("red"), (DomainResource)
+                                new NamingSystem().setId("blue"))
+                .withPrefabValues(Resource.class, new NamingSystem().setId("red"), new NamingSystem().setId("blue"))
+                .withPrefabValues(
+                        ValueSet.class, (ValueSet) new ValueSet().setId("red"), (ValueSet) new ValueSet().setId("blue"))
+                .withPrefabValues(Base.class, new StringType("red"), new StringType("blue"))
                 .verify();
     }
 }

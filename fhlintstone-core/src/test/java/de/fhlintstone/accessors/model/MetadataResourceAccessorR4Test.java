@@ -20,19 +20,31 @@
 package de.fhlintstone.accessors.model;
 
 import nl.jqno.equalsverifier.EqualsVerifier;
+import org.hl7.fhir.r4.model.DomainResource;
 import org.hl7.fhir.r4.model.Element;
+import org.hl7.fhir.r4.model.MetadataResource;
+import org.hl7.fhir.r4.model.Parameters;
+import org.hl7.fhir.r4.model.Person;
+import org.hl7.fhir.r4.model.Resource;
 import org.hl7.fhir.r4.model.StringType;
-import org.junit.jupiter.api.Disabled;
+import org.hl7.fhir.r4.model.ValueSet;
 import org.junit.jupiter.api.Test;
 
 class MetadataResourceAccessorR4Test {
 
     @Test
-    @Disabled("until subclasses of MetadataResourceAccessorR4 exist")
     void test_EqualsContract() {
         EqualsVerifier.forClass(MetadataResourceAccessorR4.class)
+                .withRedefinedSubclass(CodeSystemAccessorR4.class)
                 .withRedefinedSuperclass()
+                .withPrefabValues(
+                        MetadataResource.class, (MetadataResource) new ValueSet().setId("red"), (MetadataResource)
+                                new ValueSet().setId("blue"))
+                .withPrefabValues(DomainResource.class, (DomainResource) new Person().setId("red"), (DomainResource)
+                        new Person().setId("blue"))
+                .withPrefabValues(Resource.class, new Parameters().setId("red"), new Parameters().setId("blue"))
                 .withPrefabValues(Element.class, new StringType("red"), new StringType("blue"))
+                .withPrefabValues(StringType.class, new StringType("red"), new StringType("blue"))
                 .verify();
     }
 }

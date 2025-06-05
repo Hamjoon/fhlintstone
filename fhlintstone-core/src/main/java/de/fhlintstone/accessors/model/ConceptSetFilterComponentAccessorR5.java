@@ -19,6 +19,7 @@
  */
 package de.fhlintstone.accessors.model;
 
+import de.fhlintstone.accessors.IAccessorCache;
 import java.util.Optional;
 import lombok.EqualsAndHashCode;
 import org.hl7.fhir.r5.model.ValueSet.ConceptSetFilterComponent;
@@ -27,18 +28,20 @@ import org.hl7.fhir.r5.model.ValueSet.ConceptSetFilterComponent;
  * Implementation of {@link IConceptSetFilterComponentAccessor} for FHIR version
  * R4. i.e. wrapping {@link ConceptSetFilterComponent}.
  */
-@EqualsAndHashCode
-public final class ConceptSetFilterComponentAccessorR5 implements IConceptSetFilterComponentAccessor {
+@EqualsAndHashCode(callSuper = true)
+public final class ConceptSetFilterComponentAccessorR5 extends BackboneElementAccessorR5
+        implements IConceptSetFilterComponentAccessor {
 
     private final ConceptSetFilterComponent filter;
 
     /**
      * Creates a new wrapper
      *
+     * @param cache the cache this accessor is managed by
      * @param filter the {@link ConceptSetFilterComponent} to wrap
      */
-    public ConceptSetFilterComponentAccessorR5(ConceptSetFilterComponent filter) {
-        super();
+    public ConceptSetFilterComponentAccessorR5(IAccessorCache cache, ConceptSetFilterComponent filter) {
+        super(cache, filter);
         this.filter = filter;
     }
 
@@ -80,10 +83,5 @@ public final class ConceptSetFilterComponentAccessorR5 implements IConceptSetFil
         } else {
             return Optional.empty();
         }
-    }
-
-    @Override
-    public String toString() {
-        return this.filter.toString();
     }
 }

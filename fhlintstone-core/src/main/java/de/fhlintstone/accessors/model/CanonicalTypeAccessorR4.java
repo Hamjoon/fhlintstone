@@ -19,6 +19,7 @@
  */
 package de.fhlintstone.accessors.model;
 
+import de.fhlintstone.accessors.IAccessorCache;
 import java.util.Optional;
 import lombok.EqualsAndHashCode;
 import org.hl7.fhir.r4.model.CanonicalType;
@@ -27,31 +28,28 @@ import org.hl7.fhir.r4.model.CanonicalType;
  * Implementation of {@link ICanonicalTypeAccessor} for FHIR version R4. i.e.
  * wrapping {@link CanonicalType}.
  */
-@EqualsAndHashCode
-public final class CanonicalTypeAccessorR4 implements ICanonicalTypeAccessor {
+@EqualsAndHashCode(callSuper = true)
+public final class CanonicalTypeAccessorR4 extends UriTypeAccessorR4 implements ICanonicalTypeAccessor {
 
-    private final CanonicalType type;
+    private final CanonicalType canonicalType;
 
     /**
      * Creates a new wrapper.
      *
-     * @param type the {@link CanonicalType} to wrap
+     * @param cache the cache this accessor is managed by
+     * @param canonicalType the {@link CanonicalType} to wrap
      */
-    public CanonicalTypeAccessorR4(CanonicalType type) {
-        this.type = type;
+    public CanonicalTypeAccessorR4(IAccessorCache cache, CanonicalType canonicalType) {
+        super(cache, canonicalType);
+        this.canonicalType = canonicalType;
     }
 
     @Override
     public Optional<String> getValue() {
-        if (this.type.hasValue()) {
-            return Optional.of(this.type.getValue());
+        if (this.canonicalType.hasValue()) {
+            return Optional.of(this.canonicalType.getValue());
         } else {
             return Optional.empty();
         }
-    }
-
-    @Override
-    public String toString() {
-        return this.type.toString();
     }
 }

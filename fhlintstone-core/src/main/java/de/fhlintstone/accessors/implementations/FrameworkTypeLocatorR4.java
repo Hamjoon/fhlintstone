@@ -327,6 +327,11 @@ public class FrameworkTypeLocatorR4 extends FrameworkTypeLocatorBase {
     }
 
     @Override
+    public TypeName getCodingType() {
+        return ClassName.get(Coding.class);
+    }
+
+    @Override
     public TypeName getPropertyType() {
         return ClassName.get(Property.class);
     }

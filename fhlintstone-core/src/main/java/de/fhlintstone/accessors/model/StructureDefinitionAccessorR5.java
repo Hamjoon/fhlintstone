@@ -19,42 +19,34 @@
  */
 package de.fhlintstone.accessors.model;
 
-import com.google.common.base.Supplier;
-import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
+import de.fhlintstone.accessors.IAccessorCache;
 import java.util.Optional;
-import java.util.stream.Collectors;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.extern.slf4j.XSlf4j;
-import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.hl7.fhir.r5.model.StructureDefinition;
 
 /**
  * Implementation of {@link IStructureDefinitionAccessor} for FHIR version R5.
  * i.e. wrapping {@link StructureDefinition}.
  */
-@EqualsAndHashCode
-@XSlf4j
-public final class StructureDefinitionAccessorR5 implements IStructureDefinitionAccessor {
+@EqualsAndHashCode(callSuper = true)
+public final class StructureDefinitionAccessorR5 extends CanonicalResourceAccessorR5
+        implements IStructureDefinitionAccessor {
 
     @Getter(AccessLevel.PRIVATE)
     private final StructureDefinition structureDefinition;
 
     /**
-     * Casting constructor.
+     * Creates a new wrapper.
      *
-     * @param resource the resource (assumed to be a {@link StructureDefinition})
+     * @param cache the cache this accessor is managed by
+     * @param structureDefinition the StructureDefinition to wrap
      */
-    public StructureDefinitionAccessorR5(IBaseResource resource) {
-        if (resource instanceof final StructureDefinition sd) {
-            this.structureDefinition = sd;
-        } else {
-            throw new IllegalArgumentException(String.format(
-                    "Expected type org.hl7.fhir.r5.model.StructureDefinition, actual type %s",
-                    resource.getClass().getCanonicalName()));
-        }
+    public StructureDefinitionAccessorR5(IAccessorCache cache, StructureDefinition structureDefinition) {
+        super(cache, structureDefinition);
+        this.structureDefinition = structureDefinition;
     }
 
     @Override
@@ -102,70 +94,41 @@ public final class StructureDefinitionAccessorR5 implements IStructureDefinition
         }
     }
 
-    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    @EqualsAndHashCode.Exclude
-    private final Supplier<IStructureDefinitionSnapshotComponentAccessor> snapshotSupplier =
-            Suppliers.memoize(() -> new StructureDefinitionSnapshotComponentAccessorR5(this.getStructureDefinition()));
-
     @Override
     public Optional<IStructureDefinitionSnapshotComponentAccessor> getSnapshot() {
-        if (this.structureDefinition.hasDescription()) {
-            return Optional.of(this.snapshotSupplier.get());
+        if (this.structureDefinition.hasSnapshot()) {
+            return Optional.of(getCache()
+                    .getAccessor(
+                            this.structureDefinition.getSnapshot(),
+                            IStructureDefinitionSnapshotComponentAccessor.class));
         } else {
             return Optional.empty();
         }
     }
-
-    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    @EqualsAndHashCode.Exclude
-    private final Supplier<IStructureDefinitionDifferentialComponentAccessor> differentialSupplier = Suppliers.memoize(
-            () -> new StructureDefinitionDifferentialComponentAccessorR5(this.getStructureDefinition()));
 
     @Override
     public Optional<IStructureDefinitionDifferentialComponentAccessor> getDifferential() {
-        if (this.structureDefinition.hasDescription()) {
-            return Optional.of(this.differentialSupplier.get());
+        if (this.structureDefinition.hasDifferential()) {
+            return Optional.of(getCache()
+                    .getAccessor(
+                            this.structureDefinition.getDifferential(),
+                            IStructureDefinitionDifferentialComponentAccessor.class));
         } else {
             return Optional.empty();
         }
     }
 
-    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    @EqualsAndHashCode.Exclude
-    private final Supplier<ImmutableList<IExtensionAccessor>> extensionsSupplier = Suppliers.memoize(() -> {
-        if (getStructureDefinition().hasExtension()) {
-            return ImmutableList.copyOf(getStructureDefinition().getExtension().stream()
-                    .map(ext -> new ExtensionAccessorR5(ext))
-                    .collect(Collectors.toList()));
-        } else {
-            return ImmutableList.of();
-        }
-    });
-
     @Override
     public ImmutableList<IExtensionAccessor> getExtensions() {
-        return this.extensionsSupplier.get();
+        return this.structureDefinition.getExtension().stream()
+                .map(component -> getCache().getAccessor(component, IExtensionAccessor.class))
+                .collect(ImmutableList.toImmutableList());
     }
-
-    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    @EqualsAndHashCode.Exclude
-    private final Supplier<ImmutableList<IExtensionAccessor>> modifierExtensionsSupplier = Suppliers.memoize(() -> {
-        if (getStructureDefinition().hasModifierExtension()) {
-            return ImmutableList.copyOf(getStructureDefinition().getModifierExtension().stream()
-                    .map(ext -> new ExtensionAccessorR5(ext))
-                    .collect(Collectors.toList()));
-        } else {
-            return ImmutableList.of();
-        }
-    });
 
     @Override
     public ImmutableList<IExtensionAccessor> getModifierExtensions() {
-        return this.modifierExtensionsSupplier.get();
-    }
-
-    @Override
-    public String toString() {
-        return this.structureDefinition.toString();
+        return this.structureDefinition.getModifierExtension().stream()
+                .map(component -> getCache().getAccessor(component, IExtensionAccessor.class))
+                .collect(ImmutableList.toImmutableList());
     }
 }

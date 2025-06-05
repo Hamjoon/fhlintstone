@@ -19,6 +19,7 @@
  */
 package de.fhlintstone.accessors.model;
 
+import de.fhlintstone.accessors.IAccessorCache;
 import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
@@ -29,8 +30,9 @@ import org.hl7.fhir.r5.model.CodeSystem.ConceptPropertyComponent;
  * Implementation of {@link IConceptPropertyComponentAccessor} for FHIR
  * version R5. i.e. wrapping {@link ConceptPropertyComponent}.
  */
-@EqualsAndHashCode
-public final class ConceptPropertyComponentAccessorR5 implements IConceptPropertyComponentAccessor {
+@EqualsAndHashCode(callSuper = true)
+public final class ConceptPropertyComponentAccessorR5 extends BackboneElementAccessorR5
+        implements IConceptPropertyComponentAccessor {
 
     @Getter(AccessLevel.PRIVATE)
     private final ConceptPropertyComponent property;
@@ -38,9 +40,11 @@ public final class ConceptPropertyComponentAccessorR5 implements IConceptPropert
     /**
      * Creates a new wrapper.
      *
+     * @param cache the cache this accessor is managed by
      * @param property the property to wrap
      */
-    public ConceptPropertyComponentAccessorR5(ConceptPropertyComponent property) {
+    public ConceptPropertyComponentAccessorR5(IAccessorCache cache, ConceptPropertyComponent property) {
+        super(cache, property);
         this.property = property;
     }
 
@@ -55,16 +59,10 @@ public final class ConceptPropertyComponentAccessorR5 implements IConceptPropert
 
     @Override
     public Optional<ITypeAccessor> getValue() {
-        this.property.getValueStringType();
         if (this.property.hasValue()) {
-            return Optional.of(new TypeAccessorR5(this.property.getValue()));
+            return Optional.of(getCache().getAccessor(this.property.getValue(), ITypeAccessor.class));
         } else {
             return Optional.empty();
         }
-    }
-
-    @Override
-    public String toString() {
-        return this.property.toString();
     }
 }

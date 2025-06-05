@@ -26,13 +26,13 @@ import java.util.Optional;
 /**
  * Release-independent wrapper for the HAPI FHIR general Base model type.
  *
- * @see org.hl7.fhir.r4.model.Base
- * @see org.hl7.fhir.r4b.model.Base
- * @see org.hl7.fhir.r5.model.Base
- *
  * This interface and the corresponding implementations are used to make as much
  * of the rest of the core library release-independent, i.e. shield it from the
  * various HAPI FHIR release package differences.
+ *
+ * @see org.hl7.fhir.r4.model.Base
+ * @see org.hl7.fhir.r4b.model.Base
+ * @see org.hl7.fhir.r5.model.Base
  */
 public interface IBaseAccessor extends IAccessor {
 

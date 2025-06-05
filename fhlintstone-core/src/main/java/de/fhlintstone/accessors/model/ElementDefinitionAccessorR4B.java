@@ -19,9 +19,8 @@
  */
 package de.fhlintstone.accessors.model;
 
-import com.google.common.base.Supplier;
-import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
+import de.fhlintstone.accessors.IAccessorCache;
 import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
@@ -31,13 +30,20 @@ import org.hl7.fhir.r4b.model.ElementDefinition;
 /**
  * Implementation of {@link IElementDefinitionAccessor} for FHIR Release R4B.
  */
-@EqualsAndHashCode
-public final class ElementDefinitionAccessorR4B implements IElementDefinitionAccessor {
+@EqualsAndHashCode(callSuper = true)
+public final class ElementDefinitionAccessorR4B extends BackboneTypeAccessorR4B implements IElementDefinitionAccessor {
 
     @Getter(AccessLevel.PRIVATE)
     private final ElementDefinition elementDefinition;
 
-    ElementDefinitionAccessorR4B(ElementDefinition elementDefinition) {
+    /**
+     * Creates a new wrapper.
+     *
+     * @param cache the cache this accessor is managed by
+     * @param elementDefinition the ElementDefinition instance to wrap
+     */
+    public ElementDefinitionAccessorR4B(IAccessorCache cache, ElementDefinition elementDefinition) {
+        super(cache, elementDefinition);
         this.elementDefinition = elementDefinition;
     }
 
@@ -86,42 +92,21 @@ public final class ElementDefinitionAccessorR4B implements IElementDefinitionAcc
         }
     }
 
-    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    @EqualsAndHashCode.Exclude
-    private final Supplier<Optional<IElementDefinitionBindingComponentAccessor>> bindingSupplier =
-            Suppliers.memoize(() -> {
-                if (this.getElementDefinition().hasBinding()) {
-                    return Optional.of(new ElementDefinitionBindingComponentAccessorR4B(
-                            this.getElementDefinition().getBinding()));
-                } else {
-                    return Optional.empty();
-                }
-            });
-
     @Override
     public Optional<IElementDefinitionBindingComponentAccessor> getBinding() {
-        return this.bindingSupplier.get();
-    }
-
-    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    @EqualsAndHashCode.Exclude
-    private final Supplier<ImmutableList<IElementTypeRefComponentAccessor>> typeSupplier = Suppliers.memoize(() -> {
-        if (this.getElementDefinition().hasType()) {
-            return ImmutableList.copyOf(this.getElementDefinition().getType().stream()
-                    .map(ElementTypeRefComponentAccessorR4B::new)
-                    .toList());
+        if (this.elementDefinition.hasBinding()) {
+            return Optional.of(getCache()
+                    .getAccessor(
+                            this.elementDefinition.getBinding(), IElementDefinitionBindingComponentAccessor.class));
         } else {
-            return ImmutableList.of();
+            return Optional.empty();
         }
-    });
+    }
 
     @Override
     public ImmutableList<IElementTypeRefComponentAccessor> getType() {
-        return this.typeSupplier.get();
-    }
-
-    @Override
-    public String toString() {
-        return this.elementDefinition.toString();
+        return this.elementDefinition.getType().stream()
+                .map(component -> getCache().getAccessor(component, IElementTypeRefComponentAccessor.class))
+                .collect(ImmutableList.toImmutableList());
     }
 }

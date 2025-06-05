@@ -19,10 +19,20 @@
  */
 package de.fhlintstone.accessors.model;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+import de.fhlintstone.accessors.IAccessorCache;
+import java.util.List;
 import nl.jqno.equalsverifier.EqualsVerifier;
+import org.hl7.fhir.r4b.model.CanonicalResource;
 import org.hl7.fhir.r4b.model.CodeSystem;
+import org.hl7.fhir.r4b.model.CodeSystem.ConceptDefinitionComponent;
+import org.hl7.fhir.r4b.model.DomainResource;
+import org.hl7.fhir.r4b.model.NamingSystem;
+import org.hl7.fhir.r4b.model.Resource;
+import org.hl7.fhir.r4b.model.StringType;
 import org.junit.jupiter.api.Test;
 
 class CodeSystemAccessorR4BTest {
@@ -30,11 +40,116 @@ class CodeSystemAccessorR4BTest {
     @Test
     void test_EqualsContract() {
         EqualsVerifier.forClass(CodeSystemAccessorR4B.class)
-                .withIgnoredFields("logger", "conceptSupplier")
+                .withRedefinedSuperclass()
                 .withPrefabValues(
-                        CodeSystem.class,
-                        mock(CodeSystem.class, "CodeSystem 1"),
-                        mock(CodeSystem.class, "CodeSystem 2"))
+                        CanonicalResource.class,
+                        (CanonicalResource) new NamingSystem().setId("red"),
+                        (CanonicalResource) new NamingSystem().setId("blue"))
+                .withPrefabValues(
+                        DomainResource.class, (DomainResource) new NamingSystem().setId("red"), (DomainResource)
+                                new NamingSystem().setId("blue"))
+                .withPrefabValues(Resource.class, new NamingSystem().setId("red"), new NamingSystem().setId("blue"))
+                .withPrefabValues(StringType.class, new StringType("red"), new StringType("blue"))
+                .withPrefabValues(CodeSystem.class, (CodeSystem) new CodeSystem().setId("red"), (CodeSystem)
+                        new CodeSystem().setId("blue"))
                 .verify();
+    }
+
+    @Test
+    void test_GetName_WithoutName() {
+        final var wrapped = mock(CodeSystem.class);
+        when(wrapped.hasName()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new CodeSystemAccessorR4B(cache, wrapped);
+        assertThat(accessor.getName()).isEmpty();
+    }
+
+    @Test
+    void test_GetName_WithName() {
+        final var wrapped = mock(CodeSystem.class);
+        when(wrapped.hasName()).thenReturn(true);
+        when(wrapped.getName()).thenReturn("Lorem ipsum");
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new CodeSystemAccessorR4B(cache, wrapped);
+        assertThat(accessor.getName()).contains("Lorem ipsum");
+    }
+
+    @Test
+    void test_GetUrl_WithoutUrl() {
+        final var wrapped = mock(CodeSystem.class);
+        when(wrapped.hasUrl()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new CodeSystemAccessorR4B(cache, wrapped);
+        assertThat(accessor.getUrl()).isEmpty();
+    }
+
+    @Test
+    void test_GetUrl_WithUrl() {
+        final var wrapped = mock(CodeSystem.class);
+        when(wrapped.hasUrl()).thenReturn(true);
+        when(wrapped.getUrl()).thenReturn("Lorem ipsum");
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new CodeSystemAccessorR4B(cache, wrapped);
+        assertThat(accessor.getUrl()).contains("Lorem ipsum");
+    }
+
+    @Test
+    void test_GetDescription_WithoutDescription() {
+        final var wrapped = mock(CodeSystem.class);
+        when(wrapped.hasDescription()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new CodeSystemAccessorR4B(cache, wrapped);
+        assertThat(accessor.getDescription()).isEmpty();
+    }
+
+    @Test
+    void test_GetDescription_WithDescription() {
+        final var wrapped = mock(CodeSystem.class);
+        when(wrapped.hasDescription()).thenReturn(true);
+        when(wrapped.getDescription()).thenReturn("Lorem ipsum");
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new CodeSystemAccessorR4B(cache, wrapped);
+        assertThat(accessor.getDescription()).contains("Lorem ipsum");
+    }
+
+    @Test
+    void test_GetConcept_NoList() {
+        final var wrapped = mock(CodeSystem.class);
+        when(wrapped.hasConcept()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new CodeSystemAccessorR4B(cache, wrapped);
+        assertThat(accessor.getConcept()).isEmpty();
+    }
+
+    @Test
+    void test_GetConcept_EmptyList() {
+        final var wrapped = mock(CodeSystem.class);
+        when(wrapped.hasConcept()).thenReturn(true);
+        when(wrapped.getConcept()).thenReturn(List.of());
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new CodeSystemAccessorR4B(cache, wrapped);
+        assertThat(accessor.getConcept()).isEmpty();
+    }
+
+    @Test
+    void test_GetConcept_ListWithContent() {
+        final var concept1 = mock(ConceptDefinitionComponent.class);
+        final var concept2 = mock(ConceptDefinitionComponent.class);
+        final var concept3 = mock(ConceptDefinitionComponent.class);
+        final var wrapped = mock(CodeSystem.class);
+        when(wrapped.hasConcept()).thenReturn(true);
+        when(wrapped.getConcept()).thenReturn(List.of(concept1, concept2, concept3));
+        final var wrappedConcept1 = mock(IConceptDefinitionComponentAccessor.class);
+        final var wrappedConcept2 = mock(IConceptDefinitionComponentAccessor.class);
+        final var wrappedConcept3 = mock(IConceptDefinitionComponentAccessor.class);
+        final var cache = mock(IAccessorCache.class);
+        when(cache.getAccessor(concept1, IConceptDefinitionComponentAccessor.class))
+                .thenReturn(wrappedConcept1);
+        when(cache.getAccessor(concept2, IConceptDefinitionComponentAccessor.class))
+                .thenReturn(wrappedConcept2);
+        when(cache.getAccessor(concept3, IConceptDefinitionComponentAccessor.class))
+                .thenReturn(wrappedConcept3);
+        final var accessor = new CodeSystemAccessorR4B(cache, wrapped);
+        assertThat(accessor.getConcept()).containsExactly(wrappedConcept1, wrappedConcept2, wrappedConcept3);
     }
 }

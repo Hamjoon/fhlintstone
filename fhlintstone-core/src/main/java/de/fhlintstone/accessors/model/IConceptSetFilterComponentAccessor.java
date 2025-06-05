@@ -23,29 +23,53 @@ import java.util.Optional;
 
 /**
  * Release-independent wrapper for a FHIR ValueSet Concept Set Filter Component.
- * This interface and the corresponding implementations are used to make as much of the rest of the core library
- * release-independent, i.e. shield it from the various HAPI FHIR release package differences.
+ *
+ * This interface and the corresponding implementations are used to make as much
+ * of the rest of the core library release-independent, i.e. shield it from the
+ * various HAPI FHIR release package differences.
+ *
+ * @see org.hl7.fhir.r4.model.ValueSet.ConceptSetFilterComponent
+ * @see org.hl7.fhir.r4b.model.ValueSet.ConceptSetFilterComponent
+ * @see org.hl7.fhir.r5.model.ValueSet.ConceptSetFilterComponent
  */
-public interface IConceptSetFilterComponentAccessor {
+public interface IConceptSetFilterComponentAccessor extends IBackboneElementAccessor {
 
     /**
+     * Returns the filter operator, if set.
+     *
      * @return the filter operator, if set
      * @see org.hl7.fhir.r4.model.ValueSet.ConceptSetFilterComponent#hasOp()
      * @see org.hl7.fhir.r4.model.ValueSet.ConceptSetFilterComponent#getOp()
+     * @see org.hl7.fhir.r4b.model.ValueSet.ConceptSetFilterComponent#hasOp()
+     * @see org.hl7.fhir.r4b.model.ValueSet.ConceptSetFilterComponent#getOp()
+     * @see org.hl7.fhir.r5.model.ValueSet.ConceptSetFilterComponent#hasOp()
+     * @see org.hl7.fhir.r5.model.ValueSet.ConceptSetFilterComponent#getOp()
      */
     Optional<FilterOperator> getOp();
 
     /**
+     * Returns the property that is filtered on, if set.
+     *
      * @return the property that is filtered on, if set
      * @see org.hl7.fhir.r4.model.ValueSet.ConceptSetFilterComponent#hasProperty()
      * @see org.hl7.fhir.r4.model.ValueSet.ConceptSetFilterComponent#getProperty()
+     * @see org.hl7.fhir.r4b.model.ValueSet.ConceptSetFilterComponent#hasProperty()
+     * @see org.hl7.fhir.r4b.model.ValueSet.ConceptSetFilterComponent#getProperty()
+     * @see org.hl7.fhir.r5.model.ValueSet.ConceptSetFilterComponent#hasProperty()
+     * @see org.hl7.fhir.r5.model.ValueSet.ConceptSetFilterComponent#getProperty()
      */
     Optional<String> getProperty();
 
     /**
+     * Returns the filter value to evaluate, if set.
+     *
      * @return the filter value to evaluate, if set
      * @see org.hl7.fhir.r4.model.ValueSet.ConceptSetFilterComponent#hasValue()
      * @see org.hl7.fhir.r4.model.ValueSet.ConceptSetFilterComponent#getValue()
+     * @see org.hl7.fhir.r4b.model.ValueSet.ConceptSetFilterComponent#hasValue()
+     * @see org.hl7.fhir.r4b.model.ValueSet.ConceptSetFilterComponent#getValue()
+     * @see org.hl7.fhir.r5.model.ValueSet.ConceptSetFilterComponent#hasValue()
+     * @see org.hl7.fhir.r5.model.ValueSet.ConceptSetFilterComponent#getValue()
      */
     Optional<String> getValue();
 }

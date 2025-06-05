@@ -22,12 +22,12 @@ package de.fhlintstone.accessors.model;
 /**
  * Release-independent wrapper for the HAPI FHIR general DomainResource model types.
  *
- * @see org.hl7.fhir.r4.model.DomainResource
- * @see org.hl7.fhir.r4b.model.DomainResource
- * @see org.hl7.fhir.r5.model.DomainResource
- *
  * This interface and the corresponding implementations are used to make as
  * much of the rest of the core library release-independent, i.e. shield it
  * from the various HAPI FHIR release package differences.
+ *
+ * @see org.hl7.fhir.r4.model.DomainResource
+ * @see org.hl7.fhir.r4b.model.DomainResource
+ * @see org.hl7.fhir.r5.model.DomainResource
  */
 public interface IDomainResourceAccessor extends IBaseAccessor {}

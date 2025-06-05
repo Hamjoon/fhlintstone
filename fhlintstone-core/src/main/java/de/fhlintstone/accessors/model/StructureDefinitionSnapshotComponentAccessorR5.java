@@ -20,37 +20,40 @@
 package de.fhlintstone.accessors.model;
 
 import com.google.common.collect.ImmutableList;
-import java.util.stream.Collectors;
+import de.fhlintstone.accessors.IAccessorCache;
 import lombok.EqualsAndHashCode;
-import org.hl7.fhir.r5.model.StructureDefinition;
+import org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionSnapshotComponent;
 
 /**
  * Implementation of {@link IStructureDefinitionSnapshotComponentAccessor} for
  * FHIR Release 5.
  */
-@EqualsAndHashCode
-public final class StructureDefinitionSnapshotComponentAccessorR5
+@EqualsAndHashCode(callSuper = true)
+public final class StructureDefinitionSnapshotComponentAccessorR5 extends BackboneElementAccessorR5
         implements IStructureDefinitionSnapshotComponentAccessor {
 
-    private final StructureDefinition structureDefinition;
+    private final StructureDefinitionSnapshotComponent snapshotComponent;
 
-    StructureDefinitionSnapshotComponentAccessorR5(StructureDefinition structureDefinition) {
-        this.structureDefinition = structureDefinition;
+    /**
+     * Creates a new wrapper.
+     *
+     * @param cache the cache this accessor is managed by
+     * @param snapshotComponent the component to wrap
+     */
+    public StructureDefinitionSnapshotComponentAccessorR5(
+            IAccessorCache cache, StructureDefinitionSnapshotComponent snapshotComponent) {
+        super(cache, snapshotComponent);
+        this.snapshotComponent = snapshotComponent;
     }
 
     @Override
     public ImmutableList<IElementDefinitionAccessor> getElement() {
-        if (this.structureDefinition.getSnapshot().hasElement()) {
-            return ImmutableList.copyOf(this.structureDefinition.getSnapshot().getElement().stream()
-                    .map(ElementDefinitionAccessorR5::new)
-                    .collect(Collectors.toList()));
+        if (this.snapshotComponent.hasElement()) {
+            return this.snapshotComponent.getElement().stream()
+                    .map(element -> getCache().getAccessor(element, IElementDefinitionAccessor.class))
+                    .collect(ImmutableList.toImmutableList());
         } else {
             return ImmutableList.of();
         }
-    }
-
-    @Override
-    public String toString() {
-        return this.structureDefinition.getSnapshot().toString();
     }
 }

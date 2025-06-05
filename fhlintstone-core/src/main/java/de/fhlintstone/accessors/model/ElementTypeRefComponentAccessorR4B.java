@@ -20,21 +20,29 @@
 package de.fhlintstone.accessors.model;
 
 import com.google.common.collect.ImmutableList;
+import de.fhlintstone.accessors.IAccessorCache;
 import java.util.Optional;
 import lombok.EqualsAndHashCode;
-import org.hl7.fhir.r4b.model.CanonicalType;
 import org.hl7.fhir.r4b.model.ElementDefinition.TypeRefComponent;
 
 /**
  * Implementation of {@link IElementTypeRefComponentAccessor} for FHIR Release
  * R4B.
  */
-@EqualsAndHashCode
-public final class ElementTypeRefComponentAccessorR4B implements IElementTypeRefComponentAccessor {
+@EqualsAndHashCode(callSuper = true)
+public final class ElementTypeRefComponentAccessorR4B extends ElementAccessorR4B
+        implements IElementTypeRefComponentAccessor {
 
     private final TypeRefComponent typeRefComponent;
 
-    ElementTypeRefComponentAccessorR4B(TypeRefComponent typeRefComponent) {
+    /**
+     * Creates a new wrapper.
+     *
+     * @param cache the cache this accessor is managed by
+     * @param typeRefComponent the TypeRefComponent instance to wrap
+     */
+    public ElementTypeRefComponentAccessorR4B(IAccessorCache cache, TypeRefComponent typeRefComponent) {
+        super(cache, typeRefComponent);
         this.typeRefComponent = typeRefComponent;
     }
 
@@ -48,18 +56,13 @@ public final class ElementTypeRefComponentAccessorR4B implements IElementTypeRef
     }
 
     @Override
-    public ImmutableList<String> getProfile() {
+    public ImmutableList<ICanonicalTypeAccessor> getProfile() {
         if (this.typeRefComponent.hasProfile()) {
             return ImmutableList.copyOf(this.typeRefComponent.getProfile().stream()
-                    .map(CanonicalType::asStringValue)
+                    .map(profile -> getCache().getAccessor(profile, ICanonicalTypeAccessor.class))
                     .toList());
         } else {
             return ImmutableList.of();
         }
-    }
-
-    @Override
-    public String toString() {
-        return this.typeRefComponent.toString();
     }
 }

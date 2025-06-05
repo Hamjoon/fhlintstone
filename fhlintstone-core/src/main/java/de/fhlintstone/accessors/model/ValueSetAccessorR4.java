@@ -19,15 +19,12 @@
  */
 package de.fhlintstone.accessors.model;
 
-import com.google.common.base.Supplier;
-import com.google.common.base.Suppliers;
 import com.palantir.javapoet.ClassName;
+import de.fhlintstone.accessors.IAccessorCache;
 import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.extern.slf4j.XSlf4j;
-import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.ValueSet;
 
@@ -35,9 +32,8 @@ import org.hl7.fhir.r4.model.ValueSet;
  * Implementation of {@link IValueSetAccessor} for FHIR version R4. i.e.
  * wrapping {@link ValueSet}.
  */
-@EqualsAndHashCode
-@XSlf4j
-public final class ValueSetAccessorR4 implements IValueSetAccessor {
+@EqualsAndHashCode(callSuper = true)
+public final class ValueSetAccessorR4 extends MetadataResourceAccessorR4 implements IValueSetAccessor {
 
     @Getter(AccessLevel.PRIVATE)
     private final ValueSet valueSet;
@@ -45,16 +41,12 @@ public final class ValueSetAccessorR4 implements IValueSetAccessor {
     /**
      * Casting constructor.
      *
-     * @param resource the resource (assumed to be a {@link ValueSet})
+     * @param cache the cache this accessor is managed by
+     * @param valueSet the ValueSet instance to wrap
      */
-    public ValueSetAccessorR4(IBaseResource resource) {
-        if (resource instanceof final ValueSet vs) {
-            this.valueSet = vs;
-        } else {
-            throw new IllegalArgumentException(String.format(
-                    "Expected type org.hl7.fhir.r4.model.ValueSet, actual type %s",
-                    resource.getClass().getCanonicalName()));
-        }
+    public ValueSetAccessorR4(IAccessorCache cache, ValueSet valueSet) {
+        super(cache, valueSet);
+        this.valueSet = valueSet;
     }
 
     @Override
@@ -89,24 +81,13 @@ public final class ValueSetAccessorR4 implements IValueSetAccessor {
         return ClassName.get(Coding.class);
     }
 
-    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    @EqualsAndHashCode.Exclude
-    private final Supplier<Optional<IValueSetComposeComponentAccessor>> composeSupplier = Suppliers.memoize(() -> {
-        if (this.getValueSet().hasCompose()) {
+    @Override
+    public Optional<IValueSetComposeComponentAccessor> getCompose() {
+        if (this.valueSet.hasCompose()) {
             return Optional.of(
-                    new ValueSetComposeComponentAccessorR4(this.getValueSet().getCompose()));
+                    getCache().getAccessor(this.valueSet.getCompose(), IValueSetComposeComponentAccessor.class));
         } else {
             return Optional.empty();
         }
-    });
-
-    @Override
-    public Optional<IValueSetComposeComponentAccessor> getCompose() {
-        return this.composeSupplier.get();
-    }
-
-    @Override
-    public String toString() {
-        return this.valueSet.toString();
     }
 }

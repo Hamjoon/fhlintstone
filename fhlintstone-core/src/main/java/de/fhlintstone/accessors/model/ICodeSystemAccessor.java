@@ -24,15 +24,28 @@ import java.util.Optional;
 
 /**
  * Release-independent wrapper for a FHIR CodeSystem.
- * This interface and the corresponding implementations are used to make as much of the rest of the core library
- * release-independent, i.e. shield it from the various HAPI FHIR release package differences.
+ *
+ * Note that in R4, the CodeSystem is derived from MetadataResource while in
+ * R4B and R5, it is derived from CanonicalResource.
+ *
+ * This interface and the corresponding implementations are used to make as
+ * much of the rest of the core library release-independent, i.e. shield it
+ * from the various HAPI FHIR release package differences.
+ *
+ * @see org.hl7.fhir.r4.model.CodeSystem
+ * @see org.hl7.fhir.r4b.model.CodeSystem
+ * @see org.hl7.fhir.r5.model.CodeSystem
  */
-public interface ICodeSystemAccessor {
+public interface ICodeSystemAccessor extends IMetadataResourceAccessor {
 
     /**
      * @return the name of the CodeSystem, if set
      * @see org.hl7.fhir.r4.model.ValueSet#hasName()
      * @see org.hl7.fhir.r4.model.ValueSet#getName()
+     * @see org.hl7.fhir.r4b.model.ValueSet#hasName()
+     * @see org.hl7.fhir.r4b.model.ValueSet#getName()
+     * @see org.hl7.fhir.r5.model.ValueSet#hasName()
+     * @see org.hl7.fhir.r5.model.ValueSet#getName()
      */
     Optional<String> getName();
 
@@ -40,6 +53,10 @@ public interface ICodeSystemAccessor {
      * @return the URL of the CodeSystem, if set
      * @see org.hl7.fhir.r4.model.ValueSet#hasUrl()
      * @see org.hl7.fhir.r4.model.ValueSet#getUrl()
+     * @see org.hl7.fhir.r4b.model.ValueSet#hasUrl()
+     * @see org.hl7.fhir.r4b.model.ValueSet#getUrl()
+     * @see org.hl7.fhir.r5.model.ValueSet#hasUrl()
+     * @see org.hl7.fhir.r5.model.ValueSet#getUrl()
      */
     Optional<String> getUrl();
 
@@ -47,6 +64,10 @@ public interface ICodeSystemAccessor {
      * @return the description of the CodeSystem, if set
      * @see org.hl7.fhir.r4.model.ValueSet#hasDescription()
      * @see org.hl7.fhir.r4.model.ValueSet#getDescription()
+     * @see org.hl7.fhir.r4b.model.ValueSet#hasDescription()
+     * @see org.hl7.fhir.r4b.model.ValueSet#getDescription()
+     * @see org.hl7.fhir.r5.model.ValueSet#hasDescription()
+     * @see org.hl7.fhir.r5.model.ValueSet#getDescription()
      */
     Optional<String> getDescription();
 
@@ -54,6 +75,10 @@ public interface ICodeSystemAccessor {
      * @return the concepts of the code system, if any
      * @see org.hl7.fhir.r4.model.CodeSystem#hasConcept()
      * @see org.hl7.fhir.r4.model.CodeSystem#getConcept()
+     * @see org.hl7.fhir.r4b.model.CodeSystem#hasConcept()
+     * @see org.hl7.fhir.r4b.model.CodeSystem#getConcept()
+     * @see org.hl7.fhir.r5.model.CodeSystem#hasConcept()
+     * @see org.hl7.fhir.r5.model.CodeSystem#getConcept()
      */
     ImmutableList<IConceptDefinitionComponentAccessor> getConcept();
 }

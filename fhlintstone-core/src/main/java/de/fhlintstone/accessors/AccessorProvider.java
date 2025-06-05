@@ -28,18 +28,9 @@ import de.fhlintstone.accessors.dependencies.DependencyResourceVisitorR5;
 import de.fhlintstone.accessors.dependencies.IDependencyResourceVisitor;
 import de.fhlintstone.accessors.implementations.FrameworkTypeLocatorR4;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
-import de.fhlintstone.accessors.model.CodeSystemAccessorR4;
-import de.fhlintstone.accessors.model.CodeSystemAccessorR4B;
-import de.fhlintstone.accessors.model.CodeSystemAccessorR5;
 import de.fhlintstone.accessors.model.ICodeSystemAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
 import de.fhlintstone.accessors.model.IValueSetAccessor;
-import de.fhlintstone.accessors.model.StructureDefinitionAccessorR4;
-import de.fhlintstone.accessors.model.StructureDefinitionAccessorR4B;
-import de.fhlintstone.accessors.model.StructureDefinitionAccessorR5;
-import de.fhlintstone.accessors.model.ValueSetAccessorR4;
-import de.fhlintstone.accessors.model.ValueSetAccessorR4B;
-import de.fhlintstone.accessors.model.ValueSetAccessorR5;
 import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.process.IContextProvider;
@@ -87,13 +78,31 @@ public final class AccessorProvider implements IAccessorProvider {
                 this.contextProvider.getFhirVersion().orElseThrow();
         switch (fhirVersion) {
             case R4:
-                result = new StructureDefinitionAccessorR4(resource);
+                if (resource instanceof org.hl7.fhir.r4.model.StructureDefinition) {
+                    result = this.cacheSupplier.get().getAccessor(resource, IStructureDefinitionAccessor.class);
+                } else {
+                    throw new IllegalArgumentException(String.format(
+                            "Expected type org.hl7.fhir.r4.model.StructureDefinition, actual type %s",
+                            resource.getClass().getCanonicalName()));
+                }
                 break;
             case R4B:
-                result = new StructureDefinitionAccessorR4B(resource);
+                if (resource instanceof org.hl7.fhir.r4b.model.StructureDefinition) {
+                    result = this.cacheSupplier.get().getAccessor(resource, IStructureDefinitionAccessor.class);
+                } else {
+                    throw new IllegalArgumentException(String.format(
+                            "Expected type org.hl7.fhir.r4b.model.StructureDefinition, actual type %s",
+                            resource.getClass().getCanonicalName()));
+                }
                 break;
             case R5:
-                result = new StructureDefinitionAccessorR5(resource);
+                if (resource instanceof org.hl7.fhir.r5.model.StructureDefinition) {
+                    result = this.cacheSupplier.get().getAccessor(resource, IStructureDefinitionAccessor.class);
+                } else {
+                    throw new IllegalArgumentException(String.format(
+                            "Expected type org.hl7.fhir.r5.model.StructureDefinition, actual type %s",
+                            resource.getClass().getCanonicalName()));
+                }
                 break;
             default:
                 throw logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
@@ -117,13 +126,31 @@ public final class AccessorProvider implements IAccessorProvider {
                 this.contextProvider.getFhirVersion().orElseThrow();
         switch (fhirVersion) {
             case R4:
-                result = new ValueSetAccessorR4(resource);
+                if (resource instanceof org.hl7.fhir.r4.model.ValueSet) {
+                    result = this.cacheSupplier.get().getAccessor(resource, IValueSetAccessor.class);
+                } else {
+                    throw new IllegalArgumentException(String.format(
+                            "Expected type org.hl7.fhir.r4.model.ValueSet, actual type %s",
+                            resource.getClass().getCanonicalName()));
+                }
                 break;
             case R4B:
-                result = new ValueSetAccessorR4B(resource);
+                if (resource instanceof org.hl7.fhir.r4b.model.ValueSet) {
+                    result = this.cacheSupplier.get().getAccessor(resource, IValueSetAccessor.class);
+                } else {
+                    throw new IllegalArgumentException(String.format(
+                            "Expected type org.hl7.fhir.r4b.model.ValueSet, actual type %s",
+                            resource.getClass().getCanonicalName()));
+                }
                 break;
             case R5:
-                result = new ValueSetAccessorR5(resource);
+                if (resource instanceof org.hl7.fhir.r5.model.ValueSet) {
+                    result = this.cacheSupplier.get().getAccessor(resource, IValueSetAccessor.class);
+                } else {
+                    throw new IllegalArgumentException(String.format(
+                            "Expected type org.hl7.fhir.r5.model.ValueSet, actual type %s",
+                            resource.getClass().getCanonicalName()));
+                }
                 break;
             default:
                 throw logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
@@ -147,13 +174,31 @@ public final class AccessorProvider implements IAccessorProvider {
                 this.contextProvider.getFhirVersion().orElseThrow();
         switch (fhirVersion) {
             case R4:
-                result = new CodeSystemAccessorR4(resource);
+                if (resource instanceof org.hl7.fhir.r4.model.CodeSystem) {
+                    result = this.cacheSupplier.get().getAccessor(resource, ICodeSystemAccessor.class);
+                } else {
+                    throw logger.throwing(new IllegalArgumentException(String.format(
+                            "Expected org.hl7.fhir.r4.model.CodeSystem, received %s",
+                            resource.getClass().getCanonicalName())));
+                }
                 break;
             case R4B:
-                result = new CodeSystemAccessorR4B(resource);
+                if (resource instanceof org.hl7.fhir.r4b.model.CodeSystem) {
+                    result = this.cacheSupplier.get().getAccessor(resource, ICodeSystemAccessor.class);
+                } else {
+                    throw logger.throwing(new IllegalArgumentException(String.format(
+                            "Expected org.hl7.fhir.r4b.model.CodeSystem, received %s",
+                            resource.getClass().getCanonicalName())));
+                }
                 break;
             case R5:
-                result = new CodeSystemAccessorR5(resource);
+                if (resource instanceof org.hl7.fhir.r5.model.CodeSystem) {
+                    result = this.cacheSupplier.get().getAccessor(resource, ICodeSystemAccessor.class);
+                } else {
+                    throw logger.throwing(new IllegalArgumentException(String.format(
+                            "Expected org.hl7.fhir.r5.model.CodeSystem, received %s",
+                            resource.getClass().getCanonicalName())));
+                }
                 break;
             default:
                 throw logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));

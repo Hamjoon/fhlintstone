@@ -20,28 +20,25 @@
 package de.fhlintstone.accessors.model;
 
 import de.fhlintstone.accessors.IAccessorCache;
-import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import org.hl7.fhir.r4b.model.MetadataResource;
+import org.hl7.fhir.r4.model.BackboneType;
 
 /**
- * Implementation of {@link IMetadataResourceAccessor} for FHIR release R4B.
+ * Implementation of {@link IBackboneTypeAccessor} for FHIR release R4.
  */
 @EqualsAndHashCode(callSuper = true)
-public class MetadataResourceAccessorR4B extends DomainResourceAccessorR4B implements IMetadataResourceAccessor {
+public class BackboneTypeAccessorR4 extends TypeAccessorR4 implements IBackboneTypeAccessor {
 
-    @Getter(AccessLevel.PRIVATE)
-    private final MetadataResource metadataResource;
+    private final BackboneType type;
 
     /**
      * Creates a new wrapper.
      *
      * @param cache the cache this accessor is managed by
-     * @param metadataResource the FHIR MetadataResource to wrap
+     * @param type  the FHIR BackboneType to wrap
      */
-    public MetadataResourceAccessorR4B(IAccessorCache cache, MetadataResource metadataResource) {
-        super(cache, metadataResource);
-        this.metadataResource = metadataResource;
+    public BackboneTypeAccessorR4(IAccessorCache cache, BackboneType type) {
+        super(cache, type);
+        this.type = type;
     }
 }

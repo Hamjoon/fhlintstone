@@ -33,7 +33,7 @@ class DomainResourceAccessorR4BTest {
     void test_EqualsContract() {
         EqualsVerifier.forClass(DomainResourceAccessorR4B.class)
                 .withRedefinedSuperclass()
-                .withRedefinedSubclass(MetadataResourceAccessorR4B.class)
+                .withRedefinedSubclass(CanonicalResourceAccessorR4B.class)
                 .withPrefabValues(Resource.class, (Organization) new Organization().setId("red"), (Organization)
                         new Organization().setId("blue"))
                 .withPrefabValues(

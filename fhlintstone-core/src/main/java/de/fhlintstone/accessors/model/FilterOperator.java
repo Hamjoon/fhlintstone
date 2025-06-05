@@ -20,7 +20,12 @@
 package de.fhlintstone.accessors.model;
 
 /**
- * These values represent the known values in {@link org.hl7.fhir.r5.model.Enumerations.FilterOperator}
+ * This type represents the known values in
+ * <ul>
+ * <li>{@link org.hl7.fhir.r4.model.CodeSystem.FilterOperator}</li>
+ * <li>{@link org.hl7.fhir.r4b.model.Enumerations.FilterOperator}</li>
+ * <li>{@link org.hl7.fhir.r5.model.Enumerations.FilterOperator}</li>
+ * </ul>
  */
 public enum FilterOperator {
     /**

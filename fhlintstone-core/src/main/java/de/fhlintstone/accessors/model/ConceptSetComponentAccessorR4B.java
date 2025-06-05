@@ -19,24 +19,21 @@
  */
 package de.fhlintstone.accessors.model;
 
-import com.google.common.base.Supplier;
-import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
-import java.util.ArrayList;
+import de.fhlintstone.accessors.IAccessorCache;
 import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.extern.slf4j.XSlf4j;
 import org.hl7.fhir.r4b.model.ValueSet.ConceptSetComponent;
 
 /**
  * Implementation of {@link IConceptSetComponentAccessor} for FHIR version R4.
  * i.e. wrapping {@link ConceptSetComponent}.
  */
-@EqualsAndHashCode
-@XSlf4j
-public final class ConceptSetComponentAccessorR4B implements IConceptSetComponentAccessor {
+@EqualsAndHashCode(callSuper = true)
+public final class ConceptSetComponentAccessorR4B extends BackboneElementAccessorR4B
+        implements IConceptSetComponentAccessor {
 
     @Getter(AccessLevel.PRIVATE)
     private final ConceptSetComponent component;
@@ -44,60 +41,33 @@ public final class ConceptSetComponentAccessorR4B implements IConceptSetComponen
     /**
      * Creates a new wrapper.
      *
+     * @param cache the cache this accessor is managed by
      * @param component the {@link ConceptSetComponent} to wrap
      */
-    public ConceptSetComponentAccessorR4B(ConceptSetComponent component) {
-        super();
+    public ConceptSetComponentAccessorR4B(IAccessorCache cache, ConceptSetComponent component) {
+        super(cache, component);
         this.component = component;
     }
 
-    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    @EqualsAndHashCode.Exclude
-    private final Supplier<ImmutableList<IConceptReferenceComponentAccessor>> conceptSupplier =
-            Suppliers.memoize(() -> {
-                logger.entry();
-                final var result = new ArrayList<IConceptReferenceComponentAccessor>();
-                for (final var concept : this.getComponent().getConcept()) {
-                    result.add(new ConceptReferenceComponentAccessorR4B(concept));
-                }
-                return logger.exit(ImmutableList.copyOf(result));
-            });
-
     @Override
     public ImmutableList<IConceptReferenceComponentAccessor> getConcept() {
-        return this.conceptSupplier.get();
+        return this.component.getConcept().stream()
+                .map(concept -> getCache().getAccessor(concept, IConceptReferenceComponentAccessor.class))
+                .collect(ImmutableList.toImmutableList());
     }
-
-    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    @EqualsAndHashCode.Exclude
-    private final Supplier<ImmutableList<IConceptSetFilterComponentAccessor>> filterSupplier = Suppliers.memoize(() -> {
-        logger.entry();
-        final var result = new ArrayList<IConceptSetFilterComponentAccessor>();
-        for (final var filter : this.getComponent().getFilter()) {
-            result.add(new ConceptSetFilterComponentAccessorR4B(filter));
-        }
-        return logger.exit(ImmutableList.copyOf(result));
-    });
 
     @Override
     public ImmutableList<IConceptSetFilterComponentAccessor> getFilter() {
-        return this.filterSupplier.get();
+        return this.component.getFilter().stream()
+                .map(filter -> getCache().getAccessor(filter, IConceptSetFilterComponentAccessor.class))
+                .collect(ImmutableList.toImmutableList());
     }
-
-    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    @EqualsAndHashCode.Exclude
-    private final Supplier<ImmutableList<ICanonicalTypeAccessor>> valueSetSupplier = Suppliers.memoize(() -> {
-        logger.entry();
-        final var result = new ArrayList<ICanonicalTypeAccessor>();
-        for (final var valueSet : this.getComponent().getValueSet()) {
-            result.add(new CanonicalTypeAccessorR4B(valueSet));
-        }
-        return logger.exit(ImmutableList.copyOf(result));
-    });
 
     @Override
     public ImmutableList<ICanonicalTypeAccessor> getValueSet() {
-        return this.valueSetSupplier.get();
+        return this.component.getValueSet().stream()
+                .map(filter -> getCache().getAccessor(filter, ICanonicalTypeAccessor.class))
+                .collect(ImmutableList.toImmutableList());
     }
 
     @Override
@@ -107,10 +77,5 @@ public final class ConceptSetComponentAccessorR4B implements IConceptSetComponen
         } else {
             return Optional.empty();
         }
-    }
-
-    @Override
-    public String toString() {
-        return this.component.toString();
     }
 }

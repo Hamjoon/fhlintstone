@@ -19,55 +19,33 @@
  */
 package de.fhlintstone.accessors.model;
 
-import com.google.common.base.Supplier;
-import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
+import de.fhlintstone.accessors.IAccessorCache;
 import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.extern.slf4j.XSlf4j;
 import org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent;
 
 /**
  * Implementation of {@link IConceptDefinitionComponentAccessor} for FHIR
  * version R4. i.e. wrapping {@link ConceptDefinitionComponent}.
  */
-@EqualsAndHashCode
-@XSlf4j
-public final class ConceptDefinitionComponentAccessorR4 implements IConceptDefinitionComponentAccessor {
+@EqualsAndHashCode(callSuper = true)
+public final class ConceptDefinitionComponentAccessorR4 extends BackboneElementAccessorR4
+        implements IConceptDefinitionComponentAccessor {
 
     @Getter(AccessLevel.PRIVATE)
     private final ConceptDefinitionComponent concept;
 
-    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    @EqualsAndHashCode.Exclude
-    private final Supplier<ImmutableList<IConceptPropertyComponentAccessor>> propertySupplier =
-            Suppliers.memoize(() -> {
-                logger.entry();
-                final var result = this.getConcept().getProperty().stream()
-                        .map(ConceptPropertyComponentAccessorR4::new)
-                        .toList();
-                return logger.exit(ImmutableList.copyOf(result));
-            });
-
-    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    @EqualsAndHashCode.Exclude
-    private final Supplier<ImmutableList<IConceptDefinitionComponentAccessor>> childConceptSupplier =
-            Suppliers.memoize(() -> {
-                logger.entry();
-                final var result = this.getConcept().getConcept().stream()
-                        .map(ConceptDefinitionComponentAccessorR4::new)
-                        .toList();
-                return logger.exit(ImmutableList.copyOf(result));
-            });
-
     /**
      * Creates a new wrapper.
      *
+     * @param cache the cache this accessor is managed by
      * @param concept the concept to wrap
      */
-    public ConceptDefinitionComponentAccessorR4(ConceptDefinitionComponent concept) {
+    public ConceptDefinitionComponentAccessorR4(IAccessorCache cache, ConceptDefinitionComponent concept) {
+        super(cache, concept);
         this.concept = concept;
     }
 
@@ -91,16 +69,15 @@ public final class ConceptDefinitionComponentAccessorR4 implements IConceptDefin
 
     @Override
     public ImmutableList<IConceptPropertyComponentAccessor> getProperty() {
-        return this.propertySupplier.get();
+        return this.concept.getProperty().stream()
+                .map(component -> getCache().getAccessor(component, IConceptPropertyComponentAccessor.class))
+                .collect(ImmutableList.toImmutableList());
     }
 
     @Override
     public ImmutableList<IConceptDefinitionComponentAccessor> getChildConcept() {
-        return this.childConceptSupplier.get();
-    }
-
-    @Override
-    public String toString() {
-        return this.concept.toString();
+        return this.concept.getConcept().stream()
+                .map(component -> getCache().getAccessor(component, IConceptDefinitionComponentAccessor.class))
+                .collect(ImmutableList.toImmutableList());
     }
 }

@@ -22,12 +22,12 @@ package de.fhlintstone.accessors.model;
 /**
  * Release-independent wrapper for the HAPI FHIR general MetadataResource model types.
  *
- * @see org.hl7.fhir.r4.model.MetadataResource
- * @see org.hl7.fhir.r4b.model.MetadataResource
- * @see org.hl7.fhir.r5.model.MetadataResource
- *
  * This interface and the corresponding implementations are used to make as
  * much of the rest of the core library release-independent, i.e. shield it
  * from the various HAPI FHIR release package differences.
+ *
+ * @see org.hl7.fhir.r4.model.MetadataResource
+ * @see org.hl7.fhir.r4b.model.MetadataResource
+ * @see org.hl7.fhir.r5.model.MetadataResource
  */
-public interface IMetadataResourceAccessor extends IDomainResourceAccessor {}
+public interface IMetadataResourceAccessor extends ICanonicalResourceAccessor {}

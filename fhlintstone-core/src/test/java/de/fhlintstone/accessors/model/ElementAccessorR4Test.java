@@ -22,15 +22,14 @@ package de.fhlintstone.accessors.model;
 import nl.jqno.equalsverifier.EqualsVerifier;
 import org.hl7.fhir.r4.model.Element;
 import org.hl7.fhir.r4.model.StringType;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
 class ElementAccessorR4Test {
 
     @Test
-    @Disabled("until subclasses of ElementAccessorR4 exist")
     void test_EqualsContract() {
         EqualsVerifier.forClass(ElementAccessorR4.class)
+                .withRedefinedSubclass(BackboneElementAccessorR4.class)
                 .withRedefinedSuperclass()
                 .withPrefabValues(Element.class, new StringType("red"), new StringType("blue"))
                 .verify();

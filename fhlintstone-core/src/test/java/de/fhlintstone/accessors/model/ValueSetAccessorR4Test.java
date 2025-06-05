@@ -19,90 +19,114 @@
  */
 package de.fhlintstone.accessors.model;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import com.palantir.javapoet.ClassName;
+import de.fhlintstone.accessors.IAccessorCache;
 import nl.jqno.equalsverifier.EqualsVerifier;
-import org.hl7.fhir.r4.model.Coding;
+import org.hl7.fhir.r4.model.DomainResource;
+import org.hl7.fhir.r4.model.MetadataResource;
+import org.hl7.fhir.r4.model.NamingSystem;
+import org.hl7.fhir.r4.model.Resource;
 import org.hl7.fhir.r4.model.ValueSet;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import org.hl7.fhir.r4.model.ValueSet.ValueSetComposeComponent;
 import org.junit.jupiter.api.Test;
-import org.mockito.Mock;
-import org.mockito.Mockito;
-import org.mockito.MockitoSession;
-import org.mockito.quality.Strictness;
 
 class ValueSetAccessorR4Test {
-
-    @Mock
-    private ValueSet valueSet;
-
-    MockitoSession mockito;
-
-    @BeforeEach
-    public void setup() {
-        this.mockito = Mockito.mockitoSession()
-                .initMocks(this)
-                .strictness(Strictness.STRICT_STUBS)
-                .startMocking();
-    }
-
-    @AfterEach
-    public void tearDown() {
-        this.mockito.finishMocking();
-    }
 
     @Test
     void test_EqualsContract() {
         EqualsVerifier.forClass(ValueSetAccessorR4.class)
-                .withIgnoredFields("logger", "composeSupplier")
+                .withRedefinedSuperclass()
                 .withPrefabValues(
-                        ValueSet.class, mock(ValueSet.class, "ValueSet 1"), mock(ValueSet.class, "ValueSet 2"))
+                        MetadataResource.class, (MetadataResource) new NamingSystem().setId("red"), (MetadataResource)
+                                new NamingSystem().setId("blue"))
+                .withPrefabValues(
+                        DomainResource.class, (DomainResource) new NamingSystem().setId("red"), (DomainResource)
+                                new NamingSystem().setId("blue"))
+                .withPrefabValues(Resource.class, new NamingSystem().setId("red"), new NamingSystem().setId("blue"))
+                .withPrefabValues(
+                        ValueSet.class, (ValueSet) new ValueSet().setId("red"), (ValueSet) new ValueSet().setId("blue"))
                 .verify();
     }
 
     @Test
-    void test_GetValueSetName() {
-        when(this.valueSet.hasName()).thenReturn(true);
-        when(this.valueSet.getName()).thenReturn("SomeValueSet");
-        final IValueSetAccessor accessor = new ValueSetAccessorR4(this.valueSet);
-        assertEquals("SomeValueSet", accessor.getName().orElseThrow());
+    void test_GetName_WithoutValue() {
+        final var wrapped = mock(ValueSet.class);
+        when(wrapped.hasName()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ValueSetAccessorR4(cache, wrapped);
+        assertThat(accessor.getName()).isEmpty();
     }
 
     @Test
-    void test_GetValueSetUrl() {
-        when(this.valueSet.hasUrl()).thenReturn(true);
-        when(this.valueSet.getUrl()).thenReturn("http://foo.bar/baz");
-        final IValueSetAccessor accessor = new ValueSetAccessorR4(this.valueSet);
-        assertEquals("http://foo.bar/baz", accessor.getUrl().orElseThrow());
+    void test_GetName_WithValue() {
+        final var wrapped = mock(ValueSet.class);
+        when(wrapped.hasName()).thenReturn(true);
+        when(wrapped.getName()).thenReturn("Lorem ipsum");
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ValueSetAccessorR4(cache, wrapped);
+        assertThat(accessor.getName()).contains("Lorem ipsum");
     }
 
     @Test
-    void test_GetValueSetDescription_WithDescriptionPresent() {
-        when(this.valueSet.hasDescription()).thenReturn(true);
-        when(this.valueSet.getDescription()).thenReturn("Lorem ipsum dolor");
-        final IValueSetAccessor accessor = new ValueSetAccessorR4(this.valueSet);
-        final var desc = accessor.getDescription();
-        assertTrue(desc.isPresent());
-        assertEquals("Lorem ipsum dolor", desc.get());
+    void test_GetUrl_WithoutValue() {
+        final var wrapped = mock(ValueSet.class);
+        when(wrapped.hasUrl()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ValueSetAccessorR4(cache, wrapped);
+        assertThat(accessor.getUrl()).isEmpty();
     }
 
     @Test
-    void test_GetValueSetDescription_WithDescriptionAbsent() {
-        when(this.valueSet.hasDescription()).thenReturn(false);
-        final IValueSetAccessor accessor = new ValueSetAccessorR4(this.valueSet);
-        final var desc = accessor.getDescription();
-        assertFalse(desc.isPresent());
+    void test_GetUrl_WithValue() {
+        final var wrapped = mock(ValueSet.class);
+        when(wrapped.hasUrl()).thenReturn(true);
+        when(wrapped.getUrl()).thenReturn("Lorem ipsum");
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ValueSetAccessorR4(cache, wrapped);
+        assertThat(accessor.getUrl()).contains("Lorem ipsum");
     }
 
     @Test
-    void test_GetCodingType() {
-        final IValueSetAccessor accessor = new ValueSetAccessorR4(this.valueSet);
-        assertEquals(ClassName.get(Coding.class), accessor.getCodingType());
+    void test_GetDescription_WithoutValue() {
+        final var wrapped = mock(ValueSet.class);
+        when(wrapped.hasDescription()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ValueSetAccessorR4(cache, wrapped);
+        assertThat(accessor.getDescription()).isEmpty();
+    }
+
+    @Test
+    void test_GetDescription_WithValue() {
+        final var wrapped = mock(ValueSet.class);
+        when(wrapped.hasDescription()).thenReturn(true);
+        when(wrapped.getDescription()).thenReturn("Lorem ipsum");
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ValueSetAccessorR4(cache, wrapped);
+        assertThat(accessor.getDescription()).contains("Lorem ipsum");
+    }
+
+    @Test
+    void test_GetCompose_WithoutValue() {
+        final var wrapped = mock(ValueSet.class);
+        when(wrapped.hasCompose()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ValueSetAccessorR4(cache, wrapped);
+        assertThat(accessor.getCompose()).isEmpty();
+    }
+
+    @Test
+    void test_GetCompose_WithValue() {
+        final var value = mock(ValueSetComposeComponent.class);
+        final var wrapped = mock(ValueSet.class);
+        when(wrapped.hasCompose()).thenReturn(true);
+        when(wrapped.getCompose()).thenReturn(value);
+        final var wrappedValue = mock(IValueSetComposeComponentAccessor.class);
+        final var cache = mock(IAccessorCache.class);
+        when(cache.getAccessor(value, IValueSetComposeComponentAccessor.class)).thenReturn(wrappedValue);
+        final var accessor = new ValueSetAccessorR4(cache, wrapped);
+        assertThat(accessor.getCompose()).contains(wrappedValue);
     }
 }

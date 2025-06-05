@@ -25,13 +25,13 @@ import de.fhlintstone.accessors.IAccessor;
 /**
  * Release-independent wrapper for the HAPI FHIR general Property model type.
  *
- * @see org.hl7.fhir.r4.model.Property
- * @see org.hl7.fhir.r4b.model.Property
- * @see org.hl7.fhir.r5.model.Property
- *
  * This interface and the corresponding implementations are used to make as
  * much of the rest of the core library release-independent, i.e. shield it
  * from the various HAPI FHIR release package differences.
+ *
+ * @see org.hl7.fhir.r4.model.Property
+ * @see org.hl7.fhir.r4b.model.Property
+ * @see org.hl7.fhir.r5.model.Property
  */
 public interface IPropertyAccessor extends IAccessor {
 

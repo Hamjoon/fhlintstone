@@ -99,6 +99,13 @@ public interface IFrameworkTypeLocator {
     TypeName getGenericType();
 
     /**
+     * Determines the class name used to represent a FHIR Coding.
+     *
+     * @return the class name used to represent a FHIR Coding
+     */
+    TypeName getCodingType();
+
+    /**
      * Determines the framework type to be used as a property type.
      *
      * @return the framework type to be used as a property type

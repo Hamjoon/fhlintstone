@@ -19,10 +19,16 @@
  */
 package de.fhlintstone.accessors.model;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+import de.fhlintstone.accessors.IAccessorCache;
 import nl.jqno.equalsverifier.EqualsVerifier;
+import org.hl7.fhir.r4b.model.BackboneElement;
+import org.hl7.fhir.r4b.model.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.r4b.model.CodeSystem.ConceptPropertyComponent;
+import org.hl7.fhir.r4b.model.DataType;
 import org.junit.jupiter.api.Test;
 
 class ConceptPropertyComponentAccessorR4BTest {
@@ -30,10 +36,56 @@ class ConceptPropertyComponentAccessorR4BTest {
     @Test
     void test_EqualsContract() {
         EqualsVerifier.forClass(ConceptPropertyComponentAccessorR4B.class)
+                .withRedefinedSuperclass()
+                .withPrefabValues(
+                        BackboneElement.class,
+                        (ConceptDefinitionComponent) new ConceptDefinitionComponent().setId("red"),
+                        (ConceptDefinitionComponent) new ConceptDefinitionComponent().setId("blue"))
                 .withPrefabValues(
                         ConceptPropertyComponent.class,
-                        mock(ConceptPropertyComponent.class, "ConceptPropertyComponent 1"),
-                        mock(ConceptPropertyComponent.class, "ConceptPropertyComponent 2"))
+                        (ConceptPropertyComponent) new ConceptPropertyComponent().setId("red"),
+                        (ConceptPropertyComponent) new ConceptPropertyComponent().setId("blue"))
                 .verify();
+    }
+
+    @Test
+    void test_GetCode_WithoutValue() {
+        final var wrapped = mock(ConceptPropertyComponent.class);
+        when(wrapped.hasCode()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ConceptPropertyComponentAccessorR4B(cache, wrapped);
+        assertThat(accessor.getCode()).isEmpty();
+    }
+
+    @Test
+    void test_GetCode_WithValue() {
+        final var wrapped = mock(ConceptPropertyComponent.class);
+        when(wrapped.hasCode()).thenReturn(true);
+        when(wrapped.getCode()).thenReturn("Lorem ipsum");
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ConceptPropertyComponentAccessorR4B(cache, wrapped);
+        assertThat(accessor.getCode()).contains("Lorem ipsum");
+    }
+
+    @Test
+    void test_GetValue_WithoutValue() {
+        final var wrapped = mock(ConceptPropertyComponent.class);
+        when(wrapped.hasValue()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ConceptPropertyComponentAccessorR4B(cache, wrapped);
+        assertThat(accessor.getValue()).isEmpty();
+    }
+
+    @Test
+    void test_GetValue_WithValue() {
+        final var value = mock(DataType.class);
+        final var wrapped = mock(ConceptPropertyComponent.class);
+        when(wrapped.hasValue()).thenReturn(true);
+        when(wrapped.getValue()).thenReturn(value);
+        final var wrappedValue = mock(ITypeAccessor.class);
+        final var cache = mock(IAccessorCache.class);
+        when(cache.getAccessor(value, ITypeAccessor.class)).thenReturn(wrappedValue);
+        final var accessor = new ConceptPropertyComponentAccessorR4B(cache, wrapped);
+        assertThat(accessor.getValue()).contains(wrappedValue);
     }
 }

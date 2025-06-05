@@ -19,14 +19,11 @@
  */
 package de.fhlintstone.accessors.model;
 
-import com.google.common.base.Supplier;
-import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
-import java.util.ArrayList;
+import de.fhlintstone.accessors.IAccessorCache;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.extern.slf4j.XSlf4j;
 import org.hl7.fhir.r4.model.ValueSet;
 import org.hl7.fhir.r4.model.ValueSet.ValueSetComposeComponent;
 
@@ -34,9 +31,9 @@ import org.hl7.fhir.r4.model.ValueSet.ValueSetComposeComponent;
  * Implementation of {@link IValueSetComposeComponentAccessor} for FHIR version
  * R4. i.e. wrapping {@link ValueSet}.
  */
-@EqualsAndHashCode
-@XSlf4j
-public final class ValueSetComposeComponentAccessorR4 implements IValueSetComposeComponentAccessor {
+@EqualsAndHashCode(callSuper = true)
+public final class ValueSetComposeComponentAccessorR4 extends BackboneElementAccessorR4
+        implements IValueSetComposeComponentAccessor {
 
     @Getter(AccessLevel.PRIVATE)
     private final ValueSetComposeComponent composeComponent;
@@ -44,73 +41,25 @@ public final class ValueSetComposeComponentAccessorR4 implements IValueSetCompos
     /**
      * Creates a new wrapper.
      *
+     * @param cache the cache this accessor is managed by
      * @param composeComponent the {@link ValueSetComposeComponent} to wrap
      */
-    public ValueSetComposeComponentAccessorR4(ValueSetComposeComponent composeComponent) {
-        super();
+    public ValueSetComposeComponentAccessorR4(IAccessorCache cache, ValueSetComposeComponent composeComponent) {
+        super(cache, composeComponent);
         this.composeComponent = composeComponent;
     }
 
-    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    @EqualsAndHashCode.Exclude
-    private final Supplier<ImmutableList<IConceptSetComponentAccessor>> includeSupplier = Suppliers.memoize(() -> {
-        logger.entry();
-        final var result = new ArrayList<IConceptSetComponentAccessor>();
-        for (final var include : this.getComposeComponent().getInclude()) {
-            result.add(new ConceptSetComponentAccessorR4(include));
-        }
-        return logger.exit(ImmutableList.copyOf(result));
-    });
-
-    /**
-     * @return the wrapped contents of the include section
-     * @see org.hl7.fhir.r4.model.ValueSet.ValueSetComposeComponent#getInclude()
-     */
     @Override
     public ImmutableList<IConceptSetComponentAccessor> getInclude() {
-        return this.includeSupplier.get();
+        return this.composeComponent.getInclude().stream()
+                .map(include -> getCache().getAccessor(include, IConceptSetComponentAccessor.class))
+                .collect(ImmutableList.toImmutableList());
     }
 
-    /**
-     * @return whether an include section is present
-     * @see org.hl7.fhir.r4.model.ValueSet.ValueSetComposeComponent#hasInclude()
-     */
-    @Override
-    public boolean hasInclude() {
-        return this.composeComponent.hasInclude();
-    }
-
-    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    @EqualsAndHashCode.Exclude
-    private final Supplier<ImmutableList<IConceptSetComponentAccessor>> excludeSupplier = Suppliers.memoize(() -> {
-        logger.entry();
-        final var result = new ArrayList<IConceptSetComponentAccessor>();
-        for (final var exclude : this.getComposeComponent().getExclude()) {
-            result.add(new ConceptSetComponentAccessorR4(exclude));
-        }
-        return logger.exit(ImmutableList.copyOf(result));
-    });
-
-    /**
-     * @return the wrapped contents of the exclude section
-     * @see org.hl7.fhir.r4.model.ValueSet.ValueSetComposeComponent#getExclude()
-     */
     @Override
     public ImmutableList<IConceptSetComponentAccessor> getExclude() {
-        return this.excludeSupplier.get();
-    }
-
-    /**
-     * @return whether an exclude section is present
-     * @see org.hl7.fhir.r4.model.ValueSet.ValueSetComposeComponent#hasExclude()
-     */
-    @Override
-    public boolean hasExclude() {
-        return this.composeComponent.hasExclude();
-    }
-
-    @Override
-    public String toString() {
-        return this.composeComponent.toString();
+        return this.composeComponent.getExclude().stream()
+                .map(exclude -> getCache().getAccessor(exclude, IConceptSetComponentAccessor.class))
+                .collect(ImmutableList.toImmutableList());
     }
 }

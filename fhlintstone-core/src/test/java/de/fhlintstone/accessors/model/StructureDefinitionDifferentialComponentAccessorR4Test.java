@@ -19,10 +19,18 @@
  */
 package de.fhlintstone.accessors.model;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+import de.fhlintstone.accessors.IAccessorCache;
+import java.util.List;
 import nl.jqno.equalsverifier.EqualsVerifier;
+import org.hl7.fhir.r4.model.BackboneElement;
+import org.hl7.fhir.r4.model.CodeSystem.ConceptPropertyComponent;
+import org.hl7.fhir.r4.model.ElementDefinition;
 import org.hl7.fhir.r4.model.StructureDefinition;
+import org.hl7.fhir.r4.model.StructureDefinition.StructureDefinitionDifferentialComponent;
 import org.junit.jupiter.api.Test;
 
 class StructureDefinitionDifferentialComponentAccessorR4Test {
@@ -30,10 +38,59 @@ class StructureDefinitionDifferentialComponentAccessorR4Test {
     @Test
     void test_EqualsContract() {
         EqualsVerifier.forClass(StructureDefinitionDifferentialComponentAccessorR4.class)
+                .withRedefinedSuperclass()
+                .withPrefabValues(
+                        StructureDefinitionDifferentialComponent.class,
+                        (StructureDefinitionDifferentialComponent)
+                                new StructureDefinitionDifferentialComponent().setId("red"),
+                        (StructureDefinitionDifferentialComponent)
+                                new StructureDefinitionDifferentialComponent().setId("blue"))
+                .withPrefabValues(
+                        BackboneElement.class,
+                        (BackboneElement) new ConceptPropertyComponent().setId("red"),
+                        (BackboneElement) new ConceptPropertyComponent().setId("blue"))
                 .withPrefabValues(
                         StructureDefinition.class,
-                        mock(StructureDefinition.class, "StructureDefinition 1"),
-                        mock(StructureDefinition.class, "StructureDefinition 2"))
+                        (StructureDefinition) new StructureDefinition().setId("red"),
+                        (StructureDefinition) new StructureDefinition().setId("blue"))
                 .verify();
+    }
+
+    @Test
+    void test_GetElement_NoList() {
+        final var wrapped = mock(StructureDefinitionDifferentialComponent.class);
+        when(wrapped.hasElement()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new StructureDefinitionDifferentialComponentAccessorR4(cache, wrapped);
+        assertThat(accessor.getElement()).isEmpty();
+    }
+
+    @Test
+    void test_GetElement_EmptyList() {
+        final var wrapped = mock(StructureDefinitionDifferentialComponent.class);
+        when(wrapped.hasElement()).thenReturn(true);
+        when(wrapped.getElement()).thenReturn(List.of());
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new StructureDefinitionDifferentialComponentAccessorR4(cache, wrapped);
+        assertThat(accessor.getElement()).isEmpty();
+    }
+
+    @Test
+    void test_GetElement_ListWithContent() {
+        final var value1 = mock(ElementDefinition.class);
+        final var value2 = mock(ElementDefinition.class);
+        final var value3 = mock(ElementDefinition.class);
+        final var wrapped = mock(StructureDefinitionDifferentialComponent.class);
+        when(wrapped.hasElement()).thenReturn(true);
+        when(wrapped.getElement()).thenReturn(List.of(value1, value2, value3));
+        final var wrappedValue1 = mock(IElementDefinitionAccessor.class);
+        final var wrappedValue2 = mock(IElementDefinitionAccessor.class);
+        final var wrappedValue3 = mock(IElementDefinitionAccessor.class);
+        final var cache = mock(IAccessorCache.class);
+        when(cache.getAccessor(value1, IElementDefinitionAccessor.class)).thenReturn(wrappedValue1);
+        when(cache.getAccessor(value2, IElementDefinitionAccessor.class)).thenReturn(wrappedValue2);
+        when(cache.getAccessor(value3, IElementDefinitionAccessor.class)).thenReturn(wrappedValue3);
+        final var accessor = new StructureDefinitionDifferentialComponentAccessorR4(cache, wrapped);
+        assertThat(accessor.getElement()).containsExactly(wrappedValue1, wrappedValue2, wrappedValue3);
     }
 }

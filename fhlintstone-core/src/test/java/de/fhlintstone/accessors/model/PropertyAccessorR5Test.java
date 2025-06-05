@@ -64,4 +64,67 @@ class PropertyAccessorR5Test {
         final var accessor = new PropertyAccessorR5(cache, property);
         assertThat(accessor.getValues()).contains(valueAccessor1, valueAccessor2, valueAccessor3);
     }
+
+    @Test
+    void test_GetName() {
+        final var wrapped = mock(Property.class);
+        when(wrapped.getName()).thenReturn("Lorem ipsum");
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new PropertyAccessorR5(cache, wrapped);
+        assertThat(accessor.getName()).contains("Lorem ipsum");
+    }
+
+    @Test
+    void test_GetTypeCode() {
+        final var wrapped = mock(Property.class);
+        when(wrapped.getTypeCode()).thenReturn("Lorem ipsum");
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new PropertyAccessorR5(cache, wrapped);
+        assertThat(accessor.getTypeCode()).contains("Lorem ipsum");
+    }
+
+    @Test
+    void test_GetDefinition() {
+        final var wrapped = mock(Property.class);
+        when(wrapped.getDefinition()).thenReturn("Lorem ipsum");
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new PropertyAccessorR5(cache, wrapped);
+        assertThat(accessor.getDefinition()).contains("Lorem ipsum");
+    }
+
+    @Test
+    void test_GetMinCardinality() {
+        final var wrapped = mock(Property.class);
+        when(wrapped.getMinCardinality()).thenReturn(123);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new PropertyAccessorR5(cache, wrapped);
+        assertThat(accessor.getMinCardinality()).isEqualTo(123);
+    }
+
+    @Test
+    void test_GetMaxCardinality() {
+        final var wrapped = mock(Property.class);
+        when(wrapped.getMaxCardinality()).thenReturn(456);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new PropertyAccessorR5(cache, wrapped);
+        assertThat(accessor.getMaxCardinality()).isEqualTo(456);
+    }
+
+    @Test
+    void test_HasValues() {
+        final var wrapped = mock(Property.class);
+        when(wrapped.hasValues()).thenReturn(true);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new PropertyAccessorR5(cache, wrapped);
+        assertThat(accessor.hasValues()).isTrue();
+    }
+
+    @Test
+    void test_IsList() {
+        final var wrapped = mock(Property.class);
+        when(wrapped.isList()).thenReturn(true);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new PropertyAccessorR5(cache, wrapped);
+        assertThat(accessor.isList()).isTrue();
+    }
 }

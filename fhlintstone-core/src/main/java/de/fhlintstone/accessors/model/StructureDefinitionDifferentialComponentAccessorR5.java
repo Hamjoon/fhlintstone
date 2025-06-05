@@ -20,37 +20,40 @@
 package de.fhlintstone.accessors.model;
 
 import com.google.common.collect.ImmutableList;
-import java.util.stream.Collectors;
+import de.fhlintstone.accessors.IAccessorCache;
 import lombok.EqualsAndHashCode;
-import org.hl7.fhir.r5.model.StructureDefinition;
+import org.hl7.fhir.r5.model.StructureDefinition.StructureDefinitionDifferentialComponent;
 
 /**
  * Implementation of {@link IStructureDefinitionDifferentialComponentAccessor}
  * for FHIR Release R4.
  */
-@EqualsAndHashCode
-public final class StructureDefinitionDifferentialComponentAccessorR5
+@EqualsAndHashCode(callSuper = true)
+public final class StructureDefinitionDifferentialComponentAccessorR5 extends BackboneElementAccessorR5
         implements IStructureDefinitionDifferentialComponentAccessor {
 
-    private final StructureDefinition structureDefinition;
+    private final StructureDefinitionDifferentialComponent differentialComponent;
 
-    StructureDefinitionDifferentialComponentAccessorR5(StructureDefinition structureDefinition) {
-        this.structureDefinition = structureDefinition;
+    /**
+     * Creates a new wrapper.
+     *
+     * @param cache the cache this accessor is managed by
+     * @param differentialComponent the component to wrap
+     */
+    public StructureDefinitionDifferentialComponentAccessorR5(
+            IAccessorCache cache, StructureDefinitionDifferentialComponent differentialComponent) {
+        super(cache, differentialComponent);
+        this.differentialComponent = differentialComponent;
     }
 
     @Override
     public ImmutableList<IElementDefinitionAccessor> getElement() {
-        if (this.structureDefinition.getDifferential().hasElement()) {
-            return ImmutableList.copyOf(this.structureDefinition.getDifferential().getElement().stream()
-                    .map(ElementDefinitionAccessorR5::new)
-                    .collect(Collectors.toList()));
+        if (this.differentialComponent.hasElement()) {
+            return this.differentialComponent.getElement().stream()
+                    .map(element -> getCache().getAccessor(element, IElementDefinitionAccessor.class))
+                    .collect(ImmutableList.toImmutableList());
         } else {
             return ImmutableList.of();
         }
-    }
-
-    @Override
-    public String toString() {
-        return this.structureDefinition.getSnapshot().toString();
     }
 }

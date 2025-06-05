@@ -29,7 +29,7 @@ import org.hl7.fhir.r5.model.MetadataResource;
  * Implementation of {@link IMetadataResourceAccessor} for FHIR release R5.
  */
 @EqualsAndHashCode(callSuper = true)
-public class MetadataResourceAccessorR5 extends DomainResourceAccessorR5 implements IMetadataResourceAccessor {
+public class MetadataResourceAccessorR5 extends CanonicalResourceAccessorR5 implements IMetadataResourceAccessor {
 
     @Getter(AccessLevel.PRIVATE)
     private final MetadataResource metadataResource;

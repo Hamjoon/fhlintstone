@@ -23,16 +23,27 @@ import com.google.common.collect.ImmutableList;
 import java.util.Optional;
 
 /**
- * Release-independent wrapper for a canonical type reference used in a FHIR CodeSystem concept.
- * This interface and the corresponding implementations are used to make as much of the rest of the core library
- * release-independent, i.e. shield it from the various HAPI FHIR release package differences.
+ * Release-independent wrapper for a canonical type reference used in a FHIR
+ * CodeSystem concept.
+ *
+ * This interface and the corresponding implementations are used to make as
+ * much of the rest of the core library release-independent, i.e. shield it
+ * from the various HAPI FHIR release package differences.
+ *
+ * @see org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent
+ * @see org.hl7.fhir.r4b.model.CodeSystem.ConceptDefinitionComponent
+ * @see org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent
  */
-public interface IConceptDefinitionComponentAccessor {
+public interface IConceptDefinitionComponentAccessor extends IBackboneElementAccessor {
 
     /**
      * @return the display string of the concept, if set
      * @see org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent#hasDisplay()
      * @see org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent#getDisplay()
+     * @see org.hl7.fhir.r4b.model.CodeSystem.ConceptDefinitionComponent#hasDisplay()
+     * @see org.hl7.fhir.r4b.model.CodeSystem.ConceptDefinitionComponent#getDisplay()
+     * @see org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent#hasDisplay()
+     * @see org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent#getDisplay()
      */
     Optional<String> getDisplay();
 
@@ -40,18 +51,26 @@ public interface IConceptDefinitionComponentAccessor {
      * @return the code of the concept, if set
      * @see org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent#hasCode()
      * @see org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent#getCode()
+     * @see org.hl7.fhir.r4b.model.CodeSystem.ConceptDefinitionComponent#hasCode()
+     * @see org.hl7.fhir.r4b.model.CodeSystem.ConceptDefinitionComponent#getCode()
+     * @see org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent#hasCode()
+     * @see org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent#getCode()
      */
     Optional<String> getCode();
 
     /**
      * @return the properties of the concept, if any
      * @see org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent#getProperty()
+     * @see org.hl7.fhir.r4b.model.CodeSystem.ConceptDefinitionComponent#getProperty()
+     * @see org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent#getProperty()
      */
     ImmutableList<IConceptPropertyComponentAccessor> getProperty();
 
     /**
      * @return the child concepts of the concept, if any
      * @see org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent#getConcept()
+     * @see org.hl7.fhir.r4b.model.CodeSystem.ConceptDefinitionComponent#getConcept()
+     * @see org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent#getConcept()
      */
     ImmutableList<IConceptDefinitionComponentAccessor> getChildConcept();
 }

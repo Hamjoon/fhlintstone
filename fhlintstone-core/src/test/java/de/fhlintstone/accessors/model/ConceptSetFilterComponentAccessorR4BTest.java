@@ -19,21 +19,106 @@
  */
 package de.fhlintstone.accessors.model;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+import de.fhlintstone.accessors.IAccessorCache;
 import nl.jqno.equalsverifier.EqualsVerifier;
+import org.hl7.fhir.r4b.model.BackboneElement;
+import org.hl7.fhir.r4b.model.CodeSystem.ConceptPropertyComponent;
 import org.hl7.fhir.r4b.model.ValueSet.ConceptSetFilterComponent;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class ConceptSetFilterComponentAccessorR4BTest {
 
     @Test
     void test_EqualsContract() {
         EqualsVerifier.forClass(ConceptSetFilterComponentAccessorR4B.class)
+                .withRedefinedSuperclass()
+                .withPrefabValues(
+                        BackboneElement.class,
+                        (BackboneElement) new ConceptPropertyComponent().setId("red"),
+                        (BackboneElement) new ConceptPropertyComponent().setId("blue"))
                 .withPrefabValues(
                         ConceptSetFilterComponent.class,
-                        mock(ConceptSetFilterComponent.class, "ConceptSetFilterComponent 1"),
-                        mock(ConceptSetFilterComponent.class, "ConceptSetFilterComponent 2"))
+                        (ConceptSetFilterComponent) new ConceptSetFilterComponent().setId("red"),
+                        (ConceptSetFilterComponent) new ConceptSetFilterComponent().setId("blue"))
                 .verify();
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+            value = {
+                "EQUAL          , EQUAL          ",
+                "ISA            , ISA            ",
+                "DESCENDENTOF   , DESCENDENTOF   ",
+                "ISNOTA         , ISNOTA         ",
+                "REGEX          , REGEX          ",
+                "IN             , IN             ",
+                "NOTIN          , NOTIN          ",
+                "GENERALIZES    , GENERALIZES    ",
+                "EXISTS         , EXISTS         ",
+                "NULL           , (empty)        ",
+                "(null)         , (empty)        "
+            },
+            nullValues = {"(null)", "(empty)"})
+    void test_GetOp(
+            org.hl7.fhir.r4b.model.Enumerations.FilterOperator modelOperator,
+            de.fhlintstone.accessors.model.FilterOperator mappedOperator) {
+        final var wrapped = mock(ConceptSetFilterComponent.class);
+        if (modelOperator == null) {
+            when(wrapped.hasOp()).thenReturn(false);
+        } else {
+            when(wrapped.hasOp()).thenReturn(true);
+            when(wrapped.getOp()).thenReturn(modelOperator);
+        }
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ConceptSetFilterComponentAccessorR4B(cache, wrapped);
+        if (mappedOperator == null) {
+            assertThat(accessor.getOp()).isEmpty();
+        } else {
+            assertThat(accessor.getOp()).contains(mappedOperator);
+        }
+    }
+
+    @Test
+    void test_GetProperty_WithoutValue() {
+        final var wrapped = mock(ConceptSetFilterComponent.class);
+        when(wrapped.hasProperty()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ConceptSetFilterComponentAccessorR4B(cache, wrapped);
+        assertThat(accessor.getProperty()).isEmpty();
+    }
+
+    @Test
+    void test_GetProperty_WithValue() {
+        final var wrapped = mock(ConceptSetFilterComponent.class);
+        when(wrapped.hasProperty()).thenReturn(true);
+        when(wrapped.getProperty()).thenReturn("Lorem ipsum");
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ConceptSetFilterComponentAccessorR4B(cache, wrapped);
+        assertThat(accessor.getProperty()).contains("Lorem ipsum");
+    }
+
+    @Test
+    void test_GetValue_WithoutValue() {
+        final var wrapped = mock(ConceptSetFilterComponent.class);
+        when(wrapped.hasValue()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ConceptSetFilterComponentAccessorR4B(cache, wrapped);
+        assertThat(accessor.getValue()).isEmpty();
+    }
+
+    @Test
+    void test_GetValue_WithValue() {
+        final var wrapped = mock(ConceptSetFilterComponent.class);
+        when(wrapped.hasValue()).thenReturn(true);
+        when(wrapped.getValue()).thenReturn("Lorem ipsum");
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ConceptSetFilterComponentAccessorR4B(cache, wrapped);
+        assertThat(accessor.getValue()).contains("Lorem ipsum");
     }
 }

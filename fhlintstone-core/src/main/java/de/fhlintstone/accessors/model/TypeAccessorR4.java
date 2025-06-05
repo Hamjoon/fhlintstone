@@ -19,6 +19,7 @@
  */
 package de.fhlintstone.accessors.model;
 
+import de.fhlintstone.accessors.IAccessorCache;
 import java.util.Optional;
 import lombok.EqualsAndHashCode;
 import org.hl7.fhir.r4.model.IntegerType;
@@ -28,17 +29,19 @@ import org.hl7.fhir.r4.model.Type;
 /**
  * Implementation of {@link ITypeAccessor} for FHIR release R4.
  */
-@EqualsAndHashCode
-public final class TypeAccessorR4 implements ITypeAccessor {
+@EqualsAndHashCode(callSuper = true)
+public class TypeAccessorR4 extends ElementAccessorR4 implements ITypeAccessor {
 
     private final Type type;
 
     /**
      * Creates a new wrapper.
      *
-     * @param type the FHIR Type to wrap
+     * @param cache the cache this accessor is managed by
+     * @param type  the FHIR Type to wrap
      */
-    public TypeAccessorR4(Type type) {
+    public TypeAccessorR4(IAccessorCache cache, Type type) {
+        super(cache, type);
         this.type = type;
     }
 
@@ -64,10 +67,5 @@ public final class TypeAccessorR4 implements ITypeAccessor {
             default -> throw new IllegalArgumentException(String.format(
                     "Type %s is currently not supported.", this.type.getClass().getName()));
         }
-    }
-
-    @Override
-    public String toString() {
-        return this.type.toString();
     }
 }

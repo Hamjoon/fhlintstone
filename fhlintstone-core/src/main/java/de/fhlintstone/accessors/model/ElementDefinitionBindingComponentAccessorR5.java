@@ -19,28 +19,58 @@
  */
 package de.fhlintstone.accessors.model;
 
+import de.fhlintstone.accessors.IAccessorCache;
 import java.util.Optional;
 import lombok.EqualsAndHashCode;
 import org.hl7.fhir.r5.model.ElementDefinition.ElementDefinitionBindingComponent;
-import org.hl7.fhir.r5.model.Enumerations.BindingStrength;
 
 /**
  * Implementation of {@link IElementDefinitionBindingComponentAccessor} for FHIR
  * Release R5.
  */
-@EqualsAndHashCode
-public final class ElementDefinitionBindingComponentAccessorR5 implements IElementDefinitionBindingComponentAccessor {
+@EqualsAndHashCode(callSuper = true)
+public final class ElementDefinitionBindingComponentAccessorR5 extends ElementAccessorR5
+        implements IElementDefinitionBindingComponentAccessor {
 
     private final ElementDefinitionBindingComponent bindingComponent;
 
-    ElementDefinitionBindingComponentAccessorR5(ElementDefinitionBindingComponent bindingComponent) {
+    /**
+     * Creates a new wrapper.
+     *
+     * @param cache the cache this accessor is managed by
+     * @param bindingComponent the ElementDefinitionBindingComponent instance to wrap
+     */
+    public ElementDefinitionBindingComponentAccessorR5(
+            IAccessorCache cache, ElementDefinitionBindingComponent bindingComponent) {
+        super(cache, bindingComponent);
         this.bindingComponent = bindingComponent;
     }
 
     @Override
     public Optional<Boolean> isRequired() {
         if (this.bindingComponent.hasStrength()) {
-            return Optional.of(this.bindingComponent.getStrength() == BindingStrength.REQUIRED);
+            return Optional.of(
+                    this.bindingComponent.getStrength() == org.hl7.fhir.r5.model.Enumerations.BindingStrength.REQUIRED);
+        } else {
+            return Optional.empty();
+        }
+    }
+
+    @Override
+    public Optional<BindingStrength> getStrength() {
+        if (this.bindingComponent.hasStrength()) {
+            switch (this.bindingComponent.getStrength()) {
+                case EXAMPLE:
+                    return Optional.of(BindingStrength.EXAMPLE);
+                case EXTENSIBLE:
+                    return Optional.of(BindingStrength.EXTENSIBLE);
+                case PREFERRED:
+                    return Optional.of(BindingStrength.PREFERRED);
+                case REQUIRED:
+                    return Optional.of(BindingStrength.REQUIRED);
+                default:
+                    return Optional.empty();
+            }
         } else {
             return Optional.empty();
         }
@@ -53,10 +83,5 @@ public final class ElementDefinitionBindingComponentAccessorR5 implements IEleme
         } else {
             return Optional.empty();
         }
-    }
-
-    @Override
-    public String toString() {
-        return this.bindingComponent.toString();
     }
 }

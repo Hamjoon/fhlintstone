@@ -23,22 +23,40 @@ import java.util.Optional;
 
 /**
  * Release-independent wrapper for a FHIR ValueSet Reference Component.
- * This interface and the corresponding implementations are used to make as much of the rest of the core library
- * release-independent, i.e. shield it from the various HAPI FHIR release package differences.
+ *
+ * This interface and the corresponding implementations are used to make as much
+ * of the rest of the core library release-independent, i.e. shield it from the
+ * various HAPI FHIR release package differences.
+ *
+ * @see org.hl7.fhir.r4.model.ValueSet.ConceptReferenceComponent
+ * @see org.hl7.fhir.r4b.model.ValueSet.ConceptReferenceComponent
+ * @see org.hl7.fhir.r5.model.ValueSet.ConceptReferenceComponent
  */
-public interface IConceptReferenceComponentAccessor {
+public interface IConceptReferenceComponentAccessor extends IBackboneElementAccessor {
 
     /**
+     * Returns the display string of the concept, if set.
+     *
      * @return the display string of the concept, if set
      * @see org.hl7.fhir.r4.model.ValueSet.ConceptReferenceComponent#hasDisplay()
      * @see org.hl7.fhir.r4.model.ValueSet.ConceptReferenceComponent#getDisplay()
+     * @see org.hl7.fhir.r4b.model.ValueSet.ConceptReferenceComponent#hasDisplay()
+     * @see org.hl7.fhir.r4b.model.ValueSet.ConceptReferenceComponent#getDisplay()
+     * @see org.hl7.fhir.r5.model.ValueSet.ConceptReferenceComponent#hasDisplay()
+     * @see org.hl7.fhir.r5.model.ValueSet.ConceptReferenceComponent#getDisplay()
      */
     Optional<String> getDisplay();
 
     /**
+     * Returns the code of the concept, if set.
+     *
      * @return the code of the concept, if set
      * @see org.hl7.fhir.r4.model.ValueSet.ConceptReferenceComponent#hasCode()
      * @see org.hl7.fhir.r4.model.ValueSet.ConceptReferenceComponent#getCode()
+     * @see org.hl7.fhir.r4b.model.ValueSet.ConceptReferenceComponent#hasCode()
+     * @see org.hl7.fhir.r4b.model.ValueSet.ConceptReferenceComponent#getCode()
+     * @see org.hl7.fhir.r5.model.ValueSet.ConceptReferenceComponent#hasCode()
+     * @see org.hl7.fhir.r5.model.ValueSet.ConceptReferenceComponent#getCode()
      */
     Optional<String> getCode();
 }

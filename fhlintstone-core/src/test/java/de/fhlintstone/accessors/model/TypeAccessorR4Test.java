@@ -19,9 +19,9 @@
  */
 package de.fhlintstone.accessors.model;
 
-import static org.mockito.Mockito.mock;
-
 import nl.jqno.equalsverifier.EqualsVerifier;
+import org.hl7.fhir.r4.model.Element;
+import org.hl7.fhir.r4.model.StringType;
 import org.hl7.fhir.r4.model.Type;
 import org.junit.jupiter.api.Test;
 
@@ -30,7 +30,10 @@ class TypeAccessorR4Test {
     @Test
     void test_EqualsContract() {
         EqualsVerifier.forClass(TypeAccessorR4.class)
-                .withPrefabValues(Type.class, mock(Type.class, "Type 1"), mock(Type.class, "Type 2"))
+                .withRedefinedSuperclass()
+                .withRedefinedSubclass(PrimitiveTypeAccessorR4.class)
+                .withPrefabValues(Element.class, new StringType("red"), new StringType("blue"))
+                .withPrefabValues(Type.class, new StringType("red"), new StringType("blue"))
                 .verify();
     }
 }

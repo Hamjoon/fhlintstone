@@ -33,6 +33,7 @@ import ca.uhn.fhir.context.RuntimeResourceDefinition;
 import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
+import de.fhlintstone.accessors.model.ICanonicalTypeAccessor;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
 import de.fhlintstone.accessors.model.IElementTypeRefComponentAccessor;
 import de.fhlintstone.process.IContextProvider;
@@ -151,7 +152,9 @@ class FrameworkTypeLocatorBaseTest {
 
         final var type1 = mock(IElementTypeRefComponentAccessor.class);
         when(type1.getCode()).thenReturn(Optional.of("TypeCodeName"));
-        when(type1.getProfile()).thenReturn(ImmutableList.of("ProfileName"));
+        final var profile = mock(ICanonicalTypeAccessor.class);
+        when(profile.getValue()).thenReturn(Optional.of("ProfileName"));
+        when(type1.getProfile()).thenReturn(ImmutableList.of(profile));
 
         final var element = mock(IElementDefinitionAccessor.class);
         when(element.getType()).thenReturn(ImmutableList.of(type1));
@@ -177,7 +180,9 @@ class FrameworkTypeLocatorBaseTest {
 
         final var type1 = mock(IElementTypeRefComponentAccessor.class);
         when(type1.getCode()).thenReturn(Optional.of("TypeCodeName"));
-        when(type1.getProfile()).thenReturn(ImmutableList.of("ProfileName"));
+        final var profile = mock(ICanonicalTypeAccessor.class);
+        when(profile.getValue()).thenReturn(Optional.of("ProfileName"));
+        when(type1.getProfile()).thenReturn(ImmutableList.of(profile));
 
         final var element = mock(IElementDefinitionAccessor.class);
         when(element.getType()).thenReturn(ImmutableList.of(type1));
@@ -208,7 +213,9 @@ class FrameworkTypeLocatorBaseTest {
 
         final var type1 = mock(IElementTypeRefComponentAccessor.class);
         when(type1.getCode()).thenReturn(Optional.of("TypeCodeName"));
-        when(type1.getProfile()).thenReturn(ImmutableList.of("ProfileName"));
+        final var profile = mock(ICanonicalTypeAccessor.class);
+        when(profile.getValue()).thenReturn(Optional.of("ProfileName"));
+        when(type1.getProfile()).thenReturn(ImmutableList.of(profile));
 
         final var element = mock(IElementDefinitionAccessor.class);
         when(element.getType()).thenReturn(ImmutableList.of(type1));

@@ -19,24 +19,26 @@
  */
 package de.fhlintstone.accessors.model;
 
+import de.fhlintstone.accessors.IAccessorCache;
 import lombok.EqualsAndHashCode;
 import org.hl7.fhir.r5.model.Extension;
 
 /**
  * Implementation of {@link IExtensionAccessor} for FHIR Release R45
  */
-@EqualsAndHashCode
-public final class ExtensionAccessorR5 implements IExtensionAccessor {
+@EqualsAndHashCode(callSuper = true)
+public final class ExtensionAccessorR5 extends TypeAccessorR5 implements IExtensionAccessor {
 
     private final Extension extension;
 
     /**
      * Default constructor
      *
-     * @param extension the {@link Extension} to wrap.
+     * @param cache the cache this accessor is managed by
+     * @param extension the {@link Extension} to wrap
      */
-    public ExtensionAccessorR5(Extension extension) {
-        super();
+    public ExtensionAccessorR5(IAccessorCache cache, Extension extension) {
+        super(cache, extension);
         this.extension = extension;
     }
 }

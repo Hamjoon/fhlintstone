@@ -19,10 +19,18 @@
  */
 package de.fhlintstone.accessors.model;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+import de.fhlintstone.accessors.IAccessorCache;
 import nl.jqno.equalsverifier.EqualsVerifier;
 import org.hl7.fhir.r4.model.CanonicalType;
+import org.hl7.fhir.r4.model.Element;
+import org.hl7.fhir.r4.model.PrimitiveType;
+import org.hl7.fhir.r4.model.StringType;
+import org.hl7.fhir.r4.model.Type;
+import org.hl7.fhir.r4.model.UriType;
 import org.junit.jupiter.api.Test;
 
 class CanonicalTypeAccessorR4Test {
@@ -30,10 +38,31 @@ class CanonicalTypeAccessorR4Test {
     @Test
     void test_EqualsContract() {
         EqualsVerifier.forClass(CanonicalTypeAccessorR4.class)
-                .withPrefabValues(
-                        CanonicalType.class,
-                        mock(CanonicalType.class, "CanonicalType 1"),
-                        mock(CanonicalType.class, "CanonicalType 2"))
+                .withRedefinedSuperclass()
+                .withPrefabValues(Element.class, new StringType("red"), new StringType("blue"))
+                .withPrefabValues(Type.class, new StringType("red"), new StringType("blue"))
+                .withPrefabValues(PrimitiveType.class, new UriType("red"), new UriType("blue"))
+                .withPrefabValues(UriType.class, new UriType("red"), new UriType("blue"))
+                .withPrefabValues(CanonicalType.class, new CanonicalType("red"), new CanonicalType("blue"))
                 .verify();
+    }
+
+    @Test
+    void test_GetValue_WithoutValue() {
+        final var wrapped = mock(CanonicalType.class);
+        when(wrapped.hasValue()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new CanonicalTypeAccessorR4(cache, wrapped);
+        assertThat(accessor.getValue()).isEmpty();
+    }
+
+    @Test
+    void test_GetValue_WithValue() {
+        final var wrapped = mock(CanonicalType.class);
+        when(wrapped.hasValue()).thenReturn(true);
+        when(wrapped.getValue()).thenReturn("Lorem ipsum");
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new CanonicalTypeAccessorR4(cache, wrapped);
+        assertThat(accessor.getValue()).contains("Lorem ipsum");
     }
 }

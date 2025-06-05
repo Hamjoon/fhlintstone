@@ -22,15 +22,27 @@ package de.fhlintstone.accessors.model;
 import java.util.Optional;
 
 /**
- * Release-independent wrapper for a canonical type reference used in a FHIR CodeSystem concept.
- * This interface and the corresponding implementations are used to make as much of the rest of the core library
- * release-independent, i.e. shield it from the various HAPI FHIR release package differences.
+ * Release-independent wrapper for a canonical type reference used in a FHIR
+ * CodeSystem concept.
+ *
+ * This interface and the corresponding implementations are used to make as
+ * much of the rest of the core library release-independent, i.e. shield it
+ * from the various HAPI FHIR release package differences.
+ *
+ * @see org.hl7.fhir.r4.model.CodeSystem.ConceptPropertyComponent
+ * @see org.hl7.fhir.r4b.model.CodeSystem.ConceptPropertyComponent
+ * @see org.hl7.fhir.r5.model.CodeSystem.ConceptPropertyComponent
  */
-public interface IConceptPropertyComponentAccessor {
+public interface IConceptPropertyComponentAccessor extends IBackboneElementAccessor {
+
     /**
      * @return the code of the property, if set
      * @see org.hl7.fhir.r4.model.CodeSystem.ConceptPropertyComponent#hasCode()
      * @see org.hl7.fhir.r4.model.CodeSystem.ConceptPropertyComponent#getCode()
+     * @see org.hl7.fhir.r4b.model.CodeSystem.ConceptPropertyComponent#hasCode()
+     * @see org.hl7.fhir.r4b.model.CodeSystem.ConceptPropertyComponent#getCode()
+     * @see org.hl7.fhir.r5.model.CodeSystem.ConceptPropertyComponent#hasCode()
+     * @see org.hl7.fhir.r5.model.CodeSystem.ConceptPropertyComponent#getCode()
      */
     Optional<String> getCode();
 
@@ -38,6 +50,10 @@ public interface IConceptPropertyComponentAccessor {
      * @return the value of the property, if set
      * @see org.hl7.fhir.r4.model.CodeSystem.ConceptPropertyComponent#hasValue()
      * @see org.hl7.fhir.r4.model.CodeSystem.ConceptPropertyComponent#getValue()
+     * @see org.hl7.fhir.r4b.model.CodeSystem.ConceptPropertyComponent#hasValue()
+     * @see org.hl7.fhir.r4b.model.CodeSystem.ConceptPropertyComponent#getValue()
+     * @see org.hl7.fhir.r5.model.CodeSystem.ConceptPropertyComponent#hasValue()
+     * @see org.hl7.fhir.r5.model.CodeSystem.ConceptPropertyComponent#getValue()
      */
     Optional<ITypeAccessor> getValue();
 }

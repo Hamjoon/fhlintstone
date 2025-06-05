@@ -20,6 +20,7 @@
 package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import ca.uhn.fhir.model.api.annotation.Child;
+import com.google.common.base.Strings;
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableCollection;
@@ -559,11 +560,17 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         .build());
             } else {
                 // This slice is a nested extension with a distinct type.
-                final var modelTypes = getModelTypes(slice.getId(), sliceTypeProfiles);
+                final var profileStrings = sliceTypeProfiles.stream()
+                        .map(canonical -> canonical.getValue().orElse(""))
+                        .filter(s -> !Strings.isNullOrEmpty(s))
+                        .toList();
+                final var modelTypes = getModelTypes(slice.getId(), profileStrings);
                 final var element = slice.getSnapshotElement();
                 final var attributeType = getAttributeType(slice.getId(), modelTypes);
                 final var typeProfile = element.getType().stream()
                         .flatMap(t -> t.getProfile().stream())
+                        .map(canonical -> canonical.getValue().orElse(""))
+                        .filter(s -> !Strings.isNullOrEmpty(s))
                         .findFirst();
                 logger.debug("Generating attribute for nested extension element {}", slice.getId());
                 information.addAttribute(TypeAttribute.builder()
@@ -657,6 +664,8 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         final var extensionProfiles = element.getType().stream()
                 .filter(type -> type.getCode().orElse("").equals("Extension"))
                 .flatMap(type -> type.getProfile().stream())
+                .map(canonical -> canonical.getValue().orElse(""))
+                .filter(s -> !Strings.isNullOrEmpty(s))
                 .toList();
         if (extensionProfiles.size() != 1) {
             throw logger.throwing(new GeneratorException(

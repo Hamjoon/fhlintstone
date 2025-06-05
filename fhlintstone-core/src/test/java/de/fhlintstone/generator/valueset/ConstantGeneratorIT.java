@@ -47,7 +47,7 @@ class ConstantGeneratorIT {
     private IConstantGenerator constantGenerator;
 
     @BeforeAll
-    public static void loadPackages() throws PackageFileException {
+    static void loadPackages() throws PackageFileException {
         // loading the packages takes a really long time, so this is only done once for the entire test class
         contextProvider = new ContextProvider();
         contextProvider.setFhirVersion(FhirVersionEnum.R4);

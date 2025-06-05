@@ -20,19 +20,24 @@
 package de.fhlintstone.accessors.model;
 
 import nl.jqno.equalsverifier.EqualsVerifier;
-import org.hl7.fhir.r4b.model.Element;
-import org.hl7.fhir.r4b.model.StringType;
-import org.junit.jupiter.api.Disabled;
+import org.hl7.fhir.r5.model.Base;
+import org.hl7.fhir.r5.model.DataType;
+import org.hl7.fhir.r5.model.Element;
+import org.hl7.fhir.r5.model.PrimitiveType;
+import org.hl7.fhir.r5.model.StringType;
 import org.junit.jupiter.api.Test;
 
-class MetadataResourceAccessorR4BTest {
+class PrimitiveTypeAccessorR5Test {
 
     @Test
-    @Disabled("until subclasses of MetadataResourceAccessorR4B exist")
     void test_EqualsContract() {
-        EqualsVerifier.forClass(MetadataResourceAccessorR4B.class)
+        EqualsVerifier.forClass(PrimitiveTypeAccessorR5.class)
                 .withRedefinedSuperclass()
+                .withRedefinedSubclass(UriTypeAccessorR5.class)
                 .withPrefabValues(Element.class, new StringType("red"), new StringType("blue"))
+                .withPrefabValues(DataType.class, new StringType("red"), new StringType("blue"))
+                .withPrefabValues(PrimitiveType.class, new StringType("red"), new StringType("blue"))
+                .withPrefabValues(Base.class, new StringType("red"), new StringType("blue"))
                 .verify();
     }
 }

@@ -19,42 +19,33 @@
  */
 package de.fhlintstone.accessors.model;
 
-import com.google.common.base.Supplier;
-import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableList;
-import java.util.ArrayList;
+import de.fhlintstone.accessors.IAccessorCache;
 import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.extern.slf4j.XSlf4j;
-import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.hl7.fhir.r5.model.CodeSystem;
 
 /**
  * Implementation of {@link ICodeSystemAccessor} for FHIR version R5. i.e.
  * wrapping {@link CodeSystem}.
  */
-@EqualsAndHashCode
-@XSlf4j
-public final class CodeSystemAccessorR5 implements ICodeSystemAccessor {
+@EqualsAndHashCode(callSuper = true)
+public final class CodeSystemAccessorR5 extends CanonicalResourceAccessorR5 implements ICodeSystemAccessor {
 
     @Getter(AccessLevel.PRIVATE)
     private final CodeSystem codeSystem;
 
     /**
-     * Creates a new wrapper, checking the type of the resource.
+     * Creates a new wrapper.
      *
-     * @param resource the resource to wrap. Expected to be a CodeSystem reference.
+     * @param cache the cache this accessor is managed by
+     * @param codeSystem the CodeSystem instance to wrap
      */
-    public CodeSystemAccessorR5(IBaseResource resource) {
-        if (resource instanceof final CodeSystem cs) {
-            this.codeSystem = cs;
-        } else {
-            throw logger.throwing(new IllegalArgumentException(String.format(
-                    "Expected org.hl7.fhir.r5.model.CodeSystem, received %s",
-                    resource.getClass().getCanonicalName())));
-        }
+    public CodeSystemAccessorR5(IAccessorCache cache, CodeSystem codeSystem) {
+        super(cache, codeSystem);
+        this.codeSystem = codeSystem;
     }
 
     @Override
@@ -84,25 +75,10 @@ public final class CodeSystemAccessorR5 implements ICodeSystemAccessor {
         }
     }
 
-    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    @EqualsAndHashCode.Exclude
-    private final Supplier<ImmutableList<IConceptDefinitionComponentAccessor>> conceptSupplier =
-            Suppliers.memoize(() -> {
-                logger.entry();
-                final var result = new ArrayList<IConceptDefinitionComponentAccessor>();
-                for (final var concept : this.getCodeSystem().getConcept()) {
-                    result.add(new ConceptDefinitionComponentAccessorR5(concept));
-                }
-                return logger.exit(ImmutableList.copyOf(result));
-            });
-
     @Override
     public ImmutableList<IConceptDefinitionComponentAccessor> getConcept() {
-        return this.conceptSupplier.get();
-    }
-
-    @Override
-    public String toString() {
-        return this.codeSystem.toString();
+        return this.codeSystem.getConcept().stream()
+                .map(component -> getCache().getAccessor(component, IConceptDefinitionComponentAccessor.class))
+                .collect(ImmutableList.toImmutableList());
     }
 }

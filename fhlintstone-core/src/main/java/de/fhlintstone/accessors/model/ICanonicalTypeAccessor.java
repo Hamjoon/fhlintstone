@@ -22,16 +22,27 @@ package de.fhlintstone.accessors.model;
 import java.util.Optional;
 
 /**
- * Release-independent wrapper for a canonical type reference used in a FHIR ValueSet.
- * This interface and the corresponding implementations are used to make as much of the rest of the core library
- * release-independent, i.e. shield it from the various HAPI FHIR release package differences.
+ * Release-independent wrapper for a canonical type reference used in a FHIR
+ * ValueSet.
+ *
+ * This interface and the corresponding implementations are used to make as much
+ * of the rest of the core library release-independent, i.e. shield it from the
+ * various HAPI FHIR release package differences.
+ *
+ * @see org.hl7.fhir.r4.model.CanonicalType
+ * @see org.hl7.fhir.r4b.model.CanonicalType
+ * @see org.hl7.fhir.r5.model.CanonicalType
  */
-public interface ICanonicalTypeAccessor {
+public interface ICanonicalTypeAccessor extends IUriTypeAccessor {
 
     /**
      * @return the value of the canonical type reference
      * @see org.hl7.fhir.r4.model.CanonicalType#hasValue()
      * @see org.hl7.fhir.r4.model.CanonicalType#getValue()
+     * @see org.hl7.fhir.r4b.model.CanonicalType#hasValue()
+     * @see org.hl7.fhir.r4b.model.CanonicalType#getValue()
+     * @see org.hl7.fhir.r5.model.CanonicalType#hasValue()
+     * @see org.hl7.fhir.r5.model.CanonicalType#getValue()
      */
     Optional<String> getValue();
 }

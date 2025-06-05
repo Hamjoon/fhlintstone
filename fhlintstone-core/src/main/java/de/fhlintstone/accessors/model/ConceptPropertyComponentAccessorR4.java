@@ -19,6 +19,7 @@
  */
 package de.fhlintstone.accessors.model;
 
+import de.fhlintstone.accessors.IAccessorCache;
 import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
@@ -29,8 +30,9 @@ import org.hl7.fhir.r4.model.CodeSystem.ConceptPropertyComponent;
  * Implementation of {@link IConceptPropertyComponentAccessor} for FHIR
  * version R4. i.e. wrapping {@link ConceptPropertyComponent}.
  */
-@EqualsAndHashCode
-public final class ConceptPropertyComponentAccessorR4 implements IConceptPropertyComponentAccessor {
+@EqualsAndHashCode(callSuper = true)
+public final class ConceptPropertyComponentAccessorR4 extends BackboneElementAccessorR4
+        implements IConceptPropertyComponentAccessor {
 
     @Getter(AccessLevel.PRIVATE)
     private final ConceptPropertyComponent property;
@@ -38,15 +40,16 @@ public final class ConceptPropertyComponentAccessorR4 implements IConceptPropert
     /**
      * Creates a new wrapper.
      *
+     * @param cache the cache this accessor is managed by
      * @param property the property to wrap
      */
-    public ConceptPropertyComponentAccessorR4(ConceptPropertyComponent property) {
+    public ConceptPropertyComponentAccessorR4(IAccessorCache cache, ConceptPropertyComponent property) {
+        super(cache, property);
         this.property = property;
     }
 
     @Override
     public Optional<String> getCode() {
-        this.property.getValueStringType();
         if (this.property.hasCode()) {
             return Optional.of(this.property.getCode());
         } else {
@@ -56,16 +59,10 @@ public final class ConceptPropertyComponentAccessorR4 implements IConceptPropert
 
     @Override
     public Optional<ITypeAccessor> getValue() {
-        this.property.getValueStringType();
         if (this.property.hasValue()) {
-            return Optional.of(new TypeAccessorR4(this.property.getValue()));
+            return Optional.of(getCache().getAccessor(this.property.getValue(), ITypeAccessor.class));
         } else {
             return Optional.empty();
         }
-    }
-
-    @Override
-    public String toString() {
-        return this.property.toString();
     }
 }

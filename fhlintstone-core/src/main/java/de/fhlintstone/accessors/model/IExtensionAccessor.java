@@ -20,9 +20,18 @@
 package de.fhlintstone.accessors.model;
 
 /**
- * Release-independent wrapper for a FHIR Extension. This interface and the
- * corresponding implementations are used to make as much of the rest of the
- * core library release-independent, i.e. shield it from the various HAPI FHIR
- * release package differences.
+ * Release-independent wrapper for a FHIR Extension and the associated
+ * BaseExtension type.
+ *
+ * This interface and the corresponding implementations are used to make as much
+ * of the rest of the core library release-independent, i.e. shield it from the
+ * various HAPI FHIR release package differences.
+ *
+ * @see org.hl7.fhir.r4.model.Extension
+ * @see org.hl7.fhir.r4.model.BaseExtension
+ * @see org.hl7.fhir.r4b.model.Extension
+ * @see org.hl7.fhir.r4b.model.BaseExtension
+ * @see org.hl7.fhir.r5.model.Extension
+ * @see org.hl7.fhir.r5.model.BaseExtension
  */
-public interface IExtensionAccessor {}
+public interface IExtensionAccessor extends ITypeAccessor {}

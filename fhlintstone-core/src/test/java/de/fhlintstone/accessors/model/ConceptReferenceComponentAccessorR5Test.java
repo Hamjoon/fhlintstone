@@ -19,9 +19,16 @@
  */
 package de.fhlintstone.accessors.model;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+import de.fhlintstone.accessors.IAccessorCache;
 import nl.jqno.equalsverifier.EqualsVerifier;
+import org.hl7.fhir.r5.model.BackboneElement;
+import org.hl7.fhir.r5.model.Base;
+import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
+import org.hl7.fhir.r5.model.StringType;
 import org.hl7.fhir.r5.model.ValueSet.ConceptReferenceComponent;
 import org.junit.jupiter.api.Test;
 
@@ -30,10 +37,54 @@ class ConceptReferenceComponentAccessorR5Test {
     @Test
     void test_EqualsContract() {
         EqualsVerifier.forClass(ConceptReferenceComponentAccessorR5.class)
+                .withRedefinedSuperclass()
+                .withPrefabValues(
+                        BackboneElement.class,
+                        (ConceptDefinitionComponent) new ConceptDefinitionComponent().setId("red"),
+                        (ConceptDefinitionComponent) new ConceptDefinitionComponent().setId("blue"))
                 .withPrefabValues(
                         ConceptReferenceComponent.class,
-                        mock(ConceptReferenceComponent.class, "ConceptReferenceComponent 1"),
-                        mock(ConceptReferenceComponent.class, "ConceptReferenceComponent 2"))
+                        new ConceptReferenceComponent("red"),
+                        new ConceptReferenceComponent("blue"))
+                .withPrefabValues(Base.class, new StringType("red"), new StringType("blue"))
                 .verify();
+    }
+
+    @Test
+    void test_GetDisplay_WithoutValue() {
+        final var wrapped = mock(ConceptReferenceComponent.class);
+        when(wrapped.hasDisplay()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ConceptReferenceComponentAccessorR5(cache, wrapped);
+        assertThat(accessor.getDisplay()).isEmpty();
+    }
+
+    @Test
+    void test_GetDisplay_WithValue() {
+        final var wrapped = mock(ConceptReferenceComponent.class);
+        when(wrapped.hasDisplay()).thenReturn(true);
+        when(wrapped.getDisplay()).thenReturn("Lorem ipsum");
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ConceptReferenceComponentAccessorR5(cache, wrapped);
+        assertThat(accessor.getDisplay()).contains("Lorem ipsum");
+    }
+
+    @Test
+    void test_GetCode_WithoutValue() {
+        final var wrapped = mock(ConceptReferenceComponent.class);
+        when(wrapped.hasCode()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ConceptReferenceComponentAccessorR5(cache, wrapped);
+        assertThat(accessor.getCode()).isEmpty();
+    }
+
+    @Test
+    void test_GetCode_WithValue() {
+        final var wrapped = mock(ConceptReferenceComponent.class);
+        when(wrapped.hasCode()).thenReturn(true);
+        when(wrapped.getCode()).thenReturn("Lorem ipsum");
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ConceptReferenceComponentAccessorR5(cache, wrapped);
+        assertThat(accessor.getCode()).contains("Lorem ipsum");
     }
 }

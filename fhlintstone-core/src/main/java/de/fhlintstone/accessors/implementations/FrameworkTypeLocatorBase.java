@@ -174,11 +174,12 @@ public abstract class FrameworkTypeLocatorBase implements IFrameworkTypeLocator 
         // determine if there is a generated type for the profile
         for (final var profile : type.getProfile()) {
             try {
-                final URI profileURI = makeAbsoluteStructureDefinitionReference(profile);
+                final URI profileURI = makeAbsoluteStructureDefinitionReference(
+                        profile.getValue().orElseThrow());
                 final var preferredType = preferredTypeMapper.apply(profileURI);
                 if (preferredType.isPresent()) {
                     result.add(MappedType.builder()
-                            .withProfile(Optional.of(profile))
+                            .withProfile(profile.getValue())
                             .withProfileURI(Optional.of(profileURI))
                             .withTypeCode(typeCode)
                             .withTypeCodeURI(typeCodeURI)
@@ -189,7 +190,7 @@ public abstract class FrameworkTypeLocatorBase implements IFrameworkTypeLocator 
                     final var frameworkType = determineType(profileURI);
                     if (frameworkType.isPresent()) {
                         result.add(MappedType.builder()
-                                .withProfile(Optional.of(profile))
+                                .withProfile(profile.getValue())
                                 .withProfileURI(Optional.of(profileURI))
                                 .withTypeCode(typeCode)
                                 .withTypeCodeURI(typeCodeURI)

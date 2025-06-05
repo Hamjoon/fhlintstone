@@ -19,6 +19,7 @@
  */
 package de.fhlintstone.accessors.model;
 
+import de.fhlintstone.accessors.IAccessorCache;
 import java.util.Optional;
 import lombok.EqualsAndHashCode;
 import org.hl7.fhir.r4b.model.ValueSet.ConceptReferenceComponent;
@@ -27,18 +28,20 @@ import org.hl7.fhir.r4b.model.ValueSet.ConceptReferenceComponent;
  * Implementation of {@link IConceptReferenceComponentAccessor} for FHIR version
  * R4B. i.e. wrapping {@link ConceptReferenceComponent}.
  */
-@EqualsAndHashCode
-public final class ConceptReferenceComponentAccessorR4B implements IConceptReferenceComponentAccessor {
+@EqualsAndHashCode(callSuper = true)
+public final class ConceptReferenceComponentAccessorR4B extends BackboneElementAccessorR4B
+        implements IConceptReferenceComponentAccessor {
 
     private final ConceptReferenceComponent component;
 
     /**
      * Creates a new wrapper.
      *
+     * @param cache the cache this accessor is managed by
      * @param component the {@link ConceptReferenceComponent} to wrap
      */
-    public ConceptReferenceComponentAccessorR4B(ConceptReferenceComponent component) {
-        super();
+    public ConceptReferenceComponentAccessorR4B(IAccessorCache cache, ConceptReferenceComponent component) {
+        super(cache, component);
         this.component = component;
     }
 
@@ -58,10 +61,5 @@ public final class ConceptReferenceComponentAccessorR4B implements IConceptRefer
         } else {
             return Optional.empty();
         }
-    }
-
-    @Override
-    public String toString() {
-        return this.component.toString();
     }
 }

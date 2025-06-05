@@ -19,10 +19,12 @@
  */
 package de.fhlintstone.accessors.model;
 
-import static org.mockito.Mockito.mock;
-
 import nl.jqno.equalsverifier.EqualsVerifier;
+import org.hl7.fhir.r5.model.Base;
+import org.hl7.fhir.r5.model.DataType;
+import org.hl7.fhir.r5.model.Element;
 import org.hl7.fhir.r5.model.Extension;
+import org.hl7.fhir.r5.model.StringType;
 import org.junit.jupiter.api.Test;
 
 class ExtensionAccessorR5Test {
@@ -30,8 +32,11 @@ class ExtensionAccessorR5Test {
     @Test
     void test_EqualsContract() {
         EqualsVerifier.forClass(ExtensionAccessorR5.class)
-                .withPrefabValues(
-                        Extension.class, mock(Extension.class, "Extension 1"), mock(Extension.class, "Extension 2"))
+                .withRedefinedSuperclass()
+                .withPrefabValues(Element.class, new StringType("red"), new StringType("blue"))
+                .withPrefabValues(DataType.class, new StringType("red"), new StringType("blue"))
+                .withPrefabValues(Extension.class, new Extension("red"), new Extension("blue"))
+                .withPrefabValues(Base.class, new StringType("red"), new StringType("blue"))
                 .verify();
     }
 }
