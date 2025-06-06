@@ -24,7 +24,6 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4.model.Coding;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -108,9 +107,7 @@ class ReferencedValueSetTest {
     }
 
     @ParameterizedTest
-    @CsvSource(value = {"C, Charlie", "D, Delta"})
-    @Disabled("see issue #106")
-    // FIXME #106 display value is currently missing
+    @CsvSource(value = {"C, My custom display", "D, Delta"})
     void test_getDisplay(ReferencedValueSet constant, String expectedDisplay) {
         assertThat(constant.getDisplay()).isEqualTo(expectedDisplay);
     }

@@ -104,10 +104,16 @@ class ConstantGeneratorTest {
                         conceptDefinitionComponent5));
         when(this.accessorProvider.provideCodeSystemAccessor(codeSystemResource))
                 .thenReturn(codeSystemAccessor);
-
-        final var conceptReferenceComponent1 = mockConceptReferenceComponent("one", "The Number One");
-        final var conceptReferenceComponent2 = mockConceptReferenceComponent("two", "The Number Two");
-        final var conceptReferenceComponent3 = mockConceptReferenceComponent("three", "The Number Three");
+        /*
+         * Testing the correct selection of displays
+         * If the value set concept provides it's own display, this value should be used.
+         * If the value set concept doesn't provide a display, the display of it's related code system concept should be used.
+         */
+        final var conceptReferenceComponent1 =
+                mockConceptReferenceComponent("one", Optional.of("Overwritten display 1"));
+        final var conceptReferenceComponent2 = mockConceptReferenceComponent("two", Optional.empty());
+        final var conceptReferenceComponent3 =
+                mockConceptReferenceComponent("three", Optional.of("Overwritten display 2"));
 
         final var includeConceptSetComponent1 = mock(IConceptSetComponentAccessor.class);
         when(includeConceptSetComponent1.getSystem()).thenReturn(Optional.of("http://the.code.system"));
@@ -138,7 +144,7 @@ class ConstantGeneratorTest {
         assertThat(constant1).isPresent();
         assertThat(constant1.get().getConstantName()).isEqualTo("ONE");
         assertThat(constant1.get().getSystem()).isEqualTo("http://the.code.system");
-        assertThat(constant1.get().getDisplay()).hasValue("The Number One");
+        assertThat(constant1.get().getDisplay()).hasValue("Overwritten display 1");
 
         final var constant2 =
                 constants.stream().filter(c -> c.getCode().equals("two")).findAny();
@@ -152,7 +158,7 @@ class ConstantGeneratorTest {
         assertThat(constant3).isPresent();
         assertThat(constant3.get().getConstantName()).isEqualTo("THREE");
         assertThat(constant3.get().getSystem()).isEqualTo("http://the.code.system");
-        assertThat(constant3.get().getDisplay()).hasValue("The Number Three");
+        assertThat(constant3.get().getDisplay()).hasValue("Overwritten display 2");
     }
 
     @Test
@@ -378,10 +384,10 @@ class ConstantGeneratorTest {
         return conceptDefinitionComponent1;
     }
 
-    private IConceptReferenceComponentAccessor mockConceptReferenceComponent(String code, String display) {
+    private IConceptReferenceComponentAccessor mockConceptReferenceComponent(String code, Optional<String> display) {
         final var conceptReferenceComponent1 = mock(IConceptReferenceComponentAccessor.class);
         when(conceptReferenceComponent1.getCode()).thenReturn(Optional.of(code));
-        when(conceptReferenceComponent1.getDisplay()).thenReturn(Optional.of(display));
+        when(conceptReferenceComponent1.getDisplay()).thenReturn(display);
         return conceptReferenceComponent1;
     }
 }

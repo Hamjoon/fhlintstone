@@ -18,7 +18,8 @@
             "code": "B"
           },
           {
-            "code": "C"
+            "code": "C",
+            "display": "My custom display"
           }
         ]
       }

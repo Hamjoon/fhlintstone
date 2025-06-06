@@ -38,6 +38,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Named;
 import lombok.extern.slf4j.XSlf4j;
@@ -130,8 +131,7 @@ public class ConstantGenerator implements IConstantGenerator {
             // If referenced value sets AND a code system are present, an intersection with
             // the code system must be created
             if (!valueSetReferences.isEmpty() && codeSystemReference.isPresent()) {
-                valueSetConstants.retainAll(codeSystemConstants);
-                includeConstants = valueSetConstants;
+                includeConstants = calculateConstantIntersections(valueSetConstants, codeSystemConstants);
             } else if (codeSystemReference.isPresent()) {
                 includeConstants = codeSystemConstants;
             } else {
@@ -170,7 +170,7 @@ public class ConstantGenerator implements IConstantGenerator {
                     result = valueSetEnumConstants;
                     isFirst = false;
                 } else {
-                    result.retainAll(valueSetEnumConstants);
+                    result = calculateConstantIntersections(result, valueSetEnumConstants);
                 }
             }
         }
@@ -207,28 +207,29 @@ public class ConstantGenerator implements IConstantGenerator {
                     final var filteredConcepts =
                             this.filterCalculator.getMatchingConcepts(valueSetUrl, filter, codeSystem);
                     final var filterEnumConstants =
-                            getConstantsFromConcepts(List.of(), filteredConcepts, codeSystemUrl.get());
+                            getConstantsFromCodeSystemConcepts(filteredConcepts, codeSystemUrl.get());
                     // If multiple filters are present, an intersection must be created
                     if (isFirst) {
                         result = filterEnumConstants;
                         isFirst = false;
                     } else {
-                        result.retainAll(filterEnumConstants);
+                        result = calculateConstantIntersections(result, filterEnumConstants);
                     }
                 }
             } else {
                 final var valueSetConcepts = conceptSetAccessor.getConcept();
+                // Flatten the code system concepts for enum generation
+                // By default a hierarchical code system is only returning the first layer
+                final var codeSystemConcepts = FhirUtilities.flattenConceptHierarchy(codeSystem.getConcept());
 
                 if (!valueSetConcepts.isEmpty()) {
                     // concept: Only the enumerated codes are selected
-                    result = getConstantsFromConcepts(valueSetConcepts, List.of(), codeSystemUrl.get());
+                    result =
+                            getConstantsFromValueSetConcepts(valueSetConcepts, codeSystemConcepts, codeSystemUrl.get());
                 } else {
                     // no concept or filter: All codes defined by the code system, independent of
                     // code status, are included
-                    // Flatten the code system concepts for enum generation
-                    // By default a hierarchical code system is only returning the first layer
-                    final var codeSystemConcepts = FhirUtilities.flattenConceptHierarchy(codeSystem.getConcept());
-                    result = getConstantsFromConcepts(List.of(), codeSystemConcepts, codeSystemUrl.get());
+                    result = getConstantsFromCodeSystemConcepts(codeSystemConcepts, codeSystemUrl.get());
                 }
             }
         }
@@ -236,30 +237,92 @@ public class ConstantGenerator implements IConstantGenerator {
     }
 
     /**
-     * Generate enum constants for all value set and code system concepts provided
+     * Generate enum constants for all value setconcepts provided
      *
      * @param valueSetConcepts   The list of value set concepts
-     * @param codeSystemConcepts The list of code system concepts. The concepts must
-     *                           be flattened.
+     * @param codeSystemConcepts The list of related code system concepts. Must belong to the code system of the value set concepts.
+     *                           Used for alternative display texts, if they are not provided in the value set concepts.
+     *                           The concepts must be flattened.
      * @param codeSystemUrl      The URI of the code system of the value set
      * @return A set of the collected constants
      */
-    private Set<EnumConstant> getConstantsFromConcepts(
+    private Set<EnumConstant> getConstantsFromValueSetConcepts(
             List<IConceptReferenceComponentAccessor> valueSetConcepts,
             List<IConceptDefinitionComponentAccessor> codeSystemConcepts,
             String codeSystemUrl) {
         logger.entry(valueSetConcepts, codeSystemConcepts);
         final Set<EnumConstant> constants = new HashSet<>();
 
-        for (final var concept : valueSetConcepts) {
+        for (final var valueSetConcept : valueSetConcepts) {
             constants.add(EnumConstant.builder()
                     .withConstantName(
-                            convertCodeToConstantName(concept.getCode().orElseThrow()))
-                    .withCode(concept.getCode().orElseThrow())
-                    .withDisplay(Optional.of(concept.getDisplay().orElse("(no description available)")))
+                            convertCodeToConstantName(valueSetConcept.getCode().orElseThrow()))
+                    .withCode(valueSetConcept.getCode().orElseThrow())
+                    .withDisplay(Optional.of(getDisplayForValueSetConcept(valueSetConcept, codeSystemConcepts)
+                            .orElse("(no description available)")))
                     .withSystem(codeSystemUrl)
                     .build());
         }
+        return logger.exit(constants);
+    }
+
+    /**
+     * Gets the display of a value set concept. If the value set concept doesn't hold a display value,
+     * the display value of the related code system concept is taken, if available.
+     *
+     * @param valueSetConcept The value set concept to get the display value for.
+     * @param codeSystemConcepts A list of related code system concepts used to get the display value,
+     *                           if the value set concept's display value is empty.
+     * @return An Optional filled with the display value of the value set concept,
+     * if present in the value set concept or the related code system concept, an empty Optional otherwise,
+     */
+    private Optional<String> getDisplayForValueSetConcept(
+            IConceptReferenceComponentAccessor valueSetConcept,
+            List<IConceptDefinitionComponentAccessor> codeSystemConcepts) {
+        var description = valueSetConcept.getDisplay();
+        if (description.isEmpty()) {
+            final var relatedCodeSystemConcept =
+                    findRelatedCodeSystemConceptForValueSetConcept(valueSetConcept, codeSystemConcepts);
+
+            if (relatedCodeSystemConcept.isPresent()) {
+                description = relatedCodeSystemConcept.get().getDisplay();
+            }
+        }
+        return description;
+    }
+
+    /**
+     * Finds a related code system concept for a given value set concept from a list of provided code system concepts by code.
+     * The value set concept and code system concepts must belong to the same code system.
+     *
+     * @param valueSetConcept The value set concept to find the related code system concept for.
+     * @param codeSystemConcepts The list of code system concepts to search through.
+     * @return An Optional filled with the related code system concept, if found, an empty Optional otherwise
+     */
+    private Optional<IConceptDefinitionComponentAccessor> findRelatedCodeSystemConceptForValueSetConcept(
+            IConceptReferenceComponentAccessor valueSetConcept,
+            List<IConceptDefinitionComponentAccessor> codeSystemConcepts) {
+        return codeSystemConcepts.stream()
+                .filter(codeSytemConcept -> codeSytemConcept.getCode().isPresent()
+                        && codeSytemConcept
+                                .getCode()
+                                .get()
+                                .equals(valueSetConcept.getCode().orElseThrow()))
+                .findFirst();
+    }
+
+    /**
+     * Generate enum constants for all code system concepts provided
+     *
+     * @param codeSystemConcepts The list of code system concepts. The concepts must
+     *                           be flattened.
+     * @param codeSystemUrl      The URI of the code system of the value set
+     * @return A set of the collected constants
+     */
+    private Set<EnumConstant> getConstantsFromCodeSystemConcepts(
+            List<IConceptDefinitionComponentAccessor> codeSystemConcepts, String codeSystemUrl) {
+        logger.entry(codeSystemConcepts);
+        final Set<EnumConstant> constants = new HashSet<>();
 
         for (final var concept : codeSystemConcepts) {
             constants.add(EnumConstant.builder()
@@ -351,5 +414,11 @@ public class ConstantGenerator implements IConstantGenerator {
             constantName = "_" + constantName;
         }
         return logger.exit(constantName);
+    }
+
+    private Set<EnumConstant> calculateConstantIntersections(Set<EnumConstant> set1, Set<EnumConstant> set2) {
+        return set1.stream()
+                .filter(constant1 -> set2.stream().anyMatch(constant2 -> constant2.equalsOnSystemAndCode(constant1)))
+                .collect(Collectors.toSet());
     }
 }

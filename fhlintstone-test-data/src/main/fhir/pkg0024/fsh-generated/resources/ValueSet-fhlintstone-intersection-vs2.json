@@ -12,7 +12,8 @@
         "system": "http://fhlintstone.de/test/pkg0024/cs/letters",
         "concept": [
           {
-            "code": "C"
+            "code": "C",
+            "display": "My custom display"
           },
           {
             "code": "D"

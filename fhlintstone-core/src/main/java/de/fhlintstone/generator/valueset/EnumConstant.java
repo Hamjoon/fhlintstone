@@ -23,12 +23,16 @@ import java.util.Optional;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.ToString;
+import lombok.extern.slf4j.XSlf4j;
 
 /**
  * An enum constant representing a ValueSet value.
  */
 @EqualsAndHashCode
 @Builder(setterPrefix = "with")
+@ToString
+@XSlf4j
 public final class EnumConstant {
 
     /**
@@ -55,4 +59,16 @@ public final class EnumConstant {
     @Getter
     @Builder.Default
     private final Optional<String> display = Optional.empty();
+
+    public boolean equalsOnSystemAndCode(EnumConstant other) {
+        final var equalOnSystemAndCode = this.system.equals(other.system) && this.code.equals(other.code);
+        if (equalOnSystemAndCode
+                && (!this.display.equals(other.display) || !this.constantName.equals(other.constantName))) {
+            logger.warn(
+                    "EnumConstant {} and EnumConstant {} equal in system and code but differ in display or constantName",
+                    this,
+                    other);
+        }
+        return equalOnSystemAndCode;
+    }
 }

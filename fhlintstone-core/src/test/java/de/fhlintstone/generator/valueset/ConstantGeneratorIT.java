@@ -99,6 +99,38 @@ class ConstantGeneratorIT {
                 .containsOnly(
                         "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O", "P", "Q", "R", "S",
                         "T", "U", "V", "W", "X", "Y", "Z");
+        final var constantDisplay = generatedConstants.stream()
+                .map(EnumConstant::getDisplay)
+                .map(display -> display.orElse("missing display"))
+                .toList();
+        assertThat(constantDisplay)
+                .containsOnly(
+                        "Alfa",
+                        "Bravo",
+                        "Charlie",
+                        "Delta",
+                        "Echo",
+                        "Foxtrot",
+                        "Golf",
+                        "Hotel",
+                        "India",
+                        "Juliett",
+                        "Kilo",
+                        "Lima",
+                        "Mike",
+                        "November",
+                        "Oscar",
+                        "Papa",
+                        "Quebec",
+                        "Romeo",
+                        "Sierra",
+                        "Tango",
+                        "Uniform",
+                        "Victor",
+                        "Whiskey",
+                        "Xray",
+                        "Yankee",
+                        "Zulu");
         final var systemNames =
                 generatedConstants.stream().map(EnumConstant::getSystem).toList();
         assertThat(systemNames).containsOnly("http://fhlintstone.de/test/pkg0003/cs/letters");
@@ -107,9 +139,13 @@ class ConstantGeneratorIT {
     /*
      * Test usage of test package 0014 The test package contains two includes -
      * First include contains two referenced ValueSets with the intersection of code
-     * "C" - Seconds include contains one referenced ValueSet and a CodeSystem
+     * "C" - Second include contains one referenced ValueSet and a CodeSystem
      * concept with the intersection of code "D" So there should be constants
      * generated for the union of (C, D).
+     *
+     * Furthermore, the referenced value set containing code C contains an additional display "My custom display" which
+     * should be selected. Code D doesn't contain an additional display and should take the display "Delta"
+     * from the code system.
      */
     @Test
     void test_GenerateEnumConstants_ComplexValueSetWithIntersections() throws Exception {
@@ -129,6 +165,11 @@ class ConstantGeneratorIT {
         final var constantNames =
                 generatedConstants.stream().map(EnumConstant::getConstantName).toList();
         assertThat(constantNames).containsOnly("C", "D");
+        final var constantDisplay = generatedConstants.stream()
+                .map(EnumConstant::getDisplay)
+                .map(display -> display.orElse("missing display"))
+                .toList();
+        assertThat(constantDisplay).containsOnly("My custom display", "Delta");
         final var systemNames =
                 generatedConstants.stream().map(EnumConstant::getSystem).toList();
         assertThat(systemNames).containsOnly("http://fhlintstone.de/test/pkg0014/cs/letters");
@@ -157,6 +198,11 @@ class ConstantGeneratorIT {
         final var constantNames =
                 generatedConstants.stream().map(EnumConstant::getConstantName).toList();
         assertThat(constantNames).containsOnly("GRANDCHILD");
+        final var constantDisplay = generatedConstants.stream()
+                .map(EnumConstant::getDisplay)
+                .map(display -> display.orElse("missing display"))
+                .toList();
+        assertThat(constantDisplay).containsOnly("Grandchild");
         final var systemNames =
                 generatedConstants.stream().map(EnumConstant::getSystem).toList();
         assertThat(systemNames).containsOnly("http://fhlintstone.de/test/pkg0015/cs/hierarchy");

@@ -13,13 +13,13 @@ Title: "A Referenced ValueSet used for intersection with FhlintstoneIntersection
 * ^url = "http://fhlintstone.de/test/pkg0024/letters1"
 * FhlintstoneTestLettersCS#A
 * FhlintstoneTestLettersCS#B
-* FhlintstoneTestLettersCS#C
+* FhlintstoneTestLettersCS#C "My custom display"
 
 ValueSet: FhlintstoneIntersectionVS2
 Id: fhlintstone-intersection-vs2
 Title: "A Referenced ValueSet used for intersection with FhlintstoneIntersectionVS1"
 * ^url = "http://fhlintstone.de/test/pkg0024/letters2"
-* FhlintstoneTestLettersCS#C
+* FhlintstoneTestLettersCS#C "My custom display"
 * FhlintstoneTestLettersCS#D
 * FhlintstoneTestLettersCS#E
 
