@@ -37,6 +37,13 @@ Once the installation process described above is finished, you can find the docu
 
 * as individual files in the `target` folder of the cloned repository (e.g. `./fhlintstone-doc/target/docs`) 
 * as a ZIP archive in the `target` folder of the cloned repository (e.g. `./fhlintstone-doc/target/classes`) 
-* as a ZIP archive in the installation folder in your local repository (e.g. `~/.m2/repository/de/fhlintstone/fhlintstone-doc/<Version>`)
+
+You can also extract the documentation from the local repository using the following command:
+
+```
+$ mvn dependency:copy -Dartifact=de.fhlintstone:fhlintstone-doc:<VERSION>:zip -DoutputDirectory=.
+```
+
+This will provide the documentation as a ZIP archive in the current directory.
 
 We recommended reading the user manual first.
