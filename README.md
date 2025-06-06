@@ -16,21 +16,27 @@ The main objectives of Fhlintstone are
 * to support FHIR profiles and packages out-of-the-box (i.e. without local adaptation) as much as possible and
 * to integrate itself into both manual and automated development workflows easily. 
 
-## Usage 
+The development of Fhlintstone has been initiated by and for the most part made possible with the support of [BITMARCK](https://www.bitmarck.de/). 
+Fhlintstone is made available under the [Apache 2.0 License](LICENSES/Apache-2.0.txt).
 
-Fhlintstone can be used as a command line application or integrated into the build process as a plugin to Apache Maven. Both scenarios use a common configuration schema to specify which packages to read and how and where to generate the Java code.
+## Installation
 
-### Apache Maven
+Currently, Fhlintstone is not published to a Maven artifact repository, so you have to compile and install it to your local repository before using it:
 
-Currently, Fhlintstone is not published to a Maven artifact repository, so you have to compile and install it to your local repository before using it. 
+```
+$ git clone https://codeberg.org/Fhlintstone/fhlintstone.git
+$ cd fhlintstone
+$ mvn clean install
+```
 
-An example on how to use Fhlintstone in a Maven environment is available in the [fhlintstone-demo](fhlintstone-demo/) project.
-
-### Command Line Interface
-
-(tbd)
+Fhlintstone makes heavy use of automated tests on various levels, so the build process will likely take a few minutes to complete.
 
 ## Further Documentation
 
-* [Architecture](doc/architecture/fhlintstone-architecture.adoc)
-* License: [Apache 2.0](LICENSES/Apache-2.0.txt)
+Once the installation process described above is finished, you can find the documentation in either of these locations:
+
+* as individual files in the `target` folder of the cloned repository (e.g. `./fhlintstone-doc/target/docs`) 
+* as a ZIP archive in the `target` folder of the cloned repository (e.g. `./fhlintstone-doc/target/classes`) 
+* as a ZIP archive in the installation folder in your local repository (e.g. `~/.m2/repository/de/fhlintstone/fhlintstone-doc/<Version>`)
+
+We recommended reading the user manual first.
