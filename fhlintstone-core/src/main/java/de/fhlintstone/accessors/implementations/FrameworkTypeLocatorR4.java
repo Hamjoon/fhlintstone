@@ -114,7 +114,7 @@ import org.hl7.fhir.utilities.xhtml.XhtmlNode;
  * Implementation of {@link IFrameworkTypeLocator} for FHIR Release R4.
  */
 @XSlf4j
-public class FrameworkTypeLocatorR4 extends FrameworkTypeLocatorBase {
+class FrameworkTypeLocatorR4 extends FrameworkTypeLocatorBase {
 
     private static final ClassName BACKBONE_ELEMENT = ClassName.get(BackboneElement.class);
     private static final ClassName BASE64_BINARY_TYPE = ClassName.get(Base64BinaryType.class);

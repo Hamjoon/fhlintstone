@@ -22,6 +22,7 @@ package de.fhlintstone.fhir.elements;
 import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
 import de.fhlintstone.accessors.IAccessorProvider;
+import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.IMappedType;
 import de.fhlintstone.accessors.implementations.TypeLocatorException;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
@@ -46,16 +47,19 @@ import lombok.extern.slf4j.XSlf4j;
 public class ElementTreeBuilder implements IElementTreeBuilder {
 
     private final IAccessorProvider accessorProvider;
+    private final IFrameworkTypeLocator frameworkTypeLocator;
 
-    /**
-     * Constructor for dependency injection
-     *
-     * @param accessorProvider                the {@link IAccessorProvider} to use
-     */
+	/**
+	 * Constructor for dependency injection
+	 *
+	 * @param accessorProvider     the {@link IAccessorProvider} to use
+	 * @param frameworkTypeLocator the {@link IFrameworkTypeLocator} to use
+	 */
     @Inject
-    public ElementTreeBuilder(IAccessorProvider accessorProvider) {
+    public ElementTreeBuilder(IAccessorProvider accessorProvider, IFrameworkTypeLocator frameworkTypeLocator) {
         super();
         this.accessorProvider = accessorProvider;
+        this.frameworkTypeLocator = frameworkTypeLocator;
     }
 
     @Override
@@ -324,7 +328,7 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
 
         final ImmutableCollection<IMappedType> elementTypes;
         try {
-            elementTypes = this.accessorProvider.provideFrameworkTypeLocator().determineModelTypes(snapshotElement);
+            elementTypes = this.frameworkTypeLocator.determineModelTypes(snapshotElement);
         } catch (final TypeLocatorException e) {
             logger.error(
                     "Could not determine types of {}", snapshotElement.getId().orElse("(unknown)"), e);

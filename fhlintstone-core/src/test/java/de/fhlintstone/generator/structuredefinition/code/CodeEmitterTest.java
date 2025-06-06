@@ -103,8 +103,7 @@ class CodeEmitterTest {
         when(this.frameworkTypeLocator.getGenericType()).thenReturn(ClassName.get(Type.class));
         when(this.frameworkTypeLocator.getBaseType()).thenReturn(ClassName.get(Base.class));
         when(this.frameworkTypeLocator.getPropertyType()).thenReturn(ClassName.get(Property.class));
-        when(this.accessorProvider.provideFrameworkTypeLocator()).thenReturn(this.frameworkTypeLocator);
-        this.emitter = new CodeEmitter(this.accessorProvider);
+        this.emitter = new CodeEmitter(this.accessorProvider, this.frameworkTypeLocator);
     }
 
     @AfterEach

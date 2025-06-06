@@ -22,8 +22,6 @@ package de.fhlintstone.fhir;
 import ca.uhn.fhir.model.api.annotation.Block;
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import ca.uhn.fhir.model.api.annotation.ResourceDef;
-import com.google.common.base.Supplier;
-import com.google.common.base.Suppliers;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
@@ -58,22 +56,24 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
 
     private final IAccessorProvider accessorProvider;
     private final IPackageRegistry packageRegistry;
+    private final IFrameworkTypeLocator frameworkTypeLocator;
 
     /**
      * Constructor for dependency injection.
      *
-     * @param accessorProvider the {@link IAccessorProvider} to use
-     * @param packageRegistry  the {@link IPackageRegistry} to use
+     * @param accessorProvider     the {@link IAccessorProvider} to use
+     * @param packageRegistry      the {@link IPackageRegistry} to use
+     * @param frameworkTypeLocator the {@link IFrameworkTypeLocator} to use
      */
     @Inject
-    public StructureDefinitionIntrospector(IAccessorProvider accessorProvider, IPackageRegistry packageRegistry) {
+    public StructureDefinitionIntrospector(
+            IAccessorProvider accessorProvider,
+            IPackageRegistry packageRegistry,
+            IFrameworkTypeLocator frameworkTypeLocator) {
         super();
         this.accessorProvider = accessorProvider;
         this.packageRegistry = packageRegistry;
-    }
-
-    private IAccessorProvider getAccessorProvider() {
-        return this.accessorProvider;
+        this.frameworkTypeLocator = frameworkTypeLocator;
     }
 
     private final LoadingCache<IStructureDefinitionAccessor, ExtensionType> extensionTypeCache =
@@ -224,10 +224,6 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
         return logger.exit(classAnnotation);
     }
 
-    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    private final Supplier<IFrameworkTypeLocator> frameworkTypeLocatorSupplier =
-            Suppliers.memoize(() -> this.getAccessorProvider().provideFrameworkTypeLocator());
-
     @Override
     public Optional<ClassAnnotation> getClassAnnotation(IStructureDefinitionAccessor structureDefinition)
             throws GeneratorException {
@@ -241,8 +237,7 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
             // framework type.
             final var result = seachBaseStructureHierarchy(structureDefinition, sd -> {
                 final var uri = URI.create(sd.getUrl().orElseThrow());
-                final var frameworkType =
-                        this.frameworkTypeLocatorSupplier.get().determineType(uri);
+                final var frameworkType = this.frameworkTypeLocator.determineType(uri);
                 return frameworkType.isPresent()
                         ? getClassAnnotationForFrameworkType(frameworkType.get())
                         : Optional.empty();
@@ -268,23 +263,19 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
                 final var typeCode = typeCodes.iterator().next();
                 try {
                     final var typeReference =
-                            this.frameworkTypeLocatorSupplier.get().makeAbsoluteStructureDefinitionReference(typeCode);
+                            this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(typeCode);
                     // catch stuff like http://hl7.org/fhirpath/System.String which can't be loaded
-                    final var frameworkType =
-                            this.frameworkTypeLocatorSupplier.get().determineType(typeReference);
+                    final var frameworkType = this.frameworkTypeLocator.determineType(typeReference);
                     if (frameworkType.isPresent()) {
-                        return logger.exit(this.frameworkTypeLocatorSupplier
-                                .get()
-                                .isDerivedFromPrimitiveType(frameworkType.get()));
+                        return logger.exit(this.frameworkTypeLocator.isDerivedFromPrimitiveType(frameworkType.get()));
                     }
                     final var structureDefinition =
                             this.accessorProvider.provideStructureDefinitionAccessor(typeReference);
                     final var result = seachBaseStructureHierarchy(structureDefinition, sd -> {
                         final var uri = URI.create(sd.getUrl().orElseThrow());
-                        final var type = this.frameworkTypeLocatorSupplier.get().determineType(uri);
+                        final var type = this.frameworkTypeLocator.determineType(uri);
                         return type.isPresent()
-                                ? Optional.of(
-                                        this.frameworkTypeLocatorSupplier.get().isDerivedFromPrimitiveType(type.get()))
+                                ? Optional.of(this.frameworkTypeLocator.isDerivedFromPrimitiveType(type.get()))
                                 : Optional.empty();
                     });
                     return result.orElse(false);

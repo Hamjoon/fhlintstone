@@ -26,7 +26,7 @@ import ca.uhn.fhir.model.api.annotation.Extension;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
-import de.fhlintstone.accessors.IAccessorProvider;
+import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.IMappedType;
 import de.fhlintstone.fhir.IStructureDefinitionIntrospector;
 import de.fhlintstone.generator.GeneratorException;
@@ -57,23 +57,26 @@ import lombok.extern.slf4j.XSlf4j;
 @XSlf4j
 public class StructureDefinitionGenerator implements IStructureDefinitionGenerator {
 
-    private final IAccessorProvider accessorProvider;
+    private final IFrameworkTypeLocator frameworkTypeLocator;
     private final IStructureDefinitionIntrospector structureDefinitionIntrospector;
     private final ICodeEmitter codeEmitter;
 
     /**
      * Constructor for dependency injection.
-     * @param accessorProvider the {@link IAccessorProvider} to use
-     * @param structureDefinitionIntrospector the {@link IStructureDefinitionIntrospector} to use
-     * @param codeEmitter the {@link ICodeEmitter} to use
+     *
+     * @param frameworkTypeLocator            {@link IFrameworkTypeLocator} to use
+     * @param structureDefinitionIntrospector the
+     *                                        {@link IStructureDefinitionIntrospector}
+     *                                        to use
+     * @param codeEmitter                     the {@link ICodeEmitter} to use
      */
     @Inject
     public StructureDefinitionGenerator(
-            IAccessorProvider accessorProvider,
+            IFrameworkTypeLocator frameworkTypeLocator,
             IStructureDefinitionIntrospector structureDefinitionIntrospector,
             ICodeEmitter codeEmitter) {
         super();
-        this.accessorProvider = accessorProvider;
+        this.frameworkTypeLocator = frameworkTypeLocator;
         this.structureDefinitionIntrospector = structureDefinitionIntrospector;
         this.codeEmitter = codeEmitter;
     }
@@ -339,9 +342,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
             // list attributes never have a primitive type
             return logger.exit(Optional.empty());
         } else {
-            return logger.exit(this.accessorProvider
-                    .provideFrameworkTypeLocator()
-                    .determinePrimitiveType(attribute.getAttributeType()));
+            return logger.exit(this.frameworkTypeLocator.determinePrimitiveType(attribute.getAttributeType()));
         }
     }
 
@@ -436,9 +437,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
      */
     private Optional<String> getBaseCastingMethod(ITypeAttribute sourceAttribute) {
         logger.entry(sourceAttribute);
-        final var result = this.accessorProvider
-                .provideFrameworkTypeLocator()
-                .getBaseCastingMethod(sourceAttribute.getAttributeType());
+        final var result = this.frameworkTypeLocator.getBaseCastingMethod(sourceAttribute.getAttributeType());
         return logger.exit(result);
     }
 }

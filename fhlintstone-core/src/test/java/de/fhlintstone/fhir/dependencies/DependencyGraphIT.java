@@ -24,8 +24,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
 import com.google.common.collect.ImmutableList;
-import de.fhlintstone.accessors.AccessorProvider;
-import de.fhlintstone.accessors.IAccessorProvider;
+import de.fhlintstone.accessors.dependencies.IDependencyResourceVisitor;
+import de.fhlintstone.accessors.dependencies.VisitorSelector;
+import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
+import de.fhlintstone.accessors.implementations.LocatorSelector;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.packages.PackageFileException;
 import de.fhlintstone.packages.PackageRegistry;
@@ -45,19 +47,21 @@ class DependencyGraphIT {
 
     static IContextProvider contextProvider;
     static IResourceUtilities resourceUtilities;
-    static IAccessorProvider accessorProvider;
+    static IFrameworkTypeLocator frameworkTypeLocator;
+    static IDependencyResourceVisitor dependencyResourceVisitor;
     static IPackageRegistry packageRegistry;
 
     private IDependencyGraphBuilder dependencyGraphBuilder;
 
     @BeforeAll
-    public static void loadPackages() throws PackageFileException {
+    static void loadPackages() throws PackageFileException {
         // loading the packages takes a really long time, so this is only done once for the entire test class
         contextProvider = new ContextProvider();
         contextProvider.setFhirVersion(FhirVersionEnum.R4);
         resourceUtilities = new ResourceUtilities();
         packageRegistry = new PackageRegistry(contextProvider, resourceUtilities);
-        accessorProvider = new AccessorProvider(contextProvider, packageRegistry);
+        frameworkTypeLocator = new LocatorSelector(contextProvider);
+        dependencyResourceVisitor = new VisitorSelector(contextProvider);
         registerFile("hl7.fhir.r4.core-4.0.1.tgz");
         registerFile("test-data-pkg0010.tgz");
         registerFile("test-data-pkg0011.tgz");
@@ -69,7 +73,8 @@ class DependencyGraphIT {
 
     @BeforeEach
     void setUp() {
-        this.dependencyGraphBuilder = new DependencyGraphBuilder(packageRegistry, accessorProvider, resourceUtilities);
+        this.dependencyGraphBuilder = new DependencyGraphBuilder(
+                packageRegistry, resourceUtilities, frameworkTypeLocator, dependencyResourceVisitor);
     }
 
     @Test

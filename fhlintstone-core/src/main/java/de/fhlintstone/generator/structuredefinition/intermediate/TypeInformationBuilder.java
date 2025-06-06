@@ -21,8 +21,6 @@ package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import ca.uhn.fhir.model.api.annotation.Child;
 import com.google.common.base.Strings;
-import com.google.common.base.Supplier;
-import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableSet;
 import com.palantir.javapoet.ClassName;
@@ -71,6 +69,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 
     private final IPackageRegistry packageRegistry;
     private final IAccessorProvider accessorProvider;
+    private final IFrameworkTypeLocator frameworkTypeLocator;
     private final IGeneratedTypeNameRegistry generatedTypeNameRegistry;
     private final IStructureDefinitionIntrospector structureDefinitionIntrospector;
     private final IElementTreeBuilder elementTreeBuilder;
@@ -80,6 +79,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      *
      * @param packageRegistry                 the {@link IPackageRegistry} to use
      * @param accessorProvider                the {@link IAccessorProvider} to use
+     * @param frameworkTypeLocator the {@link IFrameworkTypeLocator} to use
      * @param generatedTypeNameRegistry       the {@link IGeneratedTypeNameRegistry}
      *                                        to use
      * @param structureDefinitionIntrospector the
@@ -91,26 +91,18 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     public TypeInformationBuilder(
             IPackageRegistry packageRegistry,
             IAccessorProvider accessorProvider,
+            IFrameworkTypeLocator frameworkTypeLocator,
             IGeneratedTypeNameRegistry generatedTypeNameRegistry,
             IStructureDefinitionIntrospector structureDefinitionIntrospector,
             IElementTreeBuilder elementTreeBuilder) {
         super();
         this.packageRegistry = packageRegistry;
         this.accessorProvider = accessorProvider;
+        this.frameworkTypeLocator = frameworkTypeLocator;
         this.generatedTypeNameRegistry = generatedTypeNameRegistry;
         this.structureDefinitionIntrospector = structureDefinitionIntrospector;
         this.elementTreeBuilder = elementTreeBuilder;
     }
-
-    private IAccessorProvider getAccessorProvider() {
-        return this.accessorProvider;
-    }
-
-    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    private final Supplier<IFrameworkTypeLocator> typeLocatorSupplier = Suppliers.memoize(() ->
-            // TODO #37 cache these instances in the accesorProvider - do not create a new
-            // instance every time
-            this.getAccessorProvider().provideFrameworkTypeLocator());
 
     @Override
     public Optional<ITypeInformation> buildTypeInformation(
@@ -325,7 +317,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withDefinitionName(accessor.getName().orElseThrow())
                 .withDescription(accessor.getDescription())
                 .withGenerated(false)
-                .withTypeName(this.typeLocatorSupplier.get().getExtensionType())
+                .withTypeName(this.frameworkTypeLocator.getExtensionType())
                 .build();
         return logger.exit(newType);
     }
@@ -345,11 +337,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             throws GeneratorException {
         logger.entry(uri);
         final var newType = prepareTopLevelClassInformation(
-                classConfiguration,
-                resource,
-                uri,
-                accessor,
-                this.typeLocatorSupplier.get().getBackboneElementType());
+                classConfiguration, resource, uri, accessor, this.frameworkTypeLocator.getBackboneElementType());
         final var elementTree = createElementTree(accessor);
         generateExtensionAttributes(newType, elementTree.getRootNode());
         return logger.exit(newType);
@@ -421,7 +409,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             URI baseDefinitionURI;
             try {
                 baseDefinitionURI =
-                        this.typeLocatorSupplier.get().makeAbsoluteStructureDefinitionReference(baseDefinition.get());
+                        this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(baseDefinition.get());
             } catch (final URISyntaxException e) {
                 throw logger.throwing(new GeneratorException(
                         String.format(
@@ -433,7 +421,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             if (generatedType.isPresent()) {
                 return logger.exit(generatedType.get());
             }
-            final var frameworkType = this.typeLocatorSupplier.get().determineType(baseDefinitionURI);
+            final var frameworkType = this.frameworkTypeLocator.determineType(baseDefinitionURI);
             if (frameworkType.isPresent()) {
                 return logger.exit(frameworkType.get());
             }
@@ -772,13 +760,10 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             throws GeneratorException {
         logger.entry(element);
         try {
-            return logger.exit(this.typeLocatorSupplier
-                    .get()
-                    .determineModelTypes(
-                            element,
-                            uri -> Optional.ofNullable((TypeName) this.generatedTypeNameRegistry
-                                    .getClassName(uri)
-                                    .orElse(null))));
+            return logger.exit(this.frameworkTypeLocator.determineModelTypes(
+                    element,
+                    uri -> Optional.ofNullable((TypeName)
+                            this.generatedTypeNameRegistry.getClassName(uri).orElse(null))));
         } catch (final TypeLocatorException e) {
             throw logger.throwing(new GeneratorException(e.getMessage(), e));
         }
@@ -837,11 +822,10 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                     try {
                         modelTypes = ImmutableSet.of(MappedType.builder()
                                 .withTypeCode(Optional.of("Extension"))
-                                .withTypeCodeURI(Optional.of(this.typeLocatorSupplier
-                                        .get()
-                                        .makeAbsoluteStructureDefinitionReference("Extension")))
-                                .withPreferredType(Optional.of(
-                                        this.typeLocatorSupplier.get().getExtensionType()))
+                                .withTypeCodeURI(
+                                        Optional.of(this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(
+                                                "Extension")))
+                                .withPreferredType(Optional.of(this.frameworkTypeLocator.getExtensionType()))
                                 .build());
                     } catch (final URISyntaxException e) {
                         // URI should be fixed, so this is unlikely to occur
@@ -865,7 +849,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         if (modelTypes.isEmpty()) {
             throw logger.throwing(new GeneratorException(String.format("No type for element %s found", id)));
         } else if (modelTypes.size() > 1) {
-            return this.typeLocatorSupplier.get().getGenericType();
+            return this.frameworkTypeLocator.getGenericType();
         }
         return modelTypes.stream().findFirst().orElseThrow().getType().orElseThrow();
     }

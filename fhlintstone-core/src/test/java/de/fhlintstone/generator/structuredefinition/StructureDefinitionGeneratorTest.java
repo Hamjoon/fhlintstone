@@ -31,7 +31,6 @@ import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
-import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.IMappedType;
 import de.fhlintstone.fhir.ClassAnnotation;
@@ -78,9 +77,6 @@ class StructureDefinitionGeneratorTest {
     ITypeInformation typeInformation;
 
     @Mock
-    IAccessorProvider accessorProvider;
-
-    @Mock
     IFrameworkTypeLocator frameworkTypeLocator;
 
     MockitoSession mockito;
@@ -88,19 +84,18 @@ class StructureDefinitionGeneratorTest {
     private StructureDefinitionGenerator generator;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         this.mockito = Mockito.mockitoSession()
                 .initMocks(this)
                 .strictness(Strictness.LENIENT)
                 .startMocking();
         when(this.typeInformation.getTopLevelConfiguration()).thenReturn(Optional.of(this.classConfiguration));
-        when(this.accessorProvider.provideFrameworkTypeLocator()).thenReturn(this.frameworkTypeLocator);
         this.generator = new StructureDefinitionGenerator(
-                this.accessorProvider, this.structureDefinitionIntrospector, this.codeEmitter);
+                this.frameworkTypeLocator, this.structureDefinitionIntrospector, this.codeEmitter);
     }
 
     @AfterEach
-    public void tearDown() {
+    void tearDown() {
         this.mockito.finishMocking();
     }
 

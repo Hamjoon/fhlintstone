@@ -93,7 +93,7 @@ class TypeInformationBuilderTest {
     TypeInformationBuilder builder;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         this.mockito = Mockito.mockitoSession()
                 .initMocks(this)
                 .strictness(Strictness.LENIENT)
@@ -101,14 +101,14 @@ class TypeInformationBuilderTest {
         this.builder = new TypeInformationBuilder(
                 this.packageRegistry,
                 this.accessorProvider,
+                this.frameworkTypeLocator,
                 this.generatedTypeNameRegistry,
                 this.structureDefinitionIntrospector,
                 this.elementTreeBuilder);
-        when(this.accessorProvider.provideFrameworkTypeLocator()).thenReturn(this.frameworkTypeLocator);
     }
 
     @AfterEach
-    public void tearDown() {
+    void tearDown() {
         this.mockito.finishMocking();
     }
 

@@ -38,7 +38,7 @@ import lombok.extern.slf4j.XSlf4j;
  * Base class for all {@link IFrameworkTypeLocator} implementations.
  */
 @XSlf4j
-public abstract class FrameworkTypeLocatorBase implements IFrameworkTypeLocator {
+abstract class FrameworkTypeLocatorBase implements IFrameworkTypeLocator {
 
     /**
      * The common prefix for HL7 StructureDefinition URLs

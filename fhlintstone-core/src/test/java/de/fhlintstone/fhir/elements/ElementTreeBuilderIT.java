@@ -24,6 +24,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ca.uhn.fhir.context.FhirVersionEnum;
 import de.fhlintstone.accessors.AccessorProvider;
 import de.fhlintstone.accessors.IAccessorProvider;
+import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
+import de.fhlintstone.accessors.implementations.LocatorSelector;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
 import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.IPackageRegistry;
@@ -45,18 +47,20 @@ class ElementTreeBuilderIT {
     static IContextProvider contextProvider;
     static IResourceUtilities resourceUtilities;
     static IAccessorProvider accessorProvider;
+    static IFrameworkTypeLocator frameworkTypeLocator;
     static IPackageRegistry packageRegistry;
 
     ElementTreeBuilder treeBuilder;
 
     @BeforeAll
-    public static void loadPackages() throws PackageFileException {
+    static void loadPackages() throws PackageFileException {
         // loading the packages takes a really long time, so this is only done once for the entire test class
         contextProvider = new ContextProvider();
         contextProvider.setFhirVersion(FhirVersionEnum.R4);
         resourceUtilities = new ResourceUtilities();
         packageRegistry = new PackageRegistry(contextProvider, resourceUtilities);
         accessorProvider = new AccessorProvider(contextProvider, packageRegistry);
+        frameworkTypeLocator = new LocatorSelector(contextProvider);
         registerFile("hl7.fhir.r4.core-4.0.1.tgz");
         registerFile("test-data-pkg0008.tgz");
         registerFile("test-data-pkg0009.tgz");
@@ -70,8 +74,8 @@ class ElementTreeBuilderIT {
     }
 
     @BeforeEach
-    public void setup() {
-        this.treeBuilder = new ElementTreeBuilder(accessorProvider);
+    void setup() {
+        this.treeBuilder = new ElementTreeBuilder(accessorProvider, frameworkTypeLocator);
     }
 
     @Test

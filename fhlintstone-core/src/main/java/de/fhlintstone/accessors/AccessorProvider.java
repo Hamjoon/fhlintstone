@@ -22,12 +22,6 @@ package de.fhlintstone.accessors;
 import ca.uhn.fhir.context.FhirVersionEnum;
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
-import de.fhlintstone.accessors.dependencies.DependencyResourceVisitorR4;
-import de.fhlintstone.accessors.dependencies.DependencyResourceVisitorR4B;
-import de.fhlintstone.accessors.dependencies.DependencyResourceVisitorR5;
-import de.fhlintstone.accessors.dependencies.IDependencyResourceVisitor;
-import de.fhlintstone.accessors.implementations.FrameworkTypeLocatorR4;
-import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.model.ICodeSystemAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
 import de.fhlintstone.accessors.model.IValueSetAccessor;
@@ -212,48 +206,6 @@ public final class AccessorProvider implements IAccessorProvider {
         final var resource = resolveResource(uri);
         final var accessor = provideCodeSystemAccessor(resource);
         return logger.exit(accessor);
-    }
-
-    @Override
-    public IDependencyResourceVisitor provideDependencyResourceVisitor() {
-        logger.entry();
-        // TODO #37 cache these instances - do not create a new instance every time
-        IDependencyResourceVisitor result;
-        final FhirVersionEnum fhirVersion =
-                this.contextProvider.getFhirVersion().orElseThrow();
-        switch (fhirVersion) {
-            case R4:
-                result = new DependencyResourceVisitorR4();
-                break;
-            case R4B:
-                result = new DependencyResourceVisitorR4B();
-                break;
-            case R5:
-                result = new DependencyResourceVisitorR5();
-                break;
-            default:
-                throw logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
-        }
-        return logger.exit(result);
-    }
-
-    @Override
-    public IFrameworkTypeLocator provideFrameworkTypeLocator() {
-        logger.entry();
-        IFrameworkTypeLocator result;
-        // TODO #37 cache these instances - do not create a new instance every time
-        final FhirVersionEnum fhirVersion =
-                this.contextProvider.getFhirVersion().orElseThrow();
-        switch (fhirVersion) {
-            case R4:
-                result = new FrameworkTypeLocatorR4(this.contextProvider);
-                break;
-                // TODO #15 provide type locator for release R4B
-                // TODO #15 provide type locator for release R5
-            default:
-                throw logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
-        }
-        return logger.exit(result);
     }
 
     private IBaseResource resolveResource(URI uri) {

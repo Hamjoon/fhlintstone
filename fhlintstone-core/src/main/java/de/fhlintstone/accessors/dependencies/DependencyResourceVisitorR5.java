@@ -41,7 +41,7 @@ import org.hl7.fhir.r5.model.ValueSet.ConceptSetComponent;
  * Implementation of {@link IDependencyResourceVisitor} for FHIR Release R4.
  */
 @XSlf4j
-public class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
+class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
 
     @Override
     public void visit(IBaseResource resource, IDependencyCollector collector) throws DependencyException {

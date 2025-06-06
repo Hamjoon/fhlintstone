@@ -20,10 +20,8 @@
 package de.fhlintstone.fhir.dependencies;
 
 import com.google.common.base.Strings;
-import com.google.common.base.Supplier;
-import com.google.common.base.Suppliers;
 import com.palantir.javapoet.TypeName;
-import de.fhlintstone.accessors.IAccessorProvider;
+import de.fhlintstone.accessors.dependencies.IDependencyResourceVisitor;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.fhir.dependencies.IDependency.Origin;
 import de.fhlintstone.packages.AmbiguousResourceURIException;
@@ -52,28 +50,34 @@ import org.hl7.fhir.instance.model.api.IBaseResource;
 @XSlf4j
 public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 
-    private IPackageRegistry packageRegistry = null;
-    private IAccessorProvider accessorProvider = null;
-    private IResourceUtilities resourceUtilities = null;
+    private final IPackageRegistry packageRegistry;
+    private final IResourceUtilities resourceUtilities;
+    private final IFrameworkTypeLocator frameworkTypeLocator;
+    private final IDependencyResourceVisitor dependencyResourceVisitor;
 
     private final List<IDependencyNode> resourceNodes = new ArrayList<>();
 
     /**
      * Constructor for dependency injection.
      *
-     * @param packageRegistry   the {@link IPackageRegistry} to use
-     * @param accessorProvider  the {@link IAccessorProvider} to use
-     * @param resourceUtilities the {@link IResourceUtilities} instance to use
+     * @param packageRegistry           the {@link IPackageRegistry} to use
+     * @param resourceUtilities         the {@link IResourceUtilities} instance to
+     *                                  use
+     * @param frameworkTypeLocator      the {@link IFrameworkTypeLocator} to use
+     * @param dependencyResourceVisitor the {@link IDependencyResourceVisitor} to
+     *                                  use
      */
     @Inject
     public DependencyGraphBuilder(
             IPackageRegistry packageRegistry,
-            IAccessorProvider accessorProvider,
-            IResourceUtilities resourceUtilities) {
+            IResourceUtilities resourceUtilities,
+            IFrameworkTypeLocator frameworkTypeLocator,
+            IDependencyResourceVisitor dependencyResourceVisitor) {
         super();
         this.packageRegistry = packageRegistry;
-        this.accessorProvider = accessorProvider;
         this.resourceUtilities = resourceUtilities;
+        this.frameworkTypeLocator = frameworkTypeLocator;
+        this.dependencyResourceVisitor = dependencyResourceVisitor;
     }
 
     @Override
@@ -96,7 +100,7 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
 
     private IDependencyNode createNode(URI resourceURI) {
         logger.entry(resourceURI);
-        final var frameworkType = this.locatorSupplier.get().determineType(resourceURI);
+        final var frameworkType = this.frameworkTypeLocator.determineType(resourceURI);
         return logger.exit(DependencyNode.builder()
                 .withResourceURI(resourceURI)
                 .withFrameworkType(frameworkType)
@@ -127,14 +131,10 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
         final var uriContents = this.resourceUtilities.readResourceURI(resource);
         final Optional<URI> uri = uriContents.uri();
         if (uri.isPresent()) {
-            return this.locatorSupplier.get().determineType(uri.get());
+            return this.frameworkTypeLocator.determineType(uri.get());
         }
         return logger.exit(Optional.empty());
     }
-
-    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    private final Supplier<IFrameworkTypeLocator> locatorSupplier =
-            Suppliers.memoize(() -> this.accessorProvider.provideFrameworkTypeLocator());
 
     private class InternalDependencyGraphBuilder implements IDependencyCollector {
 
@@ -152,14 +152,13 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
                 this.remainingNodes.add(initialNode);
                 this.dependencyNodes.put(initialNode.getResourceURI(), initialNode);
             }
-            final var visitor = DependencyGraphBuilder.this.accessorProvider.provideDependencyResourceVisitor();
             while (!this.remainingNodes.isEmpty()) {
                 this.currentNode = this.remainingNodes.removeFirst();
                 final URI resourceURI = this.currentNode.getResourceURI();
                 logger.debug("Visiting resource {} to determine dependencies", resourceURI);
                 final Optional<IBaseResource> resource = this.currentNode.getResource();
                 if (resource.isPresent()) {
-                    visitor.visit(resource.get(), this);
+                    DependencyGraphBuilder.this.dependencyResourceVisitor.visit(resource.get(), this);
                 } else {
                     logger.warn("Unable to retrieve resource for URI {}, no dependencies determined", resourceURI);
                 }

@@ -23,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.palantir.javapoet.ClassName;
 import de.fhlintstone.accessors.IAccessorProvider;
+import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.packages.IPackageRegistry;
 import org.hl7.fhir.r4.model.Address;
 import org.hl7.fhir.r4.model.Base;
@@ -48,21 +49,25 @@ class StructureDefinitionIntrospectorTest {
     @Mock
     IPackageRegistry packageRegistry;
 
+    @Mock
+    IFrameworkTypeLocator frameworkTypeLocator;
+
     MockitoSession mockito;
 
     StructureDefinitionIntrospector introspector;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         this.mockito = Mockito.mockitoSession()
                 .initMocks(this)
                 .strictness(Strictness.STRICT_STUBS)
                 .startMocking();
-        this.introspector = new StructureDefinitionIntrospector(this.accessorProvider, this.packageRegistry);
+        this.introspector = new StructureDefinitionIntrospector(
+                this.accessorProvider, this.packageRegistry, this.frameworkTypeLocator);
     }
 
     @AfterEach
-    public void tearDown() {
+    void tearDown() {
         this.mockito.finishMocking();
     }
 

@@ -23,8 +23,6 @@ import ca.uhn.fhir.model.api.annotation.Block;
 import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import ca.uhn.fhir.model.api.annotation.ResourceDef;
 import ca.uhn.fhir.util.ElementUtil;
-import com.google.common.base.Supplier;
-import com.google.common.base.Suppliers;
 import com.google.common.collect.Lists;
 import com.palantir.javapoet.AnnotationSpec;
 import com.palantir.javapoet.ArrayTypeName;
@@ -37,6 +35,7 @@ import com.palantir.javapoet.TypeName;
 import com.palantir.javapoet.TypeSpec;
 import com.palantir.javapoet.TypeSpec.Builder;
 import de.fhlintstone.accessors.IAccessorProvider;
+import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.IMappedType;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.utilities.StringUtilities;
@@ -72,32 +71,20 @@ public class CodeEmitter implements ICodeEmitter {
     @Getter(AccessLevel.PRIVATE)
     private final IAccessorProvider accessorProvider;
 
+    private final IFrameworkTypeLocator frameworkTypeLocator;
+
     /**
      * Constructor for dependency injection.
      *
-     * @param accessorProvider the {@link IAccessorProvider} to use
+     * @param accessorProvider     the {@link IAccessorProvider} to use
+     * @param frameworkTypeLocator the {@link IFrameworkTypeLocator} to use
      */
     @Inject
-    public CodeEmitter(IAccessorProvider accessorProvider) {
+    public CodeEmitter(IAccessorProvider accessorProvider, IFrameworkTypeLocator frameworkTypeLocator) {
         super();
         this.accessorProvider = accessorProvider;
+        this.frameworkTypeLocator = frameworkTypeLocator;
     }
-
-    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    private final Supplier<TypeName> configurationTypeSupplier = Suppliers.memoize(
-            () -> getAccessorProvider().provideFrameworkTypeLocator().getConfigurationType());
-
-    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    private final Supplier<TypeName> genericTypeSupplier = Suppliers.memoize(
-            () -> getAccessorProvider().provideFrameworkTypeLocator().getGenericType());
-
-    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    private final Supplier<TypeName> baseTypeSupplier = Suppliers.memoize(
-            () -> getAccessorProvider().provideFrameworkTypeLocator().getBaseType());
-
-    @SuppressWarnings("java:S4738") // Java supplier does not support memoization
-    private final Supplier<TypeName> propertyTypeSupplier = Suppliers.memoize(
-            () -> getAccessorProvider().provideFrameworkTypeLocator().getPropertyType());
 
     @Override
     public void generate(ITopLevelClass topLevelClass) throws GeneratorException {
@@ -571,7 +558,7 @@ public class CodeEmitter implements ICodeEmitter {
      */
     private void addGetterForSingleElementType(Builder classBuilder, IClassAttribute attribute) {
         logger.entry(attribute);
-        final var configurationClass = this.configurationTypeSupplier.get();
+        final var configurationClass = this.frameworkTypeLocator.getConfigurationType();
         final var methodName = getGetterForSingleElementTypeName(attribute);
         logger.debug("Generating method {}", methodName);
         classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
@@ -690,7 +677,7 @@ public class CodeEmitter implements ICodeEmitter {
         logger.debug("Generating method {}", methodName);
         classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
                 .addModifiers(Modifier.PUBLIC)
-                .returns(this.genericTypeSupplier.get())
+                .returns(this.frameworkTypeLocator.getGenericType())
                 .addJavadoc("@return the value of the field $L", attribute.getElementId())
                 .addStatement("return this.$N", attribute.getName())
                 .build());
@@ -974,7 +961,7 @@ public class CodeEmitter implements ICodeEmitter {
         // only override addChild(String) if there are additional attributes to cover
         final var attributes = classData.getAttributes();
         if (!attributes.isEmpty()) {
-            final var baseType = this.baseTypeSupplier.get();
+            final var baseType = this.frameworkTypeLocator.getBaseType();
             logger.debug("Generating method addChild");
             final var addChildMethod = MethodSpec.methodBuilder("addChild")
                     .addModifiers(Modifier.PUBLIC)
@@ -1084,7 +1071,7 @@ public class CodeEmitter implements ICodeEmitter {
             final var equalsDeepMethod = MethodSpec.methodBuilder("equalsDeep")
                     .addModifiers(Modifier.PUBLIC)
                     .returns(TypeName.BOOLEAN)
-                    .addParameter(this.baseTypeSupplier.get(), "other")
+                    .addParameter(this.frameworkTypeLocator.getBaseType(), "other")
                     .addAnnotation(Override.class)
                     .beginControlFlow("if (!super.equalsDeep(other))")
                     .addStatement("return false")
@@ -1115,7 +1102,7 @@ public class CodeEmitter implements ICodeEmitter {
             final var equalsShallowMethod = MethodSpec.methodBuilder("equalsShallow")
                     .addModifiers(Modifier.PUBLIC)
                     .returns(TypeName.BOOLEAN)
-                    .addParameter(this.baseTypeSupplier.get(), "other")
+                    .addParameter(this.frameworkTypeLocator.getBaseType(), "other")
                     .addAnnotation(Override.class)
                     .beginControlFlow("if (!super.equalsShallow(other))")
                     .addStatement("return false")
@@ -1202,7 +1189,7 @@ public class CodeEmitter implements ICodeEmitter {
             logger.debug("Generating method getNamedProperty");
             final var getNamedPropertMethod = MethodSpec.methodBuilder("getNamedProperty")
                     .addModifiers(Modifier.PUBLIC)
-                    .returns(this.propertyTypeSupplier.get())
+                    .returns(this.frameworkTypeLocator.getPropertyType())
                     .addParameter(TypeName.INT, "hash")
                     .addParameter(ClassName.get(String.class), "name")
                     .addParameter(TypeName.BOOLEAN, "checkValid")
@@ -1232,7 +1219,7 @@ public class CodeEmitter implements ICodeEmitter {
                                 .addCode("$>// $N\n", propertyName) // addComment doesn't get the indentation right
                                 .addStatement(
                                         "return new $T($S, $S, $S, $L, $L, this.$N)",
-                                        this.propertyTypeSupplier.get(),
+                                        this.frameworkTypeLocator.getPropertyType(),
                                         propertyName,
                                         typeCodes,
                                         attribute.getDefinition().orElse(""),
@@ -1251,7 +1238,7 @@ public class CodeEmitter implements ICodeEmitter {
                                     attribute.getFhirName()) // addComment doesn't get the indentation right
                             .addStatement(
                                     "return new $T($S, $S, $S, $L, $L, this.$N)",
-                                    this.propertyTypeSupplier.get(),
+                                    this.frameworkTypeLocator.getPropertyType(),
                                     attribute.getFhirName(),
                                     modelType
                                             .getTypeCode()
@@ -1289,7 +1276,7 @@ public class CodeEmitter implements ICodeEmitter {
             logger.debug("Generating method getProperty");
             final var getPropertMethod = MethodSpec.methodBuilder("getProperty")
                     .addModifiers(Modifier.PUBLIC)
-                    .returns(ArrayTypeName.of(this.baseTypeSupplier.get()))
+                    .returns(ArrayTypeName.of(this.frameworkTypeLocator.getBaseType()))
                     .addParameter(TypeName.INT, "hash")
                     .addParameter(ClassName.get(String.class), "name")
                     .addParameter(TypeName.BOOLEAN, "checkValid")
@@ -1305,13 +1292,13 @@ public class CodeEmitter implements ICodeEmitter {
                     getPropertMethod.addStatement(
                             "return this.$1N == null ? new $2T[0] : this.$1N.toArray(new $2T[this.$1N.size()])",
                             attribute.getName(),
-                            this.baseTypeSupplier.get());
+                            this.frameworkTypeLocator.getBaseType());
                 } else {
                     // non-repeating attribute
                     getPropertMethod.addStatement(
                             "return this.$1N == null ? new $2T[0] : new $2T[] { this.$1N } ",
                             attribute.getName(),
-                            this.baseTypeSupplier.get());
+                            this.frameworkTypeLocator.getBaseType());
                 }
                 getPropertMethod.addCode("$<");
             }
@@ -1384,7 +1371,8 @@ public class CodeEmitter implements ICodeEmitter {
             final var listChildrenMethod = MethodSpec.methodBuilder("listChildren")
                     .addModifiers(Modifier.PROTECTED)
                     .addParameter(
-                            ParameterizedTypeName.get(ClassName.get(List.class), this.propertyTypeSupplier.get()),
+                            ParameterizedTypeName.get(
+                                    ClassName.get(List.class), this.frameworkTypeLocator.getPropertyType()),
                             "children")
                     .addAnnotation(Override.class)
                     .addStatement("super.listChildren(children)");
@@ -1395,7 +1383,7 @@ public class CodeEmitter implements ICodeEmitter {
                         (attribute.isMultiType()) ? attribute.getFhirName() + "[x]" : attribute.getFhirName();
                 listChildrenMethod.addStatement(
                         "children.add(new $T($S, $S, $S, $L, $L, this.$N))",
-                        this.propertyTypeSupplier.get(),
+                        this.frameworkTypeLocator.getPropertyType(),
                         propertyName,
                         typeCodes,
                         attribute.getDefinition().orElse(""),
@@ -1421,7 +1409,7 @@ public class CodeEmitter implements ICodeEmitter {
             logger.debug("Generating method makeProperty");
             final var makePropertyMethod = MethodSpec.methodBuilder("makeProperty")
                     .addModifiers(Modifier.PUBLIC)
-                    .returns(this.baseTypeSupplier.get())
+                    .returns(this.frameworkTypeLocator.getBaseType())
                     .addParameter(TypeName.INT, "hash")
                     .addParameter(ClassName.get(String.class), "name")
                     .addException(ClassName.get(FHIRException.class))
@@ -1472,7 +1460,7 @@ public class CodeEmitter implements ICodeEmitter {
         // only override removeChild(String) if there are additional attributes to cover
         final var attributes = classData.getAttributes();
         if (!attributes.isEmpty()) {
-            final var baseType = this.baseTypeSupplier.get();
+            final var baseType = this.frameworkTypeLocator.getBaseType();
             logger.debug("Generating method removeChild");
             final var removeChildMethod = MethodSpec.methodBuilder("removeChild")
                     .addModifiers(Modifier.PUBLIC)
@@ -1532,11 +1520,11 @@ public class CodeEmitter implements ICodeEmitter {
         // only override removeChild(String) if there are additional attributes to cover
         final var attributes = classData.getAttributes();
         if (!attributes.isEmpty()) {
-            final var baseType = this.baseTypeSupplier.get();
+            final var baseType = this.frameworkTypeLocator.getBaseType();
             logger.debug("Generating method setProperty");
             final var removeChildMethod = MethodSpec.methodBuilder("setProperty")
                     .addModifiers(Modifier.PUBLIC)
-                    .returns(this.baseTypeSupplier.get())
+                    .returns(this.frameworkTypeLocator.getBaseType())
                     .addParameter(TypeName.INT, "hash")
                     .addParameter(String.class, "name")
                     .addParameter(baseType, "value")
@@ -1609,11 +1597,11 @@ public class CodeEmitter implements ICodeEmitter {
         // only override removeChild(String) if there are additional attributes to cover
         final var attributes = classData.getAttributes();
         if (!attributes.isEmpty()) {
-            final var baseType = this.baseTypeSupplier.get();
+            final var baseType = this.frameworkTypeLocator.getBaseType();
             logger.debug("Generating method setProperty");
             final var removeChildMethod = MethodSpec.methodBuilder("setProperty")
                     .addModifiers(Modifier.PUBLIC)
-                    .returns(this.baseTypeSupplier.get())
+                    .returns(this.frameworkTypeLocator.getBaseType())
                     .addParameter(String.class, "name")
                     .addParameter(baseType, "value")
                     .addException(FHIRException.class)

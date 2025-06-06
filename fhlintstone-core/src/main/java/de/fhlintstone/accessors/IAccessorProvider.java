@@ -19,8 +19,6 @@
  */
 package de.fhlintstone.accessors;
 
-import de.fhlintstone.accessors.dependencies.IDependencyResourceVisitor;
-import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.model.ICodeSystemAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
 import de.fhlintstone.accessors.model.IValueSetAccessor;
@@ -87,20 +85,4 @@ public interface IAccessorProvider {
      * @throws UnresolvableURIException
      */
     ICodeSystemAccessor provideCodeSystemAccessor(URI uri) throws UnresolvableURIException;
-
-    /**
-     * Provides an {@link IDependencyResourceVisitor} to determine the dependencies
-     * of a number of resources.
-     *
-     * @return the {@link IDependencyResourceVisitor} for the current FHIR version
-     */
-    IDependencyResourceVisitor provideDependencyResourceVisitor();
-
-    /**
-     * Provides an {@link IFrameworkTypeLocator} to determine HAPI framework
-     * implementations of FHIR resources.
-     *
-     * @return the {@link IFrameworkTypeLocator} for the current FHIR version
-     */
-    IFrameworkTypeLocator provideFrameworkTypeLocator();
 }

@@ -24,6 +24,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import de.fhlintstone.accessors.IAccessorProvider;
+import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionDifferentialComponentAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionSnapshotComponentAccessor;
@@ -45,6 +46,9 @@ class ElementTreeBuilderTest {
     @Mock
     IAccessorProvider accessorProvider;
 
+    @Mock
+    IFrameworkTypeLocator frameworkTypeLocator;
+
     MockitoSession mockito;
 
     ElementTreeBuilder builder;
@@ -55,7 +59,7 @@ class ElementTreeBuilderTest {
                 .initMocks(this)
                 .strictness(Strictness.LENIENT)
                 .startMocking();
-        this.builder = new ElementTreeBuilder(this.accessorProvider);
+        this.builder = new ElementTreeBuilder(this.accessorProvider, this.frameworkTypeLocator);
     }
 
     @AfterEach

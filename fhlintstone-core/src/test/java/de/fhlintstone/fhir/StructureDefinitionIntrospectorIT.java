@@ -24,6 +24,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ca.uhn.fhir.context.FhirVersionEnum;
 import de.fhlintstone.accessors.AccessorProvider;
 import de.fhlintstone.accessors.IAccessorProvider;
+import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
+import de.fhlintstone.accessors.implementations.LocatorSelector;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.IPackageRegistry;
@@ -49,6 +51,7 @@ class StructureDefinitionIntrospectorIT {
     static IContextProvider contextProvider;
     static IResourceUtilities resourceUtilities;
     static IAccessorProvider accessorProvider;
+    static IFrameworkTypeLocator frameworkTypeLocator;
     static IPackageRegistry packageRegistry;
 
     StructureDefinitionIntrospector introspector;
@@ -56,13 +59,14 @@ class StructureDefinitionIntrospectorIT {
     MockitoSession mockito;
 
     @BeforeAll
-    public static void loadPackages() throws PackageFileException {
+    static void loadPackages() throws PackageFileException {
         // loading the packages takes a really long time, so this is only done once for the entire test class
         contextProvider = new ContextProvider();
         contextProvider.setFhirVersion(FhirVersionEnum.R4);
         resourceUtilities = new ResourceUtilities();
         packageRegistry = new PackageRegistry(contextProvider, resourceUtilities);
         accessorProvider = new AccessorProvider(contextProvider, packageRegistry);
+        frameworkTypeLocator = new LocatorSelector(contextProvider);
         registerFile("hl7.fhir.r4.core-4.0.1.tgz");
         registerFile("test-data-pkg0010.tgz");
         registerFile("test-data-pkg0011.tgz");
@@ -74,16 +78,17 @@ class StructureDefinitionIntrospectorIT {
     }
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         this.mockito = Mockito.mockitoSession()
                 .initMocks(this)
                 .strictness(Strictness.STRICT_STUBS)
                 .startMocking();
-        this.introspector = new StructureDefinitionIntrospector(accessorProvider, packageRegistry);
+        this.introspector =
+                new StructureDefinitionIntrospector(accessorProvider, packageRegistry, frameworkTypeLocator);
     }
 
     @AfterEach
-    public void tearDown() {
+    void tearDown() {
         this.mockito.finishMocking();
     }
 
