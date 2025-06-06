@@ -17,18 +17,37 @@
 			<!-- provision files to dependent packages -->
 			<plugin>
 				<artifactId>maven-remote-resources-plugin</artifactId>
-				<configuration>
-					<resourcesDirectory>${project.build.outputDirectory}</resourcesDirectory>
-					<includes>
-						<include>*.tgz</include>
-					</includes>
-				</configuration>
 				<executions>
 					<execution>
 						<phase>prepare-package</phase>
 						<goals>
 							<goal>bundle</goal>
 						</goals>
+						<configuration>
+							<resourcesDirectory>${project.build.outputDirectory}</resourcesDirectory>
+							<includes>
+								<include>*.tgz</include>
+							</includes>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- generate placeholder JARs to pass central archive checks -->
+			<plugin>
+				<artifactId>maven-assembly-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>make-placeholders</id>
+						<phase>package</phase>
+						<goals>
+							<goal>single</goal>
+						</goals>
+						<configuration>
+							<appendAssemblyId>true</appendAssemblyId>
+							<outputDirectory>${project.build.outputDirectory}</outputDirectory>
+							<descriptorSourceDirectory>src/main/placeholders/</descriptorSourceDirectory>
+						</configuration>
 					</execution>
 				</executions>
 			</plugin>

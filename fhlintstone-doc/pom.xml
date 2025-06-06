@@ -10,9 +10,7 @@
 	</parent>
 
 	<artifactId>fhlintstone-doc</artifactId>
-
 	<name>Fhlintstone Documentation</name>
-
 	<packaging>pom</packaging>
 
 	<build>
@@ -127,12 +125,6 @@
 			<!-- configure the zip file generation -->
 			<plugin>
 				<artifactId>maven-assembly-plugin</artifactId>
-				<configuration>
-					<finalName>fhlintstone-doc-${project.version}</finalName>
-					<appendAssemblyId>false</appendAssemblyId>
-					<outputDirectory>${project.build.outputDirectory}</outputDirectory>
-					<descriptorSourceDirectory>src/main/asciidoc/</descriptorSourceDirectory>
-				</configuration>
 				<executions>
 					<execution>
 						<id>make-assembly</id>
@@ -140,9 +132,35 @@
 						<goals>
 							<goal>single</goal>
 						</goals>
+						<configuration>
+							<finalName>fhlintstone-doc-${project.version}</finalName>
+							<appendAssemblyId>false</appendAssemblyId>
+							<outputDirectory>${project.build.outputDirectory}</outputDirectory>
+							<descriptorSourceDirectory>src/main/asciidoc/</descriptorSourceDirectory>
+						</configuration>
 					</execution>
 				</executions>
 			</plugin>
+
+			<!-- generate placeholder JARs to pass central archive checks -->
+			<plugin>
+				<artifactId>maven-assembly-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>make-placeholders</id>
+						<phase>package</phase>
+						<goals>
+							<goal>single</goal>
+						</goals>
+						<configuration>
+							<appendAssemblyId>true</appendAssemblyId>
+							<outputDirectory>${project.build.outputDirectory}</outputDirectory>
+							<descriptorSourceDirectory>src/main/placeholders/</descriptorSourceDirectory>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
 		</plugins>
 	</build>
 

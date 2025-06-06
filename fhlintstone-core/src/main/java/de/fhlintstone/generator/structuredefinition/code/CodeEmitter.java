@@ -745,7 +745,7 @@ public class CodeEmitter implements ICodeEmitter {
                 .addJavadoc(
                         """
 						Determines whether the element $1L is present and contains a value.
-						@return <code>true<code> if the element $1L is present and contains a value
+						@return <code>true</code> if the element $1L is present and contains a value
 						""",
                         attribute.getElementId())
                 .addStatement("return this.$1N != null && !this.$1N.isEmpty()", attribute.getName())
@@ -768,7 +768,7 @@ public class CodeEmitter implements ICodeEmitter {
                         """
 						Determines whether the element $1L is present and contains at least one value.
 						This method will return <code>false</code> if the list only contains empty items.
-						@return <code>true<code> if the element $1L is present and contains a value
+						@return <code>true</code> if the element $1L is present and contains a value
 						""",
                         attribute.getElementId())
                 .beginControlFlow("if (this.$N == null)", attribute.getName())
@@ -810,7 +810,7 @@ public class CodeEmitter implements ICodeEmitter {
 							Note that this method will return <code>true</code> even if the actual
 							value is empty; this is in accordance with the behaviour of the HAPI
 							implementations.
-							@return <code>true<code> if the element $1L is present and of type $2T
+							@return <code>true</code> if the element $1L is present and of type $2T
 							""",
                             attribute.getElementId(),
                             modelClass)

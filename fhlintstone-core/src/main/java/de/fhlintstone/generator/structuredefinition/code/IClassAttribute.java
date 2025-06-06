@@ -152,7 +152,7 @@ public interface IClassAttribute {
      * Note that for this reason this method has to return false for multi-type attributes.
      * @return <code>true</code> if the type of the attribute is derived from the HAPI PrimititveType
      * @see #getAttributeType()
-     * @see {@link de.fhlintstone.accessors.implementations.IFrameworkTypeLocator#isDerivedFromPrimitiveType(TypeName)}
+     * @see de.fhlintstone.accessors.implementations.IFrameworkTypeLocator#isDerivedFromPrimitiveType(TypeName)
      */
     boolean isDerivedFromPrimitiveType();
 

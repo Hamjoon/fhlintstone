@@ -65,7 +65,7 @@ public interface IStructureDefinitionIntrospector {
      * @param elementDefinition the element definition to examine
      * @return <code>true</code> if the type of the element will be derived from the HAPI PrimititveType
      * @throws GeneratorException
-     * @see {@link de.fhlintstone.accessors.implementations.IFrameworkTypeLocator#isDerivedFromPrimitiveType(TypeName)}
+     * @see de.fhlintstone.accessors.implementations.IFrameworkTypeLocator#isDerivedFromPrimitiveType(TypeName)
      */
     boolean isDerivedFromPrimitiveType(IElementDefinitionAccessor elementDefinition) throws GeneratorException;
 }
