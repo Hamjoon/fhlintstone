@@ -103,16 +103,14 @@
 				</executions>
 			</plugin>
 
-			<!--  fetch the FHIR NPM packages -->
+			<!-- fetch the FHIR NPM packages -->
 			<plugin>
 				<artifactId>maven-remote-resources-plugin</artifactId>
 				<configuration>
-					<resourcesDirectory>${project.build.directory}</resourcesDirectory>
+					<attachToMain>false</attachToMain>
 					<resourceBundles>
-						<resourceBundle>
-							de.fhlintstone:hl7-fhir-core-data:${project.version}</resourceBundle>
-						<resourceBundle>
-							de.fhlintstone:fhlintstone-demo-data:${project.version}</resourceBundle>
+						<resourceBundle>de.fhlintstone:hl7-fhir-core-data:${project.version}</resourceBundle>
+						<resourceBundle>de.fhlintstone:fhlintstone-demo-data:${project.version}</resourceBundle>
 					</resourceBundles>
 				</configuration>
 				<executions>

@@ -152,11 +152,11 @@
 				<artifactId>spotless-maven-plugin</artifactId>
 			</plugin>
 
-			<!--  fetch generated test resources  -->
+			<!-- fetch generated test resources  -->
 			<plugin>
 				<artifactId>maven-remote-resources-plugin</artifactId>
 				<configuration>
-					<resourcesDirectory>${project.build.directory}</resourcesDirectory>
+					<attachToMain>false</attachToMain>
 					<resourceBundles>
 						<resourceBundle>de.fhlintstone:hl7-fhir-core-data:${project.version}</resourceBundle>
 						<resourceBundle>de.fhlintstone:fhlintstone-test-data:${project.version}</resourceBundle>
