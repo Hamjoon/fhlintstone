@@ -191,7 +191,10 @@ class FrameworkTypeLocatorR4 extends FrameworkTypeLocatorBase {
     }
 
     @Override
-    @SuppressWarnings("java:S1479") // nothing to do at the moment, see comment below
+    @SuppressWarnings({
+        "java:S1541", // nothing to do at the moment, see comment below
+        "java:S3776" // nothing to do at the moment, see comment below
+    })
     protected Optional<TypeName> getWiredImplementation(String resourceURI) {
         logger.entry(resourceURI);
 
@@ -352,7 +355,10 @@ class FrameworkTypeLocatorR4 extends FrameworkTypeLocatorBase {
     }
 
     @Override
-    @SuppressWarnings("java:S3776") // this method isn't complex, it's just long
+    @SuppressWarnings({
+        "java:S1541", // this method isn't complex, it's just long
+        "java:S3776" // this method isn't complex, it's just long
+    })
     public Optional<TypeName> determinePrimitiveType(TypeName frameworkType) {
         logger.entry(frameworkType);
         if (frameworkType == BASE64_BINARY_TYPE) {
@@ -397,7 +403,10 @@ class FrameworkTypeLocatorR4 extends FrameworkTypeLocatorBase {
     }
 
     @Override
-    @SuppressWarnings("java:S3776") // this method isn't complex, it's just long
+    @SuppressWarnings({
+        "java:S1541", // this method isn't complex, it's just long
+        "java:S3776" // this method isn't complex, it's just long
+    })
     public Optional<String> getBaseCastingMethod(TypeName targetType) {
         logger.entry(targetType);
         if (targetType == ADDRESS) {

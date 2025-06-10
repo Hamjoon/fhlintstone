@@ -20,6 +20,7 @@
 package de.fhlintstone.accessors.model;
 
 import de.fhlintstone.accessors.IAccessorCache;
+import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -43,5 +44,14 @@ public class ResourceAccessorR4 extends BaseAccessorR4 implements IResourceAcces
     public ResourceAccessorR4(IAccessorCache cache, Resource resource) {
         super(cache, resource);
         this.resource = resource;
+    }
+
+    @Override
+    public Optional<String> getId() {
+        if (this.resource.hasId()) {
+            return Optional.of(this.resource.getId());
+        } else {
+            return Optional.empty();
+        }
     }
 }

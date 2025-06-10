@@ -128,11 +128,18 @@ abstract class FrameworkTypeLocatorBase implements IFrameworkTypeLocator {
             IElementDefinitionAccessor element, Function<URI, Optional<TypeName>> preferredTypeMapper)
             throws TypeLocatorException {
         logger.entry(element);
-        final var types = element.getType();
         final String elementId = element.getId().orElse("(no ID)");
+        final var types = element.getType();
         if (types.isEmpty()) {
-            throw logger.throwing(new TypeLocatorException(
-                    String.format("Element %s does not have any type information", elementId)));
+            // Quoting https://hl7.org/fhir/R4/elementdefinition-definitions.html#ElementDefinition.type:
+            // "The Type of the element can be left blank in a differential constraint,
+            // in which case the type is inherited from the resource."
+            // Not sure about the first part of that statement - we're seeing blank types in snapshots as
+            // well - but what's important that we have to fall back to the type of the resource.
+            // Or rather, the caller will have to do so because we don't have access to the
+            // parent resource within the accessor layer.
+            logger.debug("Element {} does not have any type information", elementId);
+            return logger.exit(ImmutableSet.of());
         }
         final var result = new HashSet<IMappedType>();
         for (final var type : types) {

@@ -22,11 +22,13 @@ package de.fhlintstone.fhir.elements;
 import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
 import de.fhlintstone.accessors.IAccessorProvider;
+import de.fhlintstone.accessors.UnresolvableURIException;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.IMappedType;
 import de.fhlintstone.accessors.implementations.TypeLocatorException;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -105,8 +107,8 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
             if (rootNode == null) {
                 // first element: create root node
                 logger.debug("Creating root node {}", elementId);
-                final var baseRelationship =
-                        determineBaseRelationship(elementLookupTables, snapshotElement, Optional.empty());
+                final var baseRelationship = determineBaseRelationship(
+                        structureDefinition, elementLookupTables, snapshotElement, Optional.empty());
                 rootNode = ElementTreeNode.builder()
                         .withTree(tree)
                         .withSnapshotElement(snapshotElement)
@@ -121,8 +123,8 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
                 // create the node there
                 logger.debug("Creating node {}", elementId);
                 final var insertionPoint = determineInsertionPoint(rootNode, snapshotElement);
-                final var baseRelationship =
-                        determineBaseRelationship(elementLookupTables, snapshotElement, Optional.of(insertionPoint));
+                final var baseRelationship = determineBaseRelationship(
+                        structureDefinition, elementLookupTables, snapshotElement, Optional.of(insertionPoint));
                 logger.debug(
                         "New node {} is a {} named {} of node {} with relationship {}",
                         elementId,
@@ -252,6 +254,7 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
      * @see ElementBaseRelationship
      */
     private ElementBaseRelationship determineBaseRelationship(
+            final IStructureDefinitionAccessor structureDefinition,
             final ElementLookupTables elementLookupTables,
             final IElementDefinitionAccessor snapshotElement,
             Optional<InsertionPoint> insertionPoint) {
@@ -270,7 +273,8 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
                     if (parent == null) {
                         baseRelationship = ElementBaseRelationship.ADDED;
                     } else {
-                        baseRelationship = determineBaseRelationshipByParent(elementId, elementLookupTables, parent);
+                        baseRelationship = determineBaseRelationshipByParent(
+                                elementId, elementLookupTables, parent, structureDefinition);
                     }
                 } else {
                     // This is a new slice in the element tree.
@@ -293,10 +297,13 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
     }
 
     private ElementBaseRelationship determineBaseRelationshipByParent(
-            String elementId, ElementLookupTables elementLookupTables, ElementTreeNode parent) {
+            String elementId,
+            ElementLookupTables elementLookupTables,
+            ElementTreeNode parent,
+            IStructureDefinitionAccessor structureDefinition) {
         logger.entry(elementId, parent);
-        final var parentTypeStructures = getTypesOfTreeNode(parent);
-        ElementBaseRelationship baseRelationship;
+        final var parentTypeStructures = getTypesOfTreeNode(parent, structureDefinition);
+        final ElementBaseRelationship baseRelationship;
 
         if (!parentTypeStructures.isEmpty()) {
             final var parentTypesElementIndex = new ArrayList<String>();
@@ -306,8 +313,18 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
                         .toList());
             }
 
+            // If the actual parent structure is not the structure the ElementTreeBuilder is working on
+            // (e.g. the ETB is working on a logical model named test-model and therefore the parentTypeStructure
+            // points to http://hl7.org/fhir/StructureDefinition/Element), we won't find the element by simply looking
+            // for the element ID (because test-model.id does not match element.id).
+            // We have to remove the name of the original structure from the element ID for this to work.
+            final var dotPosition = elementId.indexOf(".");
+            final var searchId = (dotPosition < 0)
+                    ? elementId.toLowerCase(Locale.US)
+                    : elementId.substring(dotPosition + 1).toLowerCase(Locale.US);
+
             // If the parent element index does not contain the element, it must be new
-            if (parentTypesElementIndex.stream().noneMatch(elementId.toLowerCase(Locale.US)::endsWith)) {
+            if (parentTypesElementIndex.stream().noneMatch(e -> e.endsWith(searchId))) {
                 baseRelationship = ElementBaseRelationship.ADDED;
             } else if (elementLookupTables.hasDifferentialElement(elementId)) {
                 baseRelationship = ElementBaseRelationship.CHANGED;
@@ -321,21 +338,65 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
         return logger.exit(baseRelationship);
     }
 
-    private ImmutableList<IStructureDefinitionAccessor> getTypesOfTreeNode(ElementTreeNode treeNode) {
+    private ImmutableList<IStructureDefinitionAccessor> getTypesOfTreeNode(
+            ElementTreeNode treeNode, IStructureDefinitionAccessor structureDefinition) {
         logger.entry(treeNode);
 
         final var snapshotElement = treeNode.getSnapshotElement();
+        final var elementId = snapshotElement.getId().orElse("(unknown)");
 
         final ImmutableCollection<IMappedType> elementTypes;
         try {
             elementTypes = this.frameworkTypeLocator.determineModelTypes(snapshotElement);
         } catch (final TypeLocatorException e) {
-            logger.error(
-                    "Could not determine types of {}", snapshotElement.getId().orElse("(unknown)"), e);
+            logger.error("Could not determine types of {}", elementId, e);
             return logger.exit(ImmutableList.of());
         }
 
-        final var typeStructureDefinitions = loadStructureDefinitionForTypes(elementTypes);
+        List<IStructureDefinitionAccessor> typeStructureDefinitions;
+        if (elementTypes.isEmpty()) {
+            // Quoting https://hl7.org/fhir/R4/elementdefinition-definitions.html#ElementDefinition.type:
+            // "The Type of the element can be left blank in a differential constraint,
+            // in which case the type is inherited from the resource."
+            // Not sure about the first part of that statement - we're seeing blank types in snapshots as
+            // well - but what's important that we have to fall back to the type of the resource...
+
+            // ...but that's technically not correct either. For a StructureDefinition with derivation=constraint,
+            // the type refers to the parent (constrained) type, which is what we want for our purposes.
+            // For derivation=specialization, however, the type attribute *defines* the new type, so using the
+            // structure itself would lead us to miscategorize added fields as existing fields. We have to
+            // use the baseDefinition instead.
+
+            final var baseDefinition = structureDefinition.getBaseDefinition();
+            if (baseDefinition.isPresent()) {
+                try {
+                    final var baseDefinitionURI =
+                            this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(baseDefinition.get());
+                    final var baseDefinitionAccessor =
+                            this.accessorProvider.provideStructureDefinitionAccessor(baseDefinitionURI);
+                    logger.debug(
+                            "No type set for element {}, falling back to base definition {}",
+                            elementId,
+                            baseDefinitionURI);
+                    typeStructureDefinitions = List.of(baseDefinitionAccessor);
+                } catch (UnresolvableURIException | URISyntaxException e) {
+                    logger.warn(
+                            "Unable to resolve baseDefinition {}, falling back to {}",
+                            baseDefinition.get(),
+                            structureDefinition,
+                            e);
+                    typeStructureDefinitions = List.of(structureDefinition);
+                }
+            } else {
+                logger.debug(
+                        "No type set for element {} and no baseDefinition present, falling back to parent resource {}",
+                        elementId,
+                        structureDefinition);
+                typeStructureDefinitions = List.of(structureDefinition);
+            }
+        } else {
+            typeStructureDefinitions = loadStructureDefinitionForTypes(elementTypes);
+        }
         return logger.exit(ImmutableList.copyOf(typeStructureDefinitions));
     }
 

@@ -19,6 +19,11 @@
  */
 package de.fhlintstone.accessors.model;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+import de.fhlintstone.accessors.IAccessorCache;
 import nl.jqno.equalsverifier.EqualsVerifier;
 import org.hl7.fhir.r4b.model.Bundle;
 import org.hl7.fhir.r4b.model.Resource;
@@ -33,5 +38,24 @@ class ResourceAccessorR4BTest {
                 .withRedefinedSubclass(DomainResourceAccessorR4B.class)
                 .withPrefabValues(Resource.class, new Bundle().setId("red"), new Bundle().setId("blue"))
                 .verify();
+    }
+
+    @Test
+    void test_GetId_WithoutValue() {
+        final var wrapped = mock(Resource.class);
+        when(wrapped.hasId()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ResourceAccessorR4B(cache, wrapped);
+        assertThat(accessor.getId()).isEmpty();
+    }
+
+    @Test
+    void test_GetId_WithValue() {
+        final var wrapped = mock(Resource.class);
+        when(wrapped.hasId()).thenReturn(true);
+        when(wrapped.getId()).thenReturn("Lorem ipsum");
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ResourceAccessorR4B(cache, wrapped);
+        assertThat(accessor.getId()).contains("Lorem ipsum");
     }
 }

@@ -19,6 +19,8 @@
  */
 package de.fhlintstone.accessors.model;
 
+import java.util.Optional;
+
 /**
  * Release-independent wrapper for the HAPI FHIR general BaseResource and
  * Resource model types.
@@ -34,4 +36,18 @@ package de.fhlintstone.accessors.model;
  * @see org.hl7.fhir.r5.model.BaseResource
  * @see org.hl7.fhir.r5.model.Resource
  */
-public interface IResourceAccessor extends IBaseAccessor {}
+public interface IResourceAccessor extends IBaseAccessor {
+
+    /**
+     * Returns the ID of the Resource, if set.
+     *
+     * @return the ID of the Resource, if set
+     * @see org.hl7.fhir.r4.model.Resource#hasId()
+     * @see org.hl7.fhir.r4.model.Resource#getId()
+     * @see org.hl7.fhir.r4b.model.Resource#hasId()
+     * @see org.hl7.fhir.r4b.model.Resource#getId()
+     * @see org.hl7.fhir.r5.model.Resource#hasId()
+     * @see org.hl7.fhir.r5.model.Resource#getId()
+     */
+    Optional<String> getId();
+}

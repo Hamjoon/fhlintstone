@@ -193,8 +193,7 @@ class ElementTreeBuilderIT {
 
         // attribute id is unchanged
         assertThat(tree.getNode("test-model.id")).hasValueSatisfying(metaNode -> {
-            // FIXME #83 currently reported as ADDED, should be UNCHANGED
-            // assertThat(metaNode.getBaseRelationship()).isEqualTo(ElementBaseRelationship.UNCHANGED);
+            assertThat(metaNode.getBaseRelationship()).isEqualTo(ElementBaseRelationship.UNCHANGED);
             assertThat(metaNode.getDifferentialElement()).isEmpty();
             assertThat(metaNode.getChildren()).isEmpty();
             assertThat(metaNode.getSlices()).isEmpty();

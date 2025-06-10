@@ -20,7 +20,6 @@
 package de.fhlintstone.accessors.implementations;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doReturn;
@@ -136,11 +135,10 @@ class FrameworkTypeLocatorBaseTest {
     }
 
     @Test
-    void test_DetermineModelTypes_MustFailOnMissingTypeInformation() {
+    void test_DetermineModelTypes_MustHandleMissingTypeInformation() throws TypeLocatorException {
         final var element = mock(IElementDefinitionAccessor.class);
         when(element.getType()).thenReturn(ImmutableList.of());
-        assertThatExceptionOfType(TypeLocatorException.class)
-                .isThrownBy(() -> this.locator.determineModelTypes(element));
+        assertThat(this.locator.determineModelTypes(element)).isEmpty();
     }
 
     @Test

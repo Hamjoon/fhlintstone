@@ -30,4 +30,4 @@ package de.fhlintstone.accessors.model;
  * @see org.hl7.fhir.r4b.model.DomainResource
  * @see org.hl7.fhir.r5.model.DomainResource
  */
-public interface IDomainResourceAccessor extends IBaseAccessor {}
+public interface IDomainResourceAccessor extends IResourceAccessor {}
