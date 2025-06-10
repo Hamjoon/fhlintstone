@@ -122,10 +122,11 @@
 				</executions>
 			</plugin>
 
-			<!-- configure the zip file generation -->
 			<plugin>
 				<artifactId>maven-assembly-plugin</artifactId>
 				<executions>
+
+					<!-- configure the zip file generation -->
 					<execution>
 						<id>make-assembly</id>
 						<phase>package</phase>
@@ -139,13 +140,8 @@
 							<descriptorSourceDirectory>src/main/asciidoc/</descriptorSourceDirectory>
 						</configuration>
 					</execution>
-				</executions>
-			</plugin>
 
-			<!-- generate placeholder JARs to pass central archive checks -->
-			<plugin>
-				<artifactId>maven-assembly-plugin</artifactId>
-				<executions>
+					<!-- generate placeholder JARs to pass central archive checks -->
 					<execution>
 						<id>make-placeholders</id>
 						<phase>package</phase>
@@ -158,6 +154,7 @@
 							<descriptorSourceDirectory>src/main/placeholders/</descriptorSourceDirectory>
 						</configuration>
 					</execution>
+
 				</executions>
 			</plugin>
 

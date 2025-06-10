@@ -14,10 +14,11 @@
 
 	<build>
 		<plugins>
-			<!-- generate the package files (see https://hl7.org/fhir/packages.html) -->
 			<plugin>
 				<artifactId>maven-assembly-plugin</artifactId>
 				<executions>
+
+					<!-- generate the package files (see https://hl7.org/fhir/packages.html) -->
 					<execution>
 						<id>make-assembly</id>
 						<phase>generate-resources</phase>
@@ -31,6 +32,21 @@
 							<descriptorSourceDirectory>src/main/fhir/</descriptorSourceDirectory>
 						</configuration>
 					</execution>
+
+					<!-- generate placeholder JARs to pass central archive checks -->
+					<execution>
+						<id>make-placeholders</id>
+						<phase>package</phase>
+						<goals>
+							<goal>single</goal>
+						</goals>
+						<configuration>
+							<appendAssemblyId>true</appendAssemblyId>
+							<outputDirectory>${project.build.outputDirectory}</outputDirectory>
+							<descriptorSourceDirectory>src/main/placeholders/</descriptorSourceDirectory>
+						</configuration>
+					</execution>
+
 				</executions>
 			</plugin>
 
@@ -48,25 +64,6 @@
 							<includes>
 								<include>*.tgz</include>
 							</includes>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-
-			<!-- generate placeholder JARs to pass central archive checks -->
-			<plugin>
-				<artifactId>maven-assembly-plugin</artifactId>
-				<executions>
-					<execution>
-						<id>make-placeholders</id>
-						<phase>package</phase>
-						<goals>
-							<goal>single</goal>
-						</goals>
-						<configuration>
-							<appendAssemblyId>true</appendAssemblyId>
-							<outputDirectory>${project.build.outputDirectory}</outputDirectory>
-							<descriptorSourceDirectory>src/main/placeholders/</descriptorSourceDirectory>
 						</configuration>
 					</execution>
 				</executions>
