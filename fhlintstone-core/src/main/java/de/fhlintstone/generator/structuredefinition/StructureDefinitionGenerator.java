@@ -155,6 +155,9 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
                     .withMax(sourceAttribute.getMax())
                     .withDerivedFromPrimitiveType(this.structureDefinitionIntrospector.isDerivedFromPrimitiveType(
                             sourceAttribute.getElement()))
+                    .withExtensionUrl(sourceAttribute.getExtensionUrl())
+                    .withExtension(sourceAttribute.isExtension())
+                    .withModifierExtension(sourceAttribute.isModifier())
                     .withAnnotations(annotations)
                     .build();
             classData.addAttribute(classAttribute);

@@ -51,6 +51,31 @@ public interface IClassAttribute {
     String getElementId();
 
     /**
+     * Returns the URL of the extension if the attribute represents an extension.
+     *
+     * @return the URL of the extension if the attribute represents an extension
+     * @see IClassAttribute#isExtension()
+     * @see #isModifierExtension()
+     */
+    Optional<String> getExtensionUrl();
+
+    /**
+     * Determines whether the attribute represents an extension.
+     *
+     * @return <code>true</code> if the attribute represents an extension.
+     * @see #isModifierExtension()
+     */
+    boolean isExtension();
+
+    /**
+     * Determines whether the attribute represents a modifier extension.
+     *
+     * @return <code>true</code> if the attribute represents a modifier extension.
+     * @see #isExtension()
+     */
+    boolean isModifierExtension();
+
+    /**
      * @return the description of the attribute
      */
     Optional<String> getDescription();

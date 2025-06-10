@@ -61,6 +61,7 @@ import org.hl7.fhir.r4.model.CodeType;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.Configuration;
+import org.hl7.fhir.r4.model.Extension;
 import org.hl7.fhir.r4.model.IntegerType;
 import org.hl7.fhir.r4.model.PositiveIntType;
 import org.hl7.fhir.r4.model.Property;
@@ -103,6 +104,7 @@ class CodeEmitterTest {
         when(this.frameworkTypeLocator.getGenericType()).thenReturn(ClassName.get(Type.class));
         when(this.frameworkTypeLocator.getBaseType()).thenReturn(ClassName.get(Base.class));
         when(this.frameworkTypeLocator.getPropertyType()).thenReturn(ClassName.get(Property.class));
+        when(this.frameworkTypeLocator.getExtensionType()).thenReturn(ClassName.get(Extension.class));
         this.emitter = new CodeEmitter(this.accessorProvider, this.frameworkTypeLocator);
     }
 
@@ -758,6 +760,200 @@ class CodeEmitterTest {
                         .getReturnType()
                         .getCanonicalName())
                 .isEqualTo(className.canonicalName());
+    }
+
+    // ======================================================================================================
+    // ==
+    // == extension and modifier extension attributes
+    // ==
+    // ======================================================================================================
+
+    @Test
+    void test_MethodGeneration_ExtensionAttribute_Single()
+            throws GeneratorException, SecurityException, NoSuchMethodException {
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
+        final ClassName className = ClassName.get(PACKAGE_NAME, "MethodGeneration_ExtensionAttribute_Single");
+        when(classData.getClassName()).thenReturn(className);
+        when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Flag"));
+        when(classData.isAbstractClass()).thenReturn(false);
+        when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+        when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+        when(classData.getDescription()).thenReturn(Optional.empty());
+        when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+        final var inputAttribute = mock(IClassAttribute.class);
+        when(inputAttribute.getName()).thenReturn("name1");
+        when(inputAttribute.getElementId()).thenReturn("TheStructureDefinition.Name1");
+        when(inputAttribute.getFhirName()).thenReturn("Name1");
+        when(inputAttribute.getDescription()).thenReturn(Optional.of("description 1"));
+        when(inputAttribute.getAttributeType()).thenReturn(ClassName.get(BooleanType.class));
+        when(inputAttribute.getActualType()).thenReturn(ClassName.get(BooleanType.class));
+        when(inputAttribute.getCreationType()).thenReturn(ClassName.get(BooleanType.class));
+        when(inputAttribute.getPrimitiveType()).thenReturn(Optional.of(TypeName.BOOLEAN));
+        final var modelTypes = ImmutableList.of(mockBooleanModelType());
+        when(inputAttribute.getModelTypes()).thenReturn(modelTypes);
+        when(inputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("boolean"));
+        when(inputAttribute.getBaseCastingMethod()).thenReturn(Optional.of("castToBoolean"));
+        when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of());
+        when(inputAttribute.isRepeating()).thenReturn(false);
+        when(inputAttribute.getAccessorGenerationMode())
+                .thenReturn(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_PRIMITIVE);
+        when(inputAttribute.isExtension()).thenReturn(true);
+        when(inputAttribute.getExtensionUrl()).thenReturn(Optional.of("http://the.extension.definition"));
+
+        when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
+
+        this.emitter.generate(classData);
+        final var generatedClass = compileSourceFile(className);
+
+        // can't really check the implementations here, at least not without parsing the source code
+        assertThat(generatedClass.getMethod("hasExtension").getDeclaringClass()).isEqualTo(generatedClass);
+        assertThat(generatedClass.getMethod("getExtension").getDeclaringClass()).isEqualTo(generatedClass);
+    }
+
+    @Test
+    void test_MethodGeneration_ExtensionAttribute_Repeating()
+            throws GeneratorException, SecurityException, NoSuchMethodException {
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
+        final ClassName className = ClassName.get(PACKAGE_NAME, "MethodGeneration_ExtensionAttribute_Repeating");
+        when(classData.getClassName()).thenReturn(className);
+        when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Flag"));
+        when(classData.isAbstractClass()).thenReturn(false);
+        when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+        when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+        when(classData.getDescription()).thenReturn(Optional.empty());
+        when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+        final var inputAttribute = mock(IClassAttribute.class);
+        when(inputAttribute.getName()).thenReturn("name1");
+        when(inputAttribute.getElementId()).thenReturn("TheStructureDefinition.Name1");
+        when(inputAttribute.getFhirName()).thenReturn("Name1");
+        when(inputAttribute.getDescription()).thenReturn(Optional.of("description 1"));
+        when(inputAttribute.getAttributeType()).thenReturn(ClassName.get(Address.class));
+        when(inputAttribute.getActualType())
+                .thenReturn(ParameterizedTypeName.get(ClassName.get(List.class), ClassName.get(Address.class)));
+        when(inputAttribute.getCreationType())
+                .thenReturn(ParameterizedTypeName.get(ClassName.get(ArrayList.class), ClassName.get(Address.class)));
+        final var modelTypes = ImmutableList.of(mockAddressModelType());
+        when(inputAttribute.getModelTypes()).thenReturn(modelTypes);
+        when(inputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("Address"));
+        when(inputAttribute.getBaseCastingMethod()).thenReturn(Optional.of("castToAddress"));
+        when(inputAttribute.isRepeating()).thenReturn(true);
+        when(inputAttribute.getAccessorGenerationMode())
+                .thenReturn(AccessorGenerationMode.SINGLE_TYPE_REPEATING_ELEMENT);
+        when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of());
+        when(inputAttribute.isExtension()).thenReturn(true);
+        when(inputAttribute.getExtensionUrl()).thenReturn(Optional.of("http://the.extension.definition"));
+
+        when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
+
+        this.emitter.generate(classData);
+        final var generatedClass = compileSourceFile(className);
+
+        // can't really check the implementations here, at least not without parsing the source code
+        assertThat(generatedClass.getMethod("hasExtension").getDeclaringClass()).isEqualTo(generatedClass);
+        assertThat(generatedClass.getMethod("getExtension").getDeclaringClass()).isEqualTo(generatedClass);
+    }
+
+    @Test
+    void test_MethodGeneration_ModiferExtensionAttribute()
+            throws GeneratorException, SecurityException, NoSuchMethodException {
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
+        final ClassName className =
+                ClassName.get(PACKAGE_NAME, "MethodGeneration_ModifierExtensionAttribute_Repeating");
+        when(classData.getClassName()).thenReturn(className);
+        when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Flag"));
+        when(classData.isAbstractClass()).thenReturn(false);
+        when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+        when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+        when(classData.getDescription()).thenReturn(Optional.empty());
+        when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+        final var inputAttribute = mock(IClassAttribute.class);
+        when(inputAttribute.getName()).thenReturn("name1");
+        when(inputAttribute.getElementId()).thenReturn("TheStructureDefinition.Name1");
+        when(inputAttribute.getFhirName()).thenReturn("Name1");
+        when(inputAttribute.getDescription()).thenReturn(Optional.of("description 1"));
+        when(inputAttribute.getAttributeType()).thenReturn(ClassName.get(BooleanType.class));
+        when(inputAttribute.getActualType()).thenReturn(ClassName.get(BooleanType.class));
+        when(inputAttribute.getCreationType()).thenReturn(ClassName.get(BooleanType.class));
+        when(inputAttribute.getPrimitiveType()).thenReturn(Optional.of(TypeName.BOOLEAN));
+        final var modelTypes = ImmutableList.of(mockBooleanModelType());
+        when(inputAttribute.getModelTypes()).thenReturn(modelTypes);
+        when(inputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("boolean"));
+        when(inputAttribute.getBaseCastingMethod()).thenReturn(Optional.of("castToBoolean"));
+        when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of());
+        when(inputAttribute.isRepeating()).thenReturn(false);
+        when(inputAttribute.getAccessorGenerationMode())
+                .thenReturn(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_PRIMITIVE);
+        when(inputAttribute.isModifierExtension()).thenReturn(true);
+        when(inputAttribute.getExtensionUrl()).thenReturn(Optional.of("http://the.extension.definition"));
+
+        when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
+
+        this.emitter.generate(classData);
+        final var generatedClass = compileSourceFile(className);
+
+        // can't really check the implementations here, at least not without parsing the source code
+        assertThat(generatedClass.getMethod("hasModifierExtension").getDeclaringClass())
+                .isEqualTo(generatedClass);
+        assertThat(generatedClass.getMethod("getModifierExtension").getDeclaringClass())
+                .isEqualTo(generatedClass);
+    }
+
+    @Test
+    void test_MethodGeneration_ModiferExtensionAttribute_Repeating()
+            throws GeneratorException, SecurityException, NoSuchMethodException {
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
+        final ClassName className =
+                ClassName.get(PACKAGE_NAME, "MethodGeneration_ModifierExtensionAttribute_Repeating");
+        when(classData.getClassName()).thenReturn(className);
+        when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Flag"));
+        when(classData.isAbstractClass()).thenReturn(false);
+        when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+        when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+        when(classData.getDescription()).thenReturn(Optional.empty());
+        when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+        final var inputAttribute = mock(IClassAttribute.class);
+        when(inputAttribute.getName()).thenReturn("name1");
+        when(inputAttribute.getElementId()).thenReturn("TheStructureDefinition.Name1");
+        when(inputAttribute.getFhirName()).thenReturn("Name1");
+        when(inputAttribute.getDescription()).thenReturn(Optional.of("description 1"));
+        when(inputAttribute.getAttributeType()).thenReturn(ClassName.get(Address.class));
+        when(inputAttribute.getActualType())
+                .thenReturn(ParameterizedTypeName.get(ClassName.get(List.class), ClassName.get(Address.class)));
+        when(inputAttribute.getCreationType())
+                .thenReturn(ParameterizedTypeName.get(ClassName.get(ArrayList.class), ClassName.get(Address.class)));
+        final var modelTypes = ImmutableList.of(mockAddressModelType());
+        when(inputAttribute.getModelTypes()).thenReturn(modelTypes);
+        when(inputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("Address"));
+        when(inputAttribute.getBaseCastingMethod()).thenReturn(Optional.of("castToAddress"));
+        when(inputAttribute.isRepeating()).thenReturn(true);
+        when(inputAttribute.getAccessorGenerationMode())
+                .thenReturn(AccessorGenerationMode.SINGLE_TYPE_REPEATING_ELEMENT);
+        when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of());
+        when(inputAttribute.isModifierExtension()).thenReturn(true);
+        when(inputAttribute.getExtensionUrl()).thenReturn(Optional.of("http://the.extension.definition"));
+
+        when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
+
+        this.emitter.generate(classData);
+        final var generatedClass = compileSourceFile(className);
+
+        // can't really check the implementations here, at least not without parsing the source code
+        assertThat(generatedClass.getMethod("hasModifierExtension").getDeclaringClass())
+                .isEqualTo(generatedClass);
+        assertThat(generatedClass.getMethod("getModifierExtension").getDeclaringClass())
+                .isEqualTo(generatedClass);
     }
 
     // ======================================================================================================

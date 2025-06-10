@@ -21,7 +21,7 @@ import org.hl7.fhir.r4.model.Property;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-06-02T10:33:57.817808200Z"
+		date = "2025-06-09T14:43:41.596349400Z"
 )
 @ResourceDef(
 		profile = "http://fhlintstone.de/demo/StructureDefinition/SpecializedPatient"
@@ -64,7 +64,7 @@ public class SpecializedPatient extends GeneralPatient {
 
 	/**
 	 * Determines whether the element Patient.extension:color is present and contains a value.
-	 * @return <code>true<code> if the element Patient.extension:color is present and contains a value
+	 * @return <code>true</code> if the element Patient.extension:color is present and contains a value
 	 */
 	public boolean hasColor() {
 		return this.color != null && !this.color.isEmpty();
@@ -223,6 +223,22 @@ public class SpecializedPatient extends GeneralPatient {
 			default:
 				return super.setProperty(name, value);
 		}
+	}
+
+	@Override
+	public List<org.hl7.fhir.r4.model.Extension> getExtension() {
+		final var extensions = super.getExtension();
+		if (extensions.stream().noneMatch(e -> e.getUrl().equals("http://fhlintstone.de/StructureDefinition/ColorExtension"))) {
+			extensions.add(new org.hl7.fhir.r4.model.Extension("http://fhlintstone.de/StructureDefinition/ColorExtension").setValue(this.color));
+		}
+		return extensions;
+	}
+
+	@Override
+	public boolean hasExtension() {
+		var hasExtension = super.hasExtension();
+		hasExtension |= this.hasColor();
+		return hasExtension;
 	}
 
 	@Override

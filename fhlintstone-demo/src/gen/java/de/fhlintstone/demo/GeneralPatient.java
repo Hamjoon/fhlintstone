@@ -23,7 +23,7 @@ import org.hl7.fhir.r4.model.StringType;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-06-02T10:33:57.811809100Z"
+		date = "2025-06-09T14:43:41.589351400Z"
 )
 @ResourceDef(
 		profile = "http://fhlintstone.de/demo/StructureDefinition/GeneralPatient"
@@ -106,7 +106,7 @@ public abstract class GeneralPatient extends Patient {
 	/**
 	 * Determines whether the element Patient.extension:phonetic is present and contains at least one value.
 	 * This method will return <code>false</code> if the list only contains empty items.
-	 * @return <code>true<code> if the element Patient.extension:phonetic is present and contains a value
+	 * @return <code>true</code> if the element Patient.extension:phonetic is present and contains a value
 	 */
 	public boolean hasPhonetic() {
 		if (this.phonetic == null) {
@@ -269,6 +269,24 @@ public abstract class GeneralPatient extends Patient {
 			default:
 				return super.setProperty(name, value);
 		}
+	}
+
+	@Override
+	public List<org.hl7.fhir.r4.model.Extension> getExtension() {
+		final var extensions = super.getExtension();
+		if (extensions.stream().noneMatch(e -> e.getUrl().equals("http://fhlintstone.de/StructureDefinition/PhoneticLetterExtension"))) {
+			for(var value: phonetic) {
+				extensions.add(new org.hl7.fhir.r4.model.Extension("http://fhlintstone.de/StructureDefinition/PhoneticLetterExtension").setValue(value));
+			}
+		}
+		return extensions;
+	}
+
+	@Override
+	public boolean hasExtension() {
+		var hasExtension = super.hasExtension();
+		hasExtension |= this.hasPhonetic();
+		return hasExtension;
 	}
 
 	@Override

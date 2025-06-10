@@ -338,7 +338,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             throws GeneratorException {
         logger.entry(uri);
         final var newType = prepareTopLevelClassInformation(
-                classConfiguration, resource, uri, accessor, this.frameworkTypeLocator.getBackboneElementType());
+                classConfiguration, resource, uri, accessor, this.frameworkTypeLocator.getExtensionType());
         final var elementTree = createElementTree(accessor);
         generateExtensionAttributes(newType, elementTree.getRootNode());
         return logger.exit(newType);

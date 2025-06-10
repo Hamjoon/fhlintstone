@@ -47,6 +47,15 @@ public final class ClassAttribute implements IClassAttribute {
     private final String elementId;
 
     @Getter
+    private final Optional<String> extensionUrl;
+
+    @Getter
+    private final boolean extension;
+
+    @Getter
+    private final boolean modifierExtension;
+
+    @Getter
     private final Optional<String> description;
 
     @Getter

@@ -57,6 +57,8 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.extern.slf4j.XSlf4j;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.instance.model.api.IBaseHasExtensions;
+import org.hl7.fhir.instance.model.api.IBaseHasModifierExtensions;
 import org.hl7.fhir.r4.model.Base;
 import org.hl7.fhir.r4.model.Element;
 
@@ -202,6 +204,10 @@ public class CodeEmitter implements ICodeEmitter {
         generateMethodRemoveChild(classBuilder, classData);
         generateMethodSetPropertyByHash(classBuilder, classData);
         generateMethodSetPropertyByName(classBuilder, classData);
+        generateMethodGetExtension(classBuilder, classData);
+        generateMethodHasExtension(classBuilder, classData);
+        generateMethodGetModifierExtension(classBuilder, classData);
+        generateMethodHasModifierExtension(classBuilder, classData);
         generateMethodCreate(classBuilder, classData);
     }
 
@@ -1647,6 +1653,144 @@ public class CodeEmitter implements ICodeEmitter {
                     .addCode("$<")
                     .endControlFlow();
             classBuilder.addMethod(removeChildMethod.build());
+        }
+        logger.exit();
+    }
+
+    /**
+     * Generates the override of {@link IBaseHasExtensions#getExtension()} if
+     * necessary.
+     */
+    private void generateMethodGetExtension(Builder classBuilder, IClassData classData) throws GeneratorException {
+        logger.entry(classBuilder, classData);
+        final var extensionAttributes = classData.getAttributes().stream()
+                .filter(IClassAttribute::isExtension)
+                .toList();
+        if (!extensionAttributes.isEmpty()) {
+            logger.debug("Generating method getExtension");
+            final var extensionType = this.frameworkTypeLocator.getExtensionType();
+            final var getExtensionMethod = MethodSpec.methodBuilder("getExtension")
+                    .addModifiers(Modifier.PUBLIC)
+                    .returns(ParameterizedTypeName.get(ClassName.get(List.class), extensionType))
+                    .addAnnotation(Override.class)
+                    .addStatement("final var extensions = super.getExtension()");
+            for (final var attribute : extensionAttributes) {
+                final var url = attribute
+                        .getExtensionUrl()
+                        .orElseThrow(() -> new GeneratorException(String.format(
+                                "Attribute %s is marked as an extension but does not provide an extension URL",
+                                attribute.getName())));
+                getExtensionMethod.beginControlFlow(
+                        "if (extensions.stream().noneMatch(e -> e.getUrl().equals($S)))", url);
+                if (attribute.isRepeating()) {
+                    getExtensionMethod
+                            .beginControlFlow("for(var value: $N)", attribute.getName())
+                            .addStatement("extensions.add(new $T($S).setValue(value))", extensionType, url)
+                            .endControlFlow();
+
+                } else {
+                    getExtensionMethod.addStatement(
+                            "extensions.add(new $T($S).setValue(this.$N))", extensionType, url, attribute.getName());
+                }
+                getExtensionMethod.endControlFlow();
+            }
+            getExtensionMethod.addStatement("return extensions");
+            classBuilder.addMethod(getExtensionMethod.build());
+        }
+        logger.exit();
+    }
+
+    /**
+     * Generates the override of {@link IBaseHasExtensions#hasExtension()} if
+     * necessary.
+     */
+    private void generateMethodHasExtension(Builder classBuilder, IClassData classData) throws GeneratorException {
+        logger.entry(classBuilder, classData);
+        final var extensionAttributes = classData.getAttributes().stream()
+                .filter(IClassAttribute::isExtension)
+                .toList();
+        if (!extensionAttributes.isEmpty()) {
+            logger.debug("Generating method hasExtension");
+            final var hasExtensionMethod = MethodSpec.methodBuilder("hasExtension")
+                    .addModifiers(Modifier.PUBLIC)
+                    .returns(TypeName.BOOLEAN)
+                    .addAnnotation(Override.class)
+                    .addStatement("var hasExtension = super.hasExtension()");
+            for (final var attribute : extensionAttributes) {
+                hasExtensionMethod.addStatement("hasExtension |= this.$N()", getMethodName("has", attribute));
+            }
+            hasExtensionMethod.addStatement("return hasExtension");
+            classBuilder.addMethod(hasExtensionMethod.build());
+        }
+        logger.exit();
+    }
+
+    /**
+     * Generates the override of {@link IBaseHasModifierExtensions#getModifierExtension()} if
+     * necessary.
+     */
+    private void generateMethodGetModifierExtension(Builder classBuilder, IClassData classData)
+            throws GeneratorException {
+        logger.entry(classBuilder, classData);
+        final var extensionAttributes = classData.getAttributes().stream()
+                .filter(IClassAttribute::isModifierExtension)
+                .toList();
+        if (!extensionAttributes.isEmpty()) {
+            logger.debug("Generating method getModifierExtension");
+            final var extensionType = this.frameworkTypeLocator.getExtensionType();
+            final var getExtensionMethod = MethodSpec.methodBuilder("getModifierExtension")
+                    .addModifiers(Modifier.PUBLIC)
+                    .returns(ParameterizedTypeName.get(ClassName.get(List.class), extensionType))
+                    .addAnnotation(Override.class)
+                    .addStatement("final var extensions = super.getModifierExtension()");
+            for (final var attribute : extensionAttributes) {
+                final var url = attribute
+                        .getExtensionUrl()
+                        .orElseThrow(() -> new GeneratorException(String.format(
+                                "Attribute %s is marked as an extension but does not provide an extension URL",
+                                attribute.getName())));
+                getExtensionMethod.beginControlFlow(
+                        "if (extensions.stream().noneMatch(e -> e.getUrl().equals($S)))", url);
+                if (attribute.isRepeating()) {
+                    getExtensionMethod
+                            .beginControlFlow("for(var value: $N)", attribute.getName())
+                            .addStatement("extensions.add(new $T($S).setValue(value))", extensionType, url)
+                            .endControlFlow();
+
+                } else {
+                    getExtensionMethod.addStatement(
+                            "extensions.add(new $T($S).setValue(this.$N))", extensionType, url, attribute.getName());
+                }
+                getExtensionMethod.endControlFlow();
+            }
+            getExtensionMethod.addStatement("return extensions");
+            classBuilder.addMethod(getExtensionMethod.build());
+        }
+        logger.exit();
+    }
+
+    /**
+     * Generates the override of {@link IBaseHasModifierExtensions#hasModifierExtension()} if
+     * necessary.
+     */
+    private void generateMethodHasModifierExtension(Builder classBuilder, IClassData classData)
+            throws GeneratorException {
+        logger.entry(classBuilder, classData);
+        final var extensionAttributes = classData.getAttributes().stream()
+                .filter(IClassAttribute::isModifierExtension)
+                .toList();
+        if (!extensionAttributes.isEmpty()) {
+            logger.debug("Generating method hasModifierExtension");
+            final var hasExtensionMethod = MethodSpec.methodBuilder("hasModifierExtension")
+                    .addModifiers(Modifier.PUBLIC)
+                    .returns(TypeName.BOOLEAN)
+                    .addAnnotation(Override.class)
+                    .addStatement("var hasExtension = super.hasModifierExtension()");
+            for (final var attribute : extensionAttributes) {
+                hasExtensionMethod.addStatement("hasExtension |= this.$N()", getMethodName("has", attribute));
+            }
+            hasExtensionMethod.addStatement("return hasExtension");
+            classBuilder.addMethod(hasExtensionMethod.build());
         }
         logger.exit();
     }

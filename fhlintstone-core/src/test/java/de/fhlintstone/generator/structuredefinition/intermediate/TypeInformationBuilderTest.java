@@ -254,8 +254,8 @@ class TypeInformationBuilderTest {
         final var extensionAccessor = mockAccessorWithSnapshot(extensionResource, "DefinitionName", baseUri);
         final var extensionClassName = mockClassConfiguration(extensionUri);
 
-        final var backboneElementType = mock(TypeName.class);
-        when(this.frameworkTypeLocator.getBackboneElementType()).thenReturn(backboneElementType);
+        final var extensionType = mock(TypeName.class);
+        when(this.frameworkTypeLocator.getExtensionType()).thenReturn(extensionType);
 
         mockElementTree(baseAccessor, extensionAccessor);
 
@@ -273,7 +273,7 @@ class TypeInformationBuilderTest {
         assertThat(typeInformation.getResource()).isEqualTo(extensionResource);
         assertThat(typeInformation.isGenerated()).isTrue();
         assertThat(typeInformation.getTypeName()).isEqualTo(extensionClassName);
-        assertThat(typeInformation.getParentTypeName()).contains(backboneElementType);
+        assertThat(typeInformation.getParentTypeName()).contains(extensionType);
         assertThat(typeInformation.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
     }
 

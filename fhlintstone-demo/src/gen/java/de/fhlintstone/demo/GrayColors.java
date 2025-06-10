@@ -11,51 +11,51 @@ import org.hl7.fhir.r4.model.Coding;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-06-02T10:33:57.693374Z"
+		date = "2025-06-09T14:43:41.562349700Z"
 )
 public enum GrayColors {
 	/**
-	 * Black ((no description available))
+	 * Black (Black (#000000FF))
 	 */
 	BLACK,
 
 	/**
-	 * Dark_Gray ((no description available))
+	 * Dark_Gray (DarkGray (#A9A9A9FF))
 	 */
 	DARK_GRAY,
 
 	/**
-	 * Dark_Slate_Gray ((no description available))
+	 * Dark_Slate_Gray (DarkSlateGray (#2F4F4FFF))
 	 */
 	DARK_SLATE_GRAY,
 
 	/**
-	 * Dim_Gray ((no description available))
+	 * Dim_Gray (DimGray (#696969FF))
 	 */
 	DIM_GRAY,
 
 	/**
-	 * Gainsboro ((no description available))
+	 * Gainsboro (Gainsboro (#DCDCDCFF))
 	 */
 	GAINSBORO,
 
 	/**
-	 * Gray ((no description available))
+	 * Gray (Gray (#808080FF))
 	 */
 	GRAY,
 
 	/**
-	 * Silver ((no description available))
+	 * Silver (Silver (#C0C0C0FF))
 	 */
 	SILVER,
 
 	/**
-	 * White ((no description available))
+	 * White (White (#FFFFFFFF))
 	 */
 	WHITE,
 
 	/**
-	 * White_Smoke ((no description available))
+	 * White_Smoke (WhiteSmoke (#F5F5F5FF))
 	 */
 	WHITE_SMOKE;
 
@@ -141,15 +141,15 @@ public enum GrayColors {
 
 	public Coding toCoding() {
 		switch(this) {
-			case BLACK: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Black", "(no description available)");
-			case DARK_GRAY: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Gray", "(no description available)");
-			case DARK_SLATE_GRAY: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Slate_Gray", "(no description available)");
-			case DIM_GRAY: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dim_Gray", "(no description available)");
-			case GAINSBORO: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Gainsboro", "(no description available)");
-			case GRAY: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Gray", "(no description available)");
-			case SILVER: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Silver", "(no description available)");
-			case WHITE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "White", "(no description available)");
-			case WHITE_SMOKE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "White_Smoke", "(no description available)");
+			case BLACK: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Black", "Black (#000000FF)");
+			case DARK_GRAY: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Gray", "DarkGray (#A9A9A9FF)");
+			case DARK_SLATE_GRAY: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Slate_Gray", "DarkSlateGray (#2F4F4FFF)");
+			case DIM_GRAY: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dim_Gray", "DimGray (#696969FF)");
+			case GAINSBORO: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Gainsboro", "Gainsboro (#DCDCDCFF)");
+			case GRAY: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Gray", "Gray (#808080FF)");
+			case SILVER: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Silver", "Silver (#C0C0C0FF)");
+			case WHITE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "White", "White (#FFFFFFFF)");
+			case WHITE_SMOKE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "White_Smoke", "WhiteSmoke (#F5F5F5FF)");
 			default:throw new FHIRException("Unexpected enum value");
 		}
 	}
@@ -171,15 +171,15 @@ public enum GrayColors {
 
 	public String getDisplay() {
 		switch(this) {
-			case BLACK: return "(no description available)";
-			case DARK_GRAY: return "(no description available)";
-			case DARK_SLATE_GRAY: return "(no description available)";
-			case DIM_GRAY: return "(no description available)";
-			case GAINSBORO: return "(no description available)";
-			case GRAY: return "(no description available)";
-			case SILVER: return "(no description available)";
-			case WHITE: return "(no description available)";
-			case WHITE_SMOKE: return "(no description available)";
+			case BLACK: return "Black (#000000FF)";
+			case DARK_GRAY: return "DarkGray (#A9A9A9FF)";
+			case DARK_SLATE_GRAY: return "DarkSlateGray (#2F4F4FFF)";
+			case DIM_GRAY: return "DimGray (#696969FF)";
+			case GAINSBORO: return "Gainsboro (#DCDCDCFF)";
+			case GRAY: return "Gray (#808080FF)";
+			case SILVER: return "Silver (#C0C0C0FF)";
+			case WHITE: return "White (#FFFFFFFF)";
+			case WHITE_SMOKE: return "WhiteSmoke (#F5F5F5FF)";
 			default: return "?";
 		}
 	}

@@ -11,21 +11,21 @@ import org.hl7.fhir.r4.model.Coding;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-06-02T10:33:57.690374400Z"
+		date = "2025-06-09T14:43:41.560350100Z"
 )
 public enum ColorAbsentReason {
 	/**
-	 * asked-declined ((no description available))
+	 * asked-declined (Asked But Declined)
 	 */
 	ASKED_DECLINED,
 
 	/**
-	 * asked-unknown ((no description available))
+	 * asked-unknown (Asked But Unknown)
 	 */
 	ASKED_UNKNOWN,
 
 	/**
-	 * not-asked ((no description available))
+	 * not-asked (Not Asked)
 	 */
 	NOT_ASKED;
 
@@ -69,9 +69,9 @@ public enum ColorAbsentReason {
 
 	public Coding toCoding() {
 		switch(this) {
-			case ASKED_DECLINED: return new Coding("http://terminology.hl7.org/CodeSystem/data-absent-reason", "asked-declined", "(no description available)");
-			case ASKED_UNKNOWN: return new Coding("http://terminology.hl7.org/CodeSystem/data-absent-reason", "asked-unknown", "(no description available)");
-			case NOT_ASKED: return new Coding("http://terminology.hl7.org/CodeSystem/data-absent-reason", "not-asked", "(no description available)");
+			case ASKED_DECLINED: return new Coding("http://terminology.hl7.org/CodeSystem/data-absent-reason", "asked-declined", "Asked But Declined");
+			case ASKED_UNKNOWN: return new Coding("http://terminology.hl7.org/CodeSystem/data-absent-reason", "asked-unknown", "Asked But Unknown");
+			case NOT_ASKED: return new Coding("http://terminology.hl7.org/CodeSystem/data-absent-reason", "not-asked", "Not Asked");
 			default:throw new FHIRException("Unexpected enum value");
 		}
 	}
@@ -87,9 +87,9 @@ public enum ColorAbsentReason {
 
 	public String getDisplay() {
 		switch(this) {
-			case ASKED_DECLINED: return "(no description available)";
-			case ASKED_UNKNOWN: return "(no description available)";
-			case NOT_ASKED: return "(no description available)";
+			case ASKED_DECLINED: return "Asked But Declined";
+			case ASKED_UNKNOWN: return "Asked But Unknown";
+			case NOT_ASKED: return "Not Asked";
 			default: return "?";
 		}
 	}
