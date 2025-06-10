@@ -17,7 +17,7 @@
  * limitations under the License.
  *
  */
-package de.fhlintstone.utilities;
+package de.fhlintstone.fhir;
 
 import java.net.URI;
 import java.util.Optional;
@@ -67,7 +67,7 @@ public interface IResourceUtilities {
 
     /**
      * Attempts to determine the URI to access a StructureDefinition from the type
-     * code. This method woll resolve FHIR types without the URL prefix (like
+     * code. This method will resolve FHIR types without the URL prefix (like
      * boolean) and exchange the FHRIpath types.
      *
      * <b>Caution:</b> It can not be assumed that the URI is correct in all cases,

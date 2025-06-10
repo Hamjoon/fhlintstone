@@ -17,7 +17,7 @@
  * limitations under the License.
  *
  */
-package de.fhlintstone.utilities;
+package de.fhlintstone.fhir;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
 import com.google.common.base.Strings;

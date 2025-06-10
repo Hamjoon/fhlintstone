@@ -29,9 +29,9 @@ import static org.mockito.Mockito.mock;
 
 import ca.uhn.fhir.context.FhirContext;
 import de.fhlintstone.accessors.IAccessorProvider;
+import de.fhlintstone.fhir.IResourceUtilities;
+import de.fhlintstone.fhir.ResourceUtilities;
 import de.fhlintstone.process.IContextProvider;
-import de.fhlintstone.utilities.IResourceUtilities;
-import de.fhlintstone.utilities.ResourceUtilities;
 import java.io.File;
 import java.net.URI;
 import java.net.URISyntaxException;

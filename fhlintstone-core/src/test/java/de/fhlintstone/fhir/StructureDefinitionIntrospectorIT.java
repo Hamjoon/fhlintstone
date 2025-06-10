@@ -33,8 +33,6 @@ import de.fhlintstone.packages.PackageFileException;
 import de.fhlintstone.packages.PackageRegistry;
 import de.fhlintstone.process.ContextProvider;
 import de.fhlintstone.process.IContextProvider;
-import de.fhlintstone.utilities.IResourceUtilities;
-import de.fhlintstone.utilities.ResourceUtilities;
 import java.io.File;
 import java.net.URI;
 import org.junit.jupiter.api.AfterEach;

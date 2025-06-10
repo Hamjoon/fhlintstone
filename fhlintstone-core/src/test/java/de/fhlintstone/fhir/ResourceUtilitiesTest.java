@@ -17,7 +17,7 @@
  * limitations under the License.
  *
  */
-package de.fhlintstone.utilities;
+package de.fhlintstone.fhir;
 
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.assertEquals;
