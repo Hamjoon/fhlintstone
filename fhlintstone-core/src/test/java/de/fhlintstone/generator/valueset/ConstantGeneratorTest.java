@@ -26,6 +26,7 @@ import static org.mockito.Mockito.when;
 import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
 import de.fhlintstone.accessors.IAccessorProvider;
+import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.model.ICanonicalTypeAccessor;
 import de.fhlintstone.accessors.model.ICodeSystemAccessor;
 import de.fhlintstone.accessors.model.IConceptDefinitionComponentAccessor;
@@ -60,18 +61,22 @@ class ConstantGeneratorTest {
     @Mock
     IFilterCalculator filterCalculator;
 
+    @Mock
+    IFrameworkTypeLocator frameworkTypeLocator;
+
     MockitoSession mockito;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         this.mockito = Mockito.mockitoSession()
                 .initMocks(this)
                 .strictness(Strictness.LENIENT)
                 .startMocking();
+        when(this.frameworkTypeLocator.getCodingType()).thenReturn(ClassName.get(Coding.class));
     }
 
     @AfterEach
-    public void tearDown() {
+    void tearDown() {
         this.mockito.finishMocking();
     }
 
@@ -131,7 +136,6 @@ class ConstantGeneratorTest {
         when(valueSetAccessor.getName()).thenReturn(Optional.of("TheValueSet"));
         when(valueSetAccessor.getUrl()).thenReturn(Optional.of("http://the.value.set"));
         when(valueSetAccessor.getDescription()).thenReturn(Optional.of("The ValueSet Description"));
-        when(valueSetAccessor.getCodingType()).thenReturn(ClassName.get(Coding.class));
         when(valueSetAccessor.getCompose()).thenReturn(Optional.of(composeComponent));
 
         final var generator = new ConstantGenerator(this.packageRegistry, this.accessorProvider, this.filterCalculator);
@@ -205,7 +209,6 @@ class ConstantGeneratorTest {
         when(accessor.getName()).thenReturn(Optional.of("TheValueSet"));
         when(accessor.getUrl()).thenReturn(Optional.of("http://the.value.set"));
         when(accessor.getDescription()).thenReturn(Optional.of("The ValueSet Description"));
-        when(accessor.getCodingType()).thenReturn(ClassName.get(Coding.class));
         when(accessor.getCompose()).thenReturn(Optional.of(composeComponent));
 
         final var generator = new ConstantGenerator(this.packageRegistry, this.accessorProvider, this.filterCalculator);

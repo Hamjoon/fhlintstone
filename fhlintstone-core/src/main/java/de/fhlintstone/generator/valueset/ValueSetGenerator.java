@@ -21,6 +21,7 @@ package de.fhlintstone.generator.valueset;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
 import de.fhlintstone.accessors.IAccessorProvider;
+import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.model.IValueSetAccessor;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
@@ -43,6 +44,7 @@ public class ValueSetGenerator implements IValueSetGenerator {
 
     private final IPackageRegistry packageRegistry;
     private final IAccessorProvider accessorProvider;
+    private final IFrameworkTypeLocator frameworkTypeLocator;
     private final IGeneratedTypeNameRegistry generatedTypeNameRegistry;
     private final IConstantGenerator constantGenerator;
     private final ICodeEmitter codeEmitter;
@@ -52,6 +54,7 @@ public class ValueSetGenerator implements IValueSetGenerator {
      *
      * @param packageRegistry           the {@link IPackageRegistry} to use
      * @param accessorProvider          the {@link IAccessorProvider} to use
+     * @param frameworkTypeLocator      the {@link IFrameworkTypeLocator} to use
      * @param generatedTypeNameRegistry the {@link IGeneratedTypeNameRegistry} to
      *                                  use
      * @param constantGenerator         the {@link IConstantGenerator} to use
@@ -61,12 +64,14 @@ public class ValueSetGenerator implements IValueSetGenerator {
     public ValueSetGenerator(
             IPackageRegistry packageRegistry,
             IAccessorProvider accessorProvider,
+            IFrameworkTypeLocator frameworkTypeLocator,
             IGeneratedTypeNameRegistry generatedTypeNameRegistry,
             IConstantGenerator constantGenerator,
             ICodeEmitter codeEmitter) {
         super();
         this.packageRegistry = packageRegistry;
         this.accessorProvider = accessorProvider;
+        this.frameworkTypeLocator = frameworkTypeLocator;
         this.generatedTypeNameRegistry = generatedTypeNameRegistry;
         this.constantGenerator = constantGenerator;
         this.codeEmitter = codeEmitter;
@@ -89,7 +94,7 @@ public class ValueSetGenerator implements IValueSetGenerator {
                     .withValueSetName(accessor.getName().orElseThrow())
                     .withValueSetURL(accessor.getUrl().orElseThrow())
                     .withDescription(accessor.getDescription())
-                    .withCodingType(accessor.getCodingType())
+                    .withCodingType(this.frameworkTypeLocator.getCodingType())
                     .withOutputPath(globalConfiguration.getOutputPath())
                     .withEnumConstants(this.constantGenerator.generateEnumConstants(accessor))
                     .build();

@@ -135,26 +135,7 @@ class DependencyResourceVisitorR4 implements IDependencyResourceVisitor {
         // not relevant: Alias
         // not relevant: Base
         if (elementDefinition.hasBinding()) {
-            final var binding = elementDefinition.getBinding();
-            final var strength = binding.hasStrength() ? binding.getStrength() : BindingStrength.NULL;
-            switch (strength) {
-                case BindingStrength.NULL -> logger.warn("{}.binding.strength is not set, ignoring binding", location);
-
-                case BindingStrength.EXAMPLE -> logger.debug("Ignoring example binding of {}.binding", location);
-
-                default -> {
-                    if (binding.hasValueSet()) {
-                        final var valueSet = binding.getValueSet();
-                        logger.debug("Found dependency: {}.binding ValueSet {}", location, valueSet);
-                        collector.collect(valueSet, Origin.BINDING_VALUE_SET);
-                    } else {
-                        logger.warn(
-                                "Unchecked {}.binding with strength {} without ValueSet, dependency graph may be incomplete",
-                                location,
-                                strength);
-                    }
-                }
-            }
+            visitElementDefinitionBase(elementDefinition, collector, location);
         }
         if (elementDefinition.hasCode()) {
             logger.warn(
@@ -229,64 +210,99 @@ class DependencyResourceVisitorR4 implements IDependencyResourceVisitor {
         // not relevant: SliceNameElement
         // not relevant: Slicing
         if (elementDefinition.hasType()) {
-            // CAUTION: Read and understand
-            // https://hl7.org/fhir/elementdefinition-definitions.html#ElementDefinition.type
-            // before attempting to change this! Type references in FHIR can be tricky.
-            for (final var typeRefComponent : elementDefinition.getType()) {
-                // code[1..1]: References are URLs that are relative to
-                // http://hl7.org/fhir/StructureDefinition e.g. "string"
-                // is a reference to http://hl7.org/fhir/StructureDefinition/string. Absolute
-                // URLs are only allowed in
-                // logical models.
-                // If the element is a reference to another resource, this element contains
-                // "Reference", and the
-                // targetProfile element defines what resources can be referenced. The
-                // targetProfile may be a
-                // reference to the general definition of a resource (e.g.
-                // http://hl7.org/fhir/StructureDefinition/Patient).
-                if (!typeRefComponent.hasCode()) {
-                    logger.warn("ElementDefinition {} does not have a type.code set.", elementDefinition.getId());
+            visitElementDefinitionType(elementDefinition, collector, location);
+        }
+        logger.exit();
+    }
+
+    public void visitElementDefinitionBase(
+            ElementDefinition elementDefinition, IDependencyCollector collector, final String location)
+            throws DependencyException {
+        logger.entry(elementDefinition);
+        final var binding = elementDefinition.getBinding();
+        final var strength = binding.hasStrength() ? binding.getStrength() : BindingStrength.NULL;
+        switch (strength) {
+            case BindingStrength.NULL -> logger.warn("{}.binding.strength is not set, ignoring binding", location);
+
+            case BindingStrength.EXAMPLE -> logger.debug("Ignoring example binding of {}.binding", location);
+
+            default -> {
+                if (binding.hasValueSet()) {
+                    final var valueSet = binding.getValueSet();
+                    logger.debug("Found dependency: {}.binding ValueSet {}", location, valueSet);
+                    collector.collect(valueSet, Origin.BINDING_VALUE_SET);
                 } else {
-                    visitElementDefinitionType(
-                            typeRefComponent.getCode(), location, "type.code", Origin.TYPE_CODE, collector);
-                }
-
-                // profile[0..*]: Identifies a profile structure or implementation Guide that
-                // applies to the datatype
-                // this element refers to. If any profiles are specified, then the content must
-                // conform to at least one
-                // of them. The URL can be a local reference - to a contained
-                // StructureDefinition, or a reference to
-                // another StructureDefinition or Implementation Guide by a canonical URL. When
-                // an implementation guide
-                // is specified, the type SHALL conform to at least one profile defined in the
-                // implementation guide.
-                for (final var profile : typeRefComponent.getProfile()) {
-                    visitElementDefinitionType(
-                            profile.getValue(), location, "type.profile", Origin.TYPE_PROFILE, collector);
-                }
-
-                // targetProfile[0..*]: Used when the type is "Reference" or "canonical", and
-                // identifies a profile
-                // structure or implementation Guide that applies to the target of the reference
-                // this element refers
-                // to. If any profiles are specified, then the content must conform to at least
-                // one of them. The URL
-                // can be a local reference - to a contained StructureDefinition, or a reference
-                // to another
-                // StructureDefinition or Implementation Guide by a canonical URL. When an
-                // implementation guide is
-                // specified, the target resource SHALL conform to at least one profile defined
-                // in the implementation
-                // guide.
-                for (final var targetProfile : typeRefComponent.getTargetProfile()) {
-                    visitElementDefinitionType(
-                            targetProfile.getValue(),
+                    logger.warn(
+                            "Unchecked {}.binding with strength {} without ValueSet, dependency graph may be incomplete",
                             location,
-                            "type.targetProfile",
-                            Origin.TYPE_TARGET_PROFILE,
-                            collector);
+                            strength);
                 }
+            }
+        }
+        logger.exit();
+    }
+
+    public void visitElementDefinitionType(
+            ElementDefinition elementDefinition, IDependencyCollector collector, final String location)
+            throws DependencyException {
+        logger.entry(elementDefinition);
+        // CAUTION: Read and understand
+        // https://hl7.org/fhir/elementdefinition-definitions.html#ElementDefinition.type
+        // before attempting to change this! Type references in FHIR can be tricky.
+        for (final var typeRefComponent : elementDefinition.getType()) {
+            // code[1..1]: References are URLs that are relative to
+            // http://hl7.org/fhir/StructureDefinition e.g. "string"
+            // is a reference to http://hl7.org/fhir/StructureDefinition/string. Absolute
+            // URLs are only allowed in
+            // logical models.
+            // If the element is a reference to another resource, this element contains
+            // "Reference", and the
+            // targetProfile element defines what resources can be referenced. The
+            // targetProfile may be a
+            // reference to the general definition of a resource (e.g.
+            // http://hl7.org/fhir/StructureDefinition/Patient).
+            if (!typeRefComponent.hasCode()) {
+                logger.warn("ElementDefinition {} does not have a type.code set.", elementDefinition.getId());
+            } else {
+                visitElementDefinitionType(
+                        typeRefComponent.getCode(), location, "type.code", Origin.TYPE_CODE, collector);
+            }
+
+            // profile[0..*]: Identifies a profile structure or implementation Guide that
+            // applies to the datatype
+            // this element refers to. If any profiles are specified, then the content must
+            // conform to at least one
+            // of them. The URL can be a local reference - to a contained
+            // StructureDefinition, or a reference to
+            // another StructureDefinition or Implementation Guide by a canonical URL. When
+            // an implementation guide
+            // is specified, the type SHALL conform to at least one profile defined in the
+            // implementation guide.
+            for (final var profile : typeRefComponent.getProfile()) {
+                visitElementDefinitionType(
+                        profile.getValue(), location, "type.profile", Origin.TYPE_PROFILE, collector);
+            }
+
+            // targetProfile[0..*]: Used when the type is "Reference" or "canonical", and
+            // identifies a profile
+            // structure or implementation Guide that applies to the target of the reference
+            // this element refers
+            // to. If any profiles are specified, then the content must conform to at least
+            // one of them. The URL
+            // can be a local reference - to a contained StructureDefinition, or a reference
+            // to another
+            // StructureDefinition or Implementation Guide by a canonical URL. When an
+            // implementation guide is
+            // specified, the target resource SHALL conform to at least one profile defined
+            // in the implementation
+            // guide.
+            for (final var targetProfile : typeRefComponent.getTargetProfile()) {
+                visitElementDefinitionType(
+                        targetProfile.getValue(),
+                        location,
+                        "type.targetProfile",
+                        Origin.TYPE_TARGET_PROFILE,
+                        collector);
             }
         }
         logger.exit();
@@ -318,13 +334,7 @@ class DependencyResourceVisitorR4 implements IDependencyResourceVisitor {
     private void visitValueSet(ValueSet valueSet, IDependencyCollector collector) throws DependencyException {
         logger.entry(valueSet);
         if (valueSet.hasCompose()) {
-            final var valueSetCompose = valueSet.getCompose();
-            if (valueSetCompose.hasInclude()) {
-                visitValueSetComponents(collector, valueSetCompose.getInclude(), "include");
-            }
-            if (valueSetCompose.hasExclude()) {
-                visitValueSetComponents(collector, valueSetCompose.getExclude(), "exclude");
-            }
+            visitValueSetCompose(valueSet, collector);
         }
         // not relevant: Contact
         // not relevant: Copyright
@@ -355,6 +365,18 @@ class DependencyResourceVisitorR4 implements IDependencyResourceVisitor {
         // not relevant: UseContext
         // not relevant: Version
         // not relevant: VersionElement
+        logger.exit();
+    }
+
+    public void visitValueSetCompose(ValueSet valueSet, IDependencyCollector collector) throws DependencyException {
+        logger.entry(valueSet);
+        final var valueSetCompose = valueSet.getCompose();
+        if (valueSetCompose.hasInclude()) {
+            visitValueSetComponents(collector, valueSetCompose.getInclude(), "include");
+        }
+        if (valueSetCompose.hasExclude()) {
+            visitValueSetComponents(collector, valueSetCompose.getExclude(), "exclude");
+        }
         logger.exit();
     }
 

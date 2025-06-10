@@ -19,8 +19,6 @@
  */
 package de.fhlintstone.accessors.model;
 
-import com.palantir.javapoet.ClassName;
-import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import java.util.Optional;
 
 /**
@@ -74,15 +72,6 @@ public interface IValueSetAccessor extends IMetadataResourceAccessor {
      * @see org.hl7.fhir.r5.model.ValueSet#getDescription()
      */
     Optional<String> getDescription();
-
-    /**
-     * Returns the class name used to represent a FHIR Coding.
-     *
-     * @return the class name used to represent a FHIR Coding
-     * @deprecated use {@link IFrameworkTypeLocator#getCodingType()} instead
-     */
-    @Deprecated
-    ClassName getCodingType();
 
     /**
      * Returns the compose component of the ValueSet, if set.

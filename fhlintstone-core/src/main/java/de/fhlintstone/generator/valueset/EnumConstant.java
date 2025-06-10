@@ -60,6 +60,12 @@ public final class EnumConstant {
     @Builder.Default
     private final Optional<String> display = Optional.empty();
 
+    /**
+     * Determines whether two enum constants are equal with regards to the identifying portions system and code.
+     * This method will issue a warning if system and code are equal, but display or constantName are different.
+     * @param other the EnumConstant to compare to
+     * @return <code>true</code> if the two enum constants are equal in system and code
+     */
     public boolean equalsOnSystemAndCode(EnumConstant other) {
         final var equalOnSystemAndCode = this.system.equals(other.system) && this.code.equals(other.code);
         if (equalOnSystemAndCode

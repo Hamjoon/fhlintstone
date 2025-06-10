@@ -68,6 +68,7 @@ public interface IContextProvider {
      * @return the model, if any
      * @see FhirContext#getElementDefinition(String)
      */
+    @SuppressWarnings("java:S1452") // wrapped HAPI method uses the same generic type
     Optional<BaseRuntimeElementDefinition<?>> getElementDefinition(final String theElementName);
 
     /**
@@ -77,6 +78,7 @@ public interface IContextProvider {
      * @return the model, if any
      * @see FhirContext#getElementDefinition(Class)
      */
+    @SuppressWarnings("java:S1452") // wrapped HAPI method uses the same generic type
     Optional<BaseRuntimeElementDefinition<?>> getElementDefinition(final Class<? extends IBase> theElementType);
 
     /**

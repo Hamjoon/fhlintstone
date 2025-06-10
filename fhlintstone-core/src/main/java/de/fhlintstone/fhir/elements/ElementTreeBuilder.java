@@ -49,12 +49,12 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
     private final IAccessorProvider accessorProvider;
     private final IFrameworkTypeLocator frameworkTypeLocator;
 
-	/**
-	 * Constructor for dependency injection
-	 *
-	 * @param accessorProvider     the {@link IAccessorProvider} to use
-	 * @param frameworkTypeLocator the {@link IFrameworkTypeLocator} to use
-	 */
+    /**
+     * Constructor for dependency injection
+     *
+     * @param accessorProvider     the {@link IAccessorProvider} to use
+     * @param frameworkTypeLocator the {@link IFrameworkTypeLocator} to use
+     */
     @Inject
     public ElementTreeBuilder(IAccessorProvider accessorProvider, IFrameworkTypeLocator frameworkTypeLocator) {
         super();

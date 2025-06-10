@@ -31,6 +31,7 @@ import ca.uhn.fhir.context.FhirVersionEnum;
 import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
 import de.fhlintstone.accessors.IAccessorProvider;
+import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.model.IValueSetAccessor;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
@@ -61,6 +62,12 @@ class ValueSetGeneratorTest {
     IAccessorProvider accessorProvider;
 
     @Mock
+    IFrameworkTypeLocator frameworkTypeLocator;
+
+    @Mock
+    ClassName codingType;
+
+    @Mock
     IGeneratedTypeNameRegistry generatedTypeNameRegistry;
 
     @Mock
@@ -74,21 +81,23 @@ class ValueSetGeneratorTest {
     ValueSetGenerator generator;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         this.mockito = Mockito.mockitoSession()
                 .initMocks(this)
                 .strictness(Strictness.LENIENT)
                 .startMocking();
+        when(this.frameworkTypeLocator.getCodingType()).thenReturn(this.codingType);
         this.generator = new ValueSetGenerator(
                 this.packageRegistry,
                 this.accessorProvider,
+                this.frameworkTypeLocator,
                 this.generatedTypeNameRegistry,
                 this.constantGenerator,
                 this.codeEmitter);
     }
 
     @AfterEach
-    public void tearDown() {
+    void tearDown() {
         this.mockito.finishMocking();
     }
 
@@ -114,14 +123,11 @@ class ValueSetGeneratorTest {
                 .thenReturn(Optional.of(valueSetResource));
         when(valueSetResource.getStructureFhirVersionEnum()).thenReturn(FhirVersionEnum.R4);
 
-        final var codingType = mock(ClassName.class);
-
         final var valueSetAccessor = mock(IValueSetAccessor.class);
         when(this.accessorProvider.provideValueSetAccessor(valueSetResource)).thenReturn(valueSetAccessor);
         when(valueSetAccessor.getName()).thenReturn(Optional.of("TheValueSet"));
         when(valueSetAccessor.getUrl()).thenReturn(Optional.of(valueSetURI.toString()));
         when(valueSetAccessor.getDescription()).thenReturn(Optional.of("The ValueSet Description"));
-        when(valueSetAccessor.getCodingType()).thenReturn(codingType);
 
         final var enumConstant = mock(EnumConstant.class);
         final var enumConstants = ImmutableList.of(enumConstant);
@@ -139,7 +145,7 @@ class ValueSetGeneratorTest {
         assertEquals(valueSetURI.toString(), enumData.getValueSetURL());
         assertTrue(enumData.getDescription().isPresent());
         assertEquals("The ValueSet Description", enumData.getDescription().get());
-        assertEquals(codingType, enumData.getCodingType());
+        assertEquals(this.codingType, enumData.getCodingType());
         assertEquals("the/output/path", enumData.getOutputPath());
         assertThat(enumData.getEnumConstants()).containsOnly(enumConstant);
     }

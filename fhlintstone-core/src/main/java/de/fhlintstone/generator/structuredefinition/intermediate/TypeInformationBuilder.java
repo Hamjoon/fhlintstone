@@ -150,6 +150,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     /**
      * Creates the top-level type information object for the configured StructureDefinition.
      */
+    @SuppressWarnings("java:S3776") // can't be split up any more without making the intent hard to discern
     private Optional<? extends ITypeInformation> buildTopLevelType(
             ProcessConfiguration configuration, IDependencyNode dependencyNode, IBaseResource resource)
             throws GeneratorException {

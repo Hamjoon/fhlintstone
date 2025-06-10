@@ -19,13 +19,11 @@
  */
 package de.fhlintstone.accessors.model;
 
-import com.palantir.javapoet.ClassName;
 import de.fhlintstone.accessors.IAccessorCache;
 import java.util.Optional;
 import lombok.AccessLevel;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import org.hl7.fhir.r4b.model.Coding;
 import org.hl7.fhir.r4b.model.ValueSet;
 
 /**
@@ -74,11 +72,6 @@ public final class ValueSetAccessorR4B extends CanonicalResourceAccessorR4B impl
         } else {
             return Optional.empty();
         }
-    }
-
-    @Override
-    public ClassName getCodingType() {
-        return ClassName.get(Coding.class);
     }
 
     @Override

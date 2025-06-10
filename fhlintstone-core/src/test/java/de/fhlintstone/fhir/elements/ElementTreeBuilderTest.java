@@ -54,7 +54,7 @@ class ElementTreeBuilderTest {
     ElementTreeBuilder builder;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         this.mockito = Mockito.mockitoSession()
                 .initMocks(this)
                 .strictness(Strictness.LENIENT)
@@ -63,7 +63,7 @@ class ElementTreeBuilderTest {
     }
 
     @AfterEach
-    public void tearDown() {
+    void tearDown() {
         this.mockito.finishMocking();
     }
 
