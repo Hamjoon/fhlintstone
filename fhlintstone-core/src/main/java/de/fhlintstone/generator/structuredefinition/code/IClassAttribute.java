@@ -32,19 +32,21 @@ import java.util.Optional;
 public interface IClassAttribute {
 
     /**
+     * The name of the attribute as it should be generated in the class
+     *
      * @return the name of the attribute
      */
     String getName();
 
     /**
-     * Returns the local name (the path element) of the FHIR element, e.g. lastUpdated for Patient.meta.lastUpdated.
+     * The local name (the path element) of the FHIR element, e.g. lastUpdated for Patient.meta.lastUpdated.
      *
      * @return the local name of the FHIR element
      */
     String getFhirName();
 
     /**
-     * Returns the full ID of the FHIR element definition, e.g. Patient.meta.lastUpdated.
+     * The full ID of the FHIR element definition, e.g. Patient.meta.lastUpdated.
      *
      * @return the ID of the FHIR element definition
      */
@@ -54,7 +56,7 @@ public interface IClassAttribute {
      * Returns the URL of the extension if the attribute represents an extension.
      *
      * @return the URL of the extension if the attribute represents an extension
-     * @see IClassAttribute#isExtension()
+     * @see IClassAttribute#isExtension() 
      * @see #isModifierExtension()
      */
     Optional<String> getExtensionUrl();
@@ -76,12 +78,14 @@ public interface IClassAttribute {
     boolean isModifierExtension();
 
     /**
+     * The description of the attribute which is used as a JavaDoc in the generated class
+     *
      * @return the description of the attribute
      */
     Optional<String> getDescription();
 
     /**
-     * Returns the base type of the attribute. For single elements, this is the actual type of the
+     * The base type of the attribute. For single elements, this is the actual type of the
      * attribute. For elements that can occur more than once, this type returned by this method has
      * to be be wrapped into a list by the code generator.
      * @see #isRepeating()
@@ -90,7 +94,7 @@ public interface IClassAttribute {
     TypeName getAttributeType();
 
     /**
-     * Returns the actual Java type to use when generating or exposing the attribute. This is the type
+     * The actual Java type to use when generating or exposing the attribute. This is the type
      * used to generate the attribute as well as for some method return types. For elements that can
      * occur more than once, this is the base type wrapped into a generic list type.
      * @see #isRepeating()
@@ -99,7 +103,7 @@ public interface IClassAttribute {
     TypeName getActualType();
 
     /**
-     * Returns the actual Java type to use when creating an instance of the attribute. This is similar
+     * The actual Java type to use when creating an instance of the attribute. This is similar
      * to the actual type, but for elements that can occur more than once, it uses an instantiable list type.
      * @see #isRepeating()
      * @see #getActualType()
@@ -123,7 +127,7 @@ public interface IClassAttribute {
     ImmutableCollection<IMappedType> getModelTypes();
 
     /**
-     * Returns the list of property types that are returned by the methods <code>getProperty</code> and <code>getTypesForProperty</code>.
+     * The list of property types that are returned by the methods <code>getProperty</code> and <code>getTypesForProperty</code>.
      * @return the list of property types
      */
     ImmutableCollection<String> getPropertyTypes();
@@ -157,14 +161,14 @@ public interface IClassAttribute {
     AccessorGenerationMode getAccessorGenerationMode();
 
     /**
-     * Returns the minimum cardinality.
+     * The minimum cardinality.
      *
      * @return the minimum cardinality.
      */
     int getMin();
 
     /**
-     * Returns the maximum cardinality. Use {@link Child#MAX_UNLIMITED} to denote an unlimited
+     * The maximum cardinality. Use {@link Child#MAX_UNLIMITED} to denote an unlimited
      * number of occurrences.
      *
      * @return the maximum cardinality.
@@ -182,7 +186,7 @@ public interface IClassAttribute {
     boolean isDerivedFromPrimitiveType();
 
     /**
-     * Returns a definition of the attribute. This corresponds to the FHIR element
+     * A definition of the attribute. This corresponds to the FHIR element
      * ElementDefinition.definition.
      *
      * @return a description of the attribute
@@ -190,6 +194,8 @@ public interface IClassAttribute {
     Optional<String> getDefinition();
 
     /**
+     * The list of annotations which should be put on the generated attribute
+     *
      * @return the annotations of the attribute
      */
     ImmutableList<IClassAttributeAnnotation> getAnnotations();

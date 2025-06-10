@@ -22,7 +22,7 @@ package de.fhlintstone.accessors.model;
 import java.util.Optional;
 
 /**
- * Release-independent wrapper for a canonical type reference used in a FHIR
+ * Release-independent wrapper for a canonical type reference property used in a FHIR
  * CodeSystem concept.
  *
  * This interface and the corresponding implementations are used to make as
@@ -36,6 +36,7 @@ import java.util.Optional;
 public interface IConceptPropertyComponentAccessor extends IBackboneElementAccessor {
 
     /**
+     * A code that is a reference to CodeSystem.property.code.
      * @return the code of the property, if set
      * @see org.hl7.fhir.r4.model.CodeSystem.ConceptPropertyComponent#hasCode()
      * @see org.hl7.fhir.r4.model.CodeSystem.ConceptPropertyComponent#getCode()
@@ -47,6 +48,7 @@ public interface IConceptPropertyComponentAccessor extends IBackboneElementAcces
     Optional<String> getCode();
 
     /**
+     * The value of this property.
      * @return the value of the property, if set
      * @see org.hl7.fhir.r4.model.CodeSystem.ConceptPropertyComponent#hasValue()
      * @see org.hl7.fhir.r4.model.CodeSystem.ConceptPropertyComponent#getValue()

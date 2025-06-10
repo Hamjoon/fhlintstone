@@ -37,6 +37,7 @@ import java.util.Optional;
 public interface IConceptDefinitionComponentAccessor extends IBackboneElementAccessor {
 
     /**
+     * A human readable string that is the recommended default way to present this concept to a user.
      * @return the display string of the concept, if set
      * @see org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent#hasDisplay()
      * @see org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent#getDisplay()
@@ -48,6 +49,7 @@ public interface IConceptDefinitionComponentAccessor extends IBackboneElementAcc
     Optional<String> getDisplay();
 
     /**
+     * A code - a text symbol - that uniquely identifies the concept within the code system.
      * @return the code of the concept, if set
      * @see org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent#hasCode()
      * @see org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent#getCode()
@@ -59,6 +61,7 @@ public interface IConceptDefinitionComponentAccessor extends IBackboneElementAcc
     Optional<String> getCode();
 
     /**
+     * List of Property value for the concept.
      * @return the properties of the concept, if any
      * @see org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent#getProperty()
      * @see org.hl7.fhir.r4b.model.CodeSystem.ConceptDefinitionComponent#getProperty()
@@ -67,6 +70,7 @@ public interface IConceptDefinitionComponentAccessor extends IBackboneElementAcc
     ImmutableList<IConceptPropertyComponentAccessor> getProperty();
 
     /**
+     * Returns the list of child concepts of the code system concept.
      * @return the child concepts of the concept, if any
      * @see org.hl7.fhir.r4.model.CodeSystem.ConceptDefinitionComponent#getConcept()
      * @see org.hl7.fhir.r4b.model.CodeSystem.ConceptDefinitionComponent#getConcept()

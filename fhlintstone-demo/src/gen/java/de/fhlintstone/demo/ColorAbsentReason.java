@@ -11,7 +11,7 @@ import org.hl7.fhir.r4.model.Coding;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-06-09T14:43:41.560350100Z"
+		date = "2025-06-10T11:50:51.748671300Z"
 )
 public enum ColorAbsentReason {
 	/**
@@ -29,6 +29,12 @@ public enum ColorAbsentReason {
 	 */
 	NOT_ASKED;
 
+	/**
+	 * Attempts to determine the {@link ColorAbsentReason} value from the code provided.
+	 * @param codeString the code to interpret
+	 * @return the {@link ColorAbsentReason} value if the code could be interpreted
+	 * @throws FHIRException if the code does not match any of the known values
+	 */
 	public static ColorAbsentReason fromCode(String codeString) throws FHIRException {
 		if (codeString == null || "".equals(codeString)) {
 			return null;
@@ -45,6 +51,10 @@ public enum ColorAbsentReason {
 		throw new FHIRException(String.format("Unknown ColorAbsentReasonVS code %s", codeString));
 	}
 
+	/**
+	 * Returns the code associated with the enum value.
+	 * @return the code associated with the enum value
+	 */
 	public String toCode() {
 		switch(this) {
 			case ASKED_DECLINED: return "asked-declined";
@@ -54,6 +64,12 @@ public enum ColorAbsentReason {
 		}
 	}
 
+	/**
+	 * Attempts to determine the {@link ColorAbsentReason} value from the Coding instance provided.
+	 * @param coding the Coding to interpret
+	 * @return the {@link ColorAbsentReason} value if the Coding could be interpreted
+	 * @throws FHIRException if the Coding system or code does not match any of the known values
+	 */
 	public static ColorAbsentReason fromCoding(Coding coding) throws FHIRException {
 		if (coding.is("http://terminology.hl7.org/CodeSystem/data-absent-reason", "asked-declined")) {
 			return ASKED_DECLINED;
@@ -67,6 +83,10 @@ public enum ColorAbsentReason {
 		throw new FHIRException(String.format("Unknown ColorAbsentReasonVS coding %s", coding));
 	}
 
+	/**
+	 * Returns a Coding instance representing the enum value.
+	 * @return a Coding instance representing the enum value
+	 */
 	public Coding toCoding() {
 		switch(this) {
 			case ASKED_DECLINED: return new Coding("http://terminology.hl7.org/CodeSystem/data-absent-reason", "asked-declined", "Asked But Declined");
@@ -76,6 +96,10 @@ public enum ColorAbsentReason {
 		}
 	}
 
+	/**
+	 * Returns the code system associated with the enum value.
+	 * @return the code system associated with the enum value
+	 */
 	public String getSystem() {
 		switch(this) {
 			case ASKED_DECLINED: return "http://terminology.hl7.org/CodeSystem/data-absent-reason";
@@ -85,6 +109,10 @@ public enum ColorAbsentReason {
 		}
 	}
 
+	/**
+	 * Returns the display text associated with the enum value.
+	 * @return the display text associated with the enum value
+	 */
 	public String getDisplay() {
 		switch(this) {
 			case ASKED_DECLINED: return "Asked But Declined";

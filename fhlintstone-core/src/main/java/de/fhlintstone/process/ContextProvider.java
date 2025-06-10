@@ -39,6 +39,11 @@ import org.hl7.fhir.instance.model.api.IBaseResource;
 @XSlf4j
 public class ContextProvider implements IContextProvider {
 
+    /** Create a new instance of ContextProvider */
+    public ContextProvider() {
+        // Default constructor with generated JavaDoc
+    }
+
     private Optional<FhirVersionEnum> fhirVersion = Optional.empty();
     private Optional<FhirContext> fhirContext = Optional.empty();
 

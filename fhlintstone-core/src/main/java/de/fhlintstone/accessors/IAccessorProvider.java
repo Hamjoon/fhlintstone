@@ -48,7 +48,7 @@ public interface IAccessorProvider {
      * @param uri  the URI identifying the StructureDefinition
      * @return the {@link IStructureDefinitionAccessor} wrapping the
      *         StructureDefinition
-     * @throws UnresolvableURIException
+     * @throws UnresolvableURIException if the provided URI could not be resolved
      */
     IStructureDefinitionAccessor provideStructureDefinitionAccessor(URI uri) throws UnresolvableURIException;
 
@@ -65,7 +65,7 @@ public interface IAccessorProvider {
      *
      * @param uri  the URI identifying the ValueSet
      * @return the {@link IValueSetAccessor} wrapping the ValueSet
-     * @throws UnresolvableURIException
+     * @throws UnresolvableURIException if the provided URI could not be resolved
      */
     IValueSetAccessor provideValueSetAccessor(URI uri) throws UnresolvableURIException;
 
@@ -82,7 +82,7 @@ public interface IAccessorProvider {
      *
      * @param uri  the URI identifying the CodeSystem
      * @return the {@link ICodeSystemAccessor} wrapping the CodeSystem
-     * @throws UnresolvableURIException
+     * @throws UnresolvableURIException if the provided URI could not be resolved
      */
     ICodeSystemAccessor provideCodeSystemAccessor(URI uri) throws UnresolvableURIException;
 }

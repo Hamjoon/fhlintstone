@@ -39,7 +39,7 @@ public interface IFilterCalculator {
      * @param codeSystemAccessor The codeSystem containing the concepts to filter
      *                           on.
      * @return the list of matching concepts the filter.
-     * @throws GeneratorException
+     * @throws GeneratorException if the filter could not be applied to retrieve the matching concepts
      */
     ImmutableList<IConceptDefinitionComponentAccessor> getMatchingConcepts(
             String valueSetUrl,

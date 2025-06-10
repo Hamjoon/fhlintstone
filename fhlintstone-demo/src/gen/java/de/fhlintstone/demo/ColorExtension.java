@@ -4,17 +4,18 @@ import ca.uhn.fhir.model.api.annotation.Binding;
 import ca.uhn.fhir.model.api.annotation.Block;
 import ca.uhn.fhir.model.api.annotation.Child;
 import ca.uhn.fhir.model.api.annotation.Description;
+import ca.uhn.fhir.model.api.annotation.Extension;
 import ca.uhn.fhir.util.ElementUtil;
 import jakarta.annotation.Generated;
 import java.lang.Override;
 import java.lang.String;
 import java.util.List;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.r4.model.BackboneElement;
 import org.hl7.fhir.r4.model.Base;
 import org.hl7.fhir.r4.model.BooleanType;
 import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.Configuration;
-import org.hl7.fhir.r4.model.Extension;
 import org.hl7.fhir.r4.model.Period;
 import org.hl7.fhir.r4.model.Property;
 import org.hl7.fhir.r4.model.Type;
@@ -26,10 +27,10 @@ import org.hl7.fhir.r4.model.Type;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-06-09T14:43:41.581351200Z"
+		date = "2025-06-10T11:50:51.875158400Z"
 )
 @Block
-public class ColorExtension extends Extension {
+public class ColorExtension extends BackboneElement {
 	/**
 	 * Basic color choice
 	 *
@@ -38,7 +39,7 @@ public class ColorExtension extends Extension {
 	@Child(
 			name = "basicColor"
 	)
-	@ca.uhn.fhir.model.api.annotation.Extension(
+	@Extension(
 			url = "basicColor"
 	)
 	@Description(
@@ -58,7 +59,7 @@ public class ColorExtension extends Extension {
 	@Child(
 			name = "fullColor"
 	)
-	@ca.uhn.fhir.model.api.annotation.Extension(
+	@Extension(
 			url = "fullColor"
 	)
 	@Description(
@@ -79,7 +80,7 @@ public class ColorExtension extends Extension {
 			name = "colorAbsent",
 			type = { BooleanType.class, Coding.class }
 	)
-	@ca.uhn.fhir.model.api.annotation.Extension(
+	@Extension(
 			url = "colorAbsent"
 	)
 	@Description(
@@ -100,7 +101,7 @@ public class ColorExtension extends Extension {
 			name = "validity",
 			min = 1
 	)
-	@ca.uhn.fhir.model.api.annotation.Extension(
+	@Extension(
 			url = "validity"
 	)
 	@Description(
@@ -348,7 +349,7 @@ public class ColorExtension extends Extension {
 	}
 
 	/**
-	 * @see Extension#copy()
+	 * @see BackboneElement#copy()
 	 */
 	public ColorExtension copy() {
 		var dst = new ColorExtension();
@@ -357,7 +358,7 @@ public class ColorExtension extends Extension {
 	}
 
 	/**
-	 * @see Extension#copyValues(Extension)
+	 * @see BackboneElement#copyValues(BackboneElement)
 	 */
 	public void copyValues(ColorExtension dst) {
 		super.copyValues(dst);
@@ -583,34 +584,6 @@ public class ColorExtension extends Extension {
 			default:
 				return super.setProperty(name, value);
 		}
-	}
-
-	@Override
-	public List<Extension> getExtension() {
-		final var extensions = super.getExtension();
-		if (extensions.stream().noneMatch(e -> e.getUrl().equals("basicColor"))) {
-			extensions.add(new Extension("basicColor").setValue(this.basicColor));
-		}
-		if (extensions.stream().noneMatch(e -> e.getUrl().equals("fullColor"))) {
-			extensions.add(new Extension("fullColor").setValue(this.fullColor));
-		}
-		if (extensions.stream().noneMatch(e -> e.getUrl().equals("colorAbsent"))) {
-			extensions.add(new Extension("colorAbsent").setValue(this.colorAbsent));
-		}
-		if (extensions.stream().noneMatch(e -> e.getUrl().equals("validity"))) {
-			extensions.add(new Extension("validity").setValue(this.validity));
-		}
-		return extensions;
-	}
-
-	@Override
-	public boolean hasExtension() {
-		var hasExtension = super.hasExtension();
-		hasExtension |= this.hasBasicColor();
-		hasExtension |= this.hasFullColor();
-		hasExtension |= this.hasColorAbsent();
-		hasExtension |= this.hasValidity();
-		return hasExtension;
 	}
 
 	@Override

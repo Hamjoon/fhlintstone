@@ -109,7 +109,7 @@ public interface IElementTreeNode {
     /**
      * Returns the child with the local name given, if it exists.
      *
-     * @param localName
+     * @param localName The local name of the child
      * @return the child with the local name given, if it exists
      */
     Optional<IElementTreeNode> getChild(String localName);
@@ -124,7 +124,7 @@ public interface IElementTreeNode {
     /**
      * Returns the slice with the name given, if it exists.
      *
-     * @param name
+     * @param name The slice name
      * @return the slice with the name given, if it exists
      */
     Optional<IElementTreeNode> getSlice(String name);

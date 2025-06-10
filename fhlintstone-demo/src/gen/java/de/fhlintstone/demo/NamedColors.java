@@ -11,7 +11,7 @@ import org.hl7.fhir.r4.model.Coding;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-06-09T14:43:41.565351100Z"
+		date = "2025-06-10T11:50:51.763703Z"
 )
 public enum NamedColors {
 	/**
@@ -719,6 +719,12 @@ public enum NamedColors {
 	 */
 	YELLOW_GREEN;
 
+	/**
+	 * Attempts to determine the {@link NamedColors} value from the code provided.
+	 * @param codeString the code to interpret
+	 * @return the {@link NamedColors} value if the code could be interpreted
+	 * @throws FHIRException if the code does not match any of the known values
+	 */
 	public static NamedColors fromCode(String codeString) throws FHIRException {
 		if (codeString == null || "".equals(codeString)) {
 			return null;
@@ -1149,6 +1155,10 @@ public enum NamedColors {
 		throw new FHIRException(String.format("Unknown NamedColorsVS code %s", codeString));
 	}
 
+	/**
+	 * Returns the code associated with the enum value.
+	 * @return the code associated with the enum value
+	 */
 	public String toCode() {
 		switch(this) {
 			case ALICE_BLUE: return "Alice_Blue";
@@ -1296,6 +1306,12 @@ public enum NamedColors {
 		}
 	}
 
+	/**
+	 * Attempts to determine the {@link NamedColors} value from the Coding instance provided.
+	 * @param coding the Coding to interpret
+	 * @return the {@link NamedColors} value if the Coding could be interpreted
+	 * @throws FHIRException if the Coding system or code does not match any of the known values
+	 */
 	public static NamedColors fromCoding(Coding coding) throws FHIRException {
 		if (coding.is("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Alice_Blue")) {
 			return ALICE_BLUE;
@@ -1723,6 +1739,10 @@ public enum NamedColors {
 		throw new FHIRException(String.format("Unknown NamedColorsVS coding %s", coding));
 	}
 
+	/**
+	 * Returns a Coding instance representing the enum value.
+	 * @return a Coding instance representing the enum value
+	 */
 	public Coding toCoding() {
 		switch(this) {
 			case ALICE_BLUE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Alice_Blue", "AliceBlue (#F0F8FFFF)");
@@ -1870,6 +1890,10 @@ public enum NamedColors {
 		}
 	}
 
+	/**
+	 * Returns the code system associated with the enum value.
+	 * @return the code system associated with the enum value
+	 */
 	public String getSystem() {
 		switch(this) {
 			case ALICE_BLUE: return "http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended";
@@ -2017,6 +2041,10 @@ public enum NamedColors {
 		}
 	}
 
+	/**
+	 * Returns the display text associated with the enum value.
+	 * @return the display text associated with the enum value
+	 */
 	public String getDisplay() {
 		switch(this) {
 			case ALICE_BLUE: return "AliceBlue (#F0F8FFFF)";

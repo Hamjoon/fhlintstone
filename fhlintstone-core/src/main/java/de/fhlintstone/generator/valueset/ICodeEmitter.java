@@ -29,8 +29,8 @@ public interface ICodeEmitter {
     /**
      * Generates the Java code based on the input data provided.
      *
-     * @param enumData
-     * @throws GeneratorException
+     * @param enumData the information about the enum to be generated
+     * @throws GeneratorException when the generation failed
      */
     void generate(EnumData enumData) throws GeneratorException;
 }

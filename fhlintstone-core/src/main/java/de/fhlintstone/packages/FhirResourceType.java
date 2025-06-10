@@ -28,56 +28,82 @@ import org.hl7.fhir.instance.model.api.IBaseResource;
 public enum FhirResourceType {
 
     /**
+     * A Capability Statement documents a set of capabilities (behaviors) of a FHIR Server or Client for a particular
+     * version of FHIR that may be used as a statement of actual server functionality or a statement of
+     * required or desired server implementation.
+     *
      * @see <a href="https://www.hl7.org/fhir/capabilitystatement.html">CapabilityStatement</a>
      */
     CAPABILITY_STATEMENT,
 
     /**
+     * The CodeSystem resource is used to declare the existence of and describe a code system or code system
+     * supplement and its key properties, and optionally define a part or all of its content.
+     *
      * @see <a href="https://www.hl7.org/fhir/codesystem.html">CodeSystem</a>
      */
     CODE_SYSTEM,
 
     /**
+     * A compartment definition that defines how resources are accessed on a server.
+     *
      * @see <a href="https://hl7.org/fhir/compartmentdefinition.html">CompartmentDefinition</a>
      */
     COMPARTMENT_DEFINITION,
 
     /**
+     * A statement of relationships from one set of concepts to one or more other concepts - either concepts in
+     * code systems, or data element/data element concepts, or classes in class models.
+     *
      * @see <a href="https://www.hl7.org/fhir/conceptmap.html">ConceptMap</a>
      */
     CONCEPT_MAP,
 
     /**
+     * A set of rules of how a particular interoperability or standards problem is solved - typically through the use of FHIR resources. This resource is used to gather all the parts of an implementation guide into a logical whole and to publish a computable definition of all the parts.
+     *
      * @see <a href="https://www.hl7.org/fhir/implementationguide.html">ImplementationGuide</a>
      */
     IMPLEMENTATION_GUIDE,
 
     /**
+     * A curated namespace that issues unique symbols within that namespace for the identification of concepts, people, devices, etc. Represents a "System" used within the Identifier and Coding data types.
+     *
      * @see <a href="https://hl7.org/fhir/namingsystem.html">NamingSystem</a>
      */
     NAMING_SYSTEM,
 
     /**
+     * A formal computable definition of an operation (on the RESTful interface) or a named query (using the search interaction).
+     *
      * @see <a href="https://www.hl7.org/fhir/operationdefinition.html">OperationDefinition</a>
      */
     OPERATION_DEFINITION,
 
     /**
+     * A search parameter that defines a named search item that can be used to search/filter on a resource.
+     *
      * @see <a href="https://www.hl7.org/fhir/searchparameter.html">SearchParameter</a>
      */
     SEARCH_PARAMETER,
 
     /**
+     * A definition of a FHIR structure. This resource is used to describe the underlying resources, data types defined in FHIR, and also for describing extensions and constraints on resources and data types.
+     *
      * @see <a href="https://www.hl7.org/fhir/structuredefinition.html">StructureDefinition</a>
      */
     STRUCTURE_DEFINITION,
 
     /**
+     * A Map of relationships between 2 structures that can be used to transform data.
+     *
      * @see <a href="https://www.hl7.org/fhir/structuremap.html">StructureMap</a>
      */
     STRUCTURE_MAP,
 
     /**
+     * A ValueSet resource instance specifies a set of codes drawn from one or more code systems, intended for use in a particular context. Value sets link between CodeSystem definitions and their use in coded elements.
+     *
      * @see <a href="https://www.hl7.org/fhir/valueset.html">ValueSet</a>
      */
     VALUE_SET;

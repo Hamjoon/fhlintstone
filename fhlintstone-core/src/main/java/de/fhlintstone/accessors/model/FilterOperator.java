@@ -29,56 +29,86 @@ package de.fhlintstone.accessors.model;
  */
 public enum FilterOperator {
     /**
+     * The specified property of the code equals the provided value.
+     *
      * @see <a href="https://www.hl7.org/fhir/codesystem-filter-operator.html#filter-operator-.61">&equals;</a>
      */
     EQUAL,
 
     /**
+     * Includes all concept ids that have a transitive is-a relationship with the concept Id provided as the value,
+     * including the provided concept itself (include descendant codes and self).
+     *
      * @see <a href="https://www.hl7.org/fhir/codesystem-filter-operator.html#filter-operator-is-a">is-a</a>
      */
     ISA,
 
     /**
+     * ncludes all concept ids that have a transitive is-a relationship with the concept Id provided as the value,
+     * excluding the provided concept itself (i.e. include descendant codes only).
+     *
      * @see <a href="https://www.hl7.org/fhir/codesystem-filter-operator.html#filter-operator-descendent-of">descendent-of</a>
      */
     DESCENDENTOF,
 
     /**
+     * The specified property of the code does not have an is-a relationship with the provided value.
+     *
      * @see <a href="https://www.hl7.org/fhir/codesystem-filter-operator.html#filter-operator-is-not-a">is-not-a</a>
      */
     ISNOTA,
 
     /**
+     * The specified property of the code matches the regex specified in the provided value.
+     *
      * @see <a href="https://www.hl7.org/fhir/codesystem-filter-operator.html#filter-operator-regex">regex</a>
      */
     REGEX,
 
     /**
+     * The specified property of the code is in the set of codes or concepts specified in the provided value
+     * (comma-separated list).
+     *
      * @see <a href="https://www.hl7.org/fhir/codesystem-filter-operator.html#filter-operator-in">in</a>
      */
     IN,
 
     /**
+     * The specified property of the code is not in the set of codes or concepts specified in the provided value
+     * (comma-separated list).
+     *
      * @see <a href="https://www.hl7.org/fhir/codesystem-filter-operator.html#filter-operator-not-in">not-in</a>
      */
     NOTIN,
 
     /**
+     * Includes all concept ids that have a transitive is-a relationship from the concept Id provided as the value,
+     * including the provided concept itself (i.e. include ancestor codes and self).
+     *
      * @see <a href="https://www.hl7.org/fhir/codesystem-filter-operator.html#filter-operator-generalizes">generalizes</a>
      */
     GENERALIZES,
 
     /**
+     * Only concepts with a direct hierarchical relationship to the index code and no other concepts.
+     * This does not include the index code in the output.
+     *
      * @see <a href="https://www.hl7.org/fhir/codesystem-filter-operator.html#filter-operator-child-of">child-of</a>
      */
     CHILDOF,
 
     /**
+     * Includes concept ids that have a transitive is-a relationship with the concept Id provided as the value,
+     * but which do not have any concept ids with transitive is-a relationships with themselves.
+     *
      * @see <a href="https://www.hl7.org/fhir/codesystem-filter-operator.html#filter-operator-descendent-leaf">descendent-leaf</a>
      */
     DESCENDENTLEAF,
 
     /**
+     * The specified property of the code has at least one value (if the specified value is true; if the specified
+     * value is false, then matches when the specified property of the code has no values).
+     *
      * @see <a href="https://www.hl7.org/fhir/codesystem-filter-operator.html#filter-operator-exists">exists</a>
      */
     EXISTS;

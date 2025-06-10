@@ -33,6 +33,11 @@ import picocli.CommandLine.Command;
         subcommands = {GenerateCodeCommand.class})
 public class CommandLineProcessor {
 
+    /** Create a new instance of CommandLineProcessor */
+    public CommandLineProcessor() {
+        // Default constructor with generated JavaDoc
+    }
+
     /**
      * Entry point for the command line application.
      * @param args command line arguments

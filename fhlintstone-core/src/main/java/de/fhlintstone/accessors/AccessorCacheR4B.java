@@ -82,6 +82,11 @@ import org.hl7.fhir.r4b.model.ValueSet.ValueSetComposeComponent;
 @XSlf4j
 public class AccessorCacheR4B extends AccessorCache {
 
+    /** Create a new instance of AccessorCacheR4B */
+    public AccessorCacheR4B() {
+        super();
+    }
+
     @Override
     protected CacheLoader<Object, IAccessor> provideCacheLoader() {
         return new CacheLoader<Object, IAccessor>() {

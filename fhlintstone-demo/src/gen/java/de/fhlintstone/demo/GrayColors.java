@@ -11,7 +11,7 @@ import org.hl7.fhir.r4.model.Coding;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-06-09T14:43:41.562349700Z"
+		date = "2025-06-10T11:50:51.756812700Z"
 )
 public enum GrayColors {
 	/**
@@ -59,6 +59,12 @@ public enum GrayColors {
 	 */
 	WHITE_SMOKE;
 
+	/**
+	 * Attempts to determine the {@link GrayColors} value from the code provided.
+	 * @param codeString the code to interpret
+	 * @return the {@link GrayColors} value if the code could be interpreted
+	 * @throws FHIRException if the code does not match any of the known values
+	 */
 	public static GrayColors fromCode(String codeString) throws FHIRException {
 		if (codeString == null || "".equals(codeString)) {
 			return null;
@@ -93,6 +99,10 @@ public enum GrayColors {
 		throw new FHIRException(String.format("Unknown GrayColorsVS code %s", codeString));
 	}
 
+	/**
+	 * Returns the code associated with the enum value.
+	 * @return the code associated with the enum value
+	 */
 	public String toCode() {
 		switch(this) {
 			case BLACK: return "Black";
@@ -108,6 +118,12 @@ public enum GrayColors {
 		}
 	}
 
+	/**
+	 * Attempts to determine the {@link GrayColors} value from the Coding instance provided.
+	 * @param coding the Coding to interpret
+	 * @return the {@link GrayColors} value if the Coding could be interpreted
+	 * @throws FHIRException if the Coding system or code does not match any of the known values
+	 */
 	public static GrayColors fromCoding(Coding coding) throws FHIRException {
 		if (coding.is("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Black")) {
 			return BLACK;
@@ -139,6 +155,10 @@ public enum GrayColors {
 		throw new FHIRException(String.format("Unknown GrayColorsVS coding %s", coding));
 	}
 
+	/**
+	 * Returns a Coding instance representing the enum value.
+	 * @return a Coding instance representing the enum value
+	 */
 	public Coding toCoding() {
 		switch(this) {
 			case BLACK: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Black", "Black (#000000FF)");
@@ -154,6 +174,10 @@ public enum GrayColors {
 		}
 	}
 
+	/**
+	 * Returns the code system associated with the enum value.
+	 * @return the code system associated with the enum value
+	 */
 	public String getSystem() {
 		switch(this) {
 			case BLACK: return "http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic";
@@ -169,6 +193,10 @@ public enum GrayColors {
 		}
 	}
 
+	/**
+	 * Returns the display text associated with the enum value.
+	 * @return the display text associated with the enum value
+	 */
 	public String getDisplay() {
 		switch(this) {
 			case BLACK: return "Black (#000000FF)";

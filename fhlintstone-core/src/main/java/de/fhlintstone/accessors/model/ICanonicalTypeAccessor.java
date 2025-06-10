@@ -36,6 +36,7 @@ import java.util.Optional;
 public interface ICanonicalTypeAccessor extends IUriTypeAccessor {
 
     /**
+     * The value of the FHIR canonical identifier.
      * @return the value of the canonical type reference
      * @see org.hl7.fhir.r4.model.CanonicalType#hasValue()
      * @see org.hl7.fhir.r4.model.CanonicalType#getValue()

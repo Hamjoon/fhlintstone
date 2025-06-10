@@ -55,7 +55,7 @@ public interface IElementTree {
     /**
      * Returns the node wrapping the element.
      *
-     * @param element
+     * @param element The element to get the node for
      * @return the node wrapping the element
      * @throws IllegalArgumentException if the element is not part of the tree
      *                                  structure
@@ -65,7 +65,7 @@ public interface IElementTree {
     /**
      * Returns the tree node with the ID provided, if it exists.
      *
-     * @param id
+     * @param id The id of the node
      * @return the tree node with the ID provided, if it exists
      */
     Optional<IElementTreeNode> getNode(String id);

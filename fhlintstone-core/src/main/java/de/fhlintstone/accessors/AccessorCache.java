@@ -35,6 +35,9 @@ import lombok.extern.slf4j.XSlf4j;
 @XSlf4j
 public abstract class AccessorCache implements IAccessorCache {
 
+    /** Create a new instance of AccessorCache */
+    protected AccessorCache() {}
+
     /**
      * Creates the {@link CacheLoader} that provides accessors for each model object type supported.
      *

@@ -39,6 +39,8 @@ import java.util.Optional;
 public interface ICodeSystemAccessor extends IMetadataResourceAccessor {
 
     /**
+     * A natural language name identifying the code system. This name should be usable as an identifier for the
+     * module by machine processing applications such as code generation.
      * @return the name of the CodeSystem, if set
      * @see org.hl7.fhir.r4.model.ValueSet#hasName()
      * @see org.hl7.fhir.r4.model.ValueSet#getName()
@@ -50,6 +52,8 @@ public interface ICodeSystemAccessor extends IMetadataResourceAccessor {
     Optional<String> getName();
 
     /**
+     * An absolute URI that is used to identify this code system when it is referenced in a specification, model,
+     * design or an instance; also called its canonical identifier.
      * @return the URL of the CodeSystem, if set
      * @see org.hl7.fhir.r4.model.ValueSet#hasUrl()
      * @see org.hl7.fhir.r4.model.ValueSet#getUrl()
@@ -61,6 +65,7 @@ public interface ICodeSystemAccessor extends IMetadataResourceAccessor {
     Optional<String> getUrl();
 
     /**
+     * A free text natural language description of the code system from a consumer's perspective.
      * @return the description of the CodeSystem, if set
      * @see org.hl7.fhir.r4.model.ValueSet#hasDescription()
      * @see org.hl7.fhir.r4.model.ValueSet#getDescription()
@@ -72,6 +77,7 @@ public interface ICodeSystemAccessor extends IMetadataResourceAccessor {
     Optional<String> getDescription();
 
     /**
+     * Concepts that are in the code system. The concept definitions are inherently hierarchical, but the definitions must be consulted to determine what the meanings of the hierarchical relationships are.
      * @return the concepts of the code system, if any
      * @see org.hl7.fhir.r4.model.CodeSystem#hasConcept()
      * @see org.hl7.fhir.r4.model.CodeSystem#getConcept()

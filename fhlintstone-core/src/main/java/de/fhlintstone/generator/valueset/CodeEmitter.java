@@ -45,6 +45,11 @@ import org.hl7.fhir.exceptions.FHIRException;
 @XSlf4j
 public class CodeEmitter implements ICodeEmitter {
 
+    /** Create a new instance of CodeEmitter */
+    public CodeEmitter() {
+        // Default constructor with generated JavaDoc
+    }
+
     @Override
     public void generate(EnumData enumData) throws GeneratorException {
         final var qualifiedName = enumData.getClassName();
@@ -119,6 +124,14 @@ public class CodeEmitter implements ICodeEmitter {
                 .returns(enumData.getClassName())
                 .addParameter(String.class, "codeString")
                 .addException(FHIRException.class)
+                .addJavadoc(
+                        """
+                        Attempts to determine the {@link $1T} value from the code provided.
+                        @param codeString the code to interpret
+                        @return the {@link $1T} value if the code could be interpreted
+                        @throws FHIRException if the code does not match any of the known values
+                        """,
+                        enumData.getClassName())
                 .beginControlFlow("if (codeString == null || \"\".equals(codeString))")
                 .addStatement("return null")
                 .endControlFlow();
@@ -147,6 +160,11 @@ public class CodeEmitter implements ICodeEmitter {
         final var methodBuilder = MethodSpec.methodBuilder("toCode")
                 .addModifiers(Modifier.PUBLIC)
                 .returns(String.class)
+                .addJavadoc(
+                        """
+                        Returns the code associated with the enum value.
+                        @return the code associated with the enum value
+                        """)
                 .beginControlFlow("switch(this)");
         for (final var constant : sortedConstants) {
             methodBuilder.addStatement("case $L: return $S", constant.getConstantName(), constant.getCode());
@@ -171,7 +189,15 @@ public class CodeEmitter implements ICodeEmitter {
                 .addModifiers(Modifier.PUBLIC, Modifier.STATIC)
                 .returns(enumData.getClassName())
                 .addParameter(enumData.getCodingType(), "coding")
-                .addException(FHIRException.class);
+                .addException(FHIRException.class)
+                .addJavadoc(
+                        """
+                        Attempts to determine the {@link $1T} value from the Coding instance provided.
+                        @param coding the Coding to interpret
+                        @return the {@link $1T} value if the Coding could be interpreted
+                        @throws FHIRException if the Coding system or code does not match any of the known values
+                        """,
+                        enumData.getClassName());
         for (final var constant : sortedConstants) {
             methodBuilder
                     .beginControlFlow("if (coding.is($S, $S))", constant.getSystem(), constant.getCode())
@@ -198,6 +224,11 @@ public class CodeEmitter implements ICodeEmitter {
         final var methodBuilder = MethodSpec.methodBuilder("toCoding")
                 .addModifiers(Modifier.PUBLIC)
                 .returns(enumData.getCodingType())
+                .addJavadoc(
+                        """
+                        Returns a Coding instance representing the enum value.
+                        @return a Coding instance representing the enum value
+                        """)
                 .beginControlFlow("switch(this)");
         for (final var constant : sortedConstants) {
             methodBuilder.addStatement(
@@ -225,6 +256,11 @@ public class CodeEmitter implements ICodeEmitter {
         final var methodBuilder = MethodSpec.methodBuilder("getSystem")
                 .addModifiers(Modifier.PUBLIC)
                 .returns(String.class)
+                .addJavadoc(
+                        """
+                        Returns the code system associated with the enum value.
+                        @return the code system associated with the enum value
+                        """)
                 .beginControlFlow("switch(this)");
         for (final var constant : sortedConstants) {
             methodBuilder.addStatement("case $L: return $S", constant.getConstantName(), constant.getSystem());
@@ -246,6 +282,11 @@ public class CodeEmitter implements ICodeEmitter {
         final var methodBuilder = MethodSpec.methodBuilder("getDisplay")
                 .addModifiers(Modifier.PUBLIC)
                 .returns(String.class)
+                .addJavadoc(
+                        """
+                        Returns the display text associated with the enum value.
+                        @return the display text associated with the enum value
+                        """)
                 .beginControlFlow("switch(this)");
         for (final var constant : sortedConstants) {
             methodBuilder.addStatement(

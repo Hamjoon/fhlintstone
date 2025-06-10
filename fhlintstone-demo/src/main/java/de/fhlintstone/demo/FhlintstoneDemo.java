@@ -24,6 +24,11 @@ package de.fhlintstone.demo;
  */
 public class FhlintstoneDemo {
 
+    /** Create a new instance of FhlintstoneDemo */
+    public FhlintstoneDemo() {
+        // Default constructor with generated JavaDoc
+    }
+
     /**
      * Program entry point.
      *

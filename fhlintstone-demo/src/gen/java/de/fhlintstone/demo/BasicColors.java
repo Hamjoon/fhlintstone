@@ -11,7 +11,7 @@ import org.hl7.fhir.r4.model.Coding;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-06-09T14:43:41.558351Z"
+		date = "2025-06-10T11:50:51.719669600Z"
 )
 public enum BasicColors {
 	/**
@@ -54,6 +54,12 @@ public enum BasicColors {
 	 */
 	YELLOW;
 
+	/**
+	 * Attempts to determine the {@link BasicColors} value from the code provided.
+	 * @param codeString the code to interpret
+	 * @return the {@link BasicColors} value if the code could be interpreted
+	 * @throws FHIRException if the code does not match any of the known values
+	 */
 	public static BasicColors fromCode(String codeString) throws FHIRException {
 		if (codeString == null || "".equals(codeString)) {
 			return null;
@@ -85,6 +91,10 @@ public enum BasicColors {
 		throw new FHIRException(String.format("Unknown BasicColorsVS code %s", codeString));
 	}
 
+	/**
+	 * Returns the code associated with the enum value.
+	 * @return the code associated with the enum value
+	 */
 	public String toCode() {
 		switch(this) {
 			case BLACK: return "Black";
@@ -99,6 +109,12 @@ public enum BasicColors {
 		}
 	}
 
+	/**
+	 * Attempts to determine the {@link BasicColors} value from the Coding instance provided.
+	 * @param coding the Coding to interpret
+	 * @return the {@link BasicColors} value if the Coding could be interpreted
+	 * @throws FHIRException if the Coding system or code does not match any of the known values
+	 */
 	public static BasicColors fromCoding(Coding coding) throws FHIRException {
 		if (coding.is("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Black")) {
 			return BLACK;
@@ -127,6 +143,10 @@ public enum BasicColors {
 		throw new FHIRException(String.format("Unknown BasicColorsVS coding %s", coding));
 	}
 
+	/**
+	 * Returns a Coding instance representing the enum value.
+	 * @return a Coding instance representing the enum value
+	 */
 	public Coding toCoding() {
 		switch(this) {
 			case BLACK: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Black", "Black (#000000FF)");
@@ -141,6 +161,10 @@ public enum BasicColors {
 		}
 	}
 
+	/**
+	 * Returns the code system associated with the enum value.
+	 * @return the code system associated with the enum value
+	 */
 	public String getSystem() {
 		switch(this) {
 			case BLACK: return "http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic";
@@ -155,6 +179,10 @@ public enum BasicColors {
 		}
 	}
 
+	/**
+	 * Returns the display text associated with the enum value.
+	 * @return the display text associated with the enum value
+	 */
 	public String getDisplay() {
 		switch(this) {
 			case BLACK: return "Black (#000000FF)";

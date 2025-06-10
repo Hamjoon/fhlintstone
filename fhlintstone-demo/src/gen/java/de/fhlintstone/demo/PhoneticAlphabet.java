@@ -11,7 +11,7 @@ import org.hl7.fhir.r4.model.Coding;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-06-09T14:43:41.572350300Z"
+		date = "2025-06-10T11:50:51.782433100Z"
 )
 public enum PhoneticAlphabet {
 	/**
@@ -144,6 +144,12 @@ public enum PhoneticAlphabet {
 	 */
 	Z;
 
+	/**
+	 * Attempts to determine the {@link PhoneticAlphabet} value from the code provided.
+	 * @param codeString the code to interpret
+	 * @return the {@link PhoneticAlphabet} value if the code could be interpreted
+	 * @throws FHIRException if the code does not match any of the known values
+	 */
 	public static PhoneticAlphabet fromCode(String codeString) throws FHIRException {
 		if (codeString == null || "".equals(codeString)) {
 			return null;
@@ -229,6 +235,10 @@ public enum PhoneticAlphabet {
 		throw new FHIRException(String.format("Unknown PhoneticAlphabetVS code %s", codeString));
 	}
 
+	/**
+	 * Returns the code associated with the enum value.
+	 * @return the code associated with the enum value
+	 */
 	public String toCode() {
 		switch(this) {
 			case A: return "A";
@@ -261,6 +271,12 @@ public enum PhoneticAlphabet {
 		}
 	}
 
+	/**
+	 * Attempts to determine the {@link PhoneticAlphabet} value from the Coding instance provided.
+	 * @param coding the Coding to interpret
+	 * @return the {@link PhoneticAlphabet} value if the Coding could be interpreted
+	 * @throws FHIRException if the Coding system or code does not match any of the known values
+	 */
 	public static PhoneticAlphabet fromCoding(Coding coding) throws FHIRException {
 		if (coding.is("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "A")) {
 			return A;
@@ -343,6 +359,10 @@ public enum PhoneticAlphabet {
 		throw new FHIRException(String.format("Unknown PhoneticAlphabetVS coding %s", coding));
 	}
 
+	/**
+	 * Returns a Coding instance representing the enum value.
+	 * @return a Coding instance representing the enum value
+	 */
 	public Coding toCoding() {
 		switch(this) {
 			case A: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "A", "Alfa");
@@ -375,6 +395,10 @@ public enum PhoneticAlphabet {
 		}
 	}
 
+	/**
+	 * Returns the code system associated with the enum value.
+	 * @return the code system associated with the enum value
+	 */
 	public String getSystem() {
 		switch(this) {
 			case A: return "http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet";
@@ -407,6 +431,10 @@ public enum PhoneticAlphabet {
 		}
 	}
 
+	/**
+	 * Returns the display text associated with the enum value.
+	 * @return the display text associated with the enum value
+	 */
 	public String getDisplay() {
 		switch(this) {
 			case A: return "Alfa";

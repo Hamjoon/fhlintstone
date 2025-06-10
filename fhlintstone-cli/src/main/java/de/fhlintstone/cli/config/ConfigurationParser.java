@@ -32,6 +32,11 @@ import lombok.extern.slf4j.XSlf4j;
 @XSlf4j
 public class ConfigurationParser implements IConfigurationParser {
 
+    /** Create a new instance of ConfigurationParser */
+    public ConfigurationParser() {
+        // Default constructor with generated JavaDoc
+    }
+
     @Override
     public GeneratorConfiguration parseGeneratorConfiguration(File inputFile) throws JAXBException {
         logger.entry(inputFile);

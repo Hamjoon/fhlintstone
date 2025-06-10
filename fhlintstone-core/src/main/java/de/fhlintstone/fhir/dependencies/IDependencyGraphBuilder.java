@@ -28,15 +28,15 @@ public interface IDependencyGraphBuilder {
 
     /**
      * Adds a resource to the base set from which the dependency graph is generated
-     * @param resource
-     * @throws DependencyException
+     * @param resource The resource to be added
+     * @throws DependencyException when the resource already has been added
      */
     void addResource(IBaseResource resource) throws DependencyException;
 
     /**
      * Creates the dependency graph.
      * @return the dependency graph
-     * @throws DependencyException
+     * @throws DependencyException when the dependency graph could not be built
      */
     IDependencyGraph build() throws DependencyException;
 }

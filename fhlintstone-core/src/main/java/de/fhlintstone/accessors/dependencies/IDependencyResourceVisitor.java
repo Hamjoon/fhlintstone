@@ -33,7 +33,7 @@ public interface IDependencyResourceVisitor {
      *
      * @param resource  the {@link IBaseResource} to visit
      * @param collector the {@link IDependencyCollector} to send any dependencies to
-     * @throws DependencyException
+     * @throws DependencyException when the dependencies could not be determined
      */
     void visit(IBaseResource resource, IDependencyCollector collector) throws DependencyException;
 }

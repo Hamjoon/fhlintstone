@@ -43,6 +43,11 @@ import org.hl7.fhir.r5.model.ValueSet.ConceptSetComponent;
 @XSlf4j
 class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
 
+    /** Create a new instance of DependencyResourceVisitorR5 */
+    public DependencyResourceVisitorR5() {
+        // Default constructor with generated JavaDoc
+    }
+
     @Override
     public void visit(IBaseResource resource, IDependencyCollector collector) throws DependencyException {
         logger.entry(resource);

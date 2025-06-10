@@ -64,7 +64,7 @@ public interface IContextProvider {
     /**
      * Returns the scanned runtime model for the given type.
      *
-     * @param theElementName
+     * @param theElementName The name of the element to load the element definition for
      * @return the model, if any
      * @see FhirContext#getElementDefinition(String)
      */
@@ -74,7 +74,7 @@ public interface IContextProvider {
     /**
      * Returns the scanned runtime model for the given type.
      *
-     * @param theElementType
+     * @param theElementType The type of the element to load the element definition for
      * @return the model, if any
      * @see FhirContext#getElementDefinition(Class)
      */
@@ -84,7 +84,7 @@ public interface IContextProvider {
     /**
      * Returns the scanned runtime model for the given type.
      *
-     * @param theResourceName
+     * @param theResourceName The name of the resource to load the resource definition for
      * @return the definition, if any
      * @see FhirContext#getResourceDefinition(String)
      */
@@ -93,7 +93,7 @@ public interface IContextProvider {
     /**
      * Returns the scanned runtime model for the given type.
      *
-     * @param theResource
+     * @param theResource The resource to load the resource definition for
      * @return the definition, if any
      * @see FhirContext#getResourceDefinition(IBaseResource)
      */
