@@ -30,4 +30,4 @@ package de.fhlintstone.accessors.model;
  * @see org.hl7.fhir.r4b.model.UriType
  * @see org.hl7.fhir.r5.model.UriType
  */
-public interface IUriTypeAccessor extends IPrimitiveTypeAccessor<String> {}
+public interface IUriTypeAccessor extends IPrimitiveTypeAccessor {}

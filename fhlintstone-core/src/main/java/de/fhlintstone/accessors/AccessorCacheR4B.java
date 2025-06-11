@@ -91,6 +91,7 @@ public class AccessorCacheR4B extends AccessorCache {
     protected CacheLoader<Object, IAccessor> provideCacheLoader() {
         return new CacheLoader<Object, IAccessor>() {
             @Override
+            @SuppressWarnings("java:S1541") // the method can not be split without impairing the readability
             public IAccessor load(Object key) throws Exception {
                 logger.entry(key);
                 final var result =
@@ -153,7 +154,7 @@ public class AccessorCacheR4B extends AccessorCache {
                             case final Element castKey -> new ElementAccessorR4B(AccessorCacheR4B.this, castKey);
                             case final Base castKey -> new BaseAccessorR4B(AccessorCacheR4B.this, castKey);
 
-                            default -> throw logger.throwing(new UnsupportedTypeException(key));
+                            default -> throw logger.throwing(UnsupportedTypeException.forObjectType(key));
                         };
                 return logger.exit(result);
             }

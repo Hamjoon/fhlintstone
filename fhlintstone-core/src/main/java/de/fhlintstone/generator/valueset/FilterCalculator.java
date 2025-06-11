@@ -25,12 +25,16 @@ import de.fhlintstone.accessors.model.ICodeSystemAccessor;
 import de.fhlintstone.accessors.model.IConceptDefinitionComponentAccessor;
 import de.fhlintstone.accessors.model.IConceptPropertyComponentAccessor;
 import de.fhlintstone.accessors.model.IConceptSetFilterComponentAccessor;
+import de.fhlintstone.accessors.model.IPrimitiveTypeAccessor;
+import de.fhlintstone.accessors.model.PrimitiveDatatype;
+import de.fhlintstone.accessors.model.StringifiedValue;
 import de.fhlintstone.fhir.FhirUtilities;
 import de.fhlintstone.generator.GeneratorException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.regex.Pattern;
 import java.util.regex.PatternSyntaxException;
 import javax.inject.Inject;
@@ -70,7 +74,7 @@ public class FilterCalculator implements IFilterCalculator {
         final var optFilterAccessorValue = filterAccessor.getValue();
         if (optFilterAccessorOp.isEmpty() || optFilterAccessorProperty.isEmpty() || optFilterAccessorValue.isEmpty()) {
             throw logger.throwing(new GeneratorException(
-                    String.format("Filter %s on value set %s is invalid", filterAccessor, valueSetUrl)));
+                    String.format("Filter %s on ValueSet %s is invalid", filterAccessor, valueSetUrl)));
         }
 
         final var filterProperty = optFilterAccessorProperty.get();
@@ -121,9 +125,9 @@ public class FilterCalculator implements IFilterCalculator {
             throws GeneratorException {
         logger.entry(filterProperty, filterValue);
         if (filterProperty.equals(DESIGNATION_NAME)) {
-            // TODO #33: Implement filter on designation
+            // TODO #33 Implement filter on designation
             throw logger.throwing(new GeneratorException(String.format(
-                    "Value set %s: Equal filter on designations are currently not supported", valueSetUrl)));
+                    "ValueSet %s: Equal filter on designations are currently not supported", valueSetUrl)));
         }
 
         final var result = new ArrayList<IConceptDefinitionComponentAccessor>();
@@ -142,25 +146,31 @@ public class FilterCalculator implements IFilterCalculator {
             throws GeneratorException {
         final var propertyCode = property.getCode();
         final var propertyValue = property.getValue();
-        if (propertyCode.isPresent() && propertyCode.get().equals(filterProperty) && propertyValue.isPresent()) {
-            final var value = propertyValue.get();
-            if (!value.isString() && !value.isInteger()) {
-                // TODO #44: Add suport for all data types
-                throw logger.throwing(new GeneratorException(String.format(
-                        "Value set %s: Filter on %s: Currently only StringType and IntegerType are "
-                                + "supported for filter",
-                        valueSetUrl, filterProperty)));
-            }
-            if (value.isInteger()
-                    && SEARCH_SEMANTICS_PREFIX.matcher(propertyCode.get()).matches()) {
-                // TODO #34: Search semantics for int, datetime, decimal
-                throw logger.throwing(new GeneratorException(String.format(
-                        "Value set %s: Filter on %s: Search semantics are currently not supported",
-                        valueSetUrl, filterProperty)));
-            }
+        if (propertyValue.isPresent() && propertyValue.get() instanceof final IPrimitiveTypeAccessor primitiveValue) {
+            if (propertyCode.isPresent() && propertyCode.get().equals(filterProperty)) {
+                if (!primitiveValue.isType(PrimitiveDatatype.STRING)
+                        && !primitiveValue.isType(PrimitiveDatatype.INTEGER)) {
+                    // TODO #44 Add support for all data types
+                    throw logger.throwing(new GeneratorException(String.format(
+                            "ValueSet %s: Filter on %s: Currently only StringType and IntegerType are "
+                                    + "supported for filter",
+                            valueSetUrl, filterProperty)));
+                }
+                if (primitiveValue.isType(PrimitiveDatatype.INTEGER)
+                        && SEARCH_SEMANTICS_PREFIX.matcher(propertyCode.get()).matches()) {
+                    // TODO #34 Search semantics for int, datetime, decimal
+                    throw logger.throwing(new GeneratorException(String.format(
+                            "ValueSet %s: Filter on %s: Search semantics are currently not supported",
+                            valueSetUrl, filterProperty)));
+                }
 
-            final var valueAsString = value.getValueAsString();
-            return valueAsString.isPresent() && valueAsString.get().equals(filterValue);
+                final Optional<StringifiedValue> stringifiedValue = primitiveValue.getStringifiedValue();
+                return stringifiedValue.isPresent()
+                        && stringifiedValue.get().getValue().equals(filterValue);
+            }
+        } else {
+            throw logger.throwing(new GeneratorException(String.format(
+                    "ValueSet %s: Filter on %s: Non-primitive values are not supported", valueSetUrl, filterProperty)));
         }
         return false;
     }
@@ -300,7 +310,7 @@ public class FilterCalculator implements IFilterCalculator {
         } catch (final PatternSyntaxException e) {
             throw logger.throwing(new GeneratorException(
                     String.format(
-                            "Value set %s: The provided value %s for the regex filter on %s is not a valid regex",
+                            "ValueSet %s: The provided value %s for the regex filter on %s is not a valid regex",
                             valueSetUrl, filterValue, filterProperty),
                     e));
         }
@@ -309,9 +319,9 @@ public class FilterCalculator implements IFilterCalculator {
         for (final var concept : concepts) {
             // Case 1: filter on designation
             if (filterProperty.equals(DESIGNATION_NAME)) {
-                // TODO #33: Implement filter on designation
+                // TODO #33 Implement filter on designation
                 throw logger.throwing(new GeneratorException(String.format(
-                        "Value set %s: Regex filter on designations are currently not supported", valueSetUrl)));
+                        "ValueSet %s: Regex filter on designations are currently not supported", valueSetUrl)));
                 // Case 2: filter on concept code
             } else if (filterProperty.equals(CODE_NAME)) {
                 final var conceptCode = concept.getCode();
@@ -335,20 +345,24 @@ public class FilterCalculator implements IFilterCalculator {
             throws GeneratorException {
         final var propertyCode = property.getCode();
         final var propertyValue = property.getValue();
-        if (propertyCode.isPresent() && propertyCode.get().equals(filterProperty) && propertyValue.isPresent()) {
-            final var value = propertyValue.get();
+        if (propertyValue.isPresent() && propertyValue.get() instanceof final IPrimitiveTypeAccessor primitiveValue) {
+            if (propertyCode.isPresent() && propertyCode.get().equals(filterProperty)) {
+                if (!primitiveValue.isType(PrimitiveDatatype.STRING)
+                        && !primitiveValue.isType(PrimitiveDatatype.INTEGER)) {
+                    // TODO #44 Add support for all data types
+                    throw logger.throwing(new GeneratorException(String.format(
+                            "ValueSet %s: Filter on %s: Currently only StringType and IntegerType "
+                                    + "are supported for filter",
+                            valueSetUrl, filterProperty)));
+                }
 
-            if (!value.isString() && !value.isInteger()) {
-                // TODO #44: Add suport for all data types
-                throw logger.throwing(new GeneratorException(String.format(
-                        "Value set %s: Filter on %s: Currently only StringType and IntegerType "
-                                + "are supported for filter",
-                        valueSetUrl, filterProperty)));
+                final Optional<StringifiedValue> stringifiedValue = primitiveValue.getStringifiedValue();
+                return stringifiedValue.isPresent()
+                        && regex.matcher(stringifiedValue.get().getValue()).matches();
             }
-
-            final var valueAsString = value.getValueAsString();
-            return valueAsString.isPresent()
-                    && regex.matcher(valueAsString.get()).matches();
+        } else {
+            throw logger.throwing(new GeneratorException(String.format(
+                    "ValueSet %s: Filter on %s: Non-primitive values are not supported", valueSetUrl, filterProperty)));
         }
         return false;
     }
@@ -433,19 +447,24 @@ public class FilterCalculator implements IFilterCalculator {
             throws GeneratorException {
         final var propertyCode = property.getCode();
         final var propertyValue = property.getValue();
-        if (propertyCode.isPresent() && propertyCode.get().equals(filterProperty) && propertyValue.isPresent()) {
-            final var value = propertyValue.get();
+        if (propertyValue.isPresent() && propertyValue.get() instanceof final IPrimitiveTypeAccessor primitiveValue) {
+            if (propertyCode.isPresent() && propertyCode.get().equals(filterProperty)) {
+                if (!primitiveValue.isType(PrimitiveDatatype.STRING)
+                        && !primitiveValue.isType(PrimitiveDatatype.INTEGER)) {
+                    // TODO #44 Add support for all data types
+                    throw logger.throwing(new GeneratorException(String.format(
+                            "ValueSet %s: Filter on %s: Currently only StringType and IntegerType "
+                                    + "are supported for filter",
+                            valueSetUrl, filterProperty)));
+                }
 
-            if (!value.isString() && !value.isInteger()) {
-                // TODO #44: Add suport for all data types
-                throw logger.throwing(new GeneratorException(String.format(
-                        "Value set %s: Filter on %s: Currently only StringType and IntegerType "
-                                + "are supported for filter",
-                        valueSetUrl, filterProperty)));
+                final Optional<StringifiedValue> stringifiedValue = primitiveValue.getStringifiedValue();
+                return stringifiedValue.isPresent()
+                        && valueList.contains(stringifiedValue.get().getValue());
             }
-
-            final var valueAsString = value.getValueAsString();
-            return valueAsString.isPresent() && valueList.contains(valueAsString.get());
+        } else {
+            throw logger.throwing(new GeneratorException(String.format(
+                    "ValueSet %s: Filter on %s: Non-primitive values are not supported", valueSetUrl, filterProperty)));
         }
         return false;
     }
@@ -515,7 +534,7 @@ public class FilterCalculator implements IFilterCalculator {
             shouldExist = false;
         } else {
             throw logger.throwing(new GeneratorException(String.format(
-                    "Value set %s: The provided value for the exists filter on %s must be 'true' or 'false', was '%s'",
+                    "ValueSet %s: The provided value for the exists filter on %s must be 'true' or 'false', was '%s'",
                     valueSetUrl, filterProperty, filterValue)));
         }
 
@@ -536,9 +555,7 @@ public class FilterCalculator implements IFilterCalculator {
         if (shouldExist && propertyCode.isPresent() && propertyCode.get().equals(filterProperty)) {
             return true;
         }
-        return !shouldExist
-                && (propertyCode.isEmpty()
-                        || (propertyCode.isPresent() && !propertyCode.get().equals(filterProperty)));
+        return !shouldExist && (propertyCode.isEmpty() || (!propertyCode.get().equals(filterProperty)));
     }
 
     /**
@@ -689,7 +706,7 @@ public class FilterCalculator implements IFilterCalculator {
         logger.entry(filterProperty);
         if (!filterProperty.equals(CONCEPT_NAME)) {
             throw logger.throwing(new GeneratorException(String.format(
-                    "Value set %s: %s filter are only allowed for property '%s', but provided '%s'",
+                    "ValueSet %s: %s filter are only allowed for property '%s', but provided '%s'",
                     valueSetUrl, filterName, CONCEPT_NAME, filterProperty)));
         }
         logger.exit();

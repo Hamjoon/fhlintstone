@@ -30,7 +30,9 @@ import de.fhlintstone.accessors.model.ICodeSystemAccessor;
 import de.fhlintstone.accessors.model.IConceptDefinitionComponentAccessor;
 import de.fhlintstone.accessors.model.IConceptPropertyComponentAccessor;
 import de.fhlintstone.accessors.model.IConceptSetFilterComponentAccessor;
-import de.fhlintstone.accessors.model.ITypeAccessor;
+import de.fhlintstone.accessors.model.IPrimitiveTypeAccessor;
+import de.fhlintstone.accessors.model.PrimitiveDatatype;
+import de.fhlintstone.accessors.model.StringifiedValue;
 import de.fhlintstone.generator.GeneratorException;
 import java.util.List;
 import java.util.Optional;
@@ -45,7 +47,7 @@ import org.mockito.MockitoSession;
 import org.mockito.quality.Strictness;
 
 /**
- * Unit test for processing of value set code system filters
+ * Unit test for processing of ValueSet code system filters
  * @see <a href="https://www.hl7.org/fhir/codesystem.html#filters">https://www.hl7.org/fhir/codesystem.html#filters</a>
  * @see <a href="https://www.hl7.org/fhir/valueset-filter-operator.html">https://www.hl7.org/fhir/valueset-filter-operator.html</a>
  */
@@ -493,7 +495,7 @@ class FilterCalculatorTest {
         assertThatThrownBy(() -> filterCalculator.getMatchingConcepts(
                         "my-value-set", this.filterAccessor, this.codeSystemAccessor))
                 .isInstanceOf(GeneratorException.class)
-                .hasMessage("Filter filterAccessor on value set my-value-set is invalid");
+                .hasMessage("Filter filterAccessor on ValueSet my-value-set is invalid");
     }
 
     @ParameterizedTest
@@ -512,7 +514,7 @@ class FilterCalculatorTest {
                         "my-value-set", this.filterAccessor, this.codeSystemAccessor))
                 .isInstanceOf(GeneratorException.class)
                 .hasMessage(String.format(
-                        "Value set my-value-set: %s filter are only allowed for property 'concept', but provided 'my-property'",
+                        "ValueSet my-value-set: %s filter are only allowed for property 'concept', but provided 'my-property'",
                         filterOperator));
     }
 
@@ -529,7 +531,7 @@ class FilterCalculatorTest {
                         "my-value-set", this.filterAccessor, this.codeSystemAccessor))
                 .isInstanceOf(GeneratorException.class)
                 .hasMessage(
-                        "Value set my-value-set: The provided value \\ for the regex filter on code is not a valid regex");
+                        "ValueSet my-value-set: The provided value \\ for the regex filter on code is not a valid regex");
     }
 
     @Test
@@ -559,7 +561,7 @@ class FilterCalculatorTest {
                         "my-value-set", this.filterAccessor, this.codeSystemAccessor))
                 .isInstanceOf(GeneratorException.class)
                 .hasMessage(
-                        "Value set my-value-set: The provided value for the exists filter on my-wanted-property must be 'true' or 'false', was 'invalid'");
+                        "ValueSet my-value-set: The provided value for the exists filter on my-wanted-property must be 'true' or 'false', was 'invalid'");
     }
 
     private IConceptDefinitionComponentAccessor mockConceptDefinitionComponent(
@@ -574,10 +576,13 @@ class FilterCalculatorTest {
     }
 
     private IConceptPropertyComponentAccessor mockConceptPropertyComponent(String code, String value) {
-        final var valueType = mock(ITypeAccessor.class);
-        when(valueType.isString()).thenReturn(true);
-        when(valueType.isInteger()).thenReturn(false);
-        when(valueType.getValueAsString()).thenReturn(Optional.of(value));
+        final var stringifiedValue = mock(StringifiedValue.class);
+        when(stringifiedValue.getValue()).thenReturn(value);
+
+        final var valueType = mock(IPrimitiveTypeAccessor.class);
+        when(valueType.isType(PrimitiveDatatype.STRING)).thenReturn(true);
+        when(valueType.isType(PrimitiveDatatype.INTEGER)).thenReturn(false);
+        when(valueType.getStringifiedValue()).thenReturn(Optional.of(stringifiedValue));
 
         final var conceptPropertyComponent = mock(IConceptPropertyComponentAccessor.class);
         when(conceptPropertyComponent.getCode()).thenReturn(Optional.of(code));

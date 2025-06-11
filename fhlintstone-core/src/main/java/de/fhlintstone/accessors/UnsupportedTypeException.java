@@ -20,17 +20,37 @@
 package de.fhlintstone.accessors;
 
 /**
- * This exception signals an attempt to generate an accessor for an unsupported object type.
+ * This exception signals an attempt to generate an accessor for an unsupported
+ * object type or an attempt to convert an unsupported type to a string value.
  */
 public class UnsupportedTypeException extends RuntimeException {
 
+    private UnsupportedTypeException(String message) {
+        super(message);
+    }
+
     /**
-     * Default constructor.
+     * Creates an exception signifying that an object type for which no accessor is
+     * present is requested.
      *
      * @param object the unsupported object
+     * @return the exception
      */
-    public UnsupportedTypeException(Object object) {
-        super(String.format(
+    public static UnsupportedTypeException forObjectType(Object object) {
+        return new UnsupportedTypeException(String.format(
                 "No accessor type for class %s available", object.getClass().getCanonicalName()));
+    }
+
+    /**
+     * Creates an exception signifying that an object cannot be converted to a
+     * string representation
+     *
+     * @param object the object that can not be converted to a string representation
+     * @return the exception
+     */
+    public static UnsupportedTypeException forStringConversion(Object object) {
+        return new UnsupportedTypeException(String.format(
+                "An instance of class %s cannot be converted to a string representation",
+                object.getClass().getCanonicalName()));
     }
 }

@@ -19,6 +19,7 @@
  */
 package de.fhlintstone.accessors.model;
 
+import de.fhlintstone.accessors.UnsupportedTypeException;
 import java.util.Optional;
 
 /**
@@ -28,42 +29,29 @@ import java.util.Optional;
  * of the rest of the core library release-independent, i.e. shield it from the
  * various HAPI FHIR release package differences.
  *
- * @param <T> the type parameter of the wrapped PrimitiveType
  * @see org.hl7.fhir.r4.model.PrimitiveType
  * @see org.hl7.fhir.r4b.model.PrimitiveType
  * @see org.hl7.fhir.r5.model.PrimitiveType
  */
-public interface IPrimitiveTypeAccessor<T> extends ITypeAccessor {
+public interface IPrimitiveTypeAccessor extends ITypeAccessor {
 
     /**
-     * Determines whether the actual Type is a StringType
+     * Determines whether the actual value is of the primitive data type supplied.
      *
-     * @return <code>true</code> if the type is a string
-     * @see org.hl7.fhir.r4.model.StringType
-     * @see org.hl7.fhir.r4b.model.StringType
-     * @see org.hl7.fhir.r5.model.StringType
+     * @param type the type to check for
+     *
+     * @return <code>true</code> if the type is of the primitive data type supplied
      *
      */
-    @Override
-    boolean isString();
-
-    /**
-     * Determines whether the actual Type is an IntegerType.
-     *
-     * @return <code>true</code> if the type is an integer
-     * @see org.hl7.fhir.r4.model.IntegerType
-     * @see org.hl7.fhir.r4b.model.IntegerType
-     * @see org.hl7.fhir.r5.model.IntegerType
-     */
-    @Override
-    boolean isInteger();
+    boolean isType(PrimitiveDatatype type);
 
     /**
      * Retrieves the value of the object as a string.
      *
-     * @return the value as a string, or an empty Optional if the value is not
-     *         present or not a string.
+     * @return the value as a string, or an empty {@link Optional} if the value is
+     *         not present
+     * @throws UnsupportedTypeException if the data type does not support
+     *                                  representation as a string value
      */
-    @Override
-    Optional<String> getValueAsString();
+    Optional<StringifiedValue> getStringifiedValue() throws UnsupportedTypeException;
 }

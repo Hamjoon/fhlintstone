@@ -67,7 +67,7 @@ class LocatorSelectorTest {
         final var contextProvider = mock(IContextProvider.class);
         when(contextProvider.getFhirVersion()).thenThrow(IllegalStateException.class);
         final var selector = new LocatorSelector(contextProvider);
-        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> selector.getBaseType());
+        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(selector::getBaseType);
     }
 
     @Test
@@ -75,6 +75,6 @@ class LocatorSelectorTest {
         final var contextProvider = mock(IContextProvider.class);
         when(contextProvider.getFhirVersion()).thenReturn(Optional.of(FhirVersionEnum.DSTU3));
         final var selector = new LocatorSelector(contextProvider);
-        assertThatExceptionOfType(UnsupportedFHIRVersionException.class).isThrownBy(() -> selector.getBaseType());
+        assertThatExceptionOfType(UnsupportedFHIRVersionException.class).isThrownBy(selector::getBaseType);
     }
 }

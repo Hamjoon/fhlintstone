@@ -61,7 +61,7 @@ public abstract class AccessorCache implements IAccessorCache {
         try {
             result = this.cacheSupplier.get().get(modelObject);
         } catch (final ExecutionException | UncheckedExecutionException e) {
-            throw logger.throwing(new UnsupportedTypeException(modelObject));
+            throw logger.throwing(UnsupportedTypeException.forObjectType(modelObject));
         }
         return logger.exit(result);
     }
@@ -74,7 +74,7 @@ public abstract class AccessorCache implements IAccessorCache {
         try {
             result = this.cacheSupplier.get().get(modelObject);
         } catch (final ExecutionException | UncheckedExecutionException e) {
-            throw logger.throwing(new UnsupportedTypeException(modelObject));
+            throw logger.throwing(UnsupportedTypeException.forObjectType(modelObject));
         }
         if (accessorType.isAssignableFrom(result.getClass())) {
             return logger.exit((T) result);

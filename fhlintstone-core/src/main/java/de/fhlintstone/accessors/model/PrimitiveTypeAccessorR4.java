@@ -20,18 +20,38 @@
 package de.fhlintstone.accessors.model;
 
 import de.fhlintstone.accessors.IAccessorCache;
+import de.fhlintstone.accessors.UnsupportedTypeException;
 import java.util.Optional;
 import lombok.EqualsAndHashCode;
+import lombok.extern.slf4j.XSlf4j;
+import org.hl7.fhir.r4.model.Base64BinaryType;
+import org.hl7.fhir.r4.model.BooleanType;
+import org.hl7.fhir.r4.model.CanonicalType;
+import org.hl7.fhir.r4.model.CodeType;
+import org.hl7.fhir.r4.model.DateTimeType;
+import org.hl7.fhir.r4.model.DateType;
+import org.hl7.fhir.r4.model.DecimalType;
+import org.hl7.fhir.r4.model.IdType;
+import org.hl7.fhir.r4.model.InstantType;
 import org.hl7.fhir.r4.model.IntegerType;
+import org.hl7.fhir.r4.model.MarkdownType;
+import org.hl7.fhir.r4.model.OidType;
+import org.hl7.fhir.r4.model.PositiveIntType;
 import org.hl7.fhir.r4.model.PrimitiveType;
 import org.hl7.fhir.r4.model.StringType;
+import org.hl7.fhir.r4.model.TimeType;
+import org.hl7.fhir.r4.model.UnsignedIntType;
+import org.hl7.fhir.r4.model.UriType;
+import org.hl7.fhir.r4.model.UrlType;
+import org.hl7.fhir.r4.model.UuidType;
 
 /**
  * Implementation of {@link IPrimitiveTypeAccessor} for FHIR release R4.
  * @param <T> the type parameter of the wrapped PrimitiveType
  */
 @EqualsAndHashCode(callSuper = true)
-public class PrimitiveTypeAccessorR4<T> extends TypeAccessorR4 implements IPrimitiveTypeAccessor<T> {
+@XSlf4j
+public class PrimitiveTypeAccessorR4<T> extends TypeAccessorR4 implements IPrimitiveTypeAccessor {
 
     private final PrimitiveType<T> primitiveType;
 
@@ -47,30 +67,93 @@ public class PrimitiveTypeAccessorR4<T> extends TypeAccessorR4 implements IPrimi
     }
 
     @Override
-    public boolean isString() {
-        // not yet covered by tests, will be changed in the near future when implementing fixed values / patterns
-        return this.primitiveType instanceof StringType;
-    }
-
-    @Override
-    public boolean isInteger() {
-        // not yet covered by tests, will be changed in the near future when implementing fixed values / patterns
-        return this.primitiveType instanceof IntegerType;
-    }
-
-    @Override
-    public Optional<String> getValueAsString() {
-        // not yet covered by tests, will be changed in the near future when implementing fixed values / patterns
-        switch (this.primitiveType) {
-            case final StringType stringType -> {
-                return Optional.of(stringType.getValue());
-            }
-            case final IntegerType integerType -> {
-                return Optional.of(integerType.getValue().toString());
-            }
-            default -> throw new IllegalArgumentException(String.format(
-                    "Type %s is currently not supported.",
-                    this.primitiveType.getClass().getName()));
+    @SuppressWarnings("java:S1541") // this method is not complex, just long
+    public boolean isType(PrimitiveDatatype checkType) {
+        logger.entry(checkType);
+        boolean result;
+        switch (checkType) {
+            case BASE64BINARY -> result = this.primitiveType instanceof Base64BinaryType;
+            case BOOLEAN -> result = this.primitiveType instanceof BooleanType;
+            case CANONICAL -> result = this.primitiveType instanceof CanonicalType;
+            case CODE -> result = this.primitiveType instanceof CodeType;
+            case DATE -> result = this.primitiveType instanceof DateType;
+            case DATETIME -> result = this.primitiveType instanceof DateTimeType;
+            case DECIMAL -> result = this.primitiveType instanceof DecimalType;
+            case ID -> result = this.primitiveType instanceof IdType;
+            case INSTANT -> result = this.primitiveType instanceof InstantType;
+            case INTEGER -> result = this.primitiveType instanceof IntegerType;
+            case MARKDOWN -> result = this.primitiveType instanceof MarkdownType;
+            case OID -> result = this.primitiveType instanceof OidType;
+            case POSITIVEINT -> result = this.primitiveType instanceof PositiveIntType;
+            case STRING -> result = this.primitiveType instanceof StringType;
+            case TIME -> result = this.primitiveType instanceof TimeType;
+            case UNSIGNEDINT -> result = this.primitiveType instanceof UnsignedIntType;
+            case URI -> result = this.primitiveType instanceof UriType;
+            case URL -> result = this.primitiveType instanceof UrlType;
+            case UUID -> result = this.primitiveType instanceof UuidType;
+            default -> throw new IllegalArgumentException(
+                    String.format("Type %s is currently not supported.", checkType));
         }
+        return logger.exit(result);
+    }
+
+    @Override
+    @SuppressWarnings("java:S1541") // this method is not really complex, just long due to the number of types
+    public Optional<StringifiedValue> getStringifiedValue() throws UnsupportedTypeException {
+        logger.entry();
+
+        // shortcut if no value exists
+        if (this.primitiveType.isEmpty()) {
+            return logger.exit(Optional.empty());
+        }
+
+        // currently, all types use the same setter method
+        final var value = StringifiedValue.builder().withSetterMethod("setValue");
+        switch (this.primitiveType) {
+            case final BooleanType booleanType -> value.withDatatype(PrimitiveDatatype.BOOLEAN)
+                    .withValue(booleanType.getValue().toString())
+                    .withLiteral(true);
+            case final CanonicalType canonicalType -> value.withDatatype(PrimitiveDatatype.CANONICAL)
+                    .withValue(canonicalType.getValue())
+                    .withLiteral(false);
+            case final CodeType codeType -> value.withDatatype(PrimitiveDatatype.CODE)
+                    .withValue(codeType.getValue())
+                    .withLiteral(false);
+            case final DecimalType decimalType -> value.withDatatype(PrimitiveDatatype.DECIMAL)
+                    .withValue(decimalType.getValue().toString())
+                    .withLiteral(true);
+            case final IdType idType -> value.withDatatype(PrimitiveDatatype.ID)
+                    .withValue(idType.getValue())
+                    .withLiteral(false);
+            case final MarkdownType markdownType -> value.withDatatype(PrimitiveDatatype.MARKDOWN)
+                    .withValue(markdownType.getValue())
+                    .withLiteral(false);
+            case final OidType oidType -> value.withDatatype(PrimitiveDatatype.OID)
+                    .withValue(oidType.getValue())
+                    .withLiteral(false);
+            case final PositiveIntType positiveIntType -> value.withDatatype(PrimitiveDatatype.POSITIVEINT)
+                    .withValue(positiveIntType.getValue().toString())
+                    .withLiteral(true);
+            case final UnsignedIntType unsignedIntType -> value.withDatatype(PrimitiveDatatype.UNSIGNEDINT)
+                    .withValue(unsignedIntType.getValue().toString())
+                    .withLiteral(true);
+            case final UrlType urlType -> value.withDatatype(PrimitiveDatatype.URL)
+                    .withValue(urlType.getValue())
+                    .withLiteral(false);
+            case final UuidType uuidType -> value.withDatatype(PrimitiveDatatype.UUID)
+                    .withValue(uuidType.getValue())
+                    .withLiteral(false);
+            case final StringType stringType -> value.withDatatype(PrimitiveDatatype.STRING)
+                    .withValue(stringType.getValue())
+                    .withLiteral(false);
+            case final IntegerType integerType -> value.withDatatype(PrimitiveDatatype.INTEGER)
+                    .withValue(integerType.getValue().toString())
+                    .withLiteral(true);
+            case final UriType uriType -> value.withDatatype(PrimitiveDatatype.URI)
+                    .withValue(uriType.getValue())
+                    .withLiteral(false);
+            default -> throw logger.throwing(UnsupportedTypeException.forStringConversion(this.primitiveType));
+        }
+        return Optional.ofNullable(value.build());
     }
 }

@@ -19,8 +19,6 @@
  */
 package de.fhlintstone.accessors.model;
 
-import java.util.Optional;
-
 /**
  * Release-independent wrapper for the HAPI FHIR general Type or DataType model type.
  *
@@ -32,35 +30,4 @@ import java.util.Optional;
  * @see org.hl7.fhir.r4b.model.DataType
  * @see org.hl7.fhir.r5.model.DataType
  */
-public interface ITypeAccessor extends IElementAccessor {
-
-    /**
-     * Helper method to check if the Type is a StringType
-     *
-     * @see org.hl7.fhir.r4.model.StringType
-     * @return true if the type is a string, false otherwise.
-     * @deprecated use {@link IPrimitiveTypeAccessor#isString()}
-     */
-    @Deprecated
-    boolean isString();
-
-    /**
-     * Helper method to check if the Type is an IntegerType
-     *
-     * @see org.hl7.fhir.r4.model.IntegerType
-     * @return true if the type is an integer, false otherwise.
-     * @deprecated use {@link IPrimitiveTypeAccessor#isInteger()}
-     */
-    @Deprecated
-    boolean isInteger();
-
-    /**
-     * Retrieves the value of the type as a string.
-     *
-     * @return the value as a string, or an empty Optional if the value is not
-     *         present or not a string.
-     * @deprecated use {@link IPrimitiveTypeAccessor#getValueAsString()}
-     */
-    @Deprecated
-    Optional<String> getValueAsString();
-}
+public interface ITypeAccessor extends IElementAccessor {}

@@ -20,10 +20,7 @@
 package de.fhlintstone.accessors.model;
 
 import de.fhlintstone.accessors.IAccessorCache;
-import java.util.Optional;
 import lombok.EqualsAndHashCode;
-import org.hl7.fhir.r4.model.IntegerType;
-import org.hl7.fhir.r4.model.StringType;
 import org.hl7.fhir.r4.model.Type;
 
 /**
@@ -43,29 +40,5 @@ public class TypeAccessorR4 extends ElementAccessorR4 implements ITypeAccessor {
     public TypeAccessorR4(IAccessorCache cache, Type type) {
         super(cache, type);
         this.type = type;
-    }
-
-    @Override
-    public boolean isString() {
-        return this.type instanceof StringType;
-    }
-
-    @Override
-    public boolean isInteger() {
-        return this.type instanceof IntegerType;
-    }
-
-    @Override
-    public Optional<String> getValueAsString() {
-        switch (this.type) {
-            case final StringType stringType -> {
-                return Optional.of(stringType.getValue());
-            }
-            case final IntegerType integerType -> {
-                return Optional.of(integerType.getValue().toString());
-            }
-            default -> throw new IllegalArgumentException(String.format(
-                    "Type %s is currently not supported.", this.type.getClass().getName()));
-        }
     }
 }

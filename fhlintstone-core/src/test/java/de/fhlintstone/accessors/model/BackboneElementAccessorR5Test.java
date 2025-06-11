@@ -20,19 +20,24 @@
 package de.fhlintstone.accessors.model;
 
 import nl.jqno.equalsverifier.EqualsVerifier;
+import org.hl7.fhir.r5.model.Base;
 import org.hl7.fhir.r5.model.Element;
 import org.hl7.fhir.r5.model.StringType;
-import org.junit.jupiter.api.Disabled;
+import org.hl7.fhir.r5.model.ValueSet.ValueSetComposeComponent;
 import org.junit.jupiter.api.Test;
 
 class BackboneElementAccessorR5Test {
 
     @Test
-    @Disabled("until subclass of BackboneElementAccessorR5 exists")
     void test_EqualsContract() {
         EqualsVerifier.forClass(BackboneElementAccessorR5.class)
                 .withRedefinedSuperclass()
-                .withPrefabValues(Element.class, new StringType("red"), new StringType("blue"))
+                .withRedefinedSubclass(ConceptDefinitionComponentAccessorR5.class)
+                .withPrefabValues(
+                        Element.class,
+                        new ValueSetComposeComponent().setId("red"),
+                        new ValueSetComposeComponent().setId("blue"))
+                .withPrefabValues(Base.class, new StringType("red"), new StringType("blue"))
                 .verify();
     }
 }
