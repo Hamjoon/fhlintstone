@@ -148,6 +148,50 @@ class ElementDefinitionAccessorR5Test {
     }
 
     @Test
+    void test_GetFixed_WithoutValue() {
+        final var wrapped = mock(ElementDefinition.class);
+        when(wrapped.hasFixed()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ElementDefinitionAccessorR5(cache, wrapped);
+        assertThat(accessor.getFixed()).isEmpty();
+    }
+
+    @Test
+    void test_GetFixed_WithValue() {
+        final var value = mock(DataType.class);
+        final var wrapped = mock(ElementDefinition.class);
+        when(wrapped.hasFixed()).thenReturn(true);
+        when(wrapped.getFixed()).thenReturn(value);
+        final var wrappedValue = mock(ITypeAccessor.class);
+        final var cache = mock(IAccessorCache.class);
+        when(cache.getAccessor(value, ITypeAccessor.class)).thenReturn(wrappedValue);
+        final var accessor = new ElementDefinitionAccessorR5(cache, wrapped);
+        assertThat(accessor.getFixed()).contains(wrappedValue);
+    }
+
+    @Test
+    void test_GetPattern_WithoutValue() {
+        final var wrapped = mock(ElementDefinition.class);
+        when(wrapped.hasPattern()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ElementDefinitionAccessorR5(cache, wrapped);
+        assertThat(accessor.getPattern()).isEmpty();
+    }
+
+    @Test
+    void test_GetPattern_WithValue() {
+        final var value = mock(DataType.class);
+        final var wrapped = mock(ElementDefinition.class);
+        when(wrapped.hasPattern()).thenReturn(true);
+        when(wrapped.getPattern()).thenReturn(value);
+        final var wrappedValue = mock(ITypeAccessor.class);
+        final var cache = mock(IAccessorCache.class);
+        when(cache.getAccessor(value, ITypeAccessor.class)).thenReturn(wrappedValue);
+        final var accessor = new ElementDefinitionAccessorR5(cache, wrapped);
+        assertThat(accessor.getPattern()).contains(wrappedValue);
+    }
+
+    @Test
     void test_GetBinding_WithoutValue() {
         final var wrapped = mock(ElementDefinition.class);
         when(wrapped.hasBinding()).thenReturn(false);

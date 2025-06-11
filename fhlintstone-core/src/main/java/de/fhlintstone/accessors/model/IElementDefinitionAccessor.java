@@ -101,6 +101,32 @@ public interface IElementDefinitionAccessor extends IBackboneTypeAccessor {
     Optional<String> getShort();
 
     /**
+     * Returns the fixed value of the ElementDefinition, if set.
+     *
+     * @return the fixed value of the ElementDefinition, if set
+     * @see org.hl7.fhir.r4.model.ElementDefinition#hasFixed()
+     * @see org.hl7.fhir.r4.model.ElementDefinition#getFixed()
+     * @see org.hl7.fhir.r4b.model.ElementDefinition#hasFixed()
+     * @see org.hl7.fhir.r4b.model.ElementDefinition#getFixed()
+     * @see org.hl7.fhir.r5.model.ElementDefinition#hasFixed()
+     * @see org.hl7.fhir.r5.model.ElementDefinition#getFixed()
+     */
+    Optional<ITypeAccessor> getFixed();
+
+    /**
+     * Returns the pattern value of the ElementDefinition, if set.
+     *
+     * @return the pattern value of the ElementDefinition, if set
+     * @see org.hl7.fhir.r4.model.ElementDefinition#hasPattern()
+     * @see org.hl7.fhir.r4.model.ElementDefinition#getPattern()
+     * @see org.hl7.fhir.r4b.model.ElementDefinition#hasPattern()
+     * @see org.hl7.fhir.r4b.model.ElementDefinition#getPattern()
+     * @see org.hl7.fhir.r5.model.ElementDefinition#hasPattern()
+     * @see org.hl7.fhir.r5.model.ElementDefinition#getPattern()
+     */
+    Optional<ITypeAccessor> getPattern();
+
+    /**
      * Returns the short definition of the ElementDefinition, if set.
      *
      * @return the short definition of the ElementDefinition, if set

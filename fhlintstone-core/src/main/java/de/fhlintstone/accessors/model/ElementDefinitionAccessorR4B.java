@@ -93,6 +93,24 @@ public final class ElementDefinitionAccessorR4B extends BackboneTypeAccessorR4B 
     }
 
     @Override
+    public Optional<ITypeAccessor> getFixed() {
+        if (this.elementDefinition.hasFixed()) {
+            return Optional.of(getCache().getAccessor(this.elementDefinition.getFixed(), ITypeAccessor.class));
+        } else {
+            return Optional.empty();
+        }
+    }
+
+    @Override
+    public Optional<ITypeAccessor> getPattern() {
+        if (this.elementDefinition.hasPattern()) {
+            return Optional.of(getCache().getAccessor(this.elementDefinition.getPattern(), ITypeAccessor.class));
+        } else {
+            return Optional.empty();
+        }
+    }
+
+    @Override
     public Optional<IElementDefinitionBindingComponentAccessor> getBinding() {
         if (this.elementDefinition.hasBinding()) {
             return Optional.of(getCache()
