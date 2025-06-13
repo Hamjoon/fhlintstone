@@ -43,6 +43,7 @@ import org.hl7.fhir.exceptions.FHIRException;
  */
 @Named
 @XSlf4j
+@SuppressWarnings("java:S1192") // String literals should not be duplicated
 public class CodeEmitter implements ICodeEmitter {
 
     /** Create a new instance of CodeEmitter */

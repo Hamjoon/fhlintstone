@@ -55,18 +55,18 @@ class CodeEmitterTest {
     private StandardJavaFileManager fileManager;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         this.compiler = ToolProvider.getSystemJavaCompiler();
         this.fileManager = this.compiler.getStandardFileManager(null, null, null);
     }
 
     @AfterEach
-    public void tearDown() throws IOException {
+    void tearDown() throws IOException {
         this.fileManager.close();
     }
 
     @Test
-    void test_Generate_WithDescriptions() throws GeneratorException, IOException {
+    void test_Generate_WithDescriptions() throws GeneratorException {
 
         final var enumConstant1 = mock(EnumConstant.class);
         when(enumConstant1.getConstantName()).thenReturn("ONE");
@@ -139,7 +139,7 @@ class CodeEmitterTest {
     }
 
     @Test
-    void test_Generate_WithoutDescriptions() throws GeneratorException, IOException {
+    void test_Generate_WithoutDescriptions() throws GeneratorException {
 
         final var enumConstant1 = mock(EnumConstant.class);
         when(enumConstant1.getConstantName()).thenReturn("ONE");
@@ -233,9 +233,7 @@ class CodeEmitterTest {
                     new URL[] {new File(OUTPUT_PATH).toURI().toURL()});
             generatedClass = Class.forName(className.canonicalName(), true, classLoader);
             return generatedClass;
-        } catch (final MalformedURLException e) {
-            fail(e.getMessage(), e);
-        } catch (final ClassNotFoundException e) {
+        } catch (final MalformedURLException | ClassNotFoundException e) {
             fail(e.getMessage(), e);
         }
         return null;

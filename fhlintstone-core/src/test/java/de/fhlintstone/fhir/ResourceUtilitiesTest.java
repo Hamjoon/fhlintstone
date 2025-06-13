@@ -40,7 +40,7 @@ class ResourceUtilitiesTest {
     IResourceUtilities resourceUtilities;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         this.resourceUtilities = new ResourceUtilities();
     }
 

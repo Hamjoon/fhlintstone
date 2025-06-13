@@ -151,7 +151,7 @@ class PackageRegistryIT {
 
     @Test
     void test_Clear_MustRemovePackages() throws PackageFileException {
-        final var packageFile = new File(String.format("target/maven-shared-archive-resources/test-data-pkg0003.tgz"));
+        final var packageFile = new File("target/maven-shared-archive-resources/test-data-pkg0003.tgz");
         final var fhirPackage = this.registry.register(packageFile);
         final var resources = this.registry.getResources(fhirPackage);
         assertEquals(2, resources.size());

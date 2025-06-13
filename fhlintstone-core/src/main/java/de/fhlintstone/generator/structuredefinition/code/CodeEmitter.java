@@ -67,7 +67,7 @@ import org.hl7.fhir.r4.model.Element;
  */
 @Named
 @XSlf4j
-@SuppressWarnings("java:S3776") // increased method complexity cannot really be avoided in this class
+@SuppressWarnings({"java:S3776", "java:S1192"}) // increased method complexity cannot really be avoided in this class
 public class CodeEmitter implements ICodeEmitter {
 
     @Getter(AccessLevel.PRIVATE)

@@ -52,13 +52,13 @@ class GeneratorIT {
     private StandardJavaFileManager fileManager;
 
     @BeforeEach
-    public void setUp() {
+    void setUp() {
         this.compiler = ToolProvider.getSystemJavaCompiler();
         this.fileManager = this.compiler.getStandardFileManager(null, null, null);
     }
 
     @AfterEach
-    protected void tearDown() throws Exception {
+    void tearDown() throws Exception {
         this.fileManager.close();
     }
 

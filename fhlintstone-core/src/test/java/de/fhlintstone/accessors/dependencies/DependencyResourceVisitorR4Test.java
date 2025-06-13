@@ -49,7 +49,7 @@ class DependencyResourceVisitorR4Test {
 
         visitor.visit(structureDefinition, mockCollector);
 
-        verify(mockCollector).collect(eq("http://example.com/base"), eq(IDependency.Origin.BASE_DEFINITION));
+        verify(mockCollector).collect("http://example.com/base", IDependency.Origin.BASE_DEFINITION);
     }
 
     @Test
@@ -71,9 +71,7 @@ class DependencyResourceVisitorR4Test {
         visitor.visit(valueSet, mockCollector);
 
         verify(mockCollector)
-                .collect(
-                        eq("http://hl7.org/fhir/CodeSystem/condition-code"),
-                        eq(IDependency.Origin.COMPOSE_CODE_SYSTEM));
+                .collect("http://hl7.org/fhir/CodeSystem/condition-code", IDependency.Origin.COMPOSE_CODE_SYSTEM);
     }
 
     @Test
@@ -84,7 +82,6 @@ class DependencyResourceVisitorR4Test {
         visitor.visit(codeSystem, mockCollector);
 
         verify(mockCollector)
-                .collect(
-                        eq("http://hl7.org/fhir/CodeSystem/condition"), eq(IDependency.Origin.CODE_SYSTEM_SUPPLEMENTS));
+                .collect("http://hl7.org/fhir/CodeSystem/condition", IDependency.Origin.CODE_SYSTEM_SUPPLEMENTS);
     }
 }

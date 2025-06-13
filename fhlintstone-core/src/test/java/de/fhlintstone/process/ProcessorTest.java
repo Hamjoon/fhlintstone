@@ -120,7 +120,7 @@ class ProcessorTest {
             value = FhirVersionEnum.class,
             names = {"R4", "R4B", "R5"})
     void test_Execute_MustClearPackageRegistry(FhirVersionEnum theVersion)
-            throws ProcessException, DependencyException, GeneratorException {
+            throws ProcessException, DependencyException {
         final var sourceFile = mock(File.class);
         final var sourcePkg1 = mock(PackageSourceConfiguration.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
@@ -143,8 +143,7 @@ class ProcessorTest {
     @EnumSource(
             value = FhirVersionEnum.class,
             names = {"R4", "R4B", "R5"})
-    void test_Execute_MustTransferFhirVersion(FhirVersionEnum theVersion)
-            throws ProcessException, DependencyException, GeneratorException {
+    void test_Execute_MustTransferFhirVersion(FhirVersionEnum theVersion) throws ProcessException, DependencyException {
         final var sourceFile = mock(File.class);
         final var sourcePkg1 = mock(PackageSourceConfiguration.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
@@ -209,8 +208,7 @@ class ProcessorTest {
     }
 
     @Test
-    void test_Execute_MustRegisterSourcePackages()
-            throws ProcessException, PackageFileException, DependencyException, GeneratorException {
+    void test_Execute_MustRegisterSourcePackages() throws ProcessException, PackageFileException, DependencyException {
         final var sourceFile = mock(File.class);
         final var sourcePkg1 = mock(PackageSourceConfiguration.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
@@ -283,7 +281,7 @@ class ProcessorTest {
 
     @Test
     void test_Execute_MustCreateDependencyGraph_WithValueSets()
-            throws ProcessException, AmbiguousResourceURIException, DependencyException, GeneratorException {
+            throws ProcessException, AmbiguousResourceURIException, DependencyException {
         final var sourceFile = mock(File.class);
         final var sourcePkg1 = mock(PackageSourceConfiguration.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
@@ -312,7 +310,7 @@ class ProcessorTest {
 
     @Test
     void test_Execute_MustCreateDependencyGraph_WithStructureDefinition()
-            throws ProcessException, AmbiguousResourceURIException, DependencyException, GeneratorException {
+            throws ProcessException, AmbiguousResourceURIException, DependencyException {
         final var sourceFile = mock(File.class);
         final var sourcePkg1 = mock(PackageSourceConfiguration.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
