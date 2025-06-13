@@ -33,6 +33,7 @@ import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.IMappedType;
+import de.fhlintstone.accessors.model.StringifiedValue;
 import de.fhlintstone.fhir.ClassAnnotation;
 import de.fhlintstone.fhir.IStructureDefinitionIntrospector;
 import de.fhlintstone.generator.GeneratorException;
@@ -40,6 +41,7 @@ import de.fhlintstone.generator.structuredefinition.code.AccessorGenerationMode;
 import de.fhlintstone.generator.structuredefinition.code.ICodeEmitter;
 import de.fhlintstone.generator.structuredefinition.code.ITopLevelClass;
 import de.fhlintstone.generator.structuredefinition.intermediate.ITypeAttribute;
+import de.fhlintstone.generator.structuredefinition.intermediate.ITypeFixedValue;
 import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformation;
 import de.fhlintstone.process.config.NestedClassConfiguration;
 import de.fhlintstone.process.config.ProcessConfiguration;
@@ -118,6 +120,7 @@ class StructureDefinitionGeneratorTest {
         when(this.typeInformation.getParentTypeName()).thenReturn(Optional.of(parentClassName));
 
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
         final var argument = ArgumentCaptor.forClass(ITopLevelClass.class);
@@ -136,6 +139,7 @@ class StructureDefinitionGeneratorTest {
     void test_MustFlagClassAsAbstract() throws GeneratorException {
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
         when(this.classConfiguration.getInstantiation()).thenReturn(StructureClassInstantiation.ABSTRACT);
 
@@ -150,6 +154,7 @@ class StructureDefinitionGeneratorTest {
     void test_MustTransferClassAnnotation() throws GeneratorException {
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.RESOURCE));
 
@@ -173,6 +178,7 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
         final var argument = ArgumentCaptor.forClass(ITopLevelClass.class);
@@ -206,6 +212,7 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
         final var argument = ArgumentCaptor.forClass(ITopLevelClass.class);
@@ -243,6 +250,7 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
         final var classData = executeGenerator();
@@ -268,6 +276,7 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
         final var classData = executeGenerator();
@@ -292,6 +301,7 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
         final var classData = executeGenerator();
@@ -319,6 +329,7 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
         final var classData = executeGenerator();
@@ -345,6 +356,7 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
         final var classData = executeGenerator();
@@ -385,6 +397,7 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
         final var classData = executeGenerator();
@@ -425,6 +438,7 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
         final var classData = executeGenerator();
@@ -449,6 +463,7 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
         final var classData = executeGenerator();
@@ -475,6 +490,7 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
         final var classData = executeGenerator();
@@ -502,6 +518,7 @@ class StructureDefinitionGeneratorTest {
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
         final var classData = executeGenerator();
@@ -510,6 +527,123 @@ class StructureDefinitionGeneratorTest {
                 .hasSize(1)
                 .allSatisfy(classAttribute -> {
                     assertThat(classAttribute.getPropertyTypes()).containsOnly("TheFirstTypeCode", "TheSecondTypeCode");
+                });
+    }
+
+    @Test
+    void test_MustTransferFixedValue_ForSimpleValue() throws GeneratorException {
+        final var targetValue = mock(StringifiedValue.class);
+        when(targetValue.getValue()).thenReturn("the value");
+        when(targetValue.isLiteral()).thenReturn(true);
+
+        final var propertyType = mock(TypeName.class);
+        final var mappedPropertyType = mock(IMappedType.class);
+        when(mappedPropertyType.getType()).thenReturn(Optional.of(propertyType));
+
+        final var simpleFixedValue = mock(ITypeFixedValue.class);
+        when(simpleFixedValue.isComplex()).thenReturn(false);
+        when(simpleFixedValue.getElementId()).thenReturn("elementId");
+        when(simpleFixedValue.getElementPath()).thenReturn("Parent.elementId");
+        when(simpleFixedValue.getMappedType()).thenReturn(mappedPropertyType);
+        when(simpleFixedValue.getValue()).thenReturn(Optional.of(targetValue));
+
+        mockDefaultClassHeader();
+        when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of(simpleFixedValue));
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
+
+        final var classData = executeGenerator();
+        assertThat(classData.getFixedValueRules()).hasSize(1).allSatisfy(rule -> {
+            assertThat(rule.getPath()).isEqualTo("Parent.elementId");
+            assertThat(rule.getPropertyName()).isEqualTo("elementId");
+            assertThat(rule.getPrefix()).isEmpty();
+            assertThat(rule.getPropertyType()).isEqualTo(propertyType);
+            assertThat(rule.getValue()).contains("the value");
+            assertThat(rule.isLiteral()).isTrue();
+            assertThat(rule.getProperties()).isEmpty();
+        });
+    }
+
+    @Test
+    void test_MustTransferFixedValue_ForComplexValue() throws GeneratorException {
+        final var component1Value = mock(StringifiedValue.class);
+        when(component1Value.getValue()).thenReturn("the value");
+        when(component1Value.isLiteral()).thenReturn(false);
+
+        final var component1PropertyType = mock(TypeName.class);
+        final var mappedComponent1PropertyType = mock(IMappedType.class);
+        when(mappedComponent1PropertyType.getType()).thenReturn(Optional.of(component1PropertyType));
+
+        final var component1FixedValue = mock(ITypeFixedValue.class);
+        when(component1FixedValue.isComplex()).thenReturn(false);
+        when(component1FixedValue.getElementId()).thenReturn("stringElement");
+        when(component1FixedValue.getElementPath()).thenReturn("Parent.elementId.stringElement");
+        when(component1FixedValue.getMappedType()).thenReturn(mappedComponent1PropertyType);
+        when(component1FixedValue.getValue()).thenReturn(Optional.of(component1Value));
+
+        final var component2Value = mock(StringifiedValue.class);
+        when(component2Value.getValue()).thenReturn("42");
+        when(component2Value.isLiteral()).thenReturn(true);
+
+        final var component2PropertyType = mock(TypeName.class);
+        final var mappedComponent2PropertyType = mock(IMappedType.class);
+        when(mappedComponent2PropertyType.getType()).thenReturn(Optional.of(component2PropertyType));
+
+        final var component2FixedValue = mock(ITypeFixedValue.class);
+        when(component2FixedValue.isComplex()).thenReturn(false);
+        when(component2FixedValue.getElementId()).thenReturn("integerElement");
+        when(component2FixedValue.getElementPath()).thenReturn("Parent.elementId.integerElement");
+        when(component2FixedValue.getMappedType()).thenReturn(mappedComponent2PropertyType);
+        when(component2FixedValue.getValue()).thenReturn(Optional.of(component2Value));
+
+        final var complexPropertyType = mock(TypeName.class);
+        final var mappedComplexPropertyType = mock(IMappedType.class);
+        when(mappedComplexPropertyType.getType()).thenReturn(Optional.of(complexPropertyType));
+
+        final var complexFixedValue = mock(ITypeFixedValue.class);
+        when(complexFixedValue.isComplex()).thenReturn(true);
+        when(complexFixedValue.getElementId()).thenReturn("elementId");
+        when(complexFixedValue.getElementPath()).thenReturn("Parent.elementId");
+        when(complexFixedValue.getMappedType()).thenReturn(mappedComplexPropertyType);
+        when(complexFixedValue.getComponentValues())
+                .thenReturn(ImmutableList.of(component1FixedValue, component2FixedValue));
+
+        mockDefaultClassHeader();
+        when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of(complexFixedValue));
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
+
+        final var classData = executeGenerator();
+        assertThat(classData.getFixedValueRules()).hasSize(1).allSatisfy(rule -> {
+            assertThat(rule.getPath()).isEqualTo("Parent.elementId");
+            assertThat(rule.getPropertyName()).isEqualTo("elementId");
+            assertThat(rule.getPrefix()).isEmpty();
+            assertThat(rule.getPropertyType()).isEqualTo(complexPropertyType);
+            assertThat(rule.getValue()).isEmpty();
+            assertThat(rule.getProperties()).hasSize(2);
+        });
+        final var subRules = classData.getFixedValueRules().get(0).getProperties();
+        assertThat(subRules)
+                .filteredOn(r -> r.getPath().equals("Parent.elementId.stringElement"))
+                .hasSize(1)
+                .allSatisfy(subRule -> {
+                    assertThat(subRule.getPropertyName()).isEqualTo("stringElement");
+                    assertThat(subRule.getPrefix()).contains("elementId");
+                    assertThat(subRule.getPropertyType()).isEqualTo(component1PropertyType);
+                    assertThat(subRule.getValue()).contains("the value");
+                    assertThat(subRule.isLiteral()).isFalse();
+                    assertThat(subRule.getProperties()).isEmpty();
+                });
+        assertThat(subRules)
+                .filteredOn(r -> r.getPath().equals("Parent.elementId.integerElement"))
+                .hasSize(1)
+                .allSatisfy(subRule -> {
+                    assertThat(subRule.getPropertyName()).isEqualTo("integerElement");
+                    assertThat(subRule.getPrefix()).contains("elementId");
+                    assertThat(subRule.getPropertyType()).isEqualTo(component2PropertyType);
+                    assertThat(subRule.getValue()).contains("42");
+                    assertThat(subRule.isLiteral()).isTrue();
+                    assertThat(subRule.getProperties()).isEmpty();
                 });
     }
 
@@ -537,9 +671,11 @@ class StructureDefinitionGeneratorTest {
         when(nestedType.getParentTypeName()).thenReturn(Optional.of(nestedTypeSuperclass));
         when(nestedType.getElementId()).thenReturn(Optional.of("The.Element.Id"));
         when(nestedType.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(nestedType.getFixedValues()).thenReturn(ImmutableList.of());
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of(nestedType));
 
         final var classData = executeGenerator();

@@ -38,23 +38,24 @@ import org.hl7.fhir.instance.model.api.IBaseResource;
 public interface ITypeInformation {
 
     /**
-     * Returns the URI identifying the resource that contains the type.
-     * For nested types, this method returns the URI of the top-level type.
+     * Returns the URI identifying the resource that contains the type. For nested
+     * types, this method returns the URI of the top-level type.
      *
      * @return the URI identifying the resource
      */
     URI getResourceURI();
 
     /**
-     * Returns the FHIR resource containing the type
-     * For nested types, this method returns the resource of the top-level type.
+     * Returns the FHIR resource containing the type For nested types, this method
+     * returns the resource of the top-level type.
      *
      * @return the FHIR resource containing the type
      */
     IBaseResource getResource();
 
     /**
-     * For nested types, the ID of the element in the parent type the nested type is used for.
+     * For nested types, the ID of the element in the parent type the nested type is
+     * used for.
      *
      * @return the ID of the element the type is used for
      */
@@ -70,17 +71,17 @@ public interface ITypeInformation {
     boolean isGenerated();
 
     /**
-     * Returns the name of the underlying FHIR definition, e.g. Patient.
-     * For (anonymous) nested types, this returns the type specified for the target element
-     * (e.g. HumanName if the nested type is built for Patient.name).
+     * Returns the name of the underlying FHIR definition, e.g. Patient. For
+     * (anonymous) nested types, this returns the type specified for the target
+     * element (e.g. HumanName if the nested type is built for Patient.name).
      *
      * @return the name of the underlying FHIR definition
      */
     String getDefinitionName();
 
     /**
-     * Returns the description of the underlying FHIR definition.
-     * For (anonymous) nested types, this method currently does not return anything.
+     * Returns the description of the underlying FHIR definition. For (anonymous)
+     * nested types, this method currently does not return anything.
      *
      * @return the description of the underlying FHIR definition
      */
@@ -103,8 +104,9 @@ public interface ITypeInformation {
     Optional<ClassAnnotation> getClassAnnotation();
 
     /**
-     * Returns the configuration entry for the top-level type, if present.
-     * For nested types, this method returns the configuration entry of the containing top-level type.
+     * Returns the configuration entry for the top-level type, if present. For
+     * nested types, this method returns the configuration entry of the containing
+     * top-level type.
      *
      * @return the configuration entry for the top-level type, if present
      */
@@ -131,6 +133,15 @@ public interface ITypeInformation {
      * @return the list of attributes that have to be generated for this type
      */
     ImmutableList<ITypeAttribute> getAttributes();
+
+    /**
+     * Returns the list of fixed and pattern values that have been defined in the
+     * profile of this type.
+     *
+     * @return the list of fixed and pattern values that have been defined in the
+     *         profile of this type
+     */
+    ImmutableList<ITypeFixedValue> getFixedValues();
 
     /**
      * Returns the list of nested types that have to be generated for this type.

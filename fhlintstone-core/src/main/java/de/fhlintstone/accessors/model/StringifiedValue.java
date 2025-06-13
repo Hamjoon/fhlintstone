@@ -44,4 +44,9 @@ public final class StringifiedValue {
 
     @Getter
     private final boolean literal;
+
+    @Override
+    public String toString() {
+        return "StringifiedValue [datatype=" + this.datatype + ", value=" + this.value + "]";
+    }
 }

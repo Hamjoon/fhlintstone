@@ -34,11 +34,14 @@ import de.fhlintstone.generator.structuredefinition.code.AccessorGenerationMode;
 import de.fhlintstone.generator.structuredefinition.code.ClassAttribute;
 import de.fhlintstone.generator.structuredefinition.code.ClassAttributeAnnotation;
 import de.fhlintstone.generator.structuredefinition.code.ClassData;
+import de.fhlintstone.generator.structuredefinition.code.FixedValueRule;
 import de.fhlintstone.generator.structuredefinition.code.IClassAttributeAnnotation;
 import de.fhlintstone.generator.structuredefinition.code.ICodeEmitter;
+import de.fhlintstone.generator.structuredefinition.code.IFixedValueRule;
 import de.fhlintstone.generator.structuredefinition.code.NestedClass;
 import de.fhlintstone.generator.structuredefinition.code.TopLevelClass;
 import de.fhlintstone.generator.structuredefinition.intermediate.ITypeAttribute;
+import de.fhlintstone.generator.structuredefinition.intermediate.ITypeFixedValue;
 import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformation;
 import de.fhlintstone.process.config.ProcessConfiguration;
 import de.fhlintstone.process.config.StructureClassInstantiation;
@@ -93,6 +96,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
                     typeInformation.getResourceURI());
             final var topLevelClass = createTopLevelClass(configuration, typeInformation, className);
             createAttributes(topLevelClass, typeInformation);
+            createFixedValues(topLevelClass, typeInformation);
             createNestedTypes(topLevelClass, typeInformation);
             this.codeEmitter.generate(topLevelClass);
         } else {
@@ -176,6 +180,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
             logger.debug("Transferring nested type {}", nestedType.getTypeName());
             final var nestedClass = createNestedClass(nestedType, (ClassName) nestedType.getTypeName());
             createAttributes(nestedClass, nestedType);
+            createFixedValues(nestedClass, nestedType);
             topLevelClass.addNestedClass(nestedClass);
         }
         logger.exit();
@@ -442,5 +447,40 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
         logger.entry(sourceAttribute);
         final var result = this.frameworkTypeLocator.getBaseCastingMethod(sourceAttribute.getAttributeType());
         return logger.exit(result);
+    }
+
+    /**
+     * Adds the fixed values to the class data.
+     * @throws GeneratorException
+     */
+    private void createFixedValues(ClassData targetClass, ITypeInformation typeInformation) throws GeneratorException {
+        logger.entry(targetClass);
+        for (final var fixedValue : typeInformation.getFixedValues()) {
+            logger.debug("Transferring fixed value of element {}", fixedValue.getElementPath());
+            targetClass.addFixedValueRule(createFixedValueRule(fixedValue, Optional.empty()));
+        }
+        logger.exit();
+    }
+
+    private IFixedValueRule createFixedValueRule(ITypeFixedValue fixedValue, Optional<String> prefix)
+            throws GeneratorException {
+        logger.entry(fixedValue);
+        final var elementId = fixedValue.getElementId();
+        final var ruleBuilder = FixedValueRule.builder()
+                .withPath(fixedValue.getElementPath())
+                .withPropertyName(elementId)
+                .withPrefix(prefix)
+                .withPropertyType(fixedValue.getMappedType().getType().orElseThrow());
+        if (fixedValue.isComplex()) {
+            final var componentPrefix = prefix.isPresent() ? prefix.get() + "_" + elementId : elementId;
+            for (final var componentValue : fixedValue.getComponentValues()) {
+                final var componentRule = createFixedValueRule(componentValue, Optional.of(componentPrefix));
+                ruleBuilder.withProperty(componentRule);
+            }
+        } else {
+            final var stringifiedValue = fixedValue.getValue().orElseThrow();
+            ruleBuilder.withValue(Optional.of(stringifiedValue.getValue())).withLiteral(stringifiedValue.isLiteral());
+        }
+        return logger.exit(ruleBuilder.build());
     }
 }

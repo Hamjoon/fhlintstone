@@ -81,11 +81,18 @@ public final class TypeInformation implements ITypeInformation {
 
     private final List<ITypeAttribute> attributeList = new ArrayList<>();
 
+    private final List<ITypeFixedValue> fixedValueList = new ArrayList<>();
+
     private final List<ITypeInformation> nestedTypeList = new ArrayList<>();
 
     @Override
     public ImmutableList<ITypeAttribute> getAttributes() {
         return ImmutableList.copyOf(this.attributeList);
+    }
+
+    @Override
+    public ImmutableList<ITypeFixedValue> getFixedValues() {
+        return ImmutableList.copyOf(this.fixedValueList);
     }
 
     @Override
@@ -100,6 +107,15 @@ public final class TypeInformation implements ITypeInformation {
      */
     public void addAttribute(ITypeAttribute attribute) {
         this.attributeList.add(attribute);
+    }
+
+    /**
+     * Adds a fixed value to the type information.
+     *
+     * @param value the value to add
+     */
+    public void addFixedValue(ITypeFixedValue value) {
+        this.fixedValueList.add(value);
     }
 
     /**
