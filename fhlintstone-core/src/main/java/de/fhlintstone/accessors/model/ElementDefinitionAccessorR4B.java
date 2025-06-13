@@ -57,6 +57,15 @@ public final class ElementDefinitionAccessorR4B extends BackboneTypeAccessorR4B 
     }
 
     @Override
+    public Optional<String> getPath() {
+        if (this.elementDefinition.hasPath()) {
+            return Optional.of(this.elementDefinition.getPath());
+        } else {
+            return Optional.empty();
+        }
+    }
+
+    @Override
     public Optional<Integer> getMin() {
         if (this.elementDefinition.hasMin()) {
             return Optional.of(this.elementDefinition.getMin());

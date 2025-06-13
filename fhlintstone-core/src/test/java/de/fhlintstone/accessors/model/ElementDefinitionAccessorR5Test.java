@@ -72,6 +72,25 @@ class ElementDefinitionAccessorR5Test {
     }
 
     @Test
+    void test_GetPath_WithoutValue() {
+        final var wrapped = mock(ElementDefinition.class);
+        when(wrapped.hasPath()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ElementDefinitionAccessorR5(cache, wrapped);
+        assertThat(accessor.getPath()).isEmpty();
+    }
+
+    @Test
+    void test_GetPath_WithValue() {
+        final var wrapped = mock(ElementDefinition.class);
+        when(wrapped.hasPath()).thenReturn(true);
+        when(wrapped.getPath()).thenReturn("Lorem ipsum");
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ElementDefinitionAccessorR5(cache, wrapped);
+        assertThat(accessor.getPath()).contains("Lorem ipsum");
+    }
+
+    @Test
     void test_GetMin_WithoutValue() {
         final var wrapped = mock(ElementDefinition.class);
         when(wrapped.hasMin()).thenReturn(false);

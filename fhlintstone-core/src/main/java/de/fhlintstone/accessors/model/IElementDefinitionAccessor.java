@@ -49,6 +49,19 @@ public interface IElementDefinitionAccessor extends IBackboneTypeAccessor {
     Optional<String> getId();
 
     /**
+     * Returns the path of the ElementDefinition, if set.
+     *
+     * @return the path of the ElementDefinition, if set
+     * @see org.hl7.fhir.r4.model.ElementDefinition#hasPath()
+     * @see org.hl7.fhir.r4.model.ElementDefinition#getPath()
+     * @see org.hl7.fhir.r4b.model.ElementDefinition#hasPath()
+     * @see org.hl7.fhir.r4b.model.ElementDefinition#getPath()
+     * @see org.hl7.fhir.r5.model.ElementDefinition#hasPath()
+     * @see org.hl7.fhir.r5.model.ElementDefinition#getPath()
+     */
+    Optional<String> getPath();
+
+    /**
      * Returns the minimum cardinality of the ElementDefinition, if set.
      *
      * @return the minimum cardinality of the ElementDefinition, if set
