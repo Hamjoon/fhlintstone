@@ -22,7 +22,8 @@ Description: "Test Patient with fixed values"
 * active = true (exactly)
 
 // fixed value of an integer attribute
-* multipleBirthInteger = 0 (exactly)
+* multipleBirth[x] only integer
+* multipleBirth[x] = 0 (exactly)
 
 // pattern for a coding attribute
 * maritalStatus.coding = http://terminology.hl7.org/CodeSystem/v3-MaritalStatus#UNK "not recorded"

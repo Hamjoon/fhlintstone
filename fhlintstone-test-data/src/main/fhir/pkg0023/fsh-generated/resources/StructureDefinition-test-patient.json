@@ -2434,82 +2434,6 @@
           }
         ],
         "path": "Patient.multipleBirth[x]",
-        "slicing": {
-          "discriminator": [
-            {
-              "type": "type",
-              "path": "$this"
-            }
-          ],
-          "ordered": false,
-          "rules": "open"
-        },
-        "short": "Whether patient is part of a multiple birth",
-        "definition": "Indicates whether the patient is part of a multiple (boolean) or indicates the actual birth order (integer).",
-        "comment": "Where the valueInteger is provided, the number is the birth number in the sequence. E.g. The middle birth in triplets would be valueInteger=2 and the third born would have valueInteger=3 If a boolean value was provided for this triplets example, then all 3 patient records would have valueBoolean=true (the ordering is not indicated).",
-        "requirements": "For disambiguation of multiple-birth children, especially relevant where the care provider doesn't meet the patient, such as labs.",
-        "min": 0,
-        "max": "1",
-        "base": {
-          "path": "Patient.multipleBirth[x]",
-          "min": 0,
-          "max": "1"
-        },
-        "type": [
-          {
-            "code": "boolean"
-          },
-          {
-            "code": "integer"
-          }
-        ],
-        "condition": [
-          "ele-1"
-        ],
-        "constraint": [
-          {
-            "key": "ele-1",
-            "severity": "error",
-            "human": "All FHIR elements must have a @value or children",
-            "expression": "hasValue() or (children().count() > id.count())",
-            "xpath": "@value|f:*|h:div",
-            "source": "http://hl7.org/fhir/StructureDefinition/Element"
-          }
-        ],
-        "isModifier": false,
-        "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
-          {
-            "identity": "v2",
-            "map": "PID-24 (bool), PID-25 (integer)"
-          },
-          {
-            "identity": "rim",
-            "map": "player[classCode=PSN|ANM and determinerCode=INSTANCE]/multipleBirthInd,  player[classCode=PSN|ANM and determinerCode=INSTANCE]/multipleBirthOrderNumber"
-          },
-          {
-            "identity": "cda",
-            "map": "n/a"
-          }
-        ]
-      },
-      {
-        "id": "Patient.multipleBirth[x]:multipleBirthInteger",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
-        "path": "Patient.multipleBirth[x]",
-        "sliceName": "multipleBirthInteger",
         "short": "Whether patient is part of a multiple birth",
         "definition": "Indicates whether the patient is part of a multiple (boolean) or indicates the actual birth order (integer).",
         "comment": "Where the valueInteger is provided, the number is the birth number in the sequence. E.g. The middle birth in triplets would be valueInteger=2 and the third born would have valueInteger=3 If a boolean value was provided for this triplets example, then all 3 patient records would have valueBoolean=true (the ordering is not indicated).",
@@ -4283,23 +4207,6 @@
       {
         "id": "Patient.multipleBirth[x]",
         "path": "Patient.multipleBirth[x]",
-        "slicing": {
-          "discriminator": [
-            {
-              "type": "type",
-              "path": "$this"
-            }
-          ],
-          "ordered": false,
-          "rules": "open"
-        }
-      },
-      {
-        "id": "Patient.multipleBirth[x]:multipleBirthInteger",
-        "path": "Patient.multipleBirth[x]",
-        "sliceName": "multipleBirthInteger",
-        "min": 0,
-        "max": "1",
         "type": [
           {
             "code": "integer"
