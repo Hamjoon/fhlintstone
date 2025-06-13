@@ -27,7 +27,7 @@ import java.util.Optional;
  * Provides access to the snapshot elements of a FHIR StructureDefinition,
  * organized as a tree structure.
  */
-public interface IElementTree {
+public interface IElementTree extends Iterable<IElementTreeNode> {
 
     /**
      * Returns the StructureDefinition accessor the element tree was built from.

@@ -114,6 +114,11 @@ public final class ElementTreeNode implements IElementTreeNode {
             });
 
     @Override
+    public boolean hasChildren() {
+        return !this.childNodes.isEmpty();
+    }
+
+    @Override
     public ImmutableList<IElementTreeNode> getChildren() {
         logger.entry();
         try {
@@ -151,6 +156,11 @@ public final class ElementTreeNode implements IElementTreeNode {
         this.nodeListCache.invalidate(NodeListKey.CHILDREN);
         this.childByLocalNameCache.invalidate(node.getLocalName());
         logger.exit();
+    }
+
+    @Override
+    public boolean hasSlices() {
+        return !this.sliceNodes.isEmpty();
     }
 
     @Override

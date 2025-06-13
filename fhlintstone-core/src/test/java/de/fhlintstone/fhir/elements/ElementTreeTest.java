@@ -19,15 +19,15 @@
  */
 package de.fhlintstone.fhir.elements;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import com.google.common.collect.ImmutableList;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
+import java.util.ArrayList;
 import java.util.Optional;
 import nl.jqno.equalsverifier.EqualsVerifier;
 import nl.jqno.equalsverifier.Warning;
@@ -47,7 +47,7 @@ class ElementTreeTest {
     MockitoSession mockito;
 
     @BeforeEach
-    public void setup() {
+    void setup() {
         this.mockito = Mockito.mockitoSession()
                 .initMocks(this)
                 .strictness(Strictness.LENIENT)
@@ -55,7 +55,7 @@ class ElementTreeTest {
     }
 
     @AfterEach
-    public void tearDown() {
+    void tearDown() {
         this.mockito.finishMocking();
     }
 
@@ -72,7 +72,7 @@ class ElementTreeTest {
         final var root = mockNode("root");
         final var tree = new ElementTree(this.accessor);
         tree.setRootNode(root.node);
-        assertEquals(root.node, tree.getNode(root.element));
+        assertThat(tree.getNode(root.element)).isEqualTo(root.node);
     }
 
     @Test
@@ -88,11 +88,11 @@ class ElementTreeTest {
 
         final var tree = new ElementTree(this.accessor);
         tree.setRootNode(root.node);
-        assertEquals(child1.node, tree.getNode(child1.element));
-        assertEquals(child2.node, tree.getNode(child2.element));
-        assertEquals(child21.node, tree.getNode(child21.element));
-        assertEquals(child22.node, tree.getNode(child22.element));
-        assertEquals(child3.node, tree.getNode(child3.element));
+        assertThat(tree.getNode(child1.element)).isEqualTo(child1.node);
+        assertThat(tree.getNode(child2.element)).isEqualTo(child2.node);
+        assertThat(tree.getNode(child21.element)).isEqualTo(child21.node);
+        assertThat(tree.getNode(child22.element)).isEqualTo(child22.node);
+        assertThat(tree.getNode(child3.element)).isEqualTo(child3.node);
     }
 
     @Test
@@ -108,11 +108,11 @@ class ElementTreeTest {
 
         final var tree = new ElementTree(this.accessor);
         tree.setRootNode(root.node);
-        assertEquals(slice1.node, tree.getNode(slice1.element));
-        assertEquals(slice2.node, tree.getNode(slice2.element));
-        assertEquals(slice21.node, tree.getNode(slice21.element));
-        assertEquals(slice22.node, tree.getNode(slice22.element));
-        assertEquals(slice3.node, tree.getNode(slice3.element));
+        assertThat(tree.getNode(slice1.element)).isEqualTo(slice1.node);
+        assertThat(tree.getNode(slice2.element)).isEqualTo(slice2.node);
+        assertThat(tree.getNode(slice21.element)).isEqualTo(slice21.node);
+        assertThat(tree.getNode(slice22.element)).isEqualTo(slice22.node);
+        assertThat(tree.getNode(slice3.element)).isEqualTo(slice3.node);
     }
 
     @Test
@@ -127,7 +127,7 @@ class ElementTreeTest {
 
         final var tree = new ElementTree(this.accessor);
         tree.setRootNode(root.node);
-        assertThrows(IllegalArgumentException.class, () -> tree.getNode(foreign.element));
+        assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> tree.getNode(foreign.element));
     }
 
     @Test
@@ -135,7 +135,7 @@ class ElementTreeTest {
         final var root = mockNode("root");
         final var tree = new ElementTree(this.accessor);
         tree.setRootNode(root.node);
-        assertEquals(root.node, tree.getNode("root").orElseThrow());
+        assertThat(tree.getNode("root")).contains(root.node);
     }
 
     @Test
@@ -151,11 +151,11 @@ class ElementTreeTest {
 
         final var tree = new ElementTree(this.accessor);
         tree.setRootNode(root.node);
-        assertEquals(child1.node, tree.getNode("root.child1").orElseThrow());
-        assertEquals(child2.node, tree.getNode("root.child2").orElseThrow());
-        assertEquals(child21.node, tree.getNode("root.child2.child21").orElseThrow());
-        assertEquals(child22.node, tree.getNode("root.child2.child22").orElseThrow());
-        assertEquals(child3.node, tree.getNode("root.child3").orElseThrow());
+        assertThat(tree.getNode("root.child1")).contains(child1.node);
+        assertThat(tree.getNode("root.child2")).contains(child2.node);
+        assertThat(tree.getNode("root.child2.child21")).contains(child21.node);
+        assertThat(tree.getNode("root.child2.child22")).contains(child22.node);
+        assertThat(tree.getNode("root.child3")).contains(child3.node);
     }
 
     @Test
@@ -171,11 +171,11 @@ class ElementTreeTest {
 
         final var tree = new ElementTree(this.accessor);
         tree.setRootNode(root.node);
-        assertEquals(slice1.node, tree.getNode("root.slice1").orElseThrow());
-        assertEquals(slice2.node, tree.getNode("root.slice2").orElseThrow());
-        assertEquals(slice21.node, tree.getNode("root.slice2.slice21").orElseThrow());
-        assertEquals(slice22.node, tree.getNode("root.slice2.slice22").orElseThrow());
-        assertEquals(slice3.node, tree.getNode("root.slice3").orElseThrow());
+        assertThat(tree.getNode("root.slice1")).contains(slice1.node);
+        assertThat(tree.getNode("root.slice2")).contains(slice2.node);
+        assertThat(tree.getNode("root.slice2.slice21")).contains(slice21.node);
+        assertThat(tree.getNode("root.slice2.slice22")).contains(slice22.node);
+        assertThat(tree.getNode("root.slice3")).contains(slice3.node);
     }
 
     @Test
@@ -188,7 +188,29 @@ class ElementTreeTest {
 
         final var tree = new ElementTree(this.accessor);
         tree.setRootNode(root.node);
-        assertFalse(tree.getNode("something.else").isPresent());
+        assertThat(tree.getNode("something.else")).isEmpty();
+    }
+
+    @Test
+    void test_Iterator() {
+        final var root = mockNode("root");
+        final var child1 = mockNode("root.child1");
+        final var child2 = mockNode("root.child2");
+        final var child21 = mockNode("root.child2.child21");
+        final var child22 = mockNode("root.child2.child22");
+        final var child3 = mockNode("root.child3");
+        when(root.node.getChildren()).thenReturn(ImmutableList.of(child1.node, child2.node, child3.node));
+        when(child2.node.getChildren()).thenReturn(ImmutableList.of(child21.node, child22.node));
+
+        final var tree = new ElementTree(this.accessor);
+        tree.setRootNode(root.node);
+
+        final var entries = new ArrayList<IElementTreeNode>();
+        for (final var entry : tree) {
+            entries.add(entry);
+        }
+        assertThat(entries)
+                .containsExactly(root.node, child1.node, child2.node, child21.node, child22.node, child3.node);
     }
 
     private record ElementNodePair(IElementDefinitionAccessor element, IElementTreeNode node) {}

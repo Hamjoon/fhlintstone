@@ -25,6 +25,7 @@ import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.Map;
 import java.util.Optional;
@@ -145,5 +146,10 @@ public final class ElementTree implements IElementTree {
     public String toString() {
         return "ElementTree [structureDefinitionAccessor=" + this.structureDefinition + ", rootNode=" + this.rootNode
                 + "]";
+    }
+
+    @Override
+    public Iterator<IElementTreeNode> iterator() {
+        return new ElementTreeIterator(this.rootNode);
     }
 }

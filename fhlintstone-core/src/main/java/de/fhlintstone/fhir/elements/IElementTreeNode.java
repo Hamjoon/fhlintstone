@@ -99,6 +99,14 @@ public interface IElementTreeNode {
     Optional<IElementTreeNode> getParent();
 
     /**
+     * Determines whether the node has child nodes beneath it.
+     *
+     * @return <code>true</code> if the node has child nodes
+     * @see #getChildren()
+     */
+    boolean hasChildren();
+
+    /**
      * Returns a list of the child nodes as defined by the StructureDefinition. This
      * list does <b>not</b> include any slices of the element.
      *
@@ -113,6 +121,14 @@ public interface IElementTreeNode {
      * @return the child with the local name given, if it exists
      */
     Optional<IElementTreeNode> getChild(String localName);
+
+    /**
+     * Determines whether the node has slice nodes beneath it.
+     *
+     * @return <code>true</code> if the node has slice nodes
+     * @see #getSlices()
+     */
+    boolean hasSlices();
 
     /**
      * Returns a list of the slices of the node.
