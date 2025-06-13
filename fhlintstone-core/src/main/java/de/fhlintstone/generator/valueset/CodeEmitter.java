@@ -313,6 +313,7 @@ public class CodeEmitter implements ICodeEmitter {
         logger.entry();
         final var enumSpec = enumBuilder.build();
         final JavaFile javaFile = JavaFile.builder(enumData.getClassName().packageName(), enumSpec)
+                .skipJavaLangImports(true)
                 .indent("\t")
                 .build();
         try {

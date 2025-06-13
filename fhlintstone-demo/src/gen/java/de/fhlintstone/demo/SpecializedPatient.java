@@ -6,8 +6,6 @@ import ca.uhn.fhir.model.api.annotation.Extension;
 import ca.uhn.fhir.model.api.annotation.ResourceDef;
 import ca.uhn.fhir.util.ElementUtil;
 import jakarta.annotation.Generated;
-import java.lang.Override;
-import java.lang.String;
 import java.util.List;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4.model.Base;
@@ -21,7 +19,7 @@ import org.hl7.fhir.r4.model.Property;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-06-10T11:50:51.922162600Z"
+		date = "2025-06-13T12:55:57.885229500Z"
 )
 @ResourceDef(
 		profile = "http://fhlintstone.de/demo/StructureDefinition/SpecializedPatient"
@@ -223,6 +221,22 @@ public class SpecializedPatient extends GeneralPatient {
 			default:
 				return super.setProperty(name, value);
 		}
+	}
+
+	@Override
+	public List<org.hl7.fhir.r4.model.Extension> getExtension() {
+		final var extensions = super.getExtension();
+		if (extensions.stream().noneMatch(e -> e.getUrl().equals("http://fhlintstone.de/StructureDefinition/ColorExtension"))) {
+			extensions.add(new org.hl7.fhir.r4.model.Extension("http://fhlintstone.de/StructureDefinition/ColorExtension").setValue(this.color));
+		}
+		return extensions;
+	}
+
+	@Override
+	public boolean hasExtension() {
+		var hasExtension = super.hasExtension();
+		hasExtension |= this.hasColor();
+		return hasExtension;
 	}
 
 	@Override

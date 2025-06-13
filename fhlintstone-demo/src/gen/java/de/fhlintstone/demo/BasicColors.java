@@ -1,7 +1,6 @@
 package de.fhlintstone.demo;
 
 import jakarta.annotation.Generated;
-import java.lang.String;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4.model.Coding;
 
@@ -11,7 +10,7 @@ import org.hl7.fhir.r4.model.Coding;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-06-10T11:50:51.719669600Z"
+		date = "2025-06-13T12:55:57.695266Z"
 )
 public enum BasicColors {
 	/**
