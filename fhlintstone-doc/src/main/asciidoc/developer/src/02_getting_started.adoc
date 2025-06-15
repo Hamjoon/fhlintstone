@@ -18,3 +18,15 @@ Once this has happened, a complete build process will still take a few minutes d
 Once you have completed these basic steps, you should be able to contribute to the Java implementation.
 It is recommended that you familiarize yourself with the <<section-toolkit,toolkit>> used by Fhlintstone and take a look at the architectural documentation, which is distributed as a separate document. 
 It is also strongly recommended that you <<section-sushi-setup,install SUSHI>> so that you are able to contribute to the test data as well as the Java source code.
+
+If you want to run a SonarQube check, we recommend disabling these rules:
+
+[cols="13h,~,~"]
+|===
+| ID | Name | Reason
+
+| java:S1135 | Track uses of “TODO” tags | We use a TODO with the issuer ID to mark the places in the code where something needs to be done.
+| java:S4738 | Java features should be preferred to Guava | We prefer to use an ImmutableList rather than a List. This makes it clear that the values cannot be changed.
+| java:S110  | Inheritance tree of classes should not be too deep | We are extending the HAPI FHIR libraries, so we have to inherit from many classes.
+| xml:S1135  | Track uses of "TODO" tags | We use a TODO with the issuer ID to mark the places in the code where something needs to be done.
+|===
