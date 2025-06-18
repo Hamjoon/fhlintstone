@@ -1,5 +1,13 @@
 [
   {
+    "outputFile": "StructureDefinition-test-Address.json",
+    "fshName": "TestAddress",
+    "fshType": "Profile",
+    "fshFile": "profile.fsh",
+    "startLine": 11,
+    "endLine": 23
+  },
+  {
     "outputFile": "StructureDefinition-test-extension-contact.json",
     "fshName": "TestExtensionContact",
     "fshType": "Extension",

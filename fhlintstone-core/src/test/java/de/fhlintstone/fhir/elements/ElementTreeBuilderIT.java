@@ -67,6 +67,7 @@ class ElementTreeBuilderIT {
         registerFile("test-data-pkg0010.tgz");
         registerFile("test-data-pkg0011.tgz");
         registerFile("test-data-pkg0013.tgz");
+        registerFile("test-data-pkg0020.tgz");
     }
 
     private static void registerFile(String fileName) throws PackageFileException {
@@ -103,7 +104,74 @@ class ElementTreeBuilderIT {
     }
 
     @Test
-    void test_WithProfile() throws AmbiguousResourceURIException, URISyntaxException {
+    void test_WithProfile_OfPrimitiveTypeWithExtensions() throws AmbiguousResourceURIException, URISyntaxException {
+        final var baseStructure = getAccessor("http://hl7.org/fhir/StructureDefinition/Address");
+        final var derivedStructure = getAccessor("http://fhlintstone.de/test/pkg0020/test-address");
+        final var tree = this.treeBuilder.buildElementTree(derivedStructure, baseStructure);
+        assertThat(tree.getStructureDefinition()).isSameAs(derivedStructure);
+
+        // root node Address is unchanged
+        assertThat(tree.getRootNode()).satisfies(rootNode -> {
+            assertThat(rootNode.getTree()).isSameAs(tree);
+            assertThat(rootNode.getId()).isEqualTo("Address");
+            assertThat(rootNode.getLocalName()).isEqualTo("Address");
+            assertThat(rootNode.getBaseRelationship()).isEqualTo(ElementBaseRelationship.UNCHANGED);
+            assertThat(rootNode.getDifferentialElement()).isEmpty();
+        });
+
+        // Address.line itself has remained unchanged, but it has been expanded
+        // because a sub-element has been changed.
+        assertThat(tree.getNode("Address.line")).hasValueSatisfying(lineNode -> {
+            assertThat(lineNode.getBaseRelationship()).isEqualTo(ElementBaseRelationship.UNCHANGED);
+            assertThat(lineNode.getDifferentialElement()).isEmpty();
+            assertThat(lineNode.getChildren()).hasSize(3);
+            assertThat(lineNode.getSlices()).isEmpty();
+        });
+
+        // Address.line.id has been added during the expansion of Address.line and
+        // is NOT part of the profile, so it should be registered as unchanged.
+        assertThat(tree.getNode("Address.line.id")).hasValueSatisfying(metaSourceNode -> {
+            assertThat(metaSourceNode.getBaseRelationship()).isEqualTo(ElementBaseRelationship.UNCHANGED);
+            assertThat(metaSourceNode.getDifferentialElement()).isEmpty();
+        });
+
+        // Address.line.extension itself has remained unchanged, but it has been expanded
+        // because some slices have been added.
+        assertThat(tree.getNode("Address.line.extension")).hasValueSatisfying(extensionNode -> {
+            assertThat(extensionNode.getBaseRelationship()).isEqualTo(ElementBaseRelationship.UNCHANGED);
+            assertThat(extensionNode.getDifferentialElement()).isEmpty();
+            assertThat(extensionNode.getChildren()).isEmpty();
+            assertThat(extensionNode.getSlices()).hasSize(2);
+
+            final var streetNameSliceNode = assertThat(extensionNode.getSlices())
+                    .filteredOn(s -> s.getSliceName().orElseThrow().contains("streetName"))
+                    .singleElement()
+                    .actual();
+            assertThat(streetNameSliceNode.getBaseRelationship()).isEqualTo(ElementBaseRelationship.ADDED);
+            assertThat(streetNameSliceNode.getDifferentialElement()).isPresent();
+            assertThat(streetNameSliceNode.getChildren()).isEmpty();
+            assertThat(streetNameSliceNode.getSlices()).isEmpty();
+
+            final var houseNumberSliceNode = assertThat(extensionNode.getSlices())
+                    .filteredOn(s -> s.getSliceName().orElseThrow().contains("houseNumber"))
+                    .singleElement()
+                    .actual();
+            assertThat(houseNumberSliceNode.getBaseRelationship()).isEqualTo(ElementBaseRelationship.ADDED);
+            assertThat(houseNumberSliceNode.getDifferentialElement()).isPresent();
+            assertThat(houseNumberSliceNode.getChildren()).isEmpty();
+            assertThat(houseNumberSliceNode.getSlices()).isEmpty();
+        });
+
+        // Address.line.value has been added during the expansion of Address.line and
+        // is NOT part of the profile, so it should be registered as unchanged.
+        assertThat(tree.getNode("Address.line.value")).hasValueSatisfying(metaSourceNode -> {
+            assertThat(metaSourceNode.getBaseRelationship()).isEqualTo(ElementBaseRelationship.UNCHANGED);
+            assertThat(metaSourceNode.getDifferentialElement()).isEmpty();
+        });
+    }
+
+    @Test
+    void test_WithProfile_OfComplexType() throws AmbiguousResourceURIException, URISyntaxException {
         final var baseStructure = getAccessor("http://hl7.org/fhir/StructureDefinition/Patient");
         final var derivedStructure = getAccessor("http://fhlintstone.de/test/pkg0009/test-patient");
         final var tree = this.treeBuilder.buildElementTree(derivedStructure, baseStructure);

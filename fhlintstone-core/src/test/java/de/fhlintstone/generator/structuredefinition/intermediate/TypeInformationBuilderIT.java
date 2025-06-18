@@ -1101,7 +1101,7 @@ class TypeInformationBuilderIT {
     // ======================================================================================================
 
     @Test
-    void test_NestedTypeGeneration() throws AmbiguousResourceURIException, GeneratorException {
+    void test_NestedTypeGeneration_WithComplexExtensions() throws AmbiguousResourceURIException, GeneratorException {
         final var topLevelType = buildTypeInformationFor(
                 "name.space",
                 Map.of("http://fhlintstone.de/test/pkg0020/test-patient", "TestPatient"),
@@ -1142,14 +1142,8 @@ class TypeInformationBuilderIT {
                     assertThat(nestedNameType.getParentTypeName()).contains(ClassName.get(HumanName.class));
                     assertThat(nestedNameType.getAttributes())
                             .as("attributes of nested type generated for Patient.name")
-                            // TODO #3 subsequent error of the ElementTreeBuilder issue:
-                            // There should only be one extension attribute, but since the entire structure is flagged
-                            // as ADDRD,
-                            // there are way too many attributes. As a workaround, changed
-                            //   .singleElement()
-                            //   .satisfies(attribute -> {
-                            // to
-                            .anySatisfy(attribute -> {
+                            .singleElement()
+                            .satisfies(attribute -> {
                                 assertThat(attribute.getJavaName()).isEqualTo("nameExt");
                                 assertThat(attribute.getFhirName()).isEqualTo("nameExt");
                                 assertThat(attribute.getElementId()).isEqualTo("Patient.name.extension:nameExt");
@@ -1187,14 +1181,8 @@ class TypeInformationBuilderIT {
                     assertThat(nestedContactType.getParentTypeName()).contains(ClassName.get(BackboneElement.class));
                     assertThat(nestedContactType.getAttributes())
                             .as("attributes of nested type generated for Patient.contact")
-                            // TODO #3 subsequent error of the ElementTreeBuilder issue:
-                            // There should only be one extension attribute, but since the entire structure is flagged
-                            // as ADDRD,
-                            // there are way too many attributes. As a workaround, changed
-                            //   .singleElement()
-                            //   .satisfies(attribute -> {
-                            // to
-                            .anySatisfy(attribute -> {
+                            .singleElement()
+                            .satisfies(attribute -> {
                                 assertThat(attribute.getJavaName()).isEqualTo("contactExt");
                                 assertThat(attribute.getFhirName()).isEqualTo("contactExt");
                                 assertThat(attribute.getElementId()).isEqualTo("Patient.contact.extension:contactExt");
@@ -1211,6 +1199,83 @@ class TypeInformationBuilderIT {
                             });
                     assertThat(nestedContactType.getNestedTypes())
                             .as("nested types of nested type generated for Patient.contact")
+                            .isEmpty();
+                });
+    }
+
+    @Test
+    void test_NestedTypeGeneration_WithExtendedPrimitiveType()
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var topLevelType = buildTypeInformationFor(
+                "name.space",
+                Map.of("http://fhlintstone.de/test/pkg0020/test-address", "TestAddress"),
+                "http://fhlintstone.de/test/pkg0020/test-address",
+                Optional.of(classConfigBuilder -> {
+                    classConfigBuilder.withNestedClass(NestedClassConfiguration.builder()
+                            .withElementId("Address.line")
+                            .withClassName("ExtendedLine")
+                            .withSuperClass("org.hl7.fhir.r4.model.StringType")
+                            .withInstantiation(StructureClassInstantiation.DEFAULT)
+                            .build());
+                }));
+
+        final var nestedTypes = topLevelType.getNestedTypes();
+        assertThat(nestedTypes).size().as("number of generated nested types").isEqualTo(1);
+        assertThat(nestedTypes)
+                .filteredOn(t -> t.getElementId().orElse("").equals("Address.line"))
+                .as("generated nested type for Address.line")
+                .singleElement()
+                .satisfies(nestedNameType -> {
+                    assertThat(nestedNameType.getResourceURI()).isEqualTo(topLevelType.getResourceURI());
+                    assertThat(nestedNameType.getResource()).isEqualTo(topLevelType.getResource());
+                    assertThat(nestedNameType.isGenerated()).isTrue();
+                    assertThat(nestedNameType.getDefinitionName()).isEqualTo("string");
+                    assertThat(nestedNameType.getDescription()).isEmpty();
+                    assertThat(nestedNameType.getTypeName())
+                            .isEqualTo(ClassName.get("name.space", "TestAddress", "ExtendedLine"));
+                    assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
+                    assertThat(nestedNameType.getTopLevelConfiguration()).isPresent();
+                    assertThat(nestedNameType.getNestedConfiguration()).isPresent();
+                    assertThat(nestedNameType.getParentTypeName()).contains(ClassName.get(StringType.class));
+                    assertThat(nestedNameType.getAttributes())
+                            .as("attributes of nested type generated for Address.line")
+                            .hasSize(2);
+                    assertThat(nestedNameType.getAttributes())
+                            .filteredOn(a -> a.getElementId().equals("Address.line.extension:streetName"))
+                            .singleElement()
+                            .satisfies(attribute -> {
+                                assertThat(attribute.getJavaName()).isEqualTo("streetName");
+                                assertThat(attribute.getFhirName()).isEqualTo("streetName");
+                                assertThat(attribute.getElement()).isNotNull();
+                                assertThat(attribute.getMin()).isZero();
+                                assertThat(attribute.getMax()).isOne();
+                                assertThat(attribute.getAttributeType()).isEqualTo(ClassName.get(StringType.class));
+                                assertThat(attribute.getModelTypes())
+                                        .singleElement(); // no further checks at the moment
+                                assertThat(attribute.isExtension()).isTrue();
+                                assertThat(attribute.isModifier()).isFalse();
+                                assertThat(attribute.getExtensionUrl())
+                                        .contains("http://hl7.org/fhir/StructureDefinition/iso21090-ADXP-streetName");
+                            });
+                    assertThat(nestedNameType.getAttributes())
+                            .filteredOn(a -> a.getElementId().equals("Address.line.extension:houseNumber"))
+                            .singleElement()
+                            .satisfies(attribute -> {
+                                assertThat(attribute.getJavaName()).isEqualTo("houseNumber");
+                                assertThat(attribute.getFhirName()).isEqualTo("houseNumber");
+                                assertThat(attribute.getElement()).isNotNull();
+                                assertThat(attribute.getMin()).isZero();
+                                assertThat(attribute.getMax()).isOne();
+                                assertThat(attribute.getAttributeType()).isEqualTo(ClassName.get(StringType.class));
+                                assertThat(attribute.getModelTypes())
+                                        .singleElement(); // no further checks at the moment
+                                assertThat(attribute.isExtension()).isTrue();
+                                assertThat(attribute.isModifier()).isFalse();
+                                assertThat(attribute.getExtensionUrl())
+                                        .contains("http://hl7.org/fhir/StructureDefinition/iso21090-ADXP-houseNumber");
+                            });
+                    assertThat(nestedNameType.getNestedTypes())
+                            .as("nested types of nested type generated for Address.line")
                             .isEmpty();
                 });
     }

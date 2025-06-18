@@ -33,9 +33,9 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -306,25 +306,37 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
         final ElementBaseRelationship baseRelationship;
 
         if (!parentTypeStructures.isEmpty()) {
+            // The following pattern removes the leading element of the ID, i.e. it turns
+            // HumanName.id into .id. This is necessary because when complex types are used,
+            // the type name (HumanName) is replaced with the attribute name in the using
+            // structure.
+            final var idShorteningPattern = Pattern.compile("^\\w+(\\..*)$");
             final var parentTypesElementIndex = new ArrayList<String>();
             for (final var structure : parentTypeStructures) {
-                parentTypesElementIndex.addAll(structure.getSnapshot().orElseThrow().getElement().stream()
-                        .map(element -> element.getId().orElseThrow().toLowerCase(Locale.US))
+                final var parentSnapshotElements =
+                        structure.getSnapshot().orElseThrow().getElement();
+                parentTypesElementIndex.addAll(parentSnapshotElements.stream()
+                        .skip(1) // the first element describes the parent type itself
+                        .map(element -> element.getId().orElseThrow())
+                        .map(id -> {
+                            final var elementIdMatcher = idShorteningPattern.matcher(id);
+                            return elementIdMatcher.matches() ? elementIdMatcher.group(1) : elementId;
+                        })
                         .toList());
             }
 
-            // If the actual parent structure is not the structure the ElementTreeBuilder is working on
-            // (e.g. the ETB is working on a logical model named test-model and therefore the parentTypeStructure
-            // points to http://hl7.org/fhir/StructureDefinition/Element), we won't find the element by simply looking
-            // for the element ID (because test-model.id does not match element.id).
-            // We have to remove the name of the original structure from the element ID for this to work.
-            final var dotPosition = elementId.indexOf(".");
-            final var searchId = (dotPosition < 0)
-                    ? elementId.toLowerCase(Locale.US)
-                    : elementId.substring(dotPosition + 1).toLowerCase(Locale.US);
+            // If the actual parent structure is not the structure the ElementTreeBuilder is
+            // working on (e.g. the ETB is working on a logical model named test-model and
+            // therefore the parentTypeStructure points to
+            // http://hl7.org/fhir/StructureDefinition/Element), we won't find the element
+            // by simply looking for the element ID (because test-model.id does not match
+            // element.id). We have to remove the name of the original structure from the
+            // element ID for this to work.
+            final var searchIdMatcher = idShorteningPattern.matcher(elementId);
+            final var searchId = searchIdMatcher.matches() ? searchIdMatcher.group(1) : elementId;
 
             // If the parent element index does not contain the element, it must be new
-            if (parentTypesElementIndex.stream().noneMatch(e -> e.endsWith(searchId))) {
+            if (parentTypesElementIndex.stream().noneMatch(searchId::endsWith)) {
                 baseRelationship = ElementBaseRelationship.ADDED;
             } else if (elementLookupTables.hasDifferentialElement(elementId)) {
                 baseRelationship = ElementBaseRelationship.CHANGED;
