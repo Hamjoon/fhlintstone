@@ -10,7 +10,17 @@
 	</parent>
 
 	<artifactId>fhlintstone-system-test</artifactId>
-	<name>Fhlintstone System Test</name>
+	<name>${project.groupId}:${project.artifactId}</name>
+	<description>Contains the system tests that consist the third stage of
+		automated testing. This package does not produce installable artifacts.</description>
+	<url>https://codeberg.org/Fhlintstone</url>
+
+	<licenses>
+		<license>
+			<name>The Apache License, Version 2.0</name>
+			<url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+		</license>
+	</licenses>
 
 	<dependencies>
 		<!-- sources of FHIR NPM packages -->

@@ -10,7 +10,18 @@
 	</parent>
 
 	<artifactId>fhlintstone-doc</artifactId>
-	<name>Fhlintstone Documentation</name>
+	<name>${project.groupId}:${project.artifactId}</name>
+	<description>Contains the aggregated documentation of the Fhlintstone code
+		generator.</description>
+	<url>https://codeberg.org/Fhlintstone</url>
+	
+	<licenses>
+		<license>
+			<name>The Apache License, Version 2.0</name>
+			<url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+		</license>
+	</licenses>
+
 	<packaging>pom</packaging>
 
 	<build>

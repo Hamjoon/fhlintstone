@@ -10,8 +10,17 @@
 	</parent>
 
 	<artifactId>fhlintstone-cli</artifactId>
+	<name>${project.groupId}:${project.artifactId}</name>
+	<description>Provides a command line application to execute the Fhlintstone
+		code generator.</description>
+	<url>https://codeberg.org/Fhlintstone</url>
 
-	<name>Fhlintstone Command Line Interface</name>
+	<licenses>
+		<license>
+			<name>The Apache License, Version 2.0</name>
+			<url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+		</license>
+	</licenses>
 
 	<packaging>jar</packaging>
 
@@ -333,7 +342,7 @@
 					</execution>
 				</executions>
 			</plugin>
-    
+
 			<!-- source archive generation -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>

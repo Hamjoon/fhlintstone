@@ -10,7 +10,22 @@
 	</parent>
 
 	<artifactId>hl7-fhir-core-data</artifactId>
-	<name>HL7 FHIR Core Data</name>
+	<name>${project.groupId}:${project.artifactId}</name>
+	<description>Provides HL7 FHIR Core Packages that are used for the automated
+		tests and the demonstration project. This package is not intended for
+		use outside of Fhlintstone.</description>
+	<url>https://codeberg.org/Fhlintstone</url>
+
+	<licenses>
+		<license>
+			<!-- 
+				This package consists of re-packaged HL7 FHIR Resources, so 
+				https://creativecommons.org/publicdomain/zero/1.0/ applies here.
+			-->
+			<name>Creative Commons "No Rights Reserved"</name>
+			<url>https://creativecommons.org/publicdomain/zero/1.0/</url>
+		</license>
+	</licenses>
 
 	<build>
 		<plugins>

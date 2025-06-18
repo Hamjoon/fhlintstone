@@ -10,7 +10,17 @@
 	</parent>
 
 	<artifactId>fhlintstone-demo</artifactId>
-	<name>Fhlintstone Demonstration Project</name>
+	<name>${project.groupId}:${project.artifactId}</name>
+	<description>Sample peoject that demonstrates the use of the Fhlintstone
+		code generator.</description>
+	<url>https://codeberg.org/Fhlintstone</url>
+
+	<licenses>
+		<license>
+			<name>The Apache License, Version 2.0</name>
+			<url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+		</license>
+	</licenses>
 
 	<dependencies>
 		<!-- sources of FHIR NPM packages -->
@@ -254,7 +264,7 @@
 					</execution>
 				</executions>
 			</plugin>
-			
+
 			<!-- source archive generation -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>

@@ -8,8 +8,43 @@
 	<artifactId>fhlintstone</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
 
-	<name>Fhlintstone Parent Project</name>
-	<url>http://codeberg.org/fhlintstone</url>
+	<name>${project.groupId}:${project.artifactId}</name>
+	<description>Fhlintstone code generator for HAPI FHIR</description>
+	<url>https://codeberg.org/Fhlintstone</url>
+
+	<licenses>
+		<license>
+			<name>The Apache License, Version 2.0</name>
+			<url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+		</license>
+	</licenses>
+
+	<developers>
+		<developer>
+			<name>Volker Wegert</name>
+			<email>volker.wegert@adesso.de</email>
+			<organization>adesso SE on behalf of BITMARCK</organization>
+			<organizationUrl>https://adesso.de/</organizationUrl>
+		</developer>
+		<developer>
+			<name>Daniel Käfer</name>
+			<email>daniel.kaefer@adesso.de</email>
+			<organization>adesso SE on behalf of BITMARCK</organization>
+			<organizationUrl>https://adesso.de/</organizationUrl>
+		</developer>
+		<developer>
+			<name>Rene Klemm</name>
+			<email>rene.klemm@atos.de</email>
+			<organization>Eviden Germany GmbH on behalf of BITMARCK</organization>
+			<organizationUrl>https://eviden.com/de-de</organizationUrl>
+		</developer>
+	</developers>
+
+	<scm>
+		<connection>scm:git:git://codeberg.org/Fhlintstone/fhlintstone.git</connection>
+		<developerConnection>scm:git:ssh://git@codeberg.org/Fhlintstone/fhlintstone.git</developerConnection>
+		<url>https://codeberg.org/Fhlintstone/fhlintstone</url>
+	</scm>
 
 	<packaging>pom</packaging>
 

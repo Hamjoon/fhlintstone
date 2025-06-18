@@ -10,8 +10,16 @@
 	</parent>
 
 	<artifactId>fhlintstone-core</artifactId>
+	<name>${project.groupId}:${project.artifactId}</name>
+	<description>Contains the main part of the Fhlintstone code generator.</description>
+	<url>https://codeberg.org/Fhlintstone</url>
 
-	<name>Fhlintstone Core Library</name>
+	<licenses>
+		<license>
+			<name>The Apache License, Version 2.0</name>
+			<url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+		</license>
+	</licenses>
 
 	<packaging>jar</packaging>
 
@@ -262,7 +270,7 @@
 					</execution>
 				</executions>
 			</plugin>
-    			
+
 			<!-- Javadoc generation -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>

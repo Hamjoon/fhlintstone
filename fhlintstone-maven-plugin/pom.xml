@@ -11,7 +11,17 @@
 	</parent>
 
 	<artifactId>fhlintstone-maven-plugin</artifactId>
-	<name>Fhlintstone Maven Plugin</name>
+	<name>${project.groupId}:${project.artifactId}</name>
+	<description>Provides the plug-in that integrates the Fhlintstone code
+		generator into the Maven environment.</description>
+	<url>https://codeberg.org/Fhlintstone</url>
+
+	<licenses>
+		<license>
+			<name>The Apache License, Version 2.0</name>
+			<url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+		</license>
+	</licenses>
 
 	<packaging>maven-plugin</packaging>
 	<prerequisites>
@@ -54,14 +64,14 @@
 			<version>3.13.1</version>
 			<scope>provided</scope>
 		</dependency>
-		
+
 		<!-- dev tooling -->
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
 			<scope>provided</scope>
 		</dependency>
-		
+
 		<!-- test-only dependencies -->
 		<dependency>
 			<groupId>de.fhlintstone</groupId>
@@ -249,8 +259,8 @@
 					</execution>
 				</executions>
 			</plugin>
-    
-    		<!-- source archive generation -->
+
+			<!-- source archive generation -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-source-plugin</artifactId>

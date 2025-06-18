@@ -10,7 +10,18 @@
 	</parent>
 
 	<artifactId>fhlintstone-demo-data</artifactId>
-	<name>Fhlintstone Demonstration Source Data</name>
+	<name>${project.groupId}:${project.artifactId}</name>
+	<description>Provides the FHIR packages that contain ressources for
+		the demonstration project. This package is not intended for
+		use outside of Fhlintstone.</description>
+	<url>https://codeberg.org/Fhlintstone</url>
+	
+	<licenses>
+		<license>
+			<name>The Apache License, Version 2.0</name>
+			<url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+		</license>
+	</licenses>
 
 	<build>
 		<plugins>
