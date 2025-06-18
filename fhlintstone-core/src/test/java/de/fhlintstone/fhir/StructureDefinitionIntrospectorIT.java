@@ -111,21 +111,27 @@ class StructureDefinitionIntrospectorIT {
     }
 
     @ParameterizedTest
-    @CsvSource({
-        "http://hl7.org/fhir/StructureDefinition/Patient, RESOURCE",
-        "http://hl7.org/fhir/StructureDefinition/BackboneElement, DATATYPE",
-        "http://fhlintstone.de/test/pkg0016/test-patient, RESOURCE",
-        "http://fhlintstone.de/test/pkg0016/test-sub-patient, RESOURCE",
-        "http://fhlintstone.de/test/pkg0016/test-extension-simple, BLOCK",
-        "http://fhlintstone.de/test/pkg0016/test-extension-complex, BLOCK"
-    })
+    @CsvSource(
+            value = {
+                "http://hl7.org/fhir/StructureDefinition/Patient, RESOURCE",
+                "http://hl7.org/fhir/StructureDefinition/BackboneElement, DATATYPE",
+                "http://fhlintstone.de/test/pkg0016/test-patient, RESOURCE",
+                "http://fhlintstone.de/test/pkg0016/test-sub-patient, RESOURCE",
+                "http://fhlintstone.de/test/pkg0016/test-extension-simple, (none)",
+                "http://fhlintstone.de/test/pkg0016/test-extension-complex, DATATYPE"
+            },
+            nullValues = {"(none)"})
     void test_GetClassAnnotation(String resourceURI, String expectedAnnotation)
             throws AmbiguousResourceURIException, GeneratorException {
         final var resource =
                 packageRegistry.getUniqueResource(URI.create(resourceURI)).orElseThrow();
         final var accessor = accessorProvider.provideStructureDefinitionAccessor(resource);
         final var annotation = this.introspector.getClassAnnotation(accessor);
-        assertThat(annotation).contains(ClassAnnotation.valueOf(expectedAnnotation));
+        if (expectedAnnotation != null) {
+            assertThat(annotation).contains(ClassAnnotation.valueOf(expectedAnnotation));
+        } else {
+            assertThat(annotation).isEmpty();
+        }
     }
 
     @ParameterizedTest

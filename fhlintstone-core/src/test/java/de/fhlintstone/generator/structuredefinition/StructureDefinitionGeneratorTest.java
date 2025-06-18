@@ -542,9 +542,10 @@ class StructureDefinitionGeneratorTest {
 
         final var simpleFixedValue = mock(ITypeFixedValue.class);
         when(simpleFixedValue.isComplex()).thenReturn(false);
-        when(simpleFixedValue.getElementId()).thenReturn("elementId");
+        when(simpleFixedValue.getElementId()).thenReturn("Parent.elementId");
         when(simpleFixedValue.getElementPath()).thenReturn("Parent.elementId");
-        when(simpleFixedValue.getMappedType()).thenReturn(mappedPropertyType);
+        when(simpleFixedValue.getLocalName()).thenReturn("elementId");
+        when(simpleFixedValue.getType()).thenReturn(propertyType);
         when(simpleFixedValue.getValue()).thenReturn(Optional.of(targetValue));
 
         mockDefaultClassHeader();
@@ -576,9 +577,10 @@ class StructureDefinitionGeneratorTest {
 
         final var component1FixedValue = mock(ITypeFixedValue.class);
         when(component1FixedValue.isComplex()).thenReturn(false);
-        when(component1FixedValue.getElementId()).thenReturn("stringElement");
+        when(component1FixedValue.getElementId()).thenReturn("Parent.elementId.stringElement");
         when(component1FixedValue.getElementPath()).thenReturn("Parent.elementId.stringElement");
-        when(component1FixedValue.getMappedType()).thenReturn(mappedComponent1PropertyType);
+        when(component1FixedValue.getLocalName()).thenReturn("stringElement");
+        when(component1FixedValue.getType()).thenReturn(component1PropertyType);
         when(component1FixedValue.getValue()).thenReturn(Optional.of(component1Value));
 
         final var component2Value = mock(StringifiedValue.class);
@@ -591,9 +593,10 @@ class StructureDefinitionGeneratorTest {
 
         final var component2FixedValue = mock(ITypeFixedValue.class);
         when(component2FixedValue.isComplex()).thenReturn(false);
-        when(component2FixedValue.getElementId()).thenReturn("integerElement");
+        when(component2FixedValue.getElementId()).thenReturn("Parent.elementId.integerElement");
         when(component2FixedValue.getElementPath()).thenReturn("Parent.elementId.integerElement");
-        when(component2FixedValue.getMappedType()).thenReturn(mappedComponent2PropertyType);
+        when(component2FixedValue.getLocalName()).thenReturn("integerElement");
+        when(component2FixedValue.getType()).thenReturn(component2PropertyType);
         when(component2FixedValue.getValue()).thenReturn(Optional.of(component2Value));
 
         final var complexPropertyType = mock(TypeName.class);
@@ -602,9 +605,10 @@ class StructureDefinitionGeneratorTest {
 
         final var complexFixedValue = mock(ITypeFixedValue.class);
         when(complexFixedValue.isComplex()).thenReturn(true);
-        when(complexFixedValue.getElementId()).thenReturn("elementId");
+        when(complexFixedValue.getElementId()).thenReturn("Parent.elementId");
         when(complexFixedValue.getElementPath()).thenReturn("Parent.elementId");
-        when(complexFixedValue.getMappedType()).thenReturn(mappedComplexPropertyType);
+        when(complexFixedValue.getLocalName()).thenReturn("elementId");
+        when(complexFixedValue.getType()).thenReturn(complexPropertyType);
         when(complexFixedValue.getComponentValues())
                 .thenReturn(ImmutableList.of(component1FixedValue, component2FixedValue));
 

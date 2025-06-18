@@ -23,6 +23,7 @@ import com.palantir.javapoet.ArrayTypeName;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
+import de.fhlintstone.accessors.model.PrimitiveDatatype;
 import de.fhlintstone.process.IContextProvider;
 import java.math.BigDecimal;
 import java.util.Date;
@@ -301,6 +302,35 @@ class FrameworkTypeLocatorR4 extends FrameworkTypeLocatorBase {
                     default -> null;
                 };
         final Optional<TypeName> result = className == null ? Optional.empty() : Optional.of(className);
+        return logger.exit(result);
+    }
+
+    @Override
+    public TypeName getPrimitiveType(PrimitiveDatatype type) {
+        logger.entry(type);
+        TypeName result;
+        switch (type) {
+            case BASE64BINARY -> result = ClassName.get(Base64BinaryType.class);
+            case BOOLEAN -> result = ClassName.get(BooleanType.class);
+            case CANONICAL -> result = ClassName.get(CanonicalType.class);
+            case CODE -> result = ClassName.get(CodeType.class);
+            case DATE -> result = ClassName.get(DateType.class);
+            case DATETIME -> result = ClassName.get(DateTimeType.class);
+            case DECIMAL -> result = ClassName.get(DecimalType.class);
+            case ID -> result = ClassName.get(IdType.class);
+            case INSTANT -> result = ClassName.get(InstantType.class);
+            case INTEGER -> result = ClassName.get(IntegerType.class);
+            case MARKDOWN -> result = ClassName.get(MarkdownType.class);
+            case OID -> result = ClassName.get(OidType.class);
+            case POSITIVEINT -> result = ClassName.get(PositiveIntType.class);
+            case STRING -> result = ClassName.get(StringType.class);
+            case TIME -> result = ClassName.get(TimeType.class);
+            case UNSIGNEDINT -> result = ClassName.get(UnsignedIntType.class);
+            case URI -> result = ClassName.get(UriType.class);
+            case URL -> result = ClassName.get(UrlType.class);
+            case UUID -> result = ClassName.get(UuidType.class);
+            default -> throw new IllegalArgumentException(String.format("Type %s is currently not supported.", type));
+        }
         return logger.exit(result);
     }
 

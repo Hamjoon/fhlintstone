@@ -19,6 +19,7 @@
  */
 package de.fhlintstone.generator.structuredefinition.intermediate;
 
+import com.palantir.javapoet.TypeName;
 import nl.jqno.equalsverifier.EqualsVerifier;
 import org.junit.jupiter.api.Test;
 
@@ -27,7 +28,7 @@ class TypeFixedValueTest {
     @Test
     void test_EqualsContract() {
         EqualsVerifier.forClass(TypeFixedValue.class)
-                //                .withPrefabValues(TypeName.class, TypeName.CHAR, TypeName.INT)
+                .withPrefabValues(TypeName.class, TypeName.CHAR, TypeName.INT)
                 .verify();
     }
 }

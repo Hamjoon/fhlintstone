@@ -228,21 +228,25 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
     public Optional<ClassAnnotation> getClassAnnotation(IStructureDefinitionAccessor structureDefinition)
             throws GeneratorException {
         logger.entry(structureDefinition);
-        if (getExtensionType(structureDefinition) != ExtensionType.NONE) {
-            // If this element is an extension, generate a @Block annotation (see #68)
-            return logger.exit(Optional.of(ClassAnnotation.BLOCK));
-        } else {
-            // Inherit the annotation type from the parent type. In order to do so, we need
-            // to trace back (possibly through multiple levels of derivation) to its
-            // framework type.
-            final var result = seachBaseStructureHierarchy(structureDefinition, sd -> {
-                final var uri = URI.create(sd.getUrl().orElseThrow());
-                final var frameworkType = this.frameworkTypeLocator.determineType(uri);
-                return frameworkType.isPresent()
-                        ? getClassAnnotationForFrameworkType(frameworkType.get())
-                        : Optional.empty();
-            });
-            return logger.exit(result);
+        switch (getExtensionType(structureDefinition)) {
+            case COMPLEX:
+                // complex extensions with generated classes have to be generated as Datatype to allow for serialization
+                return logger.exit(Optional.of(ClassAnnotation.DATATYPE));
+            case SIMPLE:
+                // no class is generated for simple extensions, so no extensions are required either
+                return logger.exit(Optional.empty());
+            default: // covers ExtensionType.NONE
+                // Inherit the annotation type from the parent type. In order to do so, we need
+                // to trace back (possibly through multiple levels of derivation) to its
+                // framework type.
+                final var result = seachBaseStructureHierarchy(structureDefinition, sd -> {
+                    final var uri = URI.create(sd.getUrl().orElseThrow());
+                    final var frameworkType = this.frameworkTypeLocator.determineType(uri);
+                    return frameworkType.isPresent()
+                            ? getClassAnnotationForFrameworkType(frameworkType.get())
+                            : Optional.empty();
+                });
+                return logger.exit(result);
         }
     }
 

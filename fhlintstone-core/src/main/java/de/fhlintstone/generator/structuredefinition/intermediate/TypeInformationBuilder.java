@@ -22,6 +22,7 @@ package de.fhlintstone.generator.structuredefinition.intermediate;
 import ca.uhn.fhir.model.api.annotation.Child;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableCollection;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
@@ -31,6 +32,8 @@ import de.fhlintstone.accessors.implementations.IMappedType;
 import de.fhlintstone.accessors.implementations.MappedType;
 import de.fhlintstone.accessors.implementations.TypeLocatorException;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
+import de.fhlintstone.accessors.model.IPrimitiveTypeAccessor;
+import de.fhlintstone.accessors.model.IPropertyAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
 import de.fhlintstone.fhir.ClassAnnotation;
 import de.fhlintstone.fhir.ExtensionType;
@@ -51,7 +54,10 @@ import de.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 import de.fhlintstone.utilities.StringUtilities;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.inject.Inject;
@@ -173,17 +179,22 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 newType = buildTopLevelSimpleExtension(resource, uri, accessor);
             } else {
                 if (classConfiguration.isPresent()) {
+                    final var elementTree = createElementTree(accessor);
                     if (extensionType == ExtensionType.COMPLEX) {
-                        newType = buildTopLevelComplexExtension(classConfiguration.get(), resource, uri, accessor);
+                        newType = buildTopLevelComplexExtension(
+                                classConfiguration.get(), resource, uri, accessor, elementTree);
                     } else {
-                        newType = buildTopLevelStructure(classConfiguration.get(), resource, uri, accessor);
+                        newType =
+                                buildTopLevelStructure(classConfiguration.get(), resource, uri, accessor, elementTree);
                     }
                     // Add the nested types after the top-level type has been created.
                     for (final var nestedConfiguration :
                             classConfiguration.get().getNestedClasses()) {
                         newType.addNestedType(buildNestedType(
-                                classConfiguration.get(), nestedConfiguration, resource, uri, accessor));
+                                classConfiguration.get(), nestedConfiguration, resource, uri, accessor, elementTree));
                     }
+                    // Distribute the fixed values between top-level and nested classes.
+                    generateFixedValues(newType, elementTree);
                 } else {
                     logger.warn(
                             "No configuration entry found for StructureDefinition {}. No class will be generated for this StructureDefinition.",
@@ -196,6 +207,8 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 
     /**
      * Creates the nested type information object.
+     *
+     * @param elementTree
      * @return
      * @throws GeneratorException
      */
@@ -204,7 +217,8 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             NestedClassConfiguration nestedConfiguration,
             IBaseResource resource,
             URI uri,
-            IStructureDefinitionAccessor topLevelAccessor)
+            IStructureDefinitionAccessor topLevelAccessor,
+            IElementTree elementTree)
             throws GeneratorException {
         final var elementId = nestedConfiguration.getElementId();
         logger.entry(uri, elementId);
@@ -214,7 +228,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         // Therefore we can disregard framework types here.
 
         // Obtain the element tree node that the nested type configuration refers to.
-        final var elementTree = createElementTree(topLevelAccessor);
         final var elementNode = elementTree
                 .getNode(elementId)
                 .orElseThrow(() -> new GeneratorException(String.format(
@@ -328,18 +341,19 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * a complex extension.
      *
      * @param classConfiguration
+     * @param elementTree
      * @throws GeneratorException
      */
     private TypeInformation buildTopLevelComplexExtension(
             StructureDefinitionClassConfiguration classConfiguration,
             IBaseResource resource,
             URI uri,
-            IStructureDefinitionAccessor accessor)
+            IStructureDefinitionAccessor accessor,
+            IElementTree elementTree)
             throws GeneratorException {
         logger.entry(uri);
         final var newType = prepareTopLevelClassInformation(
                 classConfiguration, resource, uri, accessor, this.frameworkTypeLocator.getExtensionType());
-        final var elementTree = createElementTree(accessor);
         generateExtensionAttributes(newType, elementTree.getRootNode());
         return logger.exit(newType);
     }
@@ -349,18 +363,19 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * a non-extension structure
      *
      * @param classConfiguration
+     * @param elementTree
      * @throws GeneratorException
      */
     private TypeInformation buildTopLevelStructure(
             StructureDefinitionClassConfiguration classConfiguration,
             IBaseResource resource,
             URI uri,
-            IStructureDefinitionAccessor accessor)
+            IStructureDefinitionAccessor accessor,
+            IElementTree elementTree)
             throws GeneratorException {
         logger.entry(uri);
         final var newType = prepareTopLevelClassInformation(
                 classConfiguration, resource, uri, accessor, determineParentTypeName(accessor));
-        final var elementTree = createElementTree(accessor);
         generateStructureAttributes(newType, elementTree.getRootNode());
         return logger.exit(newType);
     }
@@ -773,6 +788,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     /**
      * Determines the HAPI types that represent the FHIR types of an element for an
      * extension element.
+     *
      * @param id the element/extension ID (only used for logging purposes)
      */
     private ImmutableCollection<IMappedType> getModelTypes(final String id, final List<String> extensionProfiles)
@@ -842,6 +858,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 
     /**
      * Determines Java type used to generate the attribute.
+     *
      * @param id the element/extension ID (only used for logging purposes)
      */
     private TypeName getAttributeType(String id, ImmutableCollection<IMappedType> modelTypes)
@@ -853,5 +870,224 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             return this.frameworkTypeLocator.getGenericType();
         }
         return modelTypes.stream().findFirst().orElseThrow().getType().orElseThrow();
+    }
+
+    /**
+     * Generates the fixed/pattern value information.
+     */
+    private void generateFixedValues(TypeInformation newType, IElementTree elementTree) {
+        logger.entry(newType, elementTree);
+        // We need a map of Element.id to the nested classes to route the fixed values
+        // that belong to nested classes correctly.
+        final var targetTypes = newType.getNestedTypes().stream()
+                .map(nt -> (TypeInformation) nt)
+                .collect(Collectors.toMap(nt -> nt.getElementId().orElseThrow(), nt -> nt));
+        generateFixedValuesForType(newType, elementTree.getRootNode(), targetTypes);
+        logger.exit();
+    }
+
+    /**
+     * Generates the fixed/pattern values for either the top-level type or a nested
+     * class
+     *
+     * @param newType     the target type to add the fixed values to
+     * @param rootNode    the root node of the tree for the top-level structure or
+     *                    the node that corresponds to the nested class
+     * @param targetTypes a map of new target types to adress when encountering the
+     *                    sub-tree
+     * @throws GeneratorException
+     */
+    private void generateFixedValuesForType(
+            TypeInformation newType, IElementTreeNode rootNode, Map<String, TypeInformation> targetTypes) {
+        logger.entry(newType, rootNode);
+        logger.info("Generating fixed values for type {}", newType.getTypeName());
+        for (final var childNode : rootNode.getChildren()) {
+            generateFixedValuesForNode(childNode, targetTypes).forEach(newType::addFixedValue);
+        }
+        if (rootNode.hasSlices()) {
+            logger.warn(
+                    "Root element {} of type {} has slices - don't know how to handle these, ignoring them for now",
+                    rootNode.getId(),
+                    newType.getTypeName());
+        }
+        logger.exit();
+    }
+
+    /**
+     * Generates the fixed/pattern values for a node by either deferring to
+     * {@link #generateFixedValuesForType(TypeInformation, IElementTreeNode, Map)}
+     * for a new type or by creating a combined rule for the entire sub-tree of the
+     * node.
+     *
+     * @param node the node to examine
+     * @param targetTypes a map of new target types to address when encountering the
+     *                    sub-tree
+     * @return the fixed value description of the node, if needed
+     */
+    private ImmutableList<ITypeFixedValue> generateFixedValuesForNode(
+            IElementTreeNode node, Map<String, TypeInformation> targetTypes) {
+        logger.entry(node);
+        if (targetTypes.containsKey(node.getId())) {
+            // start a new sub-tree for the nested class
+            generateFixedValuesForType(targetTypes.get(node.getId()), node, targetTypes);
+            return logger.exit(ImmutableList.of());
+        } else {
+            final var result = new ArrayList<ITypeFixedValue>();
+            // collect the fixed values of the child nodes and if necessary create a
+            // combined value for the entire node
+            if (node.hasChildren()) {
+                generateFixedValuesForChildNodes(node, targetTypes).ifPresent(result::add);
+            }
+            // check whether the node has a fixed value or
+            // pattern itself, unless it is excluded from fixed value generation
+            if (!isElementExcludedFromFixedValues(node)) {
+                generateFixedValueForNodeValue(node).ifPresent(result::add);
+            }
+            if (node.hasSlices()) {
+                // TODO handle slices
+                logger.warn(
+                        "Slices of element {} are currently not included in fixed / pattern value determination",
+                        node.getId());
+            }
+            return logger.exit(ImmutableList.copyOf(result));
+        }
+    }
+
+    /**
+     * For a node that has children, generate the fixed values for the child nodes and if necessary combine them into one value.
+     * @param node the node to examine
+     * @param targetTypes a map of new target types to address when encountering the
+     *                    sub-tree
+     * @return the fixed value description of the node, if needed
+     */
+    private Optional<ITypeFixedValue> generateFixedValuesForChildNodes(
+            IElementTreeNode node, Map<String, TypeInformation> targetTypes) {
+        logger.entry(node);
+        final var snapshotElement = node.getSnapshotElement();
+        final var childValues = node.getChildren().stream()
+                .map(n -> generateFixedValuesForNode(n, targetTypes))
+                .flatMap(Collection::stream)
+                .toList();
+        if (!childValues.isEmpty()) {
+            final var mappedType = getTypeForFixedValue(snapshotElement);
+            if (mappedType.isPresent()) {
+                final var nodeValue = TypeFixedValue.builder()
+                        .withElementId(snapshotElement.getId().orElseThrow())
+                        .withElementPath(snapshotElement.getPath().orElseThrow())
+                        .withLocalName(node.getLocalName())
+                        .withType(mappedType.get().getType().orElseThrow())
+                        .build();
+                childValues.forEach(nodeValue::addComponentValue);
+                return logger.exit(Optional.of(nodeValue));
+            }
+        }
+        return logger.exit(Optional.empty());
+    }
+
+    /**
+     * Determines whether a node is excluded from the fixed/pattern value generation.
+     */
+    private boolean isElementExcludedFromFixedValues(IElementTreeNode node) {
+        logger.entry(node);
+        final var elementId = node.getId();
+        if (elementId.endsWith(".meta.profile") || elementId.equals("Extension.url")) {
+            return logger.exit(true);
+        }
+        return logger.exit(false);
+    }
+
+    /**
+     * Generates the value entry for a single node that has no children, if required.
+     */
+    private Optional<ITypeFixedValue> generateFixedValueForNodeValue(IElementTreeNode node) {
+        logger.entry(node);
+        final var snapshotElement = node.getSnapshotElement();
+        // an ElementDefinition can have either a fixed value or a pattern, but not both
+        final var nodeFixedOrPattern = snapshotElement.getFixed().or(snapshotElement::getPattern);
+        if (nodeFixedOrPattern.isPresent()) {
+            if (nodeFixedOrPattern.get() instanceof final IPrimitiveTypeAccessor primitiveAccessor) {
+                // we can use the primitive type to generate the value directly
+                final var mappedType = getTypeForFixedValue(snapshotElement);
+                if (mappedType.isPresent()) {
+                    return logger.exit(Optional.of(TypeFixedValue.builder()
+                            .withElementId(snapshotElement.getId().orElseThrow())
+                            .withElementPath(snapshotElement.getPath().orElseThrow())
+                            .withLocalName(node.getLocalName())
+                            .withType(mappedType.get().getType().orElseThrow())
+                            .withValue(primitiveAccessor.getStringifiedValue())
+                            .build()));
+                }
+            } else {
+                // we have to examine the properties of the value and transfer them individually
+                final var properties = nodeFixedOrPattern.get().children().stream()
+                        .filter(IPropertyAccessor::hasValues)
+                        .toList();
+                if (!properties.isEmpty()) {
+                    final var mappedType = getTypeForFixedValue(snapshotElement);
+                    if (mappedType.isPresent()) {
+                        final var nodeValue = TypeFixedValue.builder()
+                                .withElementId(snapshotElement.getId().orElseThrow())
+                                .withElementPath(snapshotElement.getPath().orElseThrow())
+                                .withLocalName(node.getLocalName())
+                                .withType(mappedType.get().getType().orElseThrow())
+                                .build();
+                        for (final var property : properties) {
+                            if (property.getValues().size() > 1) {
+                                logger.warn(
+                                        "Multiple values of property {} found - only first value will be used for code generation",
+                                        property.getName());
+                            }
+                            final var propertyValue = property.getValues().get(0);
+                            if (propertyValue instanceof final IPrimitiveTypeAccessor primitiveValue) {
+                                final var stringifiedValue = primitiveValue.getStringifiedValue();
+                                nodeValue.addComponentValue(TypeFixedValue.builder()
+                                        .withElementId(snapshotElement.getId().orElseThrow() + "." + property.getName())
+                                        .withElementPath(
+                                                snapshotElement.getPath().orElseThrow() + "." + property.getName())
+                                        .withLocalName(property.getName())
+                                        .withType(this.frameworkTypeLocator.getPrimitiveType(
+                                                stringifiedValue.orElseThrow().getDatatype()))
+                                        .withValue(stringifiedValue)
+                                        .build());
+                            } else {
+                                logger.warn(
+                                        "Property {} has non-primitive value of type {} and will be ignored",
+                                        property.getName(),
+                                        propertyValue.getClass().getCanonicalName());
+                            }
+                        }
+                        return logger.exit(Optional.of(nodeValue));
+                    }
+                }
+            }
+        }
+        return logger.exit(Optional.empty());
+    }
+
+    private Optional<IMappedType> getTypeForFixedValue(IElementDefinitionAccessor element) {
+        logger.entry(element);
+        try {
+            final var types = getModelTypes(element);
+            switch (types.size()) {
+                case 0:
+                    logger.warn(
+                            "Unable to determine type to represent element {} as a fixed value, ignoring subtree",
+                            element.getId().orElse("?"));
+                    return logger.exit(Optional.empty());
+                case 1:
+                    return logger.exit(Optional.of(types.iterator().next()));
+                default:
+                    logger.warn(
+                            "Unable to uniquely determine type to represent element {} as a fixed value, ignoring subtree",
+                            element.getId().orElse("?"));
+                    return logger.exit(Optional.empty());
+            }
+        } catch (final GeneratorException e) {
+            logger.warn(
+                    "Unable to determine types to represent element {} as a fixed value, ignoring subtree",
+                    element.getId().orElse("?"),
+                    e);
+            return logger.exit(Optional.empty());
+        }
     }
 }

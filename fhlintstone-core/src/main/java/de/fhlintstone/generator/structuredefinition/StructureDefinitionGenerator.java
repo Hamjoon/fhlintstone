@@ -171,6 +171,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
 
     /**
      * Adds the nested types to the class data.
+     *
      * @throws GeneratorException
      */
     private void createNestedTypes(TopLevelClass topLevelClass, ITypeInformation typeInformation)
@@ -231,6 +232,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
 
     /**
      * Determines the annotations to generate for an attribute.
+     *
      * @throws GeneratorException
      */
     private Collection<IClassAttributeAnnotation> getAttributeAnnotations(ITypeAttribute attribute)
@@ -262,6 +264,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
 
     /**
      * Generates the {@link Child} annotation for an attribute.
+     *
      * @throws GeneratorException
      */
     private IClassAttributeAnnotation generateAttributeAnnotationChild(ITypeAttribute attribute)
@@ -389,6 +392,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
 
     /**
      * Determines which mode to use when generating the accessors.
+     *
      * @param primitiveType
      */
     private AccessorGenerationMode getAttributeAccessorGenerationMode(
@@ -451,6 +455,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
 
     /**
      * Adds the fixed values to the class data.
+     *
      * @throws GeneratorException
      */
     private void createFixedValues(ClassData targetClass, ITypeInformation typeInformation) throws GeneratorException {
@@ -465,12 +470,12 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
     private IFixedValueRule createFixedValueRule(ITypeFixedValue fixedValue, Optional<String> prefix)
             throws GeneratorException {
         logger.entry(fixedValue);
-        final var elementId = fixedValue.getElementId();
+        final var elementId = fixedValue.getLocalName();
         final var ruleBuilder = FixedValueRule.builder()
                 .withPath(fixedValue.getElementPath())
                 .withPropertyName(elementId)
                 .withPrefix(prefix)
-                .withPropertyType(fixedValue.getMappedType().getType().orElseThrow());
+                .withPropertyType(fixedValue.getType());
         if (fixedValue.isComplex()) {
             final var componentPrefix = prefix.isPresent() ? prefix.get() + "_" + elementId : elementId;
             for (final var componentValue : fixedValue.getComponentValues()) {
@@ -478,8 +483,14 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
                 ruleBuilder.withProperty(componentRule);
             }
         } else {
-            final var stringifiedValue = fixedValue.getValue().orElseThrow();
-            ruleBuilder.withValue(Optional.of(stringifiedValue.getValue())).withLiteral(stringifiedValue.isLiteral());
+            final var stringifiedValue = fixedValue.getValue();
+            if (stringifiedValue.isPresent()) {
+                ruleBuilder
+                        .withValue(Optional.of(stringifiedValue.get().getValue()))
+                        .withLiteral(stringifiedValue.get().isLiteral());
+            } else {
+                logger.warn("Unable to obtain stringified fixed value for element {}", fixedValue.getElementId());
+            }
         }
         return logger.exit(ruleBuilder.build());
     }

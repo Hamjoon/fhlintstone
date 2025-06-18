@@ -20,7 +20,7 @@
 package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import com.google.common.collect.ImmutableList;
-import de.fhlintstone.accessors.implementations.IMappedType;
+import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.model.StringifiedValue;
 import java.util.Optional;
 
@@ -55,12 +55,20 @@ public interface ITypeFixedValue {
     String getElementPath();
 
     /**
-     * Returns the {@link IMappedType} that describes the Java type used to
+     * Returns the "local" name of the wrapped element, i.e. the last part of the
+     * element ID. Example: "profile" for the node wrapping "Patient.meta.profile".
+     *
+     * @return the "local" name of the wrapped element
+     */
+    String getLocalName();
+
+    /**
+     * Returns the {@link TypeName} that describes the Java type used to
      * represent and access the fixed value.
      *
-     * @return Returns the {@link IMappedType} that describes the Java type
+     * @return Returns the {@link TypeName} that describes the Java type
      */
-    IMappedType getMappedType();
+    TypeName getType();
 
     /**
      * Returns the value to set according to the profile, if this is a simple value.

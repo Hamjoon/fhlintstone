@@ -31,6 +31,7 @@ import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
+import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionSnapshotComponentAccessor;
 import de.fhlintstone.fhir.ClassAnnotation;
@@ -262,7 +263,7 @@ class TypeInformationBuilderTest {
         when(this.structureDefinitionIntrospector.getExtensionType(extensionAccessor))
                 .thenReturn(ExtensionType.COMPLEX);
         when(this.structureDefinitionIntrospector.getClassAnnotation(extensionAccessor))
-                .thenReturn(Optional.of(ClassAnnotation.BLOCK));
+                .thenReturn(Optional.of(ClassAnnotation.DATATYPE));
 
         mockPackage(extensionUri, "http://some.canonical.url");
 
@@ -274,7 +275,7 @@ class TypeInformationBuilderTest {
         assertThat(typeInformation.isGenerated()).isTrue();
         assertThat(typeInformation.getTypeName()).isEqualTo(extensionClassName);
         assertThat(typeInformation.getParentTypeName()).contains(extensionType);
-        assertThat(typeInformation.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
+        assertThat(typeInformation.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
     }
 
     @ParameterizedTest
@@ -403,17 +404,29 @@ class TypeInformationBuilderTest {
 
     private void mockElementTree(
             final IStructureDefinitionAccessor baseAccessor, final IStructureDefinitionAccessor extensionAccessor) {
-        final var elementTree = mock(IElementTree.class);
-        when(this.elementTreeBuilder.buildElementTree(extensionAccessor, baseAccessor))
-                .thenReturn(elementTree);
-        final var treeRootNode = mock(IElementTreeNode.class, "root");
-        when(elementTree.getRootNode()).thenReturn(treeRootNode);
-        when(treeRootNode.getChildren()).thenReturn(ImmutableList.of());
+
+        final var extensionSnapshotElement = mock(IElementDefinitionAccessor.class);
+
         final var extensionNode = mock(IElementTreeNode.class, "extension");
+        when(extensionNode.getId()).thenReturn("extension");
         when(extensionNode.getLocalName()).thenReturn("extension");
-        when(treeRootNode.getChild("extension")).thenReturn(Optional.of(extensionNode));
-        when(treeRootNode.getChildren()).thenReturn(ImmutableList.of(extensionNode));
+        when(extensionNode.getSnapshotElement()).thenReturn(extensionSnapshotElement);
         when(extensionNode.getChildren()).thenReturn(ImmutableList.of());
         when(extensionNode.getSlices()).thenReturn(ImmutableList.of());
+
+        final var treeRootSnapshotElement = mock(IElementDefinitionAccessor.class);
+
+        final var treeRootNode = mock(IElementTreeNode.class, "root");
+        when(treeRootNode.getId()).thenReturn("root");
+        when(treeRootNode.getChildren()).thenReturn(ImmutableList.of());
+        when(treeRootNode.getSnapshotElement()).thenReturn(treeRootSnapshotElement);
+        when(treeRootNode.getChild("extension")).thenReturn(Optional.of(extensionNode));
+        when(treeRootNode.getChildren()).thenReturn(ImmutableList.of(extensionNode));
+
+        final var elementTree = mock(IElementTree.class);
+        when(elementTree.getRootNode()).thenReturn(treeRootNode);
+
+        when(this.elementTreeBuilder.buildElementTree(extensionAccessor, baseAccessor))
+                .thenReturn(elementTree);
     }
 }

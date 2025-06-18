@@ -22,6 +22,7 @@ package de.fhlintstone.accessors.implementations;
 import com.google.common.collect.ImmutableCollection;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
+import de.fhlintstone.accessors.model.PrimitiveDatatype;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Optional;
@@ -62,6 +63,14 @@ public interface IFrameworkTypeLocator {
     ImmutableCollection<IMappedType> determineModelTypes(
             IElementDefinitionAccessor element, Function<URI, Optional<TypeName>> preferredTypeMapper)
             throws TypeLocatorException;
+
+    /**
+     * Determines the framework implementation of a {@link PrimitiveDatatype}.
+     *
+     * @param type the {@link PrimitiveDatatype}
+     * @return the framework implementation of the type
+     */
+    TypeName getPrimitiveType(PrimitiveDatatype type);
 
     /**
      * Determines the framework configuration class.

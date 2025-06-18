@@ -28,6 +28,7 @@ import de.fhlintstone.accessors.AccessorProvider;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.LocatorSelector;
+import de.fhlintstone.accessors.model.PrimitiveDatatype;
 import de.fhlintstone.fhir.ClassAnnotation;
 import de.fhlintstone.fhir.IResourceUtilities;
 import de.fhlintstone.fhir.IStructureDefinitionIntrospector;
@@ -57,14 +58,20 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
 import org.hl7.fhir.r4.model.BackboneElement;
+import org.hl7.fhir.r4.model.BooleanType;
+import org.hl7.fhir.r4.model.CodeType;
+import org.hl7.fhir.r4.model.CodeableConcept;
+import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.Element;
 import org.hl7.fhir.r4.model.HumanName;
 import org.hl7.fhir.r4.model.IntegerType;
 import org.hl7.fhir.r4.model.Patient;
 import org.hl7.fhir.r4.model.StringType;
+import org.hl7.fhir.r4.model.UriType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -108,6 +115,7 @@ class TypeInformationBuilderIT {
         registerFile("test-data-pkg0020.tgz");
         registerFile("test-data-pkg0021.tgz");
         registerFile("test-data-pkg0022.tgz");
+        registerFile("test-data-pkg0023.tgz");
     }
 
     private static void registerFile(String fileName) throws PackageFileException {
@@ -858,6 +866,236 @@ class TypeInformationBuilderIT {
 
     // ======================================================================================================
     // ==
+    // == fixed values / patterns
+    // ==
+    // ======================================================================================================
+
+    @Test
+    void test_FixedPatternValues_SimpleValues() throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor("pkg0023", "test-patient");
+        final var fixedValues = typeInformation.getFixedValues();
+        assertThat(fixedValues).hasSize(5);
+        assertThat(fixedValues)
+                .filteredOn(v -> v.getElementId().equals("Patient.language"))
+                .hasSize(1)
+                .allSatisfy(fixedValue -> {
+                    assertThat(fixedValue.getLocalName()).isEqualTo("language");
+                    assertThat(fixedValue.isComplex()).isFalse();
+                    assertThat(fixedValue.getType()).isEqualTo(ClassName.get(CodeType.class));
+                    assertThat(fixedValue.getValue()).hasValueSatisfying(stringifiedValue -> {
+                        assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.CODE);
+                        assertThat(stringifiedValue.getValue()).isEqualTo("en-NZ");
+                        assertThat(stringifiedValue.isLiteral()).isFalse();
+                    });
+                    assertThat(fixedValue.getComponentValues()).isEmpty();
+                });
+        assertThat(fixedValues)
+                .filteredOn(v -> v.getElementId().equals("Patient.active"))
+                .hasSize(1)
+                .allSatisfy(fixedValue -> {
+                    assertThat(fixedValue.getLocalName()).isEqualTo("active");
+                    assertThat(fixedValue.isComplex()).isFalse();
+                    assertThat(fixedValue.getType()).isEqualTo(ClassName.get(BooleanType.class));
+                    assertThat(fixedValue.getValue()).hasValueSatisfying(stringifiedValue -> {
+                        assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.BOOLEAN);
+                        assertThat(stringifiedValue.getValue()).isEqualTo("true");
+                        assertThat(stringifiedValue.isLiteral()).isTrue();
+                    });
+                    assertThat(fixedValue.getComponentValues()).isEmpty();
+                });
+        assertThat(fixedValues)
+                .filteredOn(v -> v.getElementId().equals("Patient.multipleBirth[x]"))
+                .hasSize(1)
+                .allSatisfy(fixedValue -> {
+                    assertThat(fixedValue.isComplex()).isFalse();
+                    assertThat(fixedValue.getLocalName()).isEqualTo("multipleBirth[x]");
+                    assertThat(fixedValue.getType()).isEqualTo(ClassName.get(IntegerType.class));
+                    assertThat(fixedValue.getValue()).hasValueSatisfying(stringifiedValue -> {
+                        assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.INTEGER);
+                        assertThat(stringifiedValue.getValue()).isEqualTo("0");
+                        assertThat(stringifiedValue.isLiteral()).isTrue();
+                    });
+                    assertThat(fixedValue.getComponentValues()).isEmpty();
+                });
+    }
+
+    @Test
+    void test_FixedPatternValues_CodeableConcept() throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor("pkg0023", "test-patient");
+        final var fixedValues = typeInformation.getFixedValues();
+        final var codeableConceptValue = assertThat(fixedValues)
+                .filteredOn(v -> v.getElementId().equals("Patient.maritalStatus"))
+                .singleElement()
+                .actual();
+        assertThat(codeableConceptValue.getLocalName()).isEqualTo("maritalStatus");
+        assertThat(codeableConceptValue.isComplex()).isTrue();
+        assertThat(codeableConceptValue.getType()).isEqualTo(ClassName.get(CodeableConcept.class));
+        assertThat(codeableConceptValue.getValue()).isEmpty();
+
+        final var codingValue = assertThat(codeableConceptValue.getComponentValues())
+                .filteredOn(v -> v.getElementId().equals("Patient.maritalStatus.coding"))
+                .singleElement()
+                .actual();
+        assertThat(codingValue.getLocalName()).isEqualTo("coding");
+        assertThat(codingValue.isComplex()).isTrue();
+        assertThat(codingValue.getType()).isEqualTo(ClassName.get(Coding.class));
+        assertThat(codingValue.getValue()).isEmpty();
+        final var codingComponents =
+                assertThat(codingValue.getComponentValues()).hasSize(3).actual();
+
+        assertThat(codingComponents)
+                .filteredOn(v -> v.getElementId().equals("Patient.maritalStatus.coding.code"))
+                .singleElement()
+                .satisfies(component -> {
+                    assertThat(component.getLocalName()).isEqualTo("code");
+                    assertThat(component.isComplex()).isFalse();
+                    assertThat(component.getType()).isEqualTo(ClassName.get(CodeType.class));
+                    assertThat(component.getValue()).hasValueSatisfying(stringifiedValue -> {
+                        assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.CODE);
+                        assertThat(stringifiedValue.getValue()).isEqualTo("UNK");
+                        assertThat(stringifiedValue.isLiteral()).isFalse();
+                    });
+                    assertThat(component.getComponentValues()).isEmpty();
+                });
+
+        assertThat(codingComponents)
+                .filteredOn(v -> v.getElementId().equals("Patient.maritalStatus.coding.system"))
+                .singleElement()
+                .satisfies(component -> {
+                    assertThat(component.getLocalName()).isEqualTo("system");
+                    assertThat(component.isComplex()).isFalse();
+                    assertThat(component.getType()).isEqualTo(ClassName.get(UriType.class));
+                    assertThat(component.getValue()).hasValueSatisfying(stringifiedValue -> {
+                        assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.URI);
+                        assertThat(stringifiedValue.getValue())
+                                .isEqualTo("http://terminology.hl7.org/CodeSystem/v3-MaritalStatus");
+                        assertThat(stringifiedValue.isLiteral()).isFalse();
+                    });
+                    assertThat(component.getComponentValues()).isEmpty();
+                });
+
+        assertThat(codingComponents)
+                .filteredOn(v -> v.getElementId().equals("Patient.maritalStatus.coding.display"))
+                .singleElement()
+                .satisfies(component -> {
+                    assertThat(component.getLocalName()).isEqualTo("display");
+                    assertThat(component.isComplex()).isFalse();
+                    assertThat(component.getType()).isEqualTo(ClassName.get(StringType.class));
+                    assertThat(component.getValue()).hasValueSatisfying(stringifiedValue -> {
+                        assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.STRING);
+                        assertThat(stringifiedValue.getValue()).isEqualTo("not recorded");
+                        assertThat(stringifiedValue.isLiteral()).isFalse();
+                    });
+                    assertThat(component.getComponentValues()).isEmpty();
+                });
+
+        final var textValue = assertThat(codeableConceptValue.getComponentValues())
+                .filteredOn(v -> v.getElementId().equals("Patient.maritalStatus.text"))
+                .singleElement()
+                .actual();
+
+        assertThat(textValue.getLocalName()).isEqualTo("text");
+        assertThat(textValue.isComplex()).isFalse();
+        assertThat(textValue.getType()).isEqualTo(ClassName.get(StringType.class));
+        assertThat(textValue.getValue()).hasValueSatisfying(stringifiedValue -> {
+            assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.STRING);
+            assertThat(stringifiedValue.getValue()).isEqualTo("not recorded");
+            assertThat(stringifiedValue.isLiteral()).isFalse();
+        });
+        assertThat(textValue.getComponentValues()).isEmpty();
+    }
+
+    @Test
+    void test_FixedPatternValues_CodePatternValueInNestedClass()
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var topLevelType = buildTypeInformationFor(
+                "name.space",
+                Map.of("http://fhlintstone.de/test/pkg0023/test-patient", "TestPatient"),
+                "http://fhlintstone.de/test/pkg0023/test-patient",
+                Optional.of(classConfigBuilder -> {
+                    classConfigBuilder.withNestedClass(NestedClassConfiguration.builder()
+                            .withElementId("Patient.address")
+                            .withClassName("ExtendedAddress")
+                            .withSuperClass("org.hl7.fhir.r4.model.Address")
+                            .withInstantiation(StructureClassInstantiation.DEFAULT)
+                            .build());
+                }));
+        final var nestedTypes = topLevelType.getNestedTypes();
+        final var addressType = assertThat(nestedTypes).singleElement().actual();
+        final var fixedValues = addressType.getFixedValues();
+        assertThat(fixedValues)
+                .filteredOn(v -> v.getElementId().equals("Patient.address.use"))
+                .singleElement()
+                .satisfies(fixedValue -> {
+                    assertThat(fixedValue.getLocalName()).isEqualTo("use");
+                    assertThat(fixedValue.isComplex()).isFalse();
+                    assertThat(fixedValue.getType()).isEqualTo(ClassName.get(CodeType.class));
+                    assertThat(fixedValue.getValue()).hasValueSatisfying(stringifiedValue -> {
+                        assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.CODE);
+                        assertThat(stringifiedValue.getValue()).isEqualTo("postal");
+                        assertThat(stringifiedValue.isLiteral()).isFalse();
+                    });
+                    assertThat(fixedValue.getComponentValues()).isEmpty();
+                });
+    }
+
+    @Test
+    void test_FixedPatternValues_StringFixedValueInNestedClass()
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var topLevelType = buildTypeInformationFor(
+                "name.space",
+                Map.of("http://fhlintstone.de/test/pkg0023/test-patient", "TestPatient"),
+                "http://fhlintstone.de/test/pkg0023/test-patient",
+                Optional.of(classConfigBuilder -> {
+                    classConfigBuilder.withNestedClass(NestedClassConfiguration.builder()
+                            .withElementId("Patient.address")
+                            .withClassName("ExtendedAddress")
+                            .withSuperClass("org.hl7.fhir.r4.model.Address")
+                            .withInstantiation(StructureClassInstantiation.DEFAULT)
+                            .build());
+                }));
+        final var nestedTypes = topLevelType.getNestedTypes();
+        final var addressType = assertThat(nestedTypes).singleElement().actual();
+        final var fixedValues = addressType.getFixedValues();
+        assertThat(fixedValues)
+                .filteredOn(v -> v.getElementId().equals("Patient.address.line"))
+                .singleElement()
+                .satisfies(fixedValue -> {
+                    assertThat(fixedValue.getLocalName()).isEqualTo("line");
+                    assertThat(fixedValue.isComplex()).isFalse();
+                    assertThat(fixedValue.getType()).isEqualTo(ClassName.get(StringType.class));
+                    assertThat(fixedValue.getValue()).hasValueSatisfying(stringifiedValue -> {
+                        assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.STRING);
+                        assertThat(stringifiedValue.getValue()).isEqualTo("FooBar 42");
+                        assertThat(stringifiedValue.isLiteral()).isFalse();
+                    });
+                    assertThat(fixedValue.getComponentValues()).isEmpty();
+                });
+    }
+
+    @Test
+    @Disabled("not yet completed") // TODO
+    void test_FixedPatternValues_FixedValuesInExtensoin() throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor("pkg0023", "test-extension-patient");
+        final var fixedValues = typeInformation.getFixedValues();
+        assertThat(fixedValues).hasSize(1);
+        assertThat(fixedValues)
+                .filteredOn(v -> v.getElementId().equals("Extension.extension:fixedStringField.value[x]"))
+                .hasSize(1)
+                .allSatisfy(fixedValue -> {
+                    assertThat(fixedValue.isComplex()).isFalse();
+                    assertThat(fixedValue.getType()).isEqualTo(ClassName.get(StringType.class));
+                    assertThat(fixedValue.getValue()).hasValueSatisfying(stringifiedValue -> {
+                        assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.STRING);
+                        assertThat(stringifiedValue.getValue()).isEqualTo("Fixed Value");
+                        assertThat(stringifiedValue.isLiteral()).isFalse();
+                    });
+                    assertThat(fixedValue.getComponentValues()).isEmpty();
+                });
+    }
+
+    // ======================================================================================================
+    // ==
     // == nested classes
     // ==
     // ======================================================================================================
@@ -1043,6 +1281,13 @@ class TypeInformationBuilderIT {
                         "TestExtensionLevelTwo",
                         "http://fhlintstone.de/test/pkg0022/test-extension-level-three",
                         "TestExtensionLevelThree");
+                break;
+            case "pkg0023":
+                uriToClassNameMap = Map.of(
+                        "http://fhlintstone.de/test/pkg0023/test-patient",
+                        "TestPatient",
+                        "http://fhlintstone.de/test/pkg0023/test-extension-patient",
+                        "TestExtensionPatient");
                 break;
             default:
                 throw new UnsupportedOperationException("Unknown package name");

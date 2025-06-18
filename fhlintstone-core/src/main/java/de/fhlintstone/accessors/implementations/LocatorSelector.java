@@ -26,6 +26,7 @@ import com.google.common.collect.ImmutableCollection;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.UnsupportedFHIRVersionException;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
+import de.fhlintstone.accessors.model.PrimitiveDatatype;
 import de.fhlintstone.process.IContextProvider;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -97,6 +98,11 @@ public class LocatorSelector implements IFrameworkTypeLocator {
             IElementDefinitionAccessor element, Function<URI, Optional<TypeName>> preferredTypeMapper)
             throws TypeLocatorException {
         return this.locatorSupplier.get().determineModelTypes(element, preferredTypeMapper);
+    }
+
+    @Override
+    public TypeName getPrimitiveType(PrimitiveDatatype type) {
+        return this.locatorSupplier.get().getPrimitiveType(type);
     }
 
     @Override

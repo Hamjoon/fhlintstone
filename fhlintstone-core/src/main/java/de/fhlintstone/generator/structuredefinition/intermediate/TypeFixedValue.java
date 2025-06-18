@@ -20,7 +20,7 @@
 package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import com.google.common.collect.ImmutableList;
-import de.fhlintstone.accessors.implementations.IMappedType;
+import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.model.StringifiedValue;
 import java.util.ArrayList;
 import java.util.List;
@@ -44,7 +44,10 @@ public final class TypeFixedValue implements ITypeFixedValue {
     private final String elementPath;
 
     @Getter
-    private final IMappedType mappedType;
+    private final String localName;
+
+    @Getter
+    private final TypeName type;
 
     @Getter
     @Builder.Default
