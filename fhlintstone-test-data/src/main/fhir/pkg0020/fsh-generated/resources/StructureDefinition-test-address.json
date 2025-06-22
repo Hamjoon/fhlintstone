@@ -1,6 +1,6 @@
 {
   "resourceType": "StructureDefinition",
-  "id": "test-Address",
+  "id": "test-address",
   "url": "http://fhlintstone.de/test/pkg0020/test-address",
   "version": "0.1.0",
   "name": "TestAddress",

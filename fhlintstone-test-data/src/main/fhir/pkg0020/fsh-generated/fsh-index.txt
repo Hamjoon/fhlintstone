@@ -1,5 +1,5 @@
 Output File                                      Name                  Type       FSH File        Lines
-StructureDefinition-test-Address.json            TestAddress           Profile    profile.fsh     11 - 23
+StructureDefinition-test-address.json            TestAddress           Profile    profile.fsh     11 - 20
 StructureDefinition-test-extension-contact.json  TestExtensionContact  Extension  extensions.fsh  19 - 26
 StructureDefinition-test-extension-name.json     TestExtensionName     Extension  extensions.fsh  10 - 17
 StructureDefinition-test-extension-patient.json  TestExtensionPatient  Extension  extensions.fsh  1 - 8

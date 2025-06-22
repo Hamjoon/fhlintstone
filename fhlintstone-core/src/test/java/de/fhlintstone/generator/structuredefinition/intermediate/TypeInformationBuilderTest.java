@@ -367,6 +367,7 @@ class TypeInformationBuilderTest {
         final var accessor = mock(IStructureDefinitionAccessor.class);
         when(accessor.getSnapshot()).thenReturn(Optional.of(snapshot));
         when(accessor.getName()).thenReturn(Optional.of(structureName));
+        when(accessor.getUrl()).thenReturn(Optional.of("http://some.url"));
         when(this.accessorProvider.provideStructureDefinitionAccessor(resource)).thenReturn(accessor);
         return accessor;
     }
@@ -424,7 +425,10 @@ class TypeInformationBuilderTest {
         when(treeRootNode.getChildren()).thenReturn(ImmutableList.of(extensionNode));
 
         final var elementTree = mock(IElementTree.class);
+        when(elementTree.getStructureDefinition()).thenReturn(extensionAccessor);
         when(elementTree.getRootNode()).thenReturn(treeRootNode);
+        when(treeRootNode.getTree()).thenReturn(elementTree);
+        when(extensionNode.getTree()).thenReturn(elementTree);
 
         when(this.elementTreeBuilder.buildElementTree(extensionAccessor, baseAccessor))
                 .thenReturn(elementTree);

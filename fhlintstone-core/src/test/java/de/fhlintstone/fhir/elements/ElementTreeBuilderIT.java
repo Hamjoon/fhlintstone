@@ -299,9 +299,33 @@ class ElementTreeBuilderIT {
             assertThat(metaNode.getSlices()).isEmpty();
         });
 
-        // TODO #43 add tests for fields 5-7 once local class generation is enabled
+        // attribute FieldFive added with two sub-elements
+        assertThat(tree.getNode("test-model.FieldFive")).hasValueSatisfying(metaNode -> {
+            assertThat(metaNode.getBaseRelationship()).isEqualTo(ElementBaseRelationship.ADDED);
+            assertThat(metaNode.getDifferentialElement()).isPresent();
+            assertThat(metaNode.getChildren()).hasSize(2);
+            assertThat(metaNode.getSlices()).isEmpty();
 
-        // attribute FieldEight is added with inner structure
+            assertThat(metaNode.getChild("FieldSix")).hasValueSatisfying(childNode -> {
+                assertThat(childNode.getId()).isEqualTo("test-model.FieldFive.FieldSix");
+                assertThat(childNode.getBaseRelationship()).isEqualTo(ElementBaseRelationship.ADDED);
+                assertThat(childNode.getDifferentialElement()).isPresent();
+                assertThat(childNode.getChildren()).isEmpty();
+                assertThat(childNode.getSlices()).isEmpty();
+                assertThat(childNode.getParent()).containsSame(metaNode);
+            });
+
+            assertThat(metaNode.getChild("FieldSeven")).hasValueSatisfying(childNode -> {
+                assertThat(childNode.getId()).isEqualTo("test-model.FieldFive.FieldSeven");
+                assertThat(childNode.getBaseRelationship()).isEqualTo(ElementBaseRelationship.ADDED);
+                assertThat(childNode.getDifferentialElement()).isPresent();
+                assertThat(childNode.getChildren()).isEmpty();
+                assertThat(childNode.getSlices()).isEmpty();
+                assertThat(childNode.getParent()).containsSame(metaNode);
+            });
+        });
+
+        // attribute FieldEight is added reference to another type, hence now own structure
         assertThat(tree.getNode("test-model.FieldEight")).hasValueSatisfying(metaNode -> {
             assertThat(metaNode.getBaseRelationship()).isEqualTo(ElementBaseRelationship.ADDED);
             assertThat(metaNode.getDifferentialElement()).isPresent();

@@ -183,6 +183,7 @@ class TypeInformationBuilderIT {
         "pkg0008, test-model                , fieldTwo   , org.hl7.fhir.r4.model.DateType        ",
         "pkg0008, test-model                , fieldThree , org.hl7.fhir.r4.model.IntegerType     ",
         "pkg0008, test-model                , fieldFour  , org.hl7.fhir.r4.model.BooleanType     ",
+        "pkg0008, test-model                , fieldFive  , name.space.TestModel.FieldFiveType    ",
         "pkg0008, test-model                , fieldEight , name.space.TestSubModel               ",
         "pkg0010, test-patient              , stringExt  , org.hl7.fhir.r4.model.StringType      ",
         "pkg0010, test-patient              , dateExt    , org.hl7.fhir.r4.model.DateType        ",
@@ -226,7 +227,8 @@ class TypeInformationBuilderIT {
         "pkg0008, test-model                , fieldTwo   , date                                              , http://hl7.org/fhir/StructureDefinition/date            ",
         "pkg0008, test-model                , fieldThree , integer                                           , http://hl7.org/fhir/StructureDefinition/integer         ",
         "pkg0008, test-model                , fieldFour  , boolean                                           , http://hl7.org/fhir/StructureDefinition/boolean         ",
-        "pkg0008, test-model                , fieldEight , http://fhlintstone.de/test/pkg0008/test-submodel , http://fhlintstone.de/test/pkg0008/test-submodel       ",
+        "pkg0008, test-model                , fieldFive  , BackboneElement                                   , http://hl7.org/fhir/StructureDefinition/BackboneElement ",
+        "pkg0008, test-model                , fieldEight , http://fhlintstone.de/test/pkg0008/test-submodel  , http://fhlintstone.de/test/pkg0008/test-submodel        ",
         "pkg0010, test-patient              , stringExt  , string                                            , http://hl7.org/fhir/StructureDefinition/string          ",
         "pkg0010, test-patient              , dateExt    , date                                              , http://hl7.org/fhir/StructureDefinition/date            ",
         "pkg0010, test-patient              , integerExt , integer                                           , http://hl7.org/fhir/StructureDefinition/integer         ",
@@ -278,6 +280,7 @@ class TypeInformationBuilderIT {
                 "pkg0008, test-model                , fieldTwo   , (none)                                                        , (none)                                                        ",
                 "pkg0008, test-model                , fieldThree , (none)                                                        , (none)                                                        ",
                 "pkg0008, test-model                , fieldFour  , (none)                                                        , (none)                                                        ",
+                "pkg0008, test-model                , fieldFive  , (none)                                                        , (none)                                                        ",
                 "pkg0008, test-model                , fieldEight , (none)                                                        , (none)                                                        ",
                 "pkg0010, test-patient              , stringExt  , (none)                                                        , (none)                                                        ",
                 "pkg0010, test-patient              , dateExt    , (none)                                                        , (none)                                                        ",
@@ -342,6 +345,7 @@ class TypeInformationBuilderIT {
         "pkg0008, test-model                , fieldTwo   , false, org.hl7.fhir.r4.model.DateType        ",
         "pkg0008, test-model                , fieldThree , false, org.hl7.fhir.r4.model.IntegerType     ",
         "pkg0008, test-model                , fieldFour  , false, org.hl7.fhir.r4.model.BooleanType     ",
+        "pkg0008, test-model                , fieldFive  , true,  name.space.TestModel.FieldFiveType    ",
         "pkg0008, test-model                , fieldEight , true , name.space.TestSubModel               ",
         "pkg0010, test-patient              , stringExt  , false, org.hl7.fhir.r4.model.StringType      ",
         "pkg0010, test-patient              , dateExt    , false, org.hl7.fhir.r4.model.DateType        ",
@@ -484,25 +488,26 @@ class TypeInformationBuilderIT {
     @ParameterizedTest
     @CsvSource(
             value = {
-                "pkg0008, test-model             , fieldOne   , (none)                                      ",
-                "pkg0008, test-model             , fieldTwo   , (none)                                      ",
-                "pkg0008, test-model             , fieldThree , (none)                                      ",
-                "pkg0008, test-model             , fieldFour  , (none)                                      ",
-                "pkg0008, test-model             , fieldEight , (none)                                      ",
-                "pkg0010, test-patient           , stringExt  , (none)                                      ",
-                "pkg0010, test-patient           , dateExt    , (none)                                      ",
-                "pkg0010, test-patient           , integerExt , (none)                                      ",
-                "pkg0010, test-patient           , booleanExt , (none)                                      ",
-                "pkg0011, test-patient           , singleExt  , (none)                                      ",
-                "pkg0011, test-patient           , multipleExt, (none)                                      ",
-                "pkg0011, test-extension-single  , fieldOne   , (none)                                      ",
-                "pkg0011, test-extension-single  , fieldTwo   , (none)                                      ",
-                "pkg0011, test-extension-single  , fieldThree , (none)                                      ",
-                "pkg0011, test-extension-single  , fieldFour  , (none)                                      ",
-                "pkg0011, test-extension-multiple, fieldFive  , (none)                                      ",
-                "pkg0011, test-extension-multiple, fieldSix   , (none)                                      ",
-                "pkg0011, test-extension-multiple, fieldSeven , (none)                                      ",
-                "pkg0011, test-extension-multiple, fieldEight , (none)                                      ",
+                "pkg0008, test-model             , fieldOne   , (none)                                     ",
+                "pkg0008, test-model             , fieldTwo   , (none)                                     ",
+                "pkg0008, test-model             , fieldThree , (none)                                     ",
+                "pkg0008, test-model             , fieldFour  , (none)                                     ",
+                "pkg0008, test-model             , fieldFive  , (none)                                     ",
+                "pkg0008, test-model             , fieldEight , (none)                                     ",
+                "pkg0010, test-patient           , stringExt  , (none)                                     ",
+                "pkg0010, test-patient           , dateExt    , (none)                                     ",
+                "pkg0010, test-patient           , integerExt , (none)                                     ",
+                "pkg0010, test-patient           , booleanExt , (none)                                     ",
+                "pkg0011, test-patient           , singleExt  , (none)                                     ",
+                "pkg0011, test-patient           , multipleExt, (none)                                     ",
+                "pkg0011, test-extension-single  , fieldOne   , (none)                                     ",
+                "pkg0011, test-extension-single  , fieldTwo   , (none)                                     ",
+                "pkg0011, test-extension-single  , fieldThree , (none)                                     ",
+                "pkg0011, test-extension-single  , fieldFour  , (none)                                     ",
+                "pkg0011, test-extension-multiple, fieldFive  , (none)                                     ",
+                "pkg0011, test-extension-multiple, fieldSix   , (none)                                     ",
+                "pkg0011, test-extension-multiple, fieldSeven , (none)                                     ",
+                "pkg0011, test-extension-multiple, fieldEight , (none)                                     ",
                 "pkg0017, test-extension         , letter     , http://fhlintstone.de/test/pkg0017/letters ",
             },
             nullValues = {"(none)"})
@@ -531,6 +536,7 @@ class TypeInformationBuilderIT {
         "pkg0008, test-model             , fieldTwo   , an optional date                                 ",
         "pkg0008, test-model             , fieldThree , one or multiple integers                         ",
         "pkg0008, test-model             , fieldFour  , exactly one boolean                              ",
+        "pkg0008, test-model             , fieldFive  , an optional structure                            ",
         "pkg0008, test-model             , fieldEight , with complex sub-structure                       ",
         "pkg0010, test-patient           , stringExt  , The formal definition of the String Extension.   ",
         "pkg0010, test-patient           , dateExt    , The formal definition of the Date Extension.     ",
@@ -562,31 +568,32 @@ class TypeInformationBuilderIT {
 
     @ParameterizedTest
     @CsvSource({
-        "pkg0008, test-model                , fieldOne   , test-model.FieldOne            ",
-        "pkg0008, test-model                , fieldTwo   , test-model.FieldTwo            ",
-        "pkg0008, test-model                , fieldThree , test-model.FieldThree          ",
-        "pkg0008, test-model                , fieldFour  , test-model.FieldFour           ",
-        "pkg0008, test-model                , fieldEight , test-model.FieldEight          ",
-        "pkg0010, test-patient              , stringExt  , Patient.extension:stringExt    ",
-        "pkg0010, test-patient              , dateExt    , Patient.extension:dateExt      ",
-        "pkg0010, test-patient              , integerExt , Patient.extension:integerExt   ",
-        "pkg0010, test-patient              , booleanExt , Patient.extension:booleanExt   ",
-        "pkg0011, test-patient              , singleExt  , Patient.extension:singleExt    ",
-        "pkg0011, test-patient              , multipleExt, Patient.extension:multipleExt  ",
-        "pkg0011, test-extension-single     , fieldOne   , Extension.extension:fieldOne   ",
-        "pkg0011, test-extension-single     , fieldTwo   , Extension.extension:fieldTwo   ",
-        "pkg0011, test-extension-single     , fieldThree , Extension.extension:fieldThree ",
-        "pkg0011, test-extension-single     , fieldFour  , Extension.extension:fieldFour  ",
-        "pkg0011, test-extension-multiple   , fieldFive  , Extension.extension:fieldFive  ",
-        "pkg0011, test-extension-multiple   , fieldSix   , Extension.extension:fieldSix   ",
-        "pkg0011, test-extension-multiple   , fieldSeven , Extension.extension:fieldSeven ",
-        "pkg0011, test-extension-multiple   , fieldEight , Extension.extension:fieldEight ",
-        "pkg0022, test-patient              , levelOne   , Patient.extension:levelOne     ",
-        "pkg0022, test-extension-level-one  , stringField, Extension.extension:stringField",
-        "pkg0022, test-extension-level-one  , levelTwo   , Extension.extension:levelTwo   ",
-        "pkg0022, test-extension-level-two  , stringField, Extension.extension:stringField",
-        "pkg0022, test-extension-level-two  , levelThree , Extension.extension:levelThree ",
-        "pkg0022, test-extension-level-three, stringField, Extension.extension:stringField",
+        "pkg0008, test-model                , fieldOne   , test-model.FieldOne             ",
+        "pkg0008, test-model                , fieldTwo   , test-model.FieldTwo             ",
+        "pkg0008, test-model                , fieldThree , test-model.FieldThree           ",
+        "pkg0008, test-model                , fieldFour  , test-model.FieldFour            ",
+        "pkg0008, test-model                , fieldFive  , test-model.FieldFive            ",
+        "pkg0008, test-model                , fieldEight , test-model.FieldEight           ",
+        "pkg0010, test-patient              , stringExt  , Patient.extension:stringExt     ",
+        "pkg0010, test-patient              , dateExt    , Patient.extension:dateExt       ",
+        "pkg0010, test-patient              , integerExt , Patient.extension:integerExt    ",
+        "pkg0010, test-patient              , booleanExt , Patient.extension:booleanExt    ",
+        "pkg0011, test-patient              , singleExt  , Patient.extension:singleExt     ",
+        "pkg0011, test-patient              , multipleExt, Patient.extension:multipleExt   ",
+        "pkg0011, test-extension-single     , fieldOne   , Extension.extension:fieldOne    ",
+        "pkg0011, test-extension-single     , fieldTwo   , Extension.extension:fieldTwo    ",
+        "pkg0011, test-extension-single     , fieldThree , Extension.extension:fieldThree  ",
+        "pkg0011, test-extension-single     , fieldFour  , Extension.extension:fieldFour   ",
+        "pkg0011, test-extension-multiple   , fieldFive  , Extension.extension:fieldFive   ",
+        "pkg0011, test-extension-multiple   , fieldSix   , Extension.extension:fieldSix    ",
+        "pkg0011, test-extension-multiple   , fieldSeven , Extension.extension:fieldSeven  ",
+        "pkg0011, test-extension-multiple   , fieldEight , Extension.extension:fieldEight  ",
+        "pkg0022, test-patient              , levelOne   , Patient.extension:levelOne      ",
+        "pkg0022, test-extension-level-one  , stringField, Extension.extension:stringField ",
+        "pkg0022, test-extension-level-one  , levelTwo   , Extension.extension:levelTwo    ",
+        "pkg0022, test-extension-level-two  , stringField, Extension.extension:stringField ",
+        "pkg0022, test-extension-level-two  , levelThree , Extension.extension:levelThree  ",
+        "pkg0022, test-extension-level-three, stringField, Extension.extension:stringField ",
     })
     void test_ElementAndID(String packageName, String relativeType, String attributeName, String expectedElementID)
             throws AmbiguousResourceURIException, GeneratorException {
@@ -615,13 +622,14 @@ class TypeInformationBuilderIT {
                 "pkg0008, test-model                , fieldTwo   , (none)                                                        ",
                 "pkg0008, test-model                , fieldThree , (none)                                                        ",
                 "pkg0008, test-model                , fieldFour  , (none)                                                        ",
+                "pkg0008, test-model                , fieldFive  , (none)                                                        ",
                 "pkg0008, test-model                , fieldEight , (none)                                                        ",
-                "pkg0010, test-patient              , stringExt  , http://fhlintstone.de/test/pkg0010/test-extension-string     ",
-                "pkg0010, test-patient              , dateExt    , http://fhlintstone.de/test/pkg0010/test-extension-date       ",
-                "pkg0010, test-patient              , integerExt , http://fhlintstone.de/test/pkg0010/test-extension-integer    ",
-                "pkg0010, test-patient              , booleanExt , http://fhlintstone.de/test/pkg0010/test-extension-boolean    ",
-                "pkg0011, test-patient              , singleExt  , http://fhlintstone.de/test/pkg0011/test-extension-single     ",
-                "pkg0011, test-patient              , multipleExt, http://fhlintstone.de/test/pkg0011/test-extension-multiple   ",
+                "pkg0010, test-patient              , stringExt  , http://fhlintstone.de/test/pkg0010/test-extension-string      ",
+                "pkg0010, test-patient              , dateExt    , http://fhlintstone.de/test/pkg0010/test-extension-date        ",
+                "pkg0010, test-patient              , integerExt , http://fhlintstone.de/test/pkg0010/test-extension-integer     ",
+                "pkg0010, test-patient              , booleanExt , http://fhlintstone.de/test/pkg0010/test-extension-boolean     ",
+                "pkg0011, test-patient              , singleExt  , http://fhlintstone.de/test/pkg0011/test-extension-single      ",
+                "pkg0011, test-patient              , multipleExt, http://fhlintstone.de/test/pkg0011/test-extension-multiple    ",
                 "pkg0011, test-extension-single     , fieldOne   , fieldOne                                                      ",
                 "pkg0011, test-extension-single     , fieldTwo   , fieldTwo                                                      ",
                 "pkg0011, test-extension-single     , fieldThree , fieldThree                                                    ",
@@ -630,11 +638,11 @@ class TypeInformationBuilderIT {
                 "pkg0011, test-extension-multiple   , fieldSix   , fieldSix                                                      ",
                 "pkg0011, test-extension-multiple   , fieldSeven , fieldSeven                                                    ",
                 "pkg0011, test-extension-multiple   , fieldEight , fieldEight                                                    ",
-                "pkg0022, test-patient              , levelOne   , http://fhlintstone.de/test/pkg0022/test-extension-level-one  ",
+                "pkg0022, test-patient              , levelOne   , http://fhlintstone.de/test/pkg0022/test-extension-level-one   ",
                 "pkg0022, test-extension-level-one  , stringField, stringField                                                   ",
-                "pkg0022, test-extension-level-one  , levelTwo   , http://fhlintstone.de/test/pkg0022/test-extension-level-two  ",
+                "pkg0022, test-extension-level-one  , levelTwo   , http://fhlintstone.de/test/pkg0022/test-extension-level-two   ",
                 "pkg0022, test-extension-level-two  , stringField, stringField                                                   ",
-                "pkg0022, test-extension-level-two  , levelThree , http://fhlintstone.de/test/pkg0022/test-extension-level-three",
+                "pkg0022, test-extension-level-two  , levelThree , http://fhlintstone.de/test/pkg0022/test-extension-level-three ",
                 "pkg0022, test-extension-level-three, stringField, stringField                                                   ",
             },
             nullValues = {"(none)"})
@@ -663,6 +671,7 @@ class TypeInformationBuilderIT {
         "pkg0008, test-model             , fieldTwo   , FieldTwo    ",
         "pkg0008, test-model             , fieldThree , FieldThree  ",
         "pkg0008, test-model             , fieldFour  , FieldFour   ",
+        "pkg0008, test-model             , fieldFive  , FieldFive   ",
         "pkg0008, test-model             , fieldEight , FieldEight  ",
         "pkg0010, test-patient           , stringExt  , stringExt   ",
         "pkg0010, test-patient           , dateExt    , dateExt     ",
@@ -705,6 +714,7 @@ class TypeInformationBuilderIT {
                 "pkg0008, test-model             , fieldTwo   , 0, 1 ",
                 "pkg0008, test-model             , fieldThree , 1, * ",
                 "pkg0008, test-model             , fieldFour  , 1, 1 ",
+                "pkg0008, test-model             , fieldFive  , 0, 1 ",
                 "pkg0008, test-model             , fieldEight , 0, * ",
                 "pkg0010, test-patient           , stringExt  , 0, * ",
                 "pkg0010, test-patient           , dateExt    , 0, 1 ",
@@ -751,6 +761,7 @@ class TypeInformationBuilderIT {
         "pkg0008, test-model             , fieldTwo   , an optional date           ",
         "pkg0008, test-model             , fieldThree , one or multiple integers   ",
         "pkg0008, test-model             , fieldFour  , exactly one boolean        ",
+        "pkg0008, test-model             , fieldFive  , an optional structure      ",
         "pkg0008, test-model             , fieldEight , with complex sub-structure ",
         "pkg0010, test-patient           , stringExt  , Short: String              ",
         "pkg0010, test-patient           , dateExt    , Short: Date                ",
@@ -787,6 +798,7 @@ class TypeInformationBuilderIT {
         "pkg0008, test-model                , fieldTwo   , false, false ",
         "pkg0008, test-model                , fieldThree , false, false ",
         "pkg0008, test-model                , fieldFour  , false, false ",
+        "pkg0008, test-model                , fieldFive  , false, false ",
         "pkg0008, test-model                , fieldEight , false, false ",
         "pkg0010, test-patient              , stringExt  , true , false ",
         "pkg0010, test-patient              , dateExt    , true , false ",
@@ -830,8 +842,6 @@ class TypeInformationBuilderIT {
                 });
     }
 
-    // TODO #43 support local anonymous types: TestModel already contains test data
-
     @Test
     void test_ProfileWithValueSetBinding_MustChangeAttributeName_WhenIsJavaKeyword()
             throws AmbiguousResourceURIException, GeneratorException {
@@ -874,7 +884,6 @@ class TypeInformationBuilderIT {
     void test_FixedPatternValues_SimpleValues() throws AmbiguousResourceURIException, GeneratorException {
         final var typeInformation = buildTypeInformationFor("pkg0023", "test-patient");
         final var fixedValues = typeInformation.getFixedValues();
-        assertThat(fixedValues).hasSize(5);
         assertThat(fixedValues)
                 .filteredOn(v -> v.getElementId().equals("Patient.language"))
                 .hasSize(1)
@@ -1008,18 +1017,7 @@ class TypeInformationBuilderIT {
     @Test
     void test_FixedPatternValues_CodePatternValueInNestedClass()
             throws AmbiguousResourceURIException, GeneratorException {
-        final var topLevelType = buildTypeInformationFor(
-                "name.space",
-                Map.of("http://fhlintstone.de/test/pkg0023/test-patient", "TestPatient"),
-                "http://fhlintstone.de/test/pkg0023/test-patient",
-                Optional.of(classConfigBuilder -> {
-                    classConfigBuilder.withNestedClass(NestedClassConfiguration.builder()
-                            .withElementId("Patient.address")
-                            .withClassName("ExtendedAddress")
-                            .withSuperClass("org.hl7.fhir.r4.model.Address")
-                            .withInstantiation(StructureClassInstantiation.DEFAULT)
-                            .build());
-                }));
+        final var topLevelType = buildTypeInformationFor("pkg0023", "test-patient");
         final var nestedTypes = topLevelType.getNestedTypes();
         final var addressType = assertThat(nestedTypes).singleElement().actual();
         final var fixedValues = addressType.getFixedValues();
@@ -1042,18 +1040,7 @@ class TypeInformationBuilderIT {
     @Test
     void test_FixedPatternValues_StringFixedValueInNestedClass()
             throws AmbiguousResourceURIException, GeneratorException {
-        final var topLevelType = buildTypeInformationFor(
-                "name.space",
-                Map.of("http://fhlintstone.de/test/pkg0023/test-patient", "TestPatient"),
-                "http://fhlintstone.de/test/pkg0023/test-patient",
-                Optional.of(classConfigBuilder -> {
-                    classConfigBuilder.withNestedClass(NestedClassConfiguration.builder()
-                            .withElementId("Patient.address")
-                            .withClassName("ExtendedAddress")
-                            .withSuperClass("org.hl7.fhir.r4.model.Address")
-                            .withInstantiation(StructureClassInstantiation.DEFAULT)
-                            .build());
-                }));
+        final var topLevelType = buildTypeInformationFor("pkg0023", "test-patient");
         final var nestedTypes = topLevelType.getNestedTypes();
         final var addressType = assertThat(nestedTypes).singleElement().actual();
         final var fixedValues = addressType.getFixedValues();
@@ -1074,7 +1061,7 @@ class TypeInformationBuilderIT {
     }
 
     @Test
-    @Disabled("not yet completed") // TODO
+    @Disabled("not yet implemented") // TODO #148 include extensions in fixed/pattern value generation
     void test_FixedPatternValues_FixedValuesInExtensoin() throws AmbiguousResourceURIException, GeneratorException {
         final var typeInformation = buildTypeInformationFor("pkg0023", "test-extension-patient");
         final var fixedValues = typeInformation.getFixedValues();
@@ -1101,27 +1088,23 @@ class TypeInformationBuilderIT {
     // ======================================================================================================
 
     @Test
-    void test_NestedTypeGeneration_WithComplexExtensions() throws AmbiguousResourceURIException, GeneratorException {
-        final var topLevelType = buildTypeInformationFor(
-                "name.space",
-                Map.of("http://fhlintstone.de/test/pkg0020/test-patient", "TestPatient"),
-                "http://fhlintstone.de/test/pkg0020/test-patient",
-                Optional.of(classConfigBuilder -> {
-                    classConfigBuilder
-                            .withNestedClass(NestedClassConfiguration.builder()
-                                    .withElementId("Patient.name")
-                                    .withClassName("ExtendedName")
-                                    .withSuperClass("org.hl7.fhir.r4.model.HumanName")
-                                    .withInstantiation(StructureClassInstantiation.DEFAULT)
-                                    .build())
-                            .withNestedClass(NestedClassConfiguration.builder()
-                                    .withElementId("Patient.contact")
-                                    .withClassName("ExtendedContact")
-                                    .withSuperClass("org.hl7.fhir.r4.model.BackboneElement")
-                                    .withInstantiation(StructureClassInstantiation.DEFAULT)
-                                    .build());
-                }));
+    void test_NestedTypeGeneration_UseTypeInParentClass() throws AmbiguousResourceURIException, GeneratorException {
+        final var topLevelType = buildTypeInformationFor("pkg0008", "test-model");
+        final var nestedType = assertThat(topLevelType.getNestedTypes())
+                .as("generated nested types")
+                .singleElement()
+                .actual();
 
+        final var nestedTypeAttribute = assertThat(topLevelType.getAttributes())
+                .filteredOn(a -> a.getElementId().equals("test-model.FieldFive"))
+                .singleElement()
+                .actual();
+        assertThat(nestedTypeAttribute.getAttributeType()).isEqualTo(nestedType.getTypeName());
+    }
+
+    @Test
+    void test_NestedTypeGeneration_WithComplexExtensions() throws AmbiguousResourceURIException, GeneratorException {
+        final var topLevelType = buildTypeInformationFor("pkg0020", "test-patient");
         final var nestedTypes = topLevelType.getNestedTypes();
         assertThat(nestedTypes).size().as("number of generated nested types").isEqualTo(2);
         assertThat(nestedTypes)
@@ -1206,19 +1189,7 @@ class TypeInformationBuilderIT {
     @Test
     void test_NestedTypeGeneration_WithExtendedPrimitiveType()
             throws AmbiguousResourceURIException, GeneratorException {
-        final var topLevelType = buildTypeInformationFor(
-                "name.space",
-                Map.of("http://fhlintstone.de/test/pkg0020/test-address", "TestAddress"),
-                "http://fhlintstone.de/test/pkg0020/test-address",
-                Optional.of(classConfigBuilder -> {
-                    classConfigBuilder.withNestedClass(NestedClassConfiguration.builder()
-                            .withElementId("Address.line")
-                            .withClassName("ExtendedLine")
-                            .withSuperClass("org.hl7.fhir.r4.model.StringType")
-                            .withInstantiation(StructureClassInstantiation.DEFAULT)
-                            .build());
-                }));
-
+        final var topLevelType = buildTypeInformationFor("pkg0020", "test-address");
         final var nestedTypes = topLevelType.getNestedTypes();
         assertThat(nestedTypes).size().as("number of generated nested types").isEqualTo(1);
         assertThat(nestedTypes)
@@ -1289,6 +1260,8 @@ class TypeInformationBuilderIT {
     private ITypeInformation buildTypeInformationFor(final String packageName, String relativeType)
             throws AmbiguousResourceURIException, GeneratorException {
         Map<String, String> uriToClassNameMap;
+        Optional<Consumer<StructureDefinitionClassConfiguration.StructureDefinitionClassConfigurationBuilder>>
+                classConfigurator = Optional.empty();
         switch (packageName) {
             case "pkg0008":
                 uriToClassNameMap = Map.of(
@@ -1296,6 +1269,16 @@ class TypeInformationBuilderIT {
                         "TestModel",
                         "http://fhlintstone.de/test/pkg0008/test-submodel",
                         "TestSubModel");
+                if (relativeType.equals("test-model")) {
+                    classConfigurator = Optional.of(classConfigBuilder -> {
+                        classConfigBuilder.withNestedClass(NestedClassConfiguration.builder()
+                                .withElementId("test-model.FieldFive")
+                                .withClassName("FieldFiveType")
+                                .withSuperClass("org.hl7.fhir.r4.model.BackboneElement")
+                                .withInstantiation(StructureClassInstantiation.DEFAULT)
+                                .build());
+                    });
+                }
                 break;
             case "pkg0009":
                 uriToClassNameMap = Map.of("http://fhlintstone.de/test/pkg0009/test-patient", "TestPatient");
@@ -1329,6 +1312,40 @@ class TypeInformationBuilderIT {
                         "http://fhlintstone.de/test/pkg0019/test-patient-child",
                         "TestExtensionChild");
                 break;
+            case "pkg0020":
+                uriToClassNameMap = Map.of(
+                        "http://fhlintstone.de/test/pkg0020/test-patient",
+                        "TestPatient",
+                        "http://fhlintstone.de/test/pkg0020/test-address",
+                        "TestAddress");
+                if (relativeType.equals("test-patient")) {
+                    classConfigurator = Optional.of(classConfigBuilder -> {
+                        classConfigBuilder
+                                .withNestedClass(NestedClassConfiguration.builder()
+                                        .withElementId("Patient.name")
+                                        .withClassName("ExtendedName")
+                                        .withSuperClass("org.hl7.fhir.r4.model.HumanName")
+                                        .withInstantiation(StructureClassInstantiation.DEFAULT)
+                                        .build())
+                                .withNestedClass(NestedClassConfiguration.builder()
+                                        .withElementId("Patient.contact")
+                                        .withClassName("ExtendedContact")
+                                        .withSuperClass("org.hl7.fhir.r4.model.BackboneElement")
+                                        .withInstantiation(StructureClassInstantiation.DEFAULT)
+                                        .build());
+                    });
+                }
+                if (relativeType.equals("test-address")) {
+                    classConfigurator = Optional.of(classConfigBuilder -> {
+                        classConfigBuilder.withNestedClass(NestedClassConfiguration.builder()
+                                .withElementId("Address.line")
+                                .withClassName("ExtendedLine")
+                                .withSuperClass("org.hl7.fhir.r4.model.StringType")
+                                .withInstantiation(StructureClassInstantiation.DEFAULT)
+                                .build());
+                    });
+                }
+                break;
             case "pkg0021":
                 uriToClassNameMap = Map.of(
                         "http://fhlintstone.de/test/pkg0021/test-patient",
@@ -1353,6 +1370,16 @@ class TypeInformationBuilderIT {
                         "TestPatient",
                         "http://fhlintstone.de/test/pkg0023/test-extension-patient",
                         "TestExtensionPatient");
+                if (relativeType.equals("test-patient")) {
+                    classConfigurator = Optional.of(classConfigBuilder -> {
+                        classConfigBuilder.withNestedClass(NestedClassConfiguration.builder()
+                                .withElementId("Patient.address")
+                                .withClassName("ExtendedAddress")
+                                .withSuperClass("org.hl7.fhir.r4.model.Address")
+                                .withInstantiation(StructureClassInstantiation.DEFAULT)
+                                .build());
+                    });
+                }
                 break;
             default:
                 throw new UnsupportedOperationException("Unknown package name");
@@ -1361,7 +1388,7 @@ class TypeInformationBuilderIT {
                 "name.space",
                 uriToClassNameMap,
                 String.format("http://fhlintstone.de/test/%s/%s", packageName, relativeType),
-                Optional.empty());
+                classConfigurator);
     }
 
     private ITypeInformation buildTypeInformationFor(

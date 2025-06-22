@@ -84,7 +84,7 @@ class ReferencedValueSetTest {
     @ParameterizedTest
     @CsvSource(
             value = {
-                "C, http://fhlintstone.de/test/pkg0024/cs/letters, C, Charlie",
+                "C, http://fhlintstone.de/test/pkg0024/cs/letters, C, My custom display",
                 "D, http://fhlintstone.de/test/pkg0024/cs/letters, D, Delta"
             })
     void test_toCoding(
@@ -92,8 +92,7 @@ class ReferencedValueSetTest {
         final var coding = constant.toCoding();
         assertThat(coding.getSystem()).isEqualTo(expectedSystem);
         assertThat(coding.getCode()).isEqualTo(expectedCode);
-        // FIXME #106 display value is currently missing
-        // assertThat(coding.getDisplay()).isEqualTo(expectedDisplay);
+        assertThat(coding.getDisplay()).isEqualTo(expectedDisplay);
     }
 
     @ParameterizedTest

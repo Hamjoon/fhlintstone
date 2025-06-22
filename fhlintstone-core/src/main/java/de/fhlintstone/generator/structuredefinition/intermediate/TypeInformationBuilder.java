@@ -541,7 +541,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 final var valueNode = slice.getChild("value[x]")
                         .orElseThrow(() -> new GeneratorException(
                                 String.format("Element Extension.value[x] is missing in element %s", slice.getId())));
-                final var modelTypes = getModelTypes(valueNode.getSnapshotElement());
+                final var modelTypes = getModelTypes(valueNode.getSnapshotElement(), information.getResourceURI());
                 final var valueSet = getBindingValueSet(valueNode.getSnapshotElement());
                 final var element = slice.getSnapshotElement();
                 final var attributeType = getAttributeType(slice.getId(), modelTypes);
@@ -610,7 +610,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         for (final var node : elementTreeNode.getChildren()) {
             final var fhirName = node.getLocalName();
             if (node.getBaseRelationship() == ElementBaseRelationship.ADDED) {
-                final var modelTypes = getModelTypes(node.getSnapshotElement());
+                final var modelTypes = getModelTypes(node.getSnapshotElement(), information.getResourceURI());
                 final var valueSet = getBindingValueSet(node.getSnapshotElement());
                 final var element = node.getSnapshotElement();
                 final var attributeType = getAttributeType(node.getId(), modelTypes);
@@ -772,14 +772,25 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * Determines the HAPI types that represent the FHIR types of an element for a
      * non-extension element.
      */
-    private ImmutableCollection<IMappedType> getModelTypes(IElementDefinitionAccessor element)
+    private ImmutableCollection<IMappedType> getModelTypes(IElementDefinitionAccessor element, URI topLevelTypeURI)
             throws GeneratorException {
         logger.entry(element);
+        final var elementId = element.getId().orElseThrow();
         try {
-            return logger.exit(this.frameworkTypeLocator.determineModelTypes(
-                    element,
-                    uri -> Optional.ofNullable((TypeName)
-                            this.generatedTypeNameRegistry.getClassName(uri).orElse(null))));
+            final var modelTypes = this.frameworkTypeLocator.determineModelTypes(element, uri -> {
+                ClassName preferredType = null;
+                // first check if a nested type is available
+                preferredType = this.generatedTypeNameRegistry
+                        .getNestedClassName(topLevelTypeURI, elementId)
+                        .orElse(null);
+                if (preferredType == null) {
+                    // no nested type, check for a top-level type
+                    preferredType =
+                            this.generatedTypeNameRegistry.getClassName(uri).orElse(null);
+                }
+                return Optional.ofNullable((TypeName) preferredType);
+            });
+            return logger.exit(modelTypes);
         } catch (final TypeLocatorException e) {
             throw logger.throwing(new GeneratorException(e.getMessage(), e));
         }
@@ -819,7 +830,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         .getNode("Extension.value[x]")
                         .orElseThrow(() -> new GeneratorException(
                                 String.format("Element Extension.value[x] is missing in Extension %s", extensionURI)));
-                modelTypes = getModelTypes(valueNode.getSnapshotElement());
+                modelTypes = getModelTypes(valueNode.getSnapshotElement(), extensionURI);
             }
             case ExtensionType.COMPLEX -> {
                 // for a complex extension, try to locate a generated type
@@ -905,6 +916,8 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             generateFixedValuesForNode(childNode, targetTypes).forEach(newType::addFixedValue);
         }
         if (rootNode.hasSlices()) {
+            // TODO #147 - include slices of regular elements in fixed/pattern value generation
+            // TODO #148 - include extensions in fixed/pattern value generation
             logger.warn(
                     "Root element {} of type {} has slices - don't know how to handle these, ignoring them for now",
                     rootNode.getId(),
@@ -944,7 +957,8 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 generateFixedValueForNodeValue(node).ifPresent(result::add);
             }
             if (node.hasSlices()) {
-                // TODO handle slices
+                // TODO #147 - include slices of regular elements in fixed/pattern value generation
+                // TODO #148 - include extensions in fixed/pattern value generation
                 logger.warn(
                         "Slices of element {} are currently not included in fixed / pattern value determination",
                         node.getId());
@@ -963,13 +977,18 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     private Optional<ITypeFixedValue> generateFixedValuesForChildNodes(
             IElementTreeNode node, Map<String, TypeInformation> targetTypes) {
         logger.entry(node);
+        final var topLevelTypeURI = node.getTree()
+                .getStructureDefinition()
+                .getUrl()
+                .map(URI::create)
+                .orElseThrow();
         final var snapshotElement = node.getSnapshotElement();
         final var childValues = node.getChildren().stream()
                 .map(n -> generateFixedValuesForNode(n, targetTypes))
                 .flatMap(Collection::stream)
                 .toList();
         if (!childValues.isEmpty()) {
-            final var mappedType = getTypeForFixedValue(snapshotElement);
+            final var mappedType = getTypeForFixedValue(snapshotElement, topLevelTypeURI);
             if (mappedType.isPresent()) {
                 final var nodeValue = TypeFixedValue.builder()
                         .withElementId(snapshotElement.getId().orElseThrow())
@@ -1001,13 +1020,18 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      */
     private Optional<ITypeFixedValue> generateFixedValueForNodeValue(IElementTreeNode node) {
         logger.entry(node);
+        final var topLevelTypeURI = node.getTree()
+                .getStructureDefinition()
+                .getUrl()
+                .map(URI::create)
+                .orElseThrow();
         final var snapshotElement = node.getSnapshotElement();
         // an ElementDefinition can have either a fixed value or a pattern, but not both
         final var nodeFixedOrPattern = snapshotElement.getFixed().or(snapshotElement::getPattern);
         if (nodeFixedOrPattern.isPresent()) {
             if (nodeFixedOrPattern.get() instanceof final IPrimitiveTypeAccessor primitiveAccessor) {
                 // we can use the primitive type to generate the value directly
-                final var mappedType = getTypeForFixedValue(snapshotElement);
+                final var mappedType = getTypeForFixedValue(snapshotElement, topLevelTypeURI);
                 if (mappedType.isPresent()) {
                     return logger.exit(Optional.of(TypeFixedValue.builder()
                             .withElementId(snapshotElement.getId().orElseThrow())
@@ -1023,7 +1047,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         .filter(IPropertyAccessor::hasValues)
                         .toList();
                 if (!properties.isEmpty()) {
-                    final var mappedType = getTypeForFixedValue(snapshotElement);
+                    final var mappedType = getTypeForFixedValue(snapshotElement, topLevelTypeURI);
                     if (mappedType.isPresent()) {
                         final var nodeValue = TypeFixedValue.builder()
                                 .withElementId(snapshotElement.getId().orElseThrow())
@@ -1064,10 +1088,10 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         return logger.exit(Optional.empty());
     }
 
-    private Optional<IMappedType> getTypeForFixedValue(IElementDefinitionAccessor element) {
+    private Optional<IMappedType> getTypeForFixedValue(IElementDefinitionAccessor element, URI topLevelTypeURI) {
         logger.entry(element);
         try {
-            final var types = getModelTypes(element);
+            final var types = getModelTypes(element, topLevelTypeURI);
             switch (types.size()) {
                 case 0:
                     logger.warn(

@@ -18,6 +18,13 @@
 			<targetNamespace>boo.far</targetNamespace>
 			<className>TheSecondClass</className>
 			<instantiation>default</instantiation>
+			<nestedClasses>
+				<nestedClass>
+					<elementId>test-model.FieldFive</elementId>
+					<superClass>org.hl7.fhir.r4.model.BackboneElement</superClass>
+					<className>FieldFiveType</className>
+				</nestedClass>
+			</nestedClasses>
 		</structureDefinitionClass>
 		<structureDefinitionClass>
 			<structureDefinition>http://fhlintstone.de/test/pkg0008/test-submodel</structureDefinition>

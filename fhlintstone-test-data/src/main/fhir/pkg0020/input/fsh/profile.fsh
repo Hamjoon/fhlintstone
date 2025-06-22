@@ -9,7 +9,7 @@ Description: "Test Patient"
 * contact.extension contains TestExtensionContact named contactExt 0..1
 
 Profile: TestAddress
-Id: test-Address
+Id: test-address
 Parent: Address
 Title: "Test Address"
 Description: "Test Address"

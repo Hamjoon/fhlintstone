@@ -307,11 +307,11 @@ class CodeGeneratorMojoIT extends AbstractMojoTestCase {
     @ParameterizedTest
     @CsvSource(
             value = {
-                "StructureDefinition01, TheFirstClass,                0, (none), (none), (none), (none)",
+                "StructureDefinition01, TheFirstClass,                1, test-model.FieldFive, FieldFiveType, org.hl7.fhir.r4.model.BackboneElement, DEFAULT",
                 "StructureDefinition01, TheSecondClass,               0, (none), (none), (none), (none)",
-                "StructureDefinition02, TheFirstClass,                0, (none), (none), (none), (none)",
+                "StructureDefinition02, TheFirstClass,                1, test-model.FieldFive, FieldFiveType, org.hl7.fhir.r4.model.BackboneElement, DEFAULT",
                 "StructureDefinition02, TheSecondClass,               0, (none), (none), (none), (none)",
-                "StructureDefinition03, ThirdClass,                   0, (none), (none), (none), (none)",
+                "StructureDefinition03, ThirdClass,                   1, test-model.FieldFive, FieldFiveType, org.hl7.fhir.r4.model.BackboneElement, DEFAULT",
                 "StructureDefinition03, TheSecondClass,               0, (none), (none), (none), (none)",
                 "StructureDefinition04, TheFirstClass,                0, (none), (none), (none), (none)",
                 "StructureDefinition05, TheSecondClass,               0, (none), (none), (none), (none)",
