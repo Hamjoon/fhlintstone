@@ -3,20 +3,268 @@ ifndef::imagesdir[:imagesdir: ../images]
 [[section-runtime-view]]
 == Runtime View
 
+=== Maven Integration
 
-ifdef::arc42help[]
+This scenario describes the use of Fhlintstone when integrated into a Maven build process.
 
-endif::arc42help[]
+[plantuml, target=runtime-maven, format=png]
+....
+participant Maven as maven
+participant "Maven Plug-In" as plugin
+participant "Plug-In Configuration" as piconfig
+participant "Core Configuration" as coreconfig
+participant "Core Processor" as processor
 
-=== <Runtime Scenario 1>
+maven -> plugin ** : load
 
+maven -> plugin: configure
+  plugin -> piconfig ** : new
 
-* _<insert runtime diagram or textual description of the scenario>_
-* _<insert description of the notable aspects of the interactions between the
-building block instances depicted in this diagram.>_
+maven -> plugin ++ : execute
+  plugin -> plugin ++ : map configuration
+    plugin -> coreconfig ** : new
+  return 
+  plugin -> processor ** : new
+  plugin -> processor ++ : execute(core configuration)
+    note over processor: see detail diagram below
+  return
+return
+....
 
-=== <Runtime Scenario 2>
+The plug-in specific configuration is injected by Maven and mapped to the core configuration. 
+It is then handed to the core processor where it is used to generate the output files as described below.
 
-=== ...
+=== Command Line Execution
 
-=== <Runtime Scenario n>
+This scenario describes the use of Fhlintstone when called from a command line.
+
+[plantuml, target=runtime-maven, format=png]
+....
+participant User as user
+participant "CLI Application" as app
+participant "CLI Configuration" as cliconfig
+participant "Core Configuration" as coreconfig
+participant "Core Processor" as processor
+
+user -> app **: start
+activate app
+  app -> app ++ : load configuration
+    app -> cliconfig ** : new
+  return 
+  app -> app ++ : map configuration
+    app -> coreconfig ** : new
+  return 
+  app -> processor ** : new
+  app -> processor ++ : execute(core configuration)
+    note over processor: see detail diagram below
+  return
+return
+....
+
+In this case, the CLI specific configuration is loaded from an XML file and mapped to the core configuration. 
+It is then handed to the core processor where it is used to generate the output files as described below.
+
+=== Core Processor Initialization
+
+When the core processor is called, it initializes a number components before performing the actual generation steps.
+In this phase, the configured <<g-npm-package,NPM packages>> are read and their contents are indexed for later access.
+
+[plantuml, target=core-init, format=png]
+....
+participant "Caller" as caller
+participant "Core Processor" as processor
+participant "HAPI FHIR" as hapi
+participant "Package Registry" as pkgreg
+participant "Type Name Registry" as tnreg
+participant "Dependency Graph" as depgraph
+participant "ValueSet\nEnum Generator" as vsgen
+participant "StructureDefinition\nClass Generator" as sdgen
+
+caller -> processor **: new
+caller -> processor ++ : execute
+ processor -> hapi: configure
+  processor -> processor ++ : register packages
+    loop for each configured package
+      processor -> pkgreg ++ : register package
+        pkgreg -> pkgreg: load header
+        pkgreg -> pkgreg: read and index contents
+      return
+    end
+    processor -> processor: check package dependencies
+  return
+  processor -> tnreg: configure
+  processor -> processor ++ : check resource dependencies
+    processor -> depgraph ** : new
+    processor -> processor ++ : collect and report missing
+      processor -> depgraph : read
+    return
+  return
+
+  loop for each configured ValueSet
+    processor -> vsgen ++ : generate
+      note over vsgen: see detail diagram below
+    return
+  end
+
+  loop for each configured StructureDefinition
+    processor -> sdgen ++ : generate
+      note over sdgen: see detail diagram below
+    return
+  end
+....
+
+=== ValueSet Enum Generation
+
+After initialization, the core processor executes the ValueSet enum generator once for each configured ValueSet.
+From the FHIR resources, the constants to be incorporated into the enum are determined.
+The collected information is then passed to a code emitter that controls the actual code generation using <<g-javapoet>>.
+
+[plantuml, target=core-generate-vs, format=png]
+....
+participant "Caller" as caller
+participant "Core Processor" as processor
+participant "Package Registry" as pkgreg
+participant "Type Name Registry" as tnreg
+
+participant "ValueSet\nEnum Generator" as vsgen
+participant "ValueSet\nConstant Generator" as vsconst
+participant "ValueSet\nEnum Data" as enumdata
+participant "ValueSet\nCode Emitter" as vsem
+
+participant "Accessor Provider" as apro
+participant "ValueSet\nAccessor" as vsacc
+
+participant "JavaPoet\nTypeSpec" as jpts
+
+caller -> processor ++ : execute
+  note over processor: initialization as described above
+
+  loop for each configured ValueSet
+    processor -> vsgen ++ : generate
+      vsgen -> tnreg : get type name
+      vsgen -> pkgreg : get resource
+      vsgen -> apro ++ : get accessor
+        apro  -> vsacc ** : new
+      return
+      vsgen -> vsconst ++ : generate constants
+        note right: Note: The actual constant generation is more complex than can be displayed here.
+        vsconst -> vsacc : get...
+      return
+      vsgen -> enumdata ** : build
+      vsgen -> vsem ++ : generate
+        vsem -> jpts ** : build enum
+        vsem -> jpts : add enum constant
+        vsem -> jpts : add method
+        vsem -> jpts : write to file
+      return
+    return
+  end
+....
+
+=== StructureDefinition Class Generation
+
+After initialization, the core processor executes the StructureDefinition class generator once for each configured StructureDefinition.
+From the FHIR resources, the attributes to be incorporated into the class are determined.
+From the configuration, additional information about nested classes that need to be generated is also observed here.
+The collected information is then passed to a code emitter that controls the actual code generation using <<g-javapoet>>.
+
+Due to the complexity of the FHIR model, the entire process is rather complex. 
+The following diagram only gives a rough overview of the main processes.
+
+[plantuml, target=core-generate-sd, format=png]
+....
+participant "Caller" as caller
+participant "Core Processor" as processor
+participant "Package Registry" as pkgreg
+participant "Type Name Registry" as tnreg
+participant "Dependency\nGraph" as depgraph
+participant "Dependency\nGraph Node" as depnode
+
+participant "StructureDefinition\nType Information Builder" as tib
+participant "StructureDefinition\nClass Generator" as sdgen
+participant "StructureDefinition\nType Information" as ti
+participant "StructureDefinition\nClass Data" as cd
+participant "StructureDefinition\nCode Emitter" as ce
+
+participant "FHIR\nElement Tree Builder" as etb
+participant "FHIR\nElement Tree" as et
+
+participant "Accessor Provider" as apro
+participant "StructureDefinition\nAccessor" as sdacc
+participant "StructureDefinition\nIntrospector" as sdi
+participant "Framework\nType Locator" as ftl
+
+participant "JavaPoet\nTypeSpec" as jpts
+
+caller -> processor ++ : execute
+  note over processor: initialization as described above
+
+  processor -> depgraph: get ordered node list
+  loop for each configured StructureDefinition
+    processor -> tib ++ : build type information
+      note right: FHIR StructureDefinition is examined and information about\ntarget types is extracted.
+      tib -> pkgreg : get resource
+      tib -> tib ++ : build top-level type
+        tib -> apro ++ : get accessor
+          apro -> sdacc ** : new
+        return
+        tib -> depnode : get framework type
+        note right: No class is generated for existing HAPI framework types.
+        tib -> sdi : get extension type
+        note right: No class is generated for simple extensions.
+        tib -> etb ++ : build element tree
+          etb -> sdacc : get...
+          etb -> et ** : new
+        return
+        tib -> tnreg : get name
+        tib -> ftl : get parent type
+        tib -> ti ** : build
+        tib -> et : get nodes
+        loop for each relevant tree node
+          tib -> ftl : map FHIR types to Java types
+          tib -> ti : add attribute
+          note right: For different structure types, different\nnodes have to be taken into consideration 
+        end
+        tib -> tib ++ : add nested types
+          loop for each configured nested type
+            tib -> et : get node
+            tib -> tnreg : get name
+            tib -> tib : generate attributes 
+            note right: similar to top-level attribute generation
+            tib -> ti : add nested type
+          end
+        return
+        tib -> tib: add fixed values
+        note right: Fixed values are distributed between\n top-level and nested types.
+      return
+    return
+    processor -> sdgen ++ : generate
+      note right: Type information is mapped to Class Data for Code Emitter,\nintroducing generation-specific aspects.
+      sdgen -> sdgen ++ : create top-level class data
+        sdgen -> ti : get...
+        sdgen -> cd ** : build
+      return 
+      sdgen -> sdgen ++ : create attributes
+        sdgen -> ti : get attributes
+        sdgen -> cd : add attribute
+      return
+      sdgen -> sdgen ++ : create fixed values
+        sdgen -> ti : get fixed values
+        sdgen -> cd : add fixed value
+      return
+      sdgen -> sdgen ++ : create nested types
+        sdgen -> ti : get nested types
+        note right: Nested types contain attributes and fixed values as well (not shown here).
+        sdgen -> cd : add nested type
+      return
+      sdgen -> ce ++ : generate
+        ce -> jpts ** : build class
+        ce -> jpts : add enum constant
+        ce -> jpts : add method
+        ce -> jpts : add nested type
+        ce -> jpts : write to file
+      return
+    return
+  end
+....
+

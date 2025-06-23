@@ -31,119 +31,288 @@ package "Fhlintstone" {
 :Java Developer: ..> [Fhlintstone CLI] : execute
 [Fhlintstone CLI] ..> (Configuration File) : read
 
-(FHIR Package Files)
-[Fhlintstone Core] ..> (FHIR Package Files) : read
+(FHIR NPM Package Files)
+[Fhlintstone Core] ..> (FHIR NPM Package Files) : read
 
 (Generated Source Code)
 [Fhlintstone Core] ..> (Generated Source Code) : write
-
 ....
-
-ifdef::arc42help[]
-
-endif::arc42help[]
 
 Motivation::
 
-The core of Fhlintstone contains the parts of the application that reads and evaluates the contents of the FHIR package and generates the source code. To achieve the integration into various calling contexts like the command line interface (CLI) or build tools like Maven, specific adapters are provided that map the input and configuration to a context-independent configuration.
+The core of Fhlintstone contains the parts of the application that reads and evaluates the contents of the FHIR package and generates the source code. 
+To achieve the integration into various calling contexts like the command line interface (CLI) or build tools like Maven, specific adapters are provided that map the input and configuration to a context-independent configuration.
 
 Contained Building Blocks::
-_<Description of contained building block (black boxes)>_
+
+[options="header",cols="1,2"]
+|===
+| Name                                              | Description
+| <<section-bb-l1-bb-core,Core>>                    | Core logic that contains package handling, FHIR resource interpretation and code generation.
+| <<section-bb-l1-bb-cli,Command Line Interface>>   | Adapter to access core logic from the command line.
+| <<section-bb-l1-bb-maven,Maven Plug-In>>          | Adapter to integrate core logic into Maven build processes.
+|===
 
 Important Interfaces::
-_<Description of important interfaces>_
 
-ifdef::arc42help[]
+[options="header",cols="1,2"]
+|===
+| Name                                               | Description
+| <<section-bb-l1-if-npm,FHIR NPM Package Files>>    | Access to the FHIR resources that describe the structures for which code has to be generated. 
+| <<section-bb-l1-if-config,Configuration>>          | Control of the generation process.
+| <<section-bb-l1-if-gensrc,Generated Source Code>>  | Output of the application.
+|===
 
-endif::arc42help[]
+[[section-bb-l1-bb-core]]
+==== Black Box: Core
 
-==== <Name black box 1>
+This component contains the essential components of the application: access to the contents of the FHIR NPM packages and the configuration-controlled generation of the Java sources.
+It fulfills all of the requirements except R5 (Integration Capabilities).
+It accesses the NPM packages and the source code to be generated directly.
+Configuration and invocation are performed by Java objects and method calls at runtime.
 
-ifdef::arc42help[]
+This component is implemented as a Maven submodule `fhlintstone-core` of the main project.
 
-endif::arc42help[]
+[[section-bb-l1-bb-cli]]
+==== Black Box: Command Line Interface
 
-_<Purpose/Responsibility>_
+This component makes the functions of the core module available to the user for calling from the command line.
+It has a compatible configuration model that can read the configuration from an XML source file and transfer it to the internal configuration model.
 
-_<Interface(s)>_
+This component is implemented as a Maven submodule `fhlintstone-cli` of the main project.
 
-_<(Optional) Quality/Performance Characteristics>_
+Since this is a very simply structured component, it is not broken down further in Level 2.
 
-_<(Optional) Directory/File Location>_
+[[section-bb-l1-bb-maven]]
+==== Black Box: Maven Plug-In
 
-_<(Optional) Fulfilled Requirements>_
+This component makes the functions of the core module available within a Maven build process.
+The plug-in allows the configuration to be specified directly in the Maven POM.
+It is able to transfer the specified settings to the internal configuration model.
 
-_<(optional) Open Issues/Problems/Risks>_
+This component is implemented as a Maven submodule `fhlintstone-maven-plugin` of the main project.
 
+Since this is a very simply structured component, it is not broken down further in Level 2.
 
+[[section-bb-l1-if-npm]]
+==== Interface: FHIR NPM Package Files
 
+The source resources for code generation are available in the form of <<g-npm-package,FHIR NPM Packages>>.
+Both the package format and the relevant resources (<<g-codesystem,CodeSystems>>, <<g-valueset,ValueSets>>, <<g-structuredefinition,StructureDefinitions>> and others) are specified by the HL7 FHIR standard.
+The relevant standard sections are linked in the glossary.
 
-==== <Name black box 2>
+[[section-bb-l1-if-config]]
+==== Interface: Configuration
 
-_<black box template>_
+For simplicity, the structure of the configuration data is kept identical across all components of the application.
+The configuration is described in detail in the User Manual.
 
-==== <Name black box n>
+[[section-bb-l1-if-gensrc]]
+==== Interface: Generated Source Code
 
-_<black box template>_
+The application must generate valid Java code in accordance with the relevant specifications. 
+For further use, the code is written to a configurable output directory.
+The configured package structure is observed.
 
+The entire code is regenerated each time the application is executed.
+Existing code is not updated; existing files are completely overwritten. 
+The generated code is not intended to be adapted manually; in particular, there are no protected regions in the generated code.
 
-==== <Name interface 1>
-
-...
-
-==== <Name interface m>
-
-
+Files from previous executions are *not* automatically deleted when they are no longer needed. 
 
 === Level 2
 
-ifdef::arc42help[]
+==== White Box: Core
 
-endif::arc42help[]
+[plantuml, target=whitebox_core, format=png]
+....
+:Caller:
 
-==== White Box _<building block 1>_
+(Configuration)
+(FHIR NPM Package Files)
+(Generated Source Code)
 
-ifdef::arc42help[]
+package "Fhlintstone Core" {
+  [Accessors]
+  [FHIR Tooling] 
+  [Package Handling] 
+  package "Generator" {
+    [StructureDefinition Class Generator] 
+    [ValueSet Enum Generator] 
+  }
+  [Process Control]
+}
 
-endif::arc42help[]
+[HAPI FHIR] #TECHNOLOGY
+[JavaPoet] #TECHNOLOGY
 
-_<white box template>_
+:Caller: --> (Configuration) : provide
+:Caller: --> [Process Control] : call
+[Process Control] --> (Configuration) : read
+[Process Control] --> [Package Handling] : configure
+[Package Handling] ..> [HAPI FHIR] : use
+[HAPI FHIR] --> (FHIR NPM Package Files) : read
+[Process Control] --> [Generator] : execute
 
-==== White Box _<building block 2>_
+[Generator] ..> [JavaPoet] : use
 
+[JavaPoet] --> (Generated Source Code) : write
 
-_<white box template>_
+[Package Handling] ..> [FHIR Tooling] : use
+[Package Handling] --> (FHIR NPM Package Files) : read
+[FHIR Tooling] ..> [Accessors] : use
+[Generator] ..> [Package Handling] : use
+[Generator] ..> [FHIR Tooling] : use
+[Generator] ..> [Accessors] : use
 
-...
+[FHIR Tooling] ..> [HAPI FHIR] : use
+[Accessors] ..> [HAPI FHIR] : use
 
-==== White Box _<building block m>_
+[StructureDefinition Class Generator]  -[hidden]-> [ValueSet Enum Generator] 
+....
 
+Motivation::
 
-_<white box template>_
+The core of the application consists of the components shown above.
+It uses two external libraries that are crucial for its operation:
+<<g-hapi>> is used to work with FHIR packages and resources, and <<g-javapoet>> is used to generate Java source code.
+In addition to the actual generators, the core contains further components to facilitate access to the FHIR structures, to manage the FHIR NPM packages, and to control the generation process.
 
+Contained Building Blocks::
 
+[options="header",cols="1,2"]
+|===
+| Name                                                                     | Description
+| <<section-bb-l2-bb-accessors,Accessors>>                                 | Adapters to shield application from version-specific HAPI implementations.
+| <<section-bb-l2-bb-fhir,FHIR Tooling>>                                   | Additional algorithm implementations to work with FHIR resources.
+| <<section-bb-l2-bb-package,Package Handling>>                            | Handling of FHIR NPM Packages and access to package contents.
+| <<section-bb-l2-bb-generator,Generator>>                                 | Modular generator subsystem.
+| <<section-bb-l2-bb-generator-class,StructureDefinition Class Generator>> | Generator module to create Java classes from <<g-structuredefinition,StructureDefinitions>>.
+| <<section-bb-l2-bb-generator-enum,ValueSet Enum Generator>>              | Generator module to create Java enums from <<g-valueset,ValueSets>>.
+| <<section-bb-l2-bb-process,Process Control>>                             | Configuration handling and overall control of the generation process.
+|===
+
+Important Interfaces::
+
+[options="header",cols="1,2"]
+|===
+| Name                                               | Description
+| <<section-bb-l2-if-npm,FHIR NPM Package Files>>    | Access to the FHIR resources that describe the structures for which code has to be generated. 
+| <<section-bb-l2-if-config,Configuration>>          | Control of the generation process.
+| <<section-bb-l2-if-gensrc,Generated Source Code>>  | Output of the application.
+|===
+
+[[section-bb-l2-bb-accessors]]
+==== Black Box: Accessors
+
+Fhlintstone is designed to support multiple FHIR versions (releases). 
+For versions up to and including R5, <<g-hapi>> uses parallel inheritance structures to implement each FHIR version separately from every other version. 
+The accessors are used to "shield" the Fhlintstone core application from these redundant structures. 
+The goal is that the only components that access the release-dependent HAPI structures directly should be the accessors contained in this component.
+
+This component is contained in the Java package hierarchy below `de.fhlintstone.accessors`.
+
+This component contains additional functional implementations that are release-dependent as well:
+
+Resource-Level Dependency Determination::
+
+FHIR elements frequently make use of other elements. 
+When generating code or other derived structures, one needs to be able to identify these dependencies. 
+This sub-component provides a (release-dependent) visitor that is able to extract the dependency information of selected resource types.
+Because this implementation needs to access the underlying HAPI classes directly, it is part of the accessor component.
+
+HAPI Implementation Type Access::
+
+When generating code for a specific FHIR release, the generator needs information about the HAPI structures extended by the the generated code. 
+For example, when producing an extended version of the Patient resource, the generator needs to know the actual HAPI class that represents the base Patient for the targeted FHIR release. 
+The contents of this sub-component provide this kind of access.
+Because this implementation needs to access the underlying HAPI classes directly, it is part of the accessor component.
+
+[[section-bb-l2-bb-fhir]]
+==== Black Box: FHIR Tooling
+
+This package contains implementations of various functions that are used by the code generator to examine FHIR structures. 
+These functions include the generation of a dependency tree and the conversion of the flat list of ElementDefinitions contained in a StructureDefinition into a tree structure.
+This component uses the accessors and may not access the version-specific HAPI implementations directly.
+
+This component is contained in the Java package hierarchy below `de.fhlintstone.fhir`.
+
+[[section-bb-l2-bb-package]]
+==== Black Box: Package Handling
+
+<<g-profile,FHIR profiles>> are provided as <<g-npm-package,NPM Packages>>. 
+This component contains a central registry that maintains an index of all packages used and provides access to the resources contained within these packages.
+
+This component is contained in the Java package hierarchy below `de.fhlintstone.packages`.
+
+[[section-bb-l2-bb-generator]]
+==== Black Box: Generator
+
+This component contains the code generators.
+Fhlintstone uses a modularized approach with separate generators for each resource type and target structure type.
+
+This component is contained in the Java package hierarchy below `de.fhlintstone.generator`.
+
+[[section-bb-l2-bb-generator-class]]
+==== Black Box: StructureDefinition Class Generator
+
+This component contains the generator module that produces Java classes corresponding to FHIR <<g-structuredefinition,StructureDefinitions>>.
+The component is split into two main parts: 
+The first part of the generator converts the FHIR structure information into a model that can be used to produce the code generator control model.
+The second part uses <<g-javapoet>> to produce Java classes corresponding to FHIR <<g-structuredefinition,StructureDefinitions>>. 
+This part contains the actual code generator and its control model.
+
+This component use the accessors and may not access the version-specific HAPI implementations directly.
+
+This component is contained in the Java package hierarchy below `de.fhlintstone.generator.structuredefinition`.
+
+[[section-bb-l2-bb-generator-enum]]
+==== Black Box: ValueSet Enum Generator    
+
+This component contains the generator module that produces Java enums corresponding to FHIR <<g-valueset,ValueSets>>.
+It converts the FHIR value information into a model that can be used to produce the code generator control model.
+It then uses <<g-javapoet>> to produce Java classes corresponding to FHIR <<g-valueset,ValueSets>>.
+
+This component use the accessors and may not access the version-specific HAPI implementations directly.
+
+This component is contained in the Java package hierarchy below `de.fhlintstone.generator.valueset`.
+
+[[section-bb-l2-bb-process]]
+==== Black Box: Process Control
+
+This component contains the main process control of the Fhlintstone core logic.
+It prepares the environment and delegates the actual code generation to the individual generator components.
+
+For the time being, the Fhlintstone Core has its own configuration model - contained in this component - that is mirrored by each calling component.
+(See https://codeberg.org/Fhlintstone/fhlintstone/issues/87[issue 87] for a discussion on how these redundant configuration models might be combined in a future version.) 
+
+[[section-bb-l2-if-npm]]
+==== Interface: FHIR NPM Package Files
+
+The source resources for code generation are available in the form of <<g-npm-package,FHIR NPM Packages>>.
+Both the package format and the relevant resources (<<g-codesystem,CodeSystems>>, <<g-valueset,ValueSets>>, <<g-structuredefinition,StructureDefinitions>> and others) are specified by the HL7 FHIR standard.
+The relevant standard sections are linked in the glossary.
+
+[[section-bb-l2-if-config]]
+==== Interface: Configuration    
+
+The configuration is represented at this level by a Java class model, which is instantiated at runtime by the caller and passed to the processing logic.
+(See https://codeberg.org/Fhlintstone/fhlintstone/issues/87[issue 87] for a discussion on how these redundant configuration models might be combined in a future version.) 
+
+[[section-bb-l2-if-gensrc]]
+==== Interface: Generated Source Code
+
+The generated code is written to the output directories specified by the configuration using the output method supplied by <<g-javapoet>>.
 
 === Level 3
 
-ifdef::arc42help[]
+No further breakdown of the components at level 3 has been carried out to date.
 
-endif::arc42help[]
+// ==== White Box <_building block x.1_>
+// _<white box template>_
 
-==== White Box <_building block x.1_>
+// ==== White Box <_building block x.2_>
+// _<white box template>_
 
-ifdef::arc42help[]
-
-endif::arc42help[]
-
-_<white box template>_
-
-
-==== White Box <_building block x.2_>
-
-_<white box template>_
-
-
-
-==== White Box <_building block y.1_>
-
-_<white box template>_
+// ==== White Box <_building block y.1_>
+// _<white box template>_

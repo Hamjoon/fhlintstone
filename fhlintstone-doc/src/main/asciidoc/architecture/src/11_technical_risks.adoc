@@ -3,7 +3,7 @@ ifndef::imagesdir[:imagesdir: ../images]
 [[section-technical-risks]]
 == Risks and Technical Debts
 
+Known issues, limitations and implementation-level technical debt is tracked using the https://codeberg.org/Fhlintstone/fhlintstone/issues[issue tracker].
+The relevant sections in the code are marked with `TODO` or `FIXME` comments followed by the issue number.
 
-ifdef::arc42help[]
-
-endif::arc42help[]
+Beyond this tracking, no further documentation of risks and technical debt currently exists.

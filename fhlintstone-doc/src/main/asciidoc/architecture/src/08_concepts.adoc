@@ -3,23 +3,30 @@ ifndef::imagesdir[:imagesdir: ../images]
 [[section-concepts]]
 == Cross-cutting Concepts
 
+Note: Further information about "low-level" cross-cutting concerns may be found im the separate developer handbook.
 
-ifdef::arc42help[]
+=== Automated Tests
 
-endif::arc42help[]
+As is standard practice today, Fhlintstone also strives for a high level of functional correctness through extensive automated testing. 
+Three different levels of testing are distinguished.
 
-=== _<Concept 1>_
+Unit Tests::
 
-_<explanation>_
+Unit tests represent the lowest level of testing and check individual classes in isolation from their environment. 
+The environment is simulated using a mocking framework (<<g-mockito>>).
 
+Integration Tests::
 
+Integration tests check the behavior of a class in conjunction with the implementations with which it will be used in the final product. 
+Specially created test data sets are used for this purpose.
 
-=== _<Concept 2>_
+Background: It has become apparent that for many tests it is not feasible to adequately mock the entire environment of a class. 
+This is especially true for classes that interact directly or indirectly with the (very complex) HAPI FHIR framework. 
+Here, the effort required to create mocks that faithfully reproduce the behavior of the framework is very high. 
+At the same time, the probability of errors in the mocks is high, which means that a lot of time is lost searching for phantom errors.
 
-_<explanation>_
+System Test::
 
-...
-
-=== _<Concept n>_
-
-_<explanation>_
+Unit tests and integration tests check the behavior of the Fhlintstone application in individual components.
+The integration tests extend this by testing the entire application in context and also testing the generated code.
+This ensures that not only the code generator runs without errors, but also that the generated code behaves as expected.

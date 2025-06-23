@@ -6,3 +6,15 @@ ifndef::imagesdir[:imagesdir: ../images]
 Fhlintstone shall be
 
 * platform-independent, i.e. executable on the major operating systems (Linux, Windows, mac OS)
+* deterministic, i.e. produce the same output for each execution with the same input data (apart from generation timestamps)
+
+Fhlintstone has to conform to the following external contraints:
+
+* <<g-resource,FHIR resources>> are usually provided in <<g-npm-package,NPM packages>>. 
+  The Java developer frequently has very little, if any, influence on the contents of these packages.
+  Fhlintstone has to be able to work with a wide range of valid FHIR NPM packages.
+* Multiple FHIR resources may be required to produce a single output type. 
+  Fhlintstone must be able to resolve the dependencies and relationships between the various resources.
+* FHIR resources may be distributed over several NPM packages which may or may not be connected with explicit dependency relationships.
+  Fhlintstone must be able to locate resources in multiple input packages irrespective of an existing package-level dependency.
+  Missing package-level dependencies should be recognized and logged though.

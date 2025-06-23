@@ -9,7 +9,7 @@ The main objectives of Fhlintstone are
 
 * to support developers by automating repetitive tasks as much as possible,
 * to produce high-quality (i.e. easily human-readable) code to support debugging,
-* to support FHIR profiles and packages out-of-the-box (i.e. without local adaptation) as much as possible and
+* to support <<g-profile,FHIR profiles>> and <<g-npm-package,packages>> out-of-the-box (i.e. without local adaptation) as much as possible and
 * to integrate itself into both manual and automated development workflows easily. 
 
 === Requirements Overview
@@ -17,12 +17,12 @@ The main objectives of Fhlintstone are
 [options="header",cols="1,2,4"]
 |===
 | ID   | Requirement                      | Explanation
-| R1   | FHIR Package Support             | MUST be able to work with FHIR resources provided as NPM packages.
+| R1   | FHIR Package Support             | MUST be able to work with <<g-resource,FHIR resources>> provided as <<g-npm-package,NPM packages>>.
 | R2   | FHIR Release Support             | MUST support FHIR release R4. SHOULD support releases R4B, R5 and ongoing; SHOULD NOT preclude support of earlier releases.
 | R3   | Code Generation                  | MUST provide developer support by generating code as specified by sub-requirements.
-| R3.1 | ValueSet Enumerations            | MUST be able to generate a Java enum that represents a FHIR ValueSet.
-| R3.2 | Custom Resource Implementation   | SHOULD be able to generate a Java class that represents a custom FHIR resource.
-| R3.3 | Complex Extension Implementation | MUST be able to generate a Java class that represents a custom complex Extension.
+| R3.1 | ValueSet Enumerations            | MUST be able to generate a Java enum that represents a <<g-valueset,FHIR ValueSet>>.
+| R3.2 | Custom Resource Implementation   | SHOULD be able to generate a Java class that represents a custom <<g-resource,FHIR resource>>.
+| R3.3 | Complex Extension Implementation | MUST be able to generate a Java class that represents a custom complex <<g-extension>>.
 | R3.4 | Builder Generation               | SHOULD be able to provide builders to generate instances of FHIR objects compliant with the package contents.
 | R4   | Java Version Support             | MUST be able to generate Java compliant with Version 21.
 | R5   | Integration Capabilities         | MUST be able to integrate into automated build processes.
@@ -31,6 +31,7 @@ The main objectives of Fhlintstone are
 | R6   | Configurability                  | MUST provide support to configure output path, target namespace and other options.
 |===
 
+[[section-quality-goals]]
 === Quality Goals
 
 The main quality goals are

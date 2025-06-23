@@ -2,49 +2,52 @@ ifndef::imagesdir[:imagesdir: ../images]
 
 [[section-deployment-view]]
 
+Fhlintstone is used within the development lifecycle of the host project it is used for.
+It is not "deployed" in the sense that it requires explicit installation on any dedicated hardware or other similar resource.
+For this reason, no deployment documentation has as of yet been deemed necessary.
 
-== Deployment View
+// == Deployment View
 
-ifdef::arc42help[]
+// ifdef::arc42help[]
 
-endif::arc42help[]
+// endif::arc42help[]
 
-=== Infrastructure Level 1
+// === Infrastructure Level 1
 
-ifdef::arc42help[]
+// ifdef::arc42help[]
 
-endif::arc42help[]
+// endif::arc42help[]
 
-_**<Overview Diagram>**_
+// _**<Overview Diagram>**_
 
-Motivation::
+// Motivation::
 
-_<explanation in text form>_
+// _<explanation in text form>_
 
-Quality and/or Performance Features::
+// Quality and/or Performance Features::
 
-_<explanation in text form>_
+// _<explanation in text form>_
 
-Mapping of Building Blocks to Infrastructure::
-_<description of the mapping>_
+// Mapping of Building Blocks to Infrastructure::
+// _<description of the mapping>_
 
 
-=== Infrastructure Level 2
+// === Infrastructure Level 2
 
-ifdef::arc42help[]
+// ifdef::arc42help[]
 
-endif::arc42help[]
+// endif::arc42help[]
 
-==== _<Infrastructure Element 1>_
+// ==== _<Infrastructure Element 1>_
 
-_<diagram + explanation>_
+// _<diagram + explanation>_
 
-==== _<Infrastructure Element 2>_
+// ==== _<Infrastructure Element 2>_
 
-_<diagram + explanation>_
+// _<diagram + explanation>_
 
-...
+// ...
 
-==== _<Infrastructure Element n>_
+// ==== _<Infrastructure Element n>_
 
-_<diagram + explanation>_
+// _<diagram + explanation>_

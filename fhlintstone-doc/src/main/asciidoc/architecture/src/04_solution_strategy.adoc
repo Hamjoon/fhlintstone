@@ -3,7 +3,38 @@ ifndef::imagesdir[:imagesdir: ../images]
 [[section-solution-strategy]]
 == Solution Strategy
 
+=== Technology Decisions
 
-ifdef::arc42help[]
+*Java* code is to be generated, and the target framework for which code is to be generated is also written in Java. 
+For this reason, Java is also used for the implementation of Fhlintstone. 
+An LTS version current at the time of development is used.
 
-endif::arc42help[]
+At the start of development, *Maven* integration was planned as the primary use case. 
+For this reason—and due to the high maturity of this build framework—Maven is used to support the software lifecycle.
+
+Fhlintstone does not maintain its own persistent state. 
+This ensures that a call always produces a reproducible result that depends only on the explicitly specified input data. 
+This ensures the stability of the host build.
+
+=== Top-level Decomposition
+
+Since Fhlintstone is to be executed both from the command line and from a Maven build, the *core logic* for analyzing FHIR structures and code generation is separated from the command line application and the Maven integration. 
+This also facilitates later integration into other build systems.
+
+=== Quality Goals
+
+In order to best support the <<section-quality-goals,,quality goals>>, the following measures are planned:
+
+*Functional suitability* is ensured by maintaining a realistic example scenario in parallel with the development of the tool. 
+This consists of a hypothetical FHIR package and a simple but realistic example program that demonstrates the use of the code generator and the generated classes and ensures the usability of the generated components.
+
+The high complexity of the FHIR standard makes it difficult to ensure comprehensive *compatibility*. For this reason, we are striving to achieve a high level of compatibility while optimizing resource requirements by continuously adapting both the automated tests and the sample project to observations from practical use.
+
+In addition to extensive automated testing, structural measures are planned to improve *maintainability*.
+The release-specific aspects of the FHIR framework are separated as far as possible from the structural analysis and code generation by an abstraction layer.
+Ideally, this will allow a new FHIR version to be supported without changing the code generator.
+To facilitate support for new or previously unsupported FHIR features, a multi-stage approach is chosen for implementation:
+First, an internal intermediate model is generated from the FHIR structures, from which a model of the code to be generated is then created.
+This model in turn controls the code generator.
+This approach makes it possible to keep changes to support new features local as far as possible.
+Where this is not possible, this approach offers clear traceability of the effects through the structure of the application and better test support.

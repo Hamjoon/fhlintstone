@@ -8,19 +8,31 @@
 |Term |Definition |Links
 
 |[[g-codesystem,CodeSystem]]CodeSystem
-|The CodeSystem resource is used to declare the existence of and describe a code system or code system supplement and its key properties, and optionally define a part or all of its content. Code systems define which codes (symbols and/or expressions) exist, and how they are understood. 
+|The CodeSystem resource is used to declare the existence of and describe a code system or code system supplement and its key properties, and optionally define a part or all of its content. 
+ Code systems define which codes (symbols and/or expressions) exist, and how they are understood. 
 |https://hl7.org/fhir/codesystem.html[Resource CodeSystem - Content]
 
 |[[g-differential,Differential statement]]Differential statement
-|Differential statements are one of two ways to describe the inner structure of a <<g-structuredefinition>>. Differential statements describe only the differences that they make relative to the base structure definition. In order to properly understand a differential structure, it must be applied to the structure definition on which it is based.
+|Differential statements are one of two ways to describe the inner structure of a <<g-structuredefinition>>.
+ Differential statements describe only the differences that they make relative to the base structure definition. 
+ In order to properly understand a differential structure, it must be applied to the structure definition on which it is based.
 |https://hl7.org/fhir/resource.html[Base Resource Definitions]
 
+|[[g-extension,Extension]]Extension
+|Every element in a <<g-resource>> can have extension child elements to represent additional information that is not part of the basic definition of the resource. 
+ The use of extensions is what allows the FHIR specification to retain a core simplicity for everyone.
+ To make the use of extensions safe and managable, there is strict governance applied to the definition and use of extensions. 
+ Although any implementer can define and use extensions, there is a set of requirements that must be met as part of their use and definition.
+|https://www.hl7.org/fhir/extensibility.html[Extensibility]
+
 |[[g-npm-package,FHIR NPM Package]]FHIR NPM Package
-|A set of <<g-resource,Resources>> bundled as a machine-readable archive file.  Not to be confused with <<g-package>>.
+|A set of <<g-resource,Resources>> bundled as a machine-readable archive file.  
+ Not to be confused with <<g-package>>.
 |https://hl7.org/fhir/packages.html[FHIR NPM Packages]
 
 |[[g-package,FHIR Package]]FHIR Package
-|In the context of <<g-profile,Profiling>>, a group of related adaptations that are published as a group within an Implementation Guide. Not to be confused with <<g-npm-package>>.
+|In the context of <<g-profile,Profiling>>, a group of related adaptations that are published as a group within an Implementation Guide. 
+ Not to be confused with <<g-npm-package>>.
 |https://hl7.org/fhir/profiling.html[Profiling FHIR]
 
 |[[g-profile,FHIR Profile]]FHIR Profile
@@ -36,23 +48,35 @@
 |https://hl7.org/fhir/[HL7 FHIR] 
 
 |[[g-ig,Implementation Guide]]Implementation Guide
-|A coherent and bounded set of adaptations that are published as a single unit. Validation occurs within the context of the Implementation Guide.
+|A coherent and bounded set of adaptations that are published as a single unit. 
+ Validation occurs within the context of the Implementation Guide.
 |https://hl7.org/fhir/profiling.html[Profiling FHIR]
+
+|[[g-javapoet,JavaPoet]]JavaPoet
+|JavaPoet is a Java API for generating `.java`` source files.
+|https://github.com/palantir/javapoet[JavaPoet (Github)]
+
+|[[g-mockito,Mockito]]Mockito
+|Mockito is a mocking framework that provides a clean & simple API, resulting in readable tests and clean verification errors. 
+|https://site.mockito.org/[Mockito]
 
 |[[g-resource,Resource]]Resource
 |A resource is an entity that has a known identity by which it can be addressed, identifies itself as one of the types of resource defined in the <<g-fhir>> specification, contains a set of structured data items as described by the definition of the resource type and has an identified version that changes if the contents of the resource change.
 |https://hl7.org/fhir/resource.html[Base Resource Definitions]
 
 |[[g-snapshot,Snapshot statement]]Snapshot statement
-|Snapshot statements are one of two ways to describe the inner structure of a <<g-structuredefinition>>. Snapshot statements are a fully calculated form of the structure that is not dependent on any other structure.
+|Snapshot statements are one of two ways to describe the inner structure of a <<g-structuredefinition>>. 
+ Snapshot statements are a fully calculated form of the structure that is not dependent on any other structure.
 |https://hl7.org/fhir/resource.html[Base Resource Definitions]
 
 |[[g-structuredefinition,StructureDefinition]]StructureDefinition
-|A definition of a FHIR structure. This resource is used to describe the underlying resources, data types defined in FHIR, and also for describing extensions and constraints on resources and data types.
+|A definition of a FHIR structure. 
+ This resource is used to describe the underlying resources, data types defined in FHIR, and also for describing extensions and constraints on resources and data types.
 |https://www.hl7.org/fhir/structuredefinition.html[Resource StructureDefinition - Content]
 
 |[[g-valueset,ValueSet]]ValueSet
-|A ValueSet resource instance specifies a set of codes drawn from one or more code systems, intended for use in a particular context. ValueSets link between <<g-codesystem,CodeSystems>> definitions and their use in coded elements.
+|A ValueSet resource instance specifies a set of codes drawn from one or more code systems, intended for use in a particular context. 
+ ValueSets link between <<g-codesystem,CodeSystems>> definitions and their use in coded elements.
 |https://www.hl7.org/fhir/valueset.html[Resource ValueSet - Content]
 
 |===
