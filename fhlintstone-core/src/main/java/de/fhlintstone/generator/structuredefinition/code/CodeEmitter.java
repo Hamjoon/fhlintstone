@@ -1681,7 +1681,9 @@ public class CodeEmitter implements ICodeEmitter {
                                 "Attribute %s is marked as an extension but does not provide an extension URL",
                                 attribute.getName())));
                 getExtensionMethod.beginControlFlow(
-                        "if (extensions.stream().noneMatch(e -> e.getUrl().equals($S)))", url);
+                        "if (extensions.stream().noneMatch(e -> e.getUrl().equals($1S)) && (this.$2N != null))",
+                        url,
+                        attribute.getName());
                 if (attribute.isRepeating()) {
                     getExtensionMethod
                             .beginControlFlow("for(var value: $N)", attribute.getName())
