@@ -16,6 +16,22 @@
     "endLine": 32
   },
   {
+    "outputFile": "StructureDefinition-fhlintstone-logical-model.json",
+    "fshName": "FhlintstoneLogicalModel",
+    "fshType": "Logical",
+    "fshFile": "model.fsh",
+    "startLine": 12,
+    "endLine": 25
+  },
+  {
+    "outputFile": "StructureDefinition-fhlintstone-logical-submodel.json",
+    "fshName": "FhlintstoneLogicalSubModel",
+    "fshType": "Logical",
+    "fshFile": "model.fsh",
+    "startLine": 3,
+    "endLine": 10
+  },
+  {
     "outputFile": "ValueSet-fhlintstone-filtered-vs.json",
     "fshName": "FhlintstoneFilteredVS",
     "fshType": "ValueSet",

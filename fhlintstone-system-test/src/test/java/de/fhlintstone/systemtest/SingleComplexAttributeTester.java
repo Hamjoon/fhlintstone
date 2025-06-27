@@ -1,0 +1,473 @@
+/*
+ *
+ * Fhlintstone FHIR implementation generator
+ *
+ * Copyright (C) 2025 Fhlintstone authors and contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ */
+package de.fhlintstone.systemtest;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+
+import java.util.function.BiConsumer;
+import java.util.function.Function;
+import java.util.function.Predicate;
+import java.util.function.Supplier;
+import lombok.Builder;
+import lombok.Getter;
+import lombok.NonNull;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.r4.model.CodeableConcept;
+import org.hl7.fhir.r4.model.Element;
+import org.hl7.fhir.r4.model.Patient;
+
+/**
+ * Implementation of the tests of the aspects of the behavior of a class
+ * generated for a StructureDefinition that are related to a single (i.e. non-repeating)
+ * attribute of a complex type.
+ *
+ * Since the class under test will be derived from {@link Element}, that is what
+ * the object under test is called throughout this class.
+ *
+ * @param <T1> the generated type under test (the element type)
+ * @param <T2> the type of the attribute under test (e.g. {@link CodeableConcept})
+ *
+ */
+@Builder(setterPrefix = "with")
+public class SingleComplexAttributeTester<T1 extends Element, T2 extends Element> {
+
+    /**
+     * The name of the attribute under test.
+     */
+    @Getter
+    @NonNull
+    private final String attributeName;
+
+    /**
+     * The expected type code.
+     */
+    @Getter
+    @NonNull
+    private String attributeTypeCode;
+
+    /**
+     * The expected minimum cardinality
+     */
+    @Getter
+    @NonNull
+    private Integer attributeMinCardinality;
+
+    /**
+     * The expected maximum cardinality.
+     */
+    @Getter
+    @NonNull
+    private Integer attributeMaxCardinality;
+
+    /**
+     * Creates a new element (object under test).
+     */
+    @Getter
+    @NonNull
+    private final Supplier<T1> elementSupplier;
+
+    /**
+     * Creates a new empty instance of the type of the attribute under test.
+     */
+    @Getter
+    @NonNull
+    private final Supplier<T2> attributeSupplier;
+
+    /**
+     * Creates a new instance of the type of the attribute under test that contains
+     * one of two mutually different values to perform tests..
+     */
+    @Getter
+    @NonNull
+    private final Supplier<T2> attributeRedSupplier;
+
+    /**
+     * Creates a new instance of the type of the attribute under test that contains
+     * one of two mutually different values to perform tests..
+     */
+    @Getter
+    @NonNull
+    private final Supplier<T2> attributeBlueSupplier;
+
+    /**
+     * The method used to perform an existence check (e.g.
+     * {@link Patient#hasMaritalStatus()}).
+     */
+    @Getter
+    @NonNull
+    private final Predicate<T1> hasMethod;
+
+    /**
+     * The method used to get the value of the attribute (e.g.
+     * {@link Patient#getMaritalStatus()}).
+     */
+    @Getter
+    @NonNull
+    private final Function<T1, T2> getMethod;
+
+    /**
+     * The method used to set the value of the attribute (e.g.
+     * {@link Patient#setMaritalStatus(CodeableConcept)}).
+     */
+    @Getter
+    @NonNull
+    private final BiConsumer<T1, T2> setMethod;
+
+    /**
+     * Executes the tests.
+     */
+    public void runTests() {
+        testHasGetSet();
+        testAddChild();
+        testGetNamedPropertyWithoutHash();
+        testGetNamedPropertyWithHash();
+        testGetNamedPropertyWithChanges();
+        testGetProperty();
+        testGetTypesForProperty();
+        testCopy();
+        testIsEmpty();
+        testEqualsDeep();
+        testEqualsShallow();
+        testListChildren();
+        testMakeProperty();
+        testRemoveChild();
+        testSetPropertyWithoutHash();
+        testSetPropertyWithHash();
+    }
+
+    /**
+     * Ensures that the accessors that use the primitive type (getAttribute,
+     * hasAttribute, setAttribute) work correctly.
+     */
+    private void testHasGetSet() {
+        var element = this.elementSupplier.get();
+        assertThat(this.hasMethod.test(element))
+                .as("result of has... before adding value")
+                .isFalse();
+        var attributeRed = attributeRedSupplier.get();
+        this.setMethod.accept(element, attributeRed);
+        assertThat(this.hasMethod.test(element))
+                .as("result of has... after adding value")
+                .isTrue();
+        assertThat(this.getMethod.apply(element))
+                .as("result of get... after adding value")
+                .isEqualTo(attributeRed);
+    }
+
+    /**
+     * Ensures that the generic method to add a child element
+     * ({@link Element#addChild(String)}) reacts with an exception because this is
+     * not supported for non-repeating elements.
+     */
+    private void testAddChild() {
+        var element = this.elementSupplier.get();
+        assertThatExceptionOfType(FHIRException.class).isThrownBy(() -> element.addChild(this.attributeName));
+    }
+
+    /**
+     * Ensures that the generic method {@link Element#getNamedProperty(String)}
+     * returns a correct initial property object.
+     */
+    void testGetNamedPropertyWithoutHash() {
+        var element = this.elementSupplier.get();
+        var property = element.getNamedProperty(this.attributeName);
+        assertThat(property.getName())
+                .as("name of property generated for attribute")
+                .isEqualTo(this.attributeName);
+        assertThat(property.getTypeCode())
+                .as("type code of property generated for attribute")
+                .isEqualTo(this.attributeTypeCode);
+        assertThat(property.getMinCardinality())
+                .as("minimum cardinality of property generated for attribute")
+                .isEqualTo(this.attributeMinCardinality);
+        assertThat(property.getMaxCardinality())
+                .as("maximum cardinality of property generated for attribute")
+                .isEqualTo(this.attributeMaxCardinality);
+        assertThat(property.hasValues())
+                .as("result of hasValues of property before setting a value")
+                .isFalse();
+        assertThat(property.getValues())
+                .as("result of getValues of property before setting a value")
+                .isEmpty();
+    }
+
+    /**
+     * Ensures that the generic method {@link Element#getNamedProperty(int, String, boolean)}
+     * returns a correct initial property object.
+     */
+    void testGetNamedPropertyWithHash() {
+        var element = this.elementSupplier.get();
+        var property = element.getNamedProperty(this.attributeName.hashCode(), this.attributeName, false);
+        assertThat(property.getName())
+                .as("name of property generated for attribute")
+                .isEqualTo(this.attributeName);
+        assertThat(property.getTypeCode())
+                .as("type code of property generated for attribute")
+                .isEqualTo(this.attributeTypeCode);
+        assertThat(property.getMinCardinality())
+                .as("minimum cardinality of property generated for attribute")
+                .isEqualTo(this.attributeMinCardinality);
+        assertThat(property.getMaxCardinality())
+                .as("maximum cardinality of property generated for attribute")
+                .isEqualTo(this.attributeMaxCardinality);
+        assertThat(property.hasValues())
+                .as("result of hasValues of property before setting a value")
+                .isFalse();
+        assertThat(property.getValues())
+                .as("result of getValues of property before setting a value")
+                .isEmpty();
+    }
+
+    /**
+     * Ensures that the generic methods {@link Element#getNamedProperty(String)} and
+     * {@link Element#getNamedProperty(int, String, boolean)} correctly react to
+     * changing values.
+     */
+    void testGetNamedPropertyWithChanges() {
+        var element = this.elementSupplier.get();
+        var property = element.getNamedProperty(this.attributeName);
+        assertThat(property.hasValues())
+                .as("result of hasValues of property before setting a value")
+                .isFalse();
+        assertThat(property.getValues())
+                .as("result of getValues of property before setting a value")
+                .isEmpty();
+
+        final var attributeRed = this.attributeRedSupplier.get();
+        this.setMethod.accept(element, attributeRed);
+
+        property = element.getNamedProperty(this.attributeName);
+        assertThat(property.hasValues())
+                .as("result of hasValues of property after setting a value")
+                .isTrue();
+        assertThat(property.getValues())
+                .singleElement()
+                .as("value of property")
+                .usingRecursiveComparison()
+                .isEqualTo(attributeRed);
+    }
+
+    /**
+     * Ensures that {@link Element#getProperty(int, String, boolean)} correctly
+     * reacts to a write access to the attribute.
+     */
+    void testGetProperty() {
+        var element = this.elementSupplier.get();
+        final var hash = this.attributeName.hashCode();
+
+        var properties = element.getProperty(hash, this.attributeName, true);
+        assertThat(properties).as("properties before value is set").isEmpty();
+
+        final var attributeRed = this.attributeRedSupplier.get();
+        this.setMethod.accept(element, attributeRed);
+        properties = element.getProperty(hash, this.attributeName, true);
+        assertThat(properties)
+                .singleElement()
+                .as("value of property")
+                .usingRecursiveComparison()
+                .isEqualTo(attributeRed);
+    }
+
+    /**
+     * Ensures that the method {@link Element#getTypesForProperty(int, String)}
+     * returns the correct type information.
+     */
+    private void testGetTypesForProperty() {
+        var element = this.elementSupplier.get();
+        final var hash = this.attributeName.hashCode();
+        assertThat(element.getTypesForProperty(hash, attributeName))
+                .as("types reported for property")
+                .containsExactlyInAnyOrder(attributeTypeCode);
+    }
+
+    /**
+     * Ensures that the method {@link Element#copy()} correctly copies the value of
+     * the attribute.
+     */
+    private void testCopy() {
+        var element = this.elementSupplier.get();
+        final var attributeRed = this.attributeRedSupplier.get();
+        this.setMethod.accept(element, attributeRed);
+
+        @SuppressWarnings("unchecked")
+        T1 elementCopy = (T1) element.copy();
+
+        assertThat(this.hasMethod.test(elementCopy))
+                .as("result of has... after copying element")
+                .isTrue();
+        assertThat(this.getMethod.apply(elementCopy))
+                .as("result of get... after copying element")
+                .usingRecursiveComparison()
+                .isEqualTo(attributeRed);
+    }
+
+    /**
+     * Ensures that the method {@link Element#isEmpty()} correctly considers the
+     * attribute under test.
+     */
+    private void testIsEmpty() {
+        var element = this.elementSupplier.get();
+        assertThat(element.isEmpty()).as("result of isEmpty after creation").isTrue();
+        final var attributeRed = this.attributeRedSupplier.get();
+        this.setMethod.accept(element, attributeRed);
+        assertThat(element.isEmpty())
+                .as("result of isEmpty after setting a value")
+                .isFalse();
+    }
+
+    /**
+     * Ensures that the method
+     * {@link Element#equalsDeep(org.hl7.fhir.r4.model.Base)} correctly considers
+     * the attribute under test.
+     */
+    private void testEqualsDeep() {
+        var elementRed = this.elementSupplier.get();
+        var elementBlue = this.elementSupplier.get();
+        assertThat(elementRed.equalsDeep(elementBlue))
+                .as("result of equalsDeep when comparing two initial objects")
+                .isTrue();
+        final var attributeRed = this.attributeRedSupplier.get();
+        this.setMethod.accept(elementRed, attributeRed);
+        final var attributeBlue = this.attributeBlueSupplier.get();
+        this.setMethod.accept(elementBlue, attributeBlue);
+        assertThat(elementRed.equalsDeep(elementBlue))
+                .as("result of equalsDeep when comparing two different objects")
+                .isFalse();
+        assertThat(elementRed.equalsDeep(elementRed))
+                .as("result of equalsDeep when comparing two identical objects")
+                .isTrue();
+    }
+
+    /**
+     * Ensures that the method
+     * {@link Element#equalsShallow(org.hl7.fhir.r4.model.Base)} correctly considers
+     * the attribute under test.
+     */
+    private void testEqualsShallow() {
+        var elementRed = this.elementSupplier.get();
+        var elementBlue = this.elementSupplier.get();
+        assertThat(elementRed.equalsShallow(elementBlue))
+                .as("result of equalsDeep when comparing two initial objects")
+                .isTrue();
+        final var attributeRed = this.attributeRedSupplier.get();
+        this.setMethod.accept(elementRed, attributeRed);
+        final var attributeBlue = this.attributeBlueSupplier.get();
+        this.setMethod.accept(elementBlue, attributeBlue);
+        assertThat(elementRed.equalsShallow(elementBlue))
+                .as("result of equalsDeep when comparing two different objects")
+                .isTrue(); // because a shallow compare does NOT descend into sub-objects
+        assertThat(elementRed.equalsShallow(elementRed))
+                .as("result of equalsDeep when comparing two identical objects")
+                .isTrue();
+    }
+
+    /**
+     * Ensures that the method {@link Element#children()} (which internally calls
+     * the overridden method <code>listChildren</code>) correctly considers the
+     * attribute under test.
+     */
+    private void testListChildren() {
+        var element = this.elementSupplier.get();
+        final var attributeRed = this.attributeRedSupplier.get();
+        this.setMethod.accept(element, attributeRed);
+
+        var children = element.children();
+        assertThat(children)
+                .filteredOn(c -> c.getName().equals(attributeName))
+                .singleElement()
+                .satisfies(property -> {
+                    assertThat(property.getTypeCode())
+                            .as("type code of property generated for attribute")
+                            .isEqualTo(this.attributeTypeCode);
+                    assertThat(property.getMinCardinality())
+                            .as("minimum cardinality of property generated for attribute")
+                            .isEqualTo(this.attributeMinCardinality);
+                    assertThat(property.getMaxCardinality())
+                            .as("maximum cardinality of property generated for attribute")
+                            .isEqualTo(this.attributeMaxCardinality);
+                    assertThat(property.hasValues())
+                            .as("result of hasValues of property")
+                            .isTrue();
+                    assertThat(property.getValues())
+                            .singleElement()
+                            .as("value of property")
+                            .usingRecursiveComparison()
+                            .isEqualTo(attributeRed);
+                });
+    }
+
+    /**
+     * Ensures that the method {@link Element#makeProperty(int, String)} correctly
+     * returns the representation of the attribute under test.
+     */
+    private void testMakeProperty() {
+        var element = this.elementSupplier.get();
+        final var attribute = this.attributeSupplier.get();
+        var property = element.makeProperty(attributeName.hashCode(), attributeName);
+        assertThat(property).usingRecursiveComparison().isEqualTo(attribute);
+    }
+
+    /**
+     * Ensures that the method
+     * {@link Element#removeChild(String, org.hl7.fhir.r4.model.Base)} correctly
+     * handles the attribute under test.
+     */
+    private void testRemoveChild() {
+        var element = this.elementSupplier.get();
+        final var attributeRed = this.attributeRedSupplier.get();
+        this.setMethod.accept(element, attributeRed);
+        assertThat(this.hasMethod.test(element))
+                .as("result of has... before removing value")
+                .isTrue();
+        element.removeChild(attributeName, null);
+        assertThat(this.hasMethod.test(element))
+                .as("result of has... after removing value")
+                .isFalse();
+    }
+
+    /**
+     * Ensures that the method
+     * {@link Element#setProperty(String, org.hl7.fhir.r4.model.Base)} correctly
+     * transfers the value of the attribute under test.
+     */
+    private void testSetPropertyWithoutHash() {
+        var element = this.elementSupplier.get();
+        final var propertyRed = this.attributeRedSupplier.get();
+        element.setProperty(attributeName, propertyRed);
+        assertThat(getMethod.apply(element))
+                .as("value after setting property without hash")
+                .isEqualTo(propertyRed);
+    }
+
+    /**
+     * Ensures that the method
+     * {@link Element#setProperty(int, String, org.hl7.fhir.r4.model.Base)} correctly
+     * transfers the value of the attribute under test.
+     */
+    private void testSetPropertyWithHash() {
+        var element = this.elementSupplier.get();
+        final var propertyBlue = this.attributeBlueSupplier.get();
+        element.setProperty(attributeName.hashCode(), attributeName, propertyBlue);
+        assertThat(getMethod.apply(element))
+                .as("value after setting property with hash")
+                .isEqualTo(propertyBlue);
+    }
+}

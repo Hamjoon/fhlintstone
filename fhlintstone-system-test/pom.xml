@@ -51,6 +51,27 @@
 			<groupId>ca.uhn.hapi.fhir</groupId>
 			<artifactId>org.hl7.fhir.utilities</artifactId>
 		</dependency>
+		<!-- logging -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-ext</artifactId>
+		</dependency>
+		<!-- general utilities -->
+		<dependency>
+			<groupId>com.google.guava</groupId>
+			<artifactId>guava</artifactId>
+		</dependency>
+
+		<!-- dev tooling -->
+		<dependency>
+			<groupId>org.projectlombok</groupId>
+			<artifactId>lombok</artifactId>
+			<scope>provided</scope>
+		</dependency>
 		<!-- test-only dependencies -->
 		<dependency>
 			<groupId>org.slf4j</groupId>
@@ -139,7 +160,6 @@
 				<configuration>
 					<fhirVersion>R4</fhirVersion>
 					<outputPath>${project.build.directory}/generated-sources/fhir</outputPath>
-					<defaultNamespace>de.fhlintstone.systemtest</defaultNamespace>
 					<packageSources>
 						<packageSource>
 							<sourceFile>target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz</sourceFile>
@@ -151,21 +171,44 @@
 					<valueSetEnums>
 						<valueSetEnum>
 							<valueSet>http://fhlintstone.de/test/pkg0024/letters</valueSet>
+							<targetNamespace>de.fhlintstone.systemtest.valueset</targetNamespace>
 							<enumName>LettersValueSet</enumName>
 						</valueSetEnum>
 						<valueSetEnum>
 							<valueSet>http://fhlintstone.de/test/pkg0024/referenced-value-sets</valueSet>
+							<targetNamespace>de.fhlintstone.systemtest.valueset</targetNamespace>
 							<enumName>ReferencedValueSet</enumName>
 						</valueSetEnum>
 						<valueSetEnum>
 							<valueSet>http://fhlintstone.de/test/pkg0024/hierarchical-value-set</valueSet>
+							<targetNamespace>de.fhlintstone.systemtest.valueset</targetNamespace>
 							<enumName>HierarchicalValueSet</enumName>
 						</valueSetEnum>
 						<valueSetEnum>
 							<valueSet>http://fhlintstone.de/test/pkg0024/filtered-value-set</valueSet>
+							<targetNamespace>de.fhlintstone.systemtest.valueset</targetNamespace>
 							<enumName>FilteredValueSet</enumName>
 						</valueSetEnum>
 					</valueSetEnums>
+					<structureDefinitionClasses>
+						<structureDefinitionClass>
+							<structureDefinition>http://fhlintstone.de/test/pkg0024/test-logical-model</structureDefinition>
+							<targetNamespace>de.fhlintstone.systemtest.model</targetNamespace>
+							<className>LogicalModel</className>
+							<nestedClasses>
+								<nestedClass>
+									<elementId>test-logical-model.FieldFive</elementId>
+									<superClass>org.hl7.fhir.r4.model.BackboneElement</superClass>
+									<className>FieldFiveType</className>
+								</nestedClass>
+							</nestedClasses>
+						</structureDefinitionClass>
+						<structureDefinitionClass>
+							<structureDefinition>http://fhlintstone.de/test/pkg0024/test-logical-submodel</structureDefinition>
+							<targetNamespace>de.fhlintstone.systemtest.model</targetNamespace>
+							<className>LogicalSubmodel</className>
+						</structureDefinitionClass>
+					</structureDefinitionClasses>				
 				</configuration>
 				<executions>
 					<execution>

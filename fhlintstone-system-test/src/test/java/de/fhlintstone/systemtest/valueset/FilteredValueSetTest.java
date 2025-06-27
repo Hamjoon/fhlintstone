@@ -17,7 +17,7 @@
  * limitations under the License.
  *
  */
-package de.fhlintstone.systemtest;
+package de.fhlintstone.systemtest.valueset;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
@@ -28,67 +28,62 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-class ReferencedValueSetTest {
+class FilteredValueSetTest {
 
     @Test
     void test_EnumConstants() {
-        final var constants = ReferencedValueSet.class.getEnumConstants();
-        assertThat(constants).containsExactlyInAnyOrder(ReferencedValueSet.C, ReferencedValueSet.D);
+        final var constants = FilteredValueSet.class.getEnumConstants();
+        assertThat(constants).containsExactlyInAnyOrder(FilteredValueSet.GRANDCHILD);
     }
 
     @ParameterizedTest
     @CsvSource(
-            value = {"C, C", "D, D", ", (null)"},
+            value = {"Grandchild, GRANDCHILD", ", (null)"},
             nullValues = "(null)")
-    void test_fromCode_withValidValue(String code, ReferencedValueSet expectedConstant) {
-        assertThat(ReferencedValueSet.fromCode(code)).isEqualTo(expectedConstant);
+    void test_fromCode_withValidValue(String code, FilteredValueSet expectedConstant) {
+        assertThat(FilteredValueSet.fromCode(code)).isEqualTo(expectedConstant);
     }
 
     @Test
     void test_fromCode_withInvalidValue() {
-        assertThatExceptionOfType(FHIRException.class).isThrownBy(() -> ReferencedValueSet.fromCode("iNvAlId"));
+        assertThatExceptionOfType(FHIRException.class).isThrownBy(() -> FilteredValueSet.fromCode("iNvAlId"));
     }
 
     @ParameterizedTest
-    @CsvSource(value = {"C, C", "D, D"})
-    void test_ToCode(ReferencedValueSet constant, String expectedCode) {
+    @CsvSource(
+            value = {
+                "GRANDCHILD, Grandchild",
+            })
+    void test_ToCode(FilteredValueSet constant, String expectedCode) {
         assertThat(constant.toCode()).isEqualTo(expectedCode);
     }
 
     @ParameterizedTest
-    @CsvSource(
-            value = {
-                "http://fhlintstone.de/test/pkg0024/cs/letters, C, C",
-                "http://fhlintstone.de/test/pkg0024/cs/letters, D, D"
-            })
-    void test_fromCoding_withValidValue(String system, String code, ReferencedValueSet expectedConstant) {
+    @CsvSource(value = {"http://fhlintstone.de/test/pkg0024/cs/hierarchy, Grandchild, GRANDCHILD"})
+    void test_fromCoding_withValidValue(String system, String code, FilteredValueSet expectedConstant) {
         final var coding = new Coding(system, code, "any display value");
-        assertThat(ReferencedValueSet.fromCoding(coding)).isEqualTo(expectedConstant);
+        assertThat(FilteredValueSet.fromCoding(coding)).isEqualTo(expectedConstant);
     }
 
     @ParameterizedTest
     @CsvSource(
             value = {
-                "http://fhlintstone.de/test/pkg0024/cs/letters, Foo",
-                "http://foo.bar/org, C",
+                "http://fhlintstone.de/test/pkg0024/cs/hierarchy, Foo",
+                "http://foo.bar/org, GRANDCHILD",
                 "http://foo.bar/org, Baz",
-                "(null), D",
-                "http://fhlintstone.de/test/pkg0024/cs/letters, (null)"
+                "(null), GRANDCHILD",
+                "http://fhlintstone.de/test/pkg0024/cs/hierarchy, (null)"
             },
             nullValues = "(null)")
     void test_fromCoding_withInvalidValue(String system, String code) {
         final var coding = new Coding(system, code, "any display value");
-        assertThatExceptionOfType(FHIRException.class).isThrownBy(() -> ReferencedValueSet.fromCoding(coding));
+        assertThatExceptionOfType(FHIRException.class).isThrownBy(() -> FilteredValueSet.fromCoding(coding));
     }
 
     @ParameterizedTest
     @CsvSource(
-            value = {
-                "C, http://fhlintstone.de/test/pkg0024/cs/letters, C, My custom display",
-                "D, http://fhlintstone.de/test/pkg0024/cs/letters, D, Delta"
-            })
-    void test_toCoding(
-            ReferencedValueSet constant, String expectedSystem, String expectedCode, String expectedDisplay) {
+            value = {"GRANDCHILD, http://fhlintstone.de/test/pkg0024/cs/hierarchy, Grandchild, Grandchild of Child 2"})
+    void test_toCoding(FilteredValueSet constant, String expectedSystem, String expectedCode, String expectedDisplay) {
         final var coding = constant.toCoding();
         assertThat(coding.getSystem()).isEqualTo(expectedSystem);
         assertThat(coding.getCode()).isEqualTo(expectedCode);
@@ -96,18 +91,14 @@ class ReferencedValueSetTest {
     }
 
     @ParameterizedTest
-    @CsvSource(
-            value = {
-                "C, http://fhlintstone.de/test/pkg0024/cs/letters",
-                "D, http://fhlintstone.de/test/pkg0024/cs/letters"
-            })
-    void test_getSystem(ReferencedValueSet constant, String expectedSystem) {
+    @CsvSource(value = {"GRANDCHILD, http://fhlintstone.de/test/pkg0024/cs/hierarchy"})
+    void test_getSystem(FilteredValueSet constant, String expectedSystem) {
         assertThat(constant.getSystem()).isEqualTo(expectedSystem);
     }
 
     @ParameterizedTest
-    @CsvSource(value = {"C, My custom display", "D, Delta"})
-    void test_getDisplay(ReferencedValueSet constant, String expectedDisplay) {
+    @CsvSource(value = {"GRANDCHILD, Grandchild of Child 2"})
+    void test_getDisplay(FilteredValueSet constant, String expectedDisplay) {
         assertThat(constant.getDisplay()).isEqualTo(expectedDisplay);
     }
 }

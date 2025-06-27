@@ -5,6 +5,7 @@
 # that would have to be installed on each build host.
 
 SOURCE_FILES = input/fsh/codesystem.fsh \
+               input/fsh/model.fsh \
                input/fsh/valueset.fsh
 
 fsh-generated/fsh-index.txt: $(SOURCE_FILES)
