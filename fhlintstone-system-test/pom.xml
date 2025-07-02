@@ -175,10 +175,10 @@
 					<outputPath>${project.build.directory}/generated-sources/fhir</outputPath>
 					<packageSources>
 						<packageSource>
-							<sourceFile>target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz</sourceFile>
+							<sourceFile>${project.build.directory}/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz</sourceFile>
 						</packageSource>
 						<packageSource>
-							<sourceFile>target/maven-shared-archive-resources/test-data-pkg0024.tgz</sourceFile>
+							<sourceFile>${project.build.directory}/maven-shared-archive-resources/test-data-pkg0024.tgz</sourceFile>
 						</packageSource>
 					</packageSources>
 					<valueSetEnums>
