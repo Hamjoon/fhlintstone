@@ -1849,8 +1849,9 @@ public class CodeEmitter implements ICodeEmitter {
     private void addValueTransferForCreateMethod(MethodSpec.Builder createMethod, IFixedValueRule rule, String target) {
         logger.entry(rule);
         final var prefix = rule.getPrefix();
-        final var variableName =
-                prefix.isPresent() ? prefix.get() + "_" + rule.getPropertyName() : rule.getPropertyName();
+        final var variableName = prefix.isPresent()
+                ? prefix.get() + "_" + rule.getPropertyName().replace("[x]", "")
+                : rule.getPropertyName().replace("[x]", "");
         final var value = rule.getValue();
         createMethod.addComment(rule.getPath());
         if (value.isPresent()) {
