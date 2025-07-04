@@ -21,7 +21,7 @@ import org.hl7.fhir.r4.model.StringType;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-06-13T12:55:57.863701400Z"
+		date = "2025-07-02T14:10:56.703664800Z"
 )
 @ResourceDef(
 		profile = "http://fhlintstone.de/demo/StructureDefinition/GeneralPatient"
@@ -173,6 +173,9 @@ public abstract class GeneralPatient extends Patient {
 		if (!(other instanceof GeneralPatient castOther)) {
 			return false;
 		}
+		if (!compareValues(this.phonetic, castOther.phonetic, true)) {
+			return false;
+		}
 		return true;
 	}
 
@@ -272,7 +275,7 @@ public abstract class GeneralPatient extends Patient {
 	@Override
 	public List<org.hl7.fhir.r4.model.Extension> getExtension() {
 		final var extensions = super.getExtension();
-		if (extensions.stream().noneMatch(e -> e.getUrl().equals("http://fhlintstone.de/StructureDefinition/PhoneticLetterExtension"))) {
+		if (extensions.stream().noneMatch(e -> e.getUrl().equals("http://fhlintstone.de/StructureDefinition/PhoneticLetterExtension")) && (this.phonetic != null)) {
 			for(var value: phonetic) {
 				extensions.add(new org.hl7.fhir.r4.model.Extension("http://fhlintstone.de/StructureDefinition/PhoneticLetterExtension").setValue(value));
 			}

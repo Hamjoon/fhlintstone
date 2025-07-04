@@ -66,6 +66,13 @@ public interface IStructureDefinitionIntrospector {
      * @return <code>true</code> if the type of the element will be derived from the HAPI PrimititveType
      * @throws GeneratorException
      * @see de.fhlintstone.accessors.implementations.IFrameworkTypeLocator#isDerivedFromPrimitiveType(TypeName)
+     *
+     * @deprecated until further refactoring. This method is temporarily replaced by
+     * {@link de.fhlintstone.accessors.implementations.IFrameworkTypeLocator#isDerivedFromPrimitiveType(TypeName)}
+     * as the current implementation isn't handling slices correctly.
+     * @see <a href="https://codeberg.org/Fhlintstone/fhlintstone/issues/160">Deprecation issue</a>
+     * @see <a href="https://codeberg.org/Fhlintstone/fhlintstone/pulls/164">Deprecation PR</a>
      */
+    @Deprecated
     boolean isDerivedFromPrimitiveType(IElementDefinitionAccessor elementDefinition) throws GeneratorException;
 }

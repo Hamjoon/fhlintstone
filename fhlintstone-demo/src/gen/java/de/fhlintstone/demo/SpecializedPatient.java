@@ -19,7 +19,7 @@ import org.hl7.fhir.r4.model.Property;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-06-13T12:55:57.885229500Z"
+		date = "2025-07-02T14:10:56.710681700Z"
 )
 @ResourceDef(
 		profile = "http://fhlintstone.de/demo/StructureDefinition/SpecializedPatient"
@@ -226,7 +226,7 @@ public class SpecializedPatient extends GeneralPatient {
 	@Override
 	public List<org.hl7.fhir.r4.model.Extension> getExtension() {
 		final var extensions = super.getExtension();
-		if (extensions.stream().noneMatch(e -> e.getUrl().equals("http://fhlintstone.de/StructureDefinition/ColorExtension"))) {
+		if (extensions.stream().noneMatch(e -> e.getUrl().equals("http://fhlintstone.de/StructureDefinition/ColorExtension")) && (this.color != null)) {
 			extensions.add(new org.hl7.fhir.r4.model.Extension("http://fhlintstone.de/StructureDefinition/ColorExtension").setValue(this.color));
 		}
 		return extensions;

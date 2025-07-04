@@ -35,7 +35,6 @@ import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.IMappedType;
 import de.fhlintstone.accessors.model.StringifiedValue;
 import de.fhlintstone.fhir.ClassAnnotation;
-import de.fhlintstone.fhir.IStructureDefinitionIntrospector;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.structuredefinition.code.AccessorGenerationMode;
 import de.fhlintstone.generator.structuredefinition.code.ICodeEmitter;
@@ -67,9 +66,6 @@ class StructureDefinitionGeneratorTest {
     ICodeEmitter codeEmitter;
 
     @Mock
-    IStructureDefinitionIntrospector structureDefinitionIntrospector;
-
-    @Mock
     ProcessConfiguration processConfiguration;
 
     @Mock
@@ -92,8 +88,7 @@ class StructureDefinitionGeneratorTest {
                 .strictness(Strictness.LENIENT)
                 .startMocking();
         when(this.typeInformation.getTopLevelConfiguration()).thenReturn(Optional.of(this.classConfiguration));
-        this.generator = new StructureDefinitionGenerator(
-                this.frameworkTypeLocator, this.structureDefinitionIntrospector, this.codeEmitter);
+        this.generator = new StructureDefinitionGenerator(this.frameworkTypeLocator, this.codeEmitter);
     }
 
     @AfterEach
@@ -285,6 +280,32 @@ class StructureDefinitionGeneratorTest {
                 .hasSize(1)
                 .allSatisfy(classAttribute -> {
                     assertThat(classAttribute.getDefinition()).contains("defText");
+                });
+    }
+
+    @Test
+    void test_MustTransferDerivedFromPrimitiveType() throws GeneratorException {
+        final var attributeType = mock(TypeName.class);
+        final var modelType = mock(IMappedType.class);
+        final var typeAttribute = mock(ITypeAttribute.class);
+        when(typeAttribute.getJavaName()).thenReturn("attribName");
+        when(typeAttribute.getFhirName()).thenReturn("fhirName");
+        when(typeAttribute.getAttributeType()).thenReturn(attributeType);
+        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
+
+        when(frameworkTypeLocator.isDerivedFromPrimitiveType(attributeType)).thenReturn(true);
+
+        mockDefaultClassHeader();
+        when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
+
+        final var classData = executeGenerator();
+        assertThat(classData.getAttributes())
+                .filteredOn(a -> a.getName().equals("attribName"))
+                .hasSize(1)
+                .allSatisfy(classAttribute -> {
+                    assertThat(classAttribute.isDerivedFromPrimitiveType()).isTrue();
                 });
     }
 

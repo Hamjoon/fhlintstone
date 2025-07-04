@@ -10,7 +10,7 @@ import org.hl7.fhir.r4.model.Coding;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-06-13T12:55:57.695266Z"
+		date = "2025-07-02T14:10:56.645066800Z"
 )
 public enum BasicColors {
 	/**

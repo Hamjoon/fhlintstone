@@ -1,8 +1,8 @@
 package de.fhlintstone.demo;
 
 import ca.uhn.fhir.model.api.annotation.Binding;
-import ca.uhn.fhir.model.api.annotation.Block;
 import ca.uhn.fhir.model.api.annotation.Child;
+import ca.uhn.fhir.model.api.annotation.DatatypeDef;
 import ca.uhn.fhir.model.api.annotation.Description;
 import ca.uhn.fhir.util.ElementUtil;
 import jakarta.annotation.Generated;
@@ -24,9 +24,11 @@ import org.hl7.fhir.r4.model.Type;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-06-13T12:55:57.822989600Z"
+		date = "2025-07-02T14:10:56.690663Z"
 )
-@Block
+@DatatypeDef(
+		name = "ColorExtension"
+)
 public class ColorExtension extends Extension {
 	/**
 	 * Basic color choice
@@ -586,16 +588,16 @@ public class ColorExtension extends Extension {
 	@Override
 	public List<Extension> getExtension() {
 		final var extensions = super.getExtension();
-		if (extensions.stream().noneMatch(e -> e.getUrl().equals("basicColor"))) {
+		if (extensions.stream().noneMatch(e -> e.getUrl().equals("basicColor")) && (this.basicColor != null)) {
 			extensions.add(new Extension("basicColor").setValue(this.basicColor));
 		}
-		if (extensions.stream().noneMatch(e -> e.getUrl().equals("fullColor"))) {
+		if (extensions.stream().noneMatch(e -> e.getUrl().equals("fullColor")) && (this.fullColor != null)) {
 			extensions.add(new Extension("fullColor").setValue(this.fullColor));
 		}
-		if (extensions.stream().noneMatch(e -> e.getUrl().equals("colorAbsent"))) {
+		if (extensions.stream().noneMatch(e -> e.getUrl().equals("colorAbsent")) && (this.colorAbsent != null)) {
 			extensions.add(new Extension("colorAbsent").setValue(this.colorAbsent));
 		}
-		if (extensions.stream().noneMatch(e -> e.getUrl().equals("validity"))) {
+		if (extensions.stream().noneMatch(e -> e.getUrl().equals("validity")) && (this.validity != null)) {
 			extensions.add(new Extension("validity").setValue(this.validity));
 		}
 		return extensions;

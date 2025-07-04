@@ -28,7 +28,6 @@ import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.IMappedType;
-import de.fhlintstone.fhir.IStructureDefinitionIntrospector;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.structuredefinition.code.AccessorGenerationMode;
 import de.fhlintstone.generator.structuredefinition.code.ClassAttribute;
@@ -61,26 +60,18 @@ import lombok.extern.slf4j.XSlf4j;
 public class StructureDefinitionGenerator implements IStructureDefinitionGenerator {
 
     private final IFrameworkTypeLocator frameworkTypeLocator;
-    private final IStructureDefinitionIntrospector structureDefinitionIntrospector;
     private final ICodeEmitter codeEmitter;
 
     /**
      * Constructor for dependency injection.
      *
      * @param frameworkTypeLocator            {@link IFrameworkTypeLocator} to use
-     * @param structureDefinitionIntrospector the
-     *                                        {@link IStructureDefinitionIntrospector}
-     *                                        to use
      * @param codeEmitter                     the {@link ICodeEmitter} to use
      */
     @Inject
-    public StructureDefinitionGenerator(
-            IFrameworkTypeLocator frameworkTypeLocator,
-            IStructureDefinitionIntrospector structureDefinitionIntrospector,
-            ICodeEmitter codeEmitter) {
+    public StructureDefinitionGenerator(IFrameworkTypeLocator frameworkTypeLocator, ICodeEmitter codeEmitter) {
         super();
         this.frameworkTypeLocator = frameworkTypeLocator;
-        this.structureDefinitionIntrospector = structureDefinitionIntrospector;
         this.codeEmitter = codeEmitter;
     }
 
@@ -134,7 +125,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
     /**
      * Adds the attributes to the class data.
      */
-    private void createAttributes(ClassData classData, ITypeInformation typeInformation) throws GeneratorException {
+    private void createAttributes(ClassData classData, ITypeInformation typeInformation) {
         logger.entry(classData);
         for (final var sourceAttribute : typeInformation.getAttributes()) {
             logger.debug("Transferring attribute {}", sourceAttribute.getJavaName());
@@ -157,8 +148,8 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
                     .withDefinition(sourceAttribute.getDefinition())
                     .withMin(sourceAttribute.getMin())
                     .withMax(sourceAttribute.getMax())
-                    .withDerivedFromPrimitiveType(this.structureDefinitionIntrospector.isDerivedFromPrimitiveType(
-                            sourceAttribute.getElement()))
+                    .withDerivedFromPrimitiveType(
+                            this.frameworkTypeLocator.isDerivedFromPrimitiveType(sourceAttribute.getAttributeType()))
                     .withExtensionUrl(sourceAttribute.getExtensionUrl())
                     .withExtension(sourceAttribute.isExtension())
                     .withModifierExtension(sourceAttribute.isModifier())
@@ -171,11 +162,8 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
 
     /**
      * Adds the nested types to the class data.
-     *
-     * @throws GeneratorException
      */
-    private void createNestedTypes(TopLevelClass topLevelClass, ITypeInformation typeInformation)
-            throws GeneratorException {
+    private void createNestedTypes(TopLevelClass topLevelClass, ITypeInformation typeInformation) {
         logger.entry(topLevelClass);
         for (final var nestedType : typeInformation.getNestedTypes()) {
             logger.debug("Transferring nested type {}", nestedType.getTypeName());
@@ -232,11 +220,8 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
 
     /**
      * Determines the annotations to generate for an attribute.
-     *
-     * @throws GeneratorException
      */
-    private Collection<IClassAttributeAnnotation> getAttributeAnnotations(ITypeAttribute attribute)
-            throws GeneratorException {
+    private Collection<IClassAttributeAnnotation> getAttributeAnnotations(ITypeAttribute attribute) {
         logger.entry(attribute);
         final var result = new ArrayList<IClassAttributeAnnotation>();
         // the @Child annotation is added unconditionally
@@ -264,11 +249,8 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
 
     /**
      * Generates the {@link Child} annotation for an attribute.
-     *
-     * @throws GeneratorException
      */
-    private IClassAttributeAnnotation generateAttributeAnnotationChild(ITypeAttribute attribute)
-            throws GeneratorException {
+    private IClassAttributeAnnotation generateAttributeAnnotationChild(ITypeAttribute attribute) {
         logger.entry(attribute);
         final var childAnnotationBuilder =
                 ClassAttributeAnnotation.builder().withAnnotation(ClassName.get(Child.class));
@@ -455,10 +437,8 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
 
     /**
      * Adds the fixed values to the class data.
-     *
-     * @throws GeneratorException
      */
-    private void createFixedValues(ClassData targetClass, ITypeInformation typeInformation) throws GeneratorException {
+    private void createFixedValues(ClassData targetClass, ITypeInformation typeInformation) {
         logger.entry(targetClass);
         for (final var fixedValue : typeInformation.getFixedValues()) {
             logger.debug("Transferring fixed value of element {}", fixedValue.getElementPath());
@@ -467,8 +447,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
         logger.exit();
     }
 
-    private IFixedValueRule createFixedValueRule(ITypeFixedValue fixedValue, Optional<String> prefix)
-            throws GeneratorException {
+    private IFixedValueRule createFixedValueRule(ITypeFixedValue fixedValue, Optional<String> prefix) {
         logger.entry(fixedValue);
         final var elementId = fixedValue.getLocalName();
         final var ruleBuilder = FixedValueRule.builder()
