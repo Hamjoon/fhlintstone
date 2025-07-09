@@ -62,11 +62,25 @@ public class TestUtilities {
      * @return the date containing the values specified
      */
     public static Date getDate(final int year, final int month, final int day) {
+        return getDate(year, month, day, 0, 0, 0);
+    }
+    /**
+     * Utility method to generate a "legacy" {@link Date} (still used by the HAPI
+     * structures).
+     * @param year the year to set
+     * @param month  the month to set
+     * @param day the day to set
+     * @param hour the hour to set
+     * @param minute the minute to set
+     * @param second the second to set
+     * @return the date containing the values specified
+     */
+    public static Date getDate(final int year, final int month, final int day, int hour, int minute, int second) {
         final var date = Calendar.getInstance();
         date.setTimeInMillis(0);
         final var stupidMonth =
                 month - 1; // because some "§$"§$$$"!!! thought that zero-based months would be a great idea
-        date.set(year, stupidMonth, day, 0, 0, 0);
+        date.set(year, stupidMonth, day, hour, minute, second);
         return date.getTime();
     }
 }

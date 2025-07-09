@@ -22,7 +22,9 @@ package de.fhlintstone.systemtest;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
+import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -31,6 +33,7 @@ import lombok.Getter;
 import lombok.NonNull;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4.model.CodeableConcept;
+import org.hl7.fhir.r4.model.DateTimeType;
 import org.hl7.fhir.r4.model.Element;
 import org.hl7.fhir.r4.model.Patient;
 
@@ -47,7 +50,7 @@ import org.hl7.fhir.r4.model.Patient;
  *
  */
 @Builder(setterPrefix = "with")
-public class SingleComplexAttributeTester<T1 extends Element, T2 extends Element> {
+public class SingleComplexElementAttributeTester<T1 extends Element, T2 extends Element> {
 
     /**
      * The name of the attribute under test.
@@ -57,11 +60,18 @@ public class SingleComplexAttributeTester<T1 extends Element, T2 extends Element
     private final String attributeName;
 
     /**
-     * The expected type code.
+     * The expected type code of the attribute.
      */
     @Getter
     @NonNull
     private String attributeTypeCode;
+
+    /**
+     * The expected individual type codes of the property.
+     * If not set, the attributeTypeCode will be used.
+     */
+    @Getter
+    private List<String> propertyTypeCodes;
 
     /**
      * The expected minimum cardinality
@@ -237,9 +247,8 @@ public class SingleComplexAttributeTester<T1 extends Element, T2 extends Element
     }
 
     /**
-     * Ensures that the generic methods {@link Element#getNamedProperty(String)} and
-     * {@link Element#getNamedProperty(int, String, boolean)} correctly react to
-     * changing values.
+     * Ensures that the generic methods {@link Element#getNamedProperty(String)}
+     * correctly react to changing values.
      */
     void testGetNamedPropertyWithChanges() {
         var element = this.elementSupplier.get();
@@ -293,9 +302,15 @@ public class SingleComplexAttributeTester<T1 extends Element, T2 extends Element
     private void testGetTypesForProperty() {
         var element = this.elementSupplier.get();
         final var hash = this.attributeName.hashCode();
-        assertThat(element.getTypesForProperty(hash, attributeName))
-                .as("types reported for property")
-                .containsExactlyInAnyOrder(attributeTypeCode);
+        if (propertyTypeCodes != null) {
+            assertThat(element.getTypesForProperty(hash, attributeName))
+                    .as("types reported for property")
+                    .containsAll(propertyTypeCodes);
+        } else {
+            assertThat(element.getTypesForProperty(hash, attributeName))
+                    .as("types reported for property")
+                    .containsExactly(attributeTypeCode);
+        }
     }
 
     /**
@@ -310,12 +325,16 @@ public class SingleComplexAttributeTester<T1 extends Element, T2 extends Element
         @SuppressWarnings("unchecked")
         T1 elementCopy = (T1) element.copy();
 
+        // DateTimeTypes might differ in the time zone naming when cloned (Europe/Berlin vs. GMT+01:00)
+        BiPredicate<DateTimeType, DateTimeType> dateTimeComparison = (d1, d2) -> d1.equalsShallow(d2);
+
         assertThat(this.hasMethod.test(elementCopy))
                 .as("result of has... after copying element")
                 .isTrue();
         assertThat(this.getMethod.apply(elementCopy))
                 .as("result of get... after copying element")
                 .usingRecursiveComparison()
+                .withEqualsForType(dateTimeComparison, DateTimeType.class)
                 .isEqualTo(attributeRed);
     }
 
@@ -389,9 +408,12 @@ public class SingleComplexAttributeTester<T1 extends Element, T2 extends Element
         final var attributeRed = this.attributeRedSupplier.get();
         this.setMethod.accept(element, attributeRed);
 
+        var isChoiceField = (propertyTypeCodes != null) && (!propertyTypeCodes.isEmpty());
+        var propertyName = isChoiceField ? attributeName + "[x]" : attributeName;
         var children = element.children();
         assertThat(children)
-                .filteredOn(c -> c.getName().equals(attributeName))
+                .filteredOn(c -> c.getName().equals(propertyName))
+                .as("list of child elements with attribute name %s", propertyName)
                 .singleElement()
                 .satisfies(property -> {
                     assertThat(property.getTypeCode())
@@ -421,8 +443,15 @@ public class SingleComplexAttributeTester<T1 extends Element, T2 extends Element
     private void testMakeProperty() {
         var element = this.elementSupplier.get();
         final var attribute = this.attributeSupplier.get();
-        var property = element.makeProperty(attributeName.hashCode(), attributeName);
-        assertThat(property).usingRecursiveComparison().isEqualTo(attribute);
+        var isChoiceField = (propertyTypeCodes != null) && (!propertyTypeCodes.isEmpty());
+        var propertyName = isChoiceField ? attributeName + "[x]" : attributeName;
+        var property = element.makeProperty(propertyName.hashCode(), propertyName);
+        if (isChoiceField) {
+            // for choice fields, auto-creation is not possible
+            assertThat(property).isNull();
+        } else {
+            assertThat(property).usingRecursiveComparison().isEqualTo(attribute);
+        }
     }
 
     /**

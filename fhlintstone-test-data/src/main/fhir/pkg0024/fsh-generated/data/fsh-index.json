@@ -16,6 +16,142 @@
     "endLine": 32
   },
   {
+    "outputFile": "Patient-SamplePatientGeneral01.json",
+    "fshName": "SamplePatientGeneral01",
+    "fshType": "Instance",
+    "fshFile": "profile.fsh",
+    "startLine": 50,
+    "endLine": 75
+  },
+  {
+    "outputFile": "Patient-SamplePatientSpecialized01.json",
+    "fshName": "SamplePatientSpecialized01",
+    "fshType": "Instance",
+    "fshFile": "profile.fsh",
+    "startLine": 77,
+    "endLine": 123
+  },
+  {
+    "outputFile": "StructureDefinition-ExtendedAddress.json",
+    "fshName": "ExtendedAddress",
+    "fshType": "Profile",
+    "fshFile": "profile.fsh",
+    "startLine": 3,
+    "endLine": 13
+  },
+  {
+    "outputFile": "StructureDefinition-ExtensionContactInteger.json",
+    "fshName": "ExtensionContactInteger",
+    "fshType": "Extension",
+    "fshFile": "extension.fsh",
+    "startLine": 36,
+    "endLine": 41
+  },
+  {
+    "outputFile": "StructureDefinition-ExtensionHumanNameString.json",
+    "fshName": "ExtensionHumanNameString",
+    "fshType": "Extension",
+    "fshFile": "extension.fsh",
+    "startLine": 29,
+    "endLine": 34
+  },
+  {
+    "outputFile": "StructureDefinition-ExtensionPatientBoolean.json",
+    "fshName": "ExtensionPatientBoolean",
+    "fshType": "Extension",
+    "fshFile": "extension.fsh",
+    "startLine": 22,
+    "endLine": 27
+  },
+  {
+    "outputFile": "StructureDefinition-ExtensionPatientDate.json",
+    "fshName": "ExtensionPatientDate",
+    "fshType": "Extension",
+    "fshFile": "extension.fsh",
+    "startLine": 1,
+    "endLine": 6
+  },
+  {
+    "outputFile": "StructureDefinition-ExtensionPatientInteger.json",
+    "fshName": "ExtensionPatientInteger",
+    "fshType": "Extension",
+    "fshFile": "extension.fsh",
+    "startLine": 15,
+    "endLine": 20
+  },
+  {
+    "outputFile": "StructureDefinition-ExtensionPatientString.json",
+    "fshName": "ExtensionPatientString",
+    "fshType": "Extension",
+    "fshFile": "extension.fsh",
+    "startLine": 8,
+    "endLine": 13
+  },
+  {
+    "outputFile": "StructureDefinition-ExtensionSpecializedPatientLevelOne.json",
+    "fshName": "ExtensionSpecializedPatientLevelOne",
+    "fshType": "Extension",
+    "fshFile": "extension.fsh",
+    "startLine": 43,
+    "endLine": 51
+  },
+  {
+    "outputFile": "StructureDefinition-ExtensionSpecializedPatientLevelThree.json",
+    "fshName": "ExtensionSpecializedPatientLevelThree",
+    "fshType": "Extension",
+    "fshFile": "extension.fsh",
+    "startLine": 63,
+    "endLine": 70
+  },
+  {
+    "outputFile": "StructureDefinition-ExtensionSpecializedPatientLevelTwo.json",
+    "fshName": "ExtensionSpecializedPatientLevelTwo",
+    "fshType": "Extension",
+    "fshFile": "extension.fsh",
+    "startLine": 53,
+    "endLine": 61
+  },
+  {
+    "outputFile": "StructureDefinition-ExtensionWithChoiceField.json",
+    "fshName": "ExtensionWithChoiceField",
+    "fshType": "Extension",
+    "fshFile": "extension.fsh",
+    "startLine": 72,
+    "endLine": 83
+  },
+  {
+    "outputFile": "StructureDefinition-ExtensionWithFixedValue.json",
+    "fshName": "ExtensionWithFixedValue",
+    "fshType": "Extension",
+    "fshFile": "extension.fsh",
+    "startLine": 85,
+    "endLine": 96
+  },
+  {
+    "outputFile": "StructureDefinition-PatientFixed.json",
+    "fshName": "PatientFixed",
+    "fshType": "Profile",
+    "fshFile": "profile.fsh",
+    "startLine": 34,
+    "endLine": 46
+  },
+  {
+    "outputFile": "StructureDefinition-PatientGeneral.json",
+    "fshName": "PatientGeneral",
+    "fshType": "Profile",
+    "fshFile": "profile.fsh",
+    "startLine": 15,
+    "endLine": 24
+  },
+  {
+    "outputFile": "StructureDefinition-PatientSpecialized.json",
+    "fshName": "PatientSpecialized",
+    "fshType": "Profile",
+    "fshFile": "profile.fsh",
+    "startLine": 26,
+    "endLine": 32
+  },
+  {
     "outputFile": "StructureDefinition-fhlintstone-logical-model.json",
     "fshName": "FhlintstoneLogicalModel",
     "fshType": "Logical",

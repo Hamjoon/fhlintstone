@@ -24,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 import java.util.function.BiConsumer;
 import java.util.function.BiFunction;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -31,22 +32,25 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NonNull;
 import org.hl7.fhir.r4.model.Address;
+import org.hl7.fhir.r4.model.DateTimeType;
 import org.hl7.fhir.r4.model.Element;
-import org.hl7.fhir.r4.model.Patient;
+import org.hl7.fhir.r4.model.StringType;
 
 /**
  * Implementation of the tests of the aspects of the behavior of a class
  * generated for a StructureDefinition that are related to a repeating
- * attribute of a complex type.
+ * attribute of a primitive type.
  *
  * Since the class under test will be derived from {@link Element}, that is what
  * the object under test is called throughout this class.
  *
  * @param <T1> the generated type under test (the element type)
- * @param <T2> the type of the attribute under test (e.g. {@link Address})
+ * @param <T2> the type of the attribute under test (e.g. {@link StringType})
+ * @param <T3> the primitive type of the value the attribute carries (e.g {@link String})
+ *
  */
 @Builder(setterPrefix = "with")
-public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Element> {
+public class MultiplePrimitiveElementAttributeTester<T1 extends Element, T2 extends Element, T3> {
 
     /**
      * The name of the attribute under test.
@@ -56,11 +60,18 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
     private final String attributeName;
 
     /**
-     * The expected type code.
+     * The expected type code of the attribute.
      */
     @Getter
     @NonNull
     private String attributeTypeCode;
+
+    /**
+     * The expected individual type codes of the property.
+     * If not set, the attributeTypeCode will be used.
+     */
+    @Getter
+    private List<String> propertyTypeCodes;
 
     /**
      * The expected minimum cardinality
@@ -91,32 +102,30 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
     private final Supplier<T2> attributeSupplier;
 
     /**
-     * Creates a new instance of the type of the attribute under test that contains
-     * one of two mutually different values to perform tests..
+     * Provides one of two mutually different values to perform tests.
      */
     @Getter
     @NonNull
-    private final Supplier<T2> attributeRedSupplier;
+    private final T3 valueRed;
 
     /**
-     * Creates a new instance of the type of the attribute under test that contains
-     * one of two mutually different values to perform tests..
+     * Provides one of two mutually different values to perform tests.
      */
     @Getter
     @NonNull
-    private final Supplier<T2> attributeBlueSupplier;
+    private final T3 valueBlue;
 
     /**
      * The method used to add an initial instance to the attribute (e.g.
-     * {@link Patient#addAddress()}).
+     * {@link Address#addLineElement()}).
      */
     @Getter
     @NonNull
     private final Function<T1, T2> addInitialMethod;
 
     /**
-     * The method used to add an instance to the attribute based on an existing
-     * value (e.g. {@link Patient#addAddress(Address)}).
+     * The method used to add an instance to the attribute based on a primitive
+     * value (e.g. {@link Address#addLine(String)}).
      */
     @Getter
     @NonNull
@@ -124,7 +133,7 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
 
     /**
      * The method used to perform an existence check (e.g.
-     * {@link Patient#hasAddress()}).
+     * {@link Address#hasLine()}).
      */
     @Getter
     @NonNull
@@ -132,16 +141,15 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
 
     /**
      * The method used to retrieve the list of values (e.g.
-     * {@link Patient#getAddress()}).
+     * {@link Address#getLine()}).
      */
     @Getter
     @NonNull
     private final Function<T1, List<T2>> getMethod;
 
     /**
-     * The method used to retrieve the first element list of values(e.g.
-     * {@link Patient#getAddressFirstRep()}). This method will auto-create an
-     * element if necessary.
+     * The method used to retrieve the first element list of values. This method
+     * will auto-create an element if necessary.
      */
     @Getter
     @NonNull
@@ -149,11 +157,27 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
 
     /**
      * The method used to change the entire list of values (e.g.
-     * {@link Patient#setAddress(List)}).
+     * {@link Address#setLine(List)}).
      */
     @Getter
     @NonNull
     private final BiConsumer<T1, List<T2>> setMethod;
+
+    /**
+     * The method of the attribute type to set its value from the primitive type
+     * (e.h. {@link StringType#getValue()}).
+     */
+    @Getter
+    @NonNull
+    private final Function<T2, T3> attributeGetMethod;
+
+    /**
+     * The method of the attribute type to retrieve its value as the primitive type
+     * (e.h. {@link StringType#setValue()}).
+     */
+    @Getter
+    @NonNull
+    private final BiConsumer<T2, T3> attributeSetMethod;
 
     /**
      * Executes the tests.
@@ -181,7 +205,7 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
     }
 
     /**
-     * Ensures that the accessors that use a list type of the complex type
+     * Ensures that the accessors that use a list type of the primitive type
      * (getAttribute, hasAttribute, setAttribute) work correctly.
      */
     private void testHasGetSet() {
@@ -189,7 +213,8 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
         assertThat(this.hasMethod.test(element))
                 .as("result of has... before adding value")
                 .isFalse();
-        var attribute = attributeRedSupplier.get();
+        var attribute = attributeSupplier.get();
+        attributeSetMethod.accept(attribute, valueRed);
         this.setMethod.accept(element, List.of(attribute));
         assertThat(this.hasMethod.test(element))
                 .as("result of has... after adding value")
@@ -206,21 +231,23 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
     private void testAddInitial() {
         var element = this.elementSupplier.get();
         var attribute = addInitialMethod.apply(element);
+        attributeSetMethod.accept(attribute, valueRed);
         assertThat(this.hasMethod.test(element))
-                .as("result of has... after adding initial value")
-                .isFalse(); // because an initial element counts as empty
+                .as("result of has... after adding value")
+                .isTrue();
         assertThat(this.getMethod.apply(element))
                 .as("result of get... after adding value")
                 .containsExactly(attribute);
     }
 
     /**
-     * Ensures that the method to add an attribute value based on a complex
+     * Ensures that the method to add an attribute value based on a primitive
      * value works correctly.
      */
     private void testAddWithValue() {
         var element = this.elementSupplier.get();
-        var attribute = attributeRedSupplier.get();
+        var attribute = attributeSupplier.get();
+        attributeSetMethod.accept(attribute, valueRed);
         var element2 = this.addWithValueMethod.apply(element, attribute);
         assertThat(element2).as("reference returned from add...").isSameAs(element);
         assertThat(this.hasMethod.test(element))
@@ -232,7 +259,7 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
     }
 
     /**
-     * Ensures that the method to add an attribute value based on a complrx
+     * Ensures that the method to add an attribute value based on a primitive
      * value handles null values correctly.
      */
     private void testAddNullValue() {
@@ -256,9 +283,10 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
         var element = this.elementSupplier.get();
         @SuppressWarnings("unchecked")
         var attribute = (T2) element.addChild(this.attributeName);
+        attributeSetMethod.accept(attribute, valueRed);
         assertThat(this.hasMethod.test(element))
                 .as("result of has... after adding value")
-                .isFalse(); // because an initial element counts as empty
+                .isTrue();
         assertThat(this.getMethod.apply(element))
                 .as("result of get... after adding value")
                 .containsExactly(attribute);
@@ -270,14 +298,16 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
      */
     private void testGetFirstRep() {
         var element = this.elementSupplier.get();
-        var attributeOne = this.getFirstRepMethod.apply(element);
+        var attributeRed = this.getFirstRepMethod.apply(element);
+        attributeSetMethod.accept(attributeRed, valueRed);
         assertThat(this.getFirstRepMethod.apply(element))
                 .as("result of get...FirstRep after adding first value")
-                .isEqualTo(attributeOne);
-        addInitialMethod.apply(element);
+                .isEqualTo(attributeRed);
+        var attributeBlue = addInitialMethod.apply(element);
+        attributeSetMethod.accept(attributeBlue, valueBlue);
         assertThat(this.getFirstRepMethod.apply(element))
                 .as("result of get...FirstRep after adding second value")
-                .isEqualTo(attributeOne);
+                .isEqualTo(attributeRed);
     }
 
     /**
@@ -346,6 +376,7 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
         assertThat(properties).as("properties before value is set").isEmpty();
 
         var attribute = addInitialMethod.apply(element);
+        attributeSetMethod.accept(attribute, valueRed);
         properties = element.getProperty(hash, this.attributeName, true);
         assertThat(properties)
                 .singleElement()
@@ -361,9 +392,15 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
     private void testGetTypesForProperty() {
         var element = this.elementSupplier.get();
         final var hash = this.attributeName.hashCode();
-        assertThat(element.getTypesForProperty(hash, attributeName))
-                .as("types reported for property")
-                .containsExactlyInAnyOrder(attributeTypeCode);
+        if (propertyTypeCodes != null) {
+            assertThat(element.getTypesForProperty(hash, attributeName))
+                    .as("types reported for property")
+                    .containsAll(propertyTypeCodes);
+        } else {
+            assertThat(element.getTypesForProperty(hash, attributeName))
+                    .as("types reported for property")
+                    .containsExactly(attributeTypeCode);
+        }
     }
 
     /**
@@ -372,11 +409,14 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
      */
     private void testCopy() {
         var element = this.elementSupplier.get();
-        var attributeRed = attributeRedSupplier.get();
-        addWithValueMethod.apply(element, attributeRed);
+        var attribute = addInitialMethod.apply(element);
+        attributeSetMethod.accept(attribute, valueRed);
 
         @SuppressWarnings("unchecked")
         T1 elementCopy = (T1) element.copy();
+
+        // DateTimeTypes might differ in the time zone naming when cloned (Europe/Berlin vs. GMT+01:00)
+        BiPredicate<DateTimeType, DateTimeType> dateTimeComparison = (d1, d2) -> d1.equalsShallow(d2);
 
         assertThat(this.hasMethod.test(elementCopy))
                 .as("result of has... after copying element")
@@ -385,7 +425,8 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
                 .as("result of get... after copying element")
                 .singleElement()
                 .usingRecursiveComparison()
-                .isEqualTo(attributeRed);
+                .withEqualsForType(dateTimeComparison, DateTimeType.class)
+                .isEqualTo(attribute);
     }
 
     /**
@@ -395,8 +436,8 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
     private void testIsEmpty() {
         var element = this.elementSupplier.get();
         assertThat(element.isEmpty()).as("result of isEmpty after creation").isTrue();
-        var attributeRed = attributeRedSupplier.get();
-        addWithValueMethod.apply(element, attributeRed);
+        var attribute = addInitialMethod.apply(element);
+        attributeSetMethod.accept(attribute, valueRed);
         assertThat(element.isEmpty())
                 .as("result of isEmpty after setting a value")
                 .isFalse();
@@ -413,14 +454,15 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
         assertThat(elementRed.equalsDeep(elementBlue))
                 .as("result of equalsDeep when comparing two initial objects")
                 .isTrue();
-        var attributeRed = attributeRedSupplier.get();
-        addWithValueMethod.apply(elementRed, attributeRed);
-        var attributeBlue = attributeBlueSupplier.get();
-        addWithValueMethod.apply(elementBlue, attributeBlue);
+        var attributeRed = addInitialMethod.apply(elementRed);
+        attributeSetMethod.accept(attributeRed, valueRed);
+        var attributeBlue = addInitialMethod.apply(elementBlue);
+        attributeSetMethod.accept(attributeBlue, valueBlue);
         assertThat(elementRed.equalsDeep(elementBlue))
                 .as("result of equalsDeep when comparing two different objects")
                 .isFalse();
-        assertThat(elementRed.equalsDeep(elementRed))
+        attributeSetMethod.accept(attributeBlue, valueRed);
+        assertThat(elementRed.equalsDeep(elementBlue))
                 .as("result of equalsDeep when comparing two identical objects")
                 .isTrue();
     }
@@ -428,7 +470,7 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
     /**
      * Ensures that the method
      * {@link Element#equalsShallow(org.hl7.fhir.r4.model.Base)} correctly considers
-     * (or rather doesn't consider) the attribute under test.
+     * the attribute under test.
      */
     private void testEqualsShallow() {
         var elementRed = this.elementSupplier.get();
@@ -436,14 +478,15 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
         assertThat(elementRed.equalsShallow(elementBlue))
                 .as("result of equalsDeep when comparing two initial objects")
                 .isTrue();
-        var attributeRed = attributeRedSupplier.get();
-        addWithValueMethod.apply(elementRed, attributeRed);
-        var attributeBlue = attributeBlueSupplier.get();
-        addWithValueMethod.apply(elementBlue, attributeBlue);
+        var attributeRed = addInitialMethod.apply(elementRed);
+        attributeSetMethod.accept(attributeRed, valueRed);
+        var attributeBlue = addInitialMethod.apply(elementBlue);
+        attributeSetMethod.accept(attributeBlue, valueBlue);
         assertThat(elementRed.equalsShallow(elementBlue))
                 .as("result of equalsDeep when comparing two different objects")
-                .isTrue(); // because a shallow compare does NOT descend into sub-objects
-        assertThat(elementRed.equalsShallow(elementRed))
+                .isFalse();
+        attributeSetMethod.accept(attributeBlue, valueRed);
+        assertThat(elementRed.equalsShallow(elementBlue))
                 .as("result of equalsDeep when comparing two identical objects")
                 .isTrue();
     }
@@ -455,12 +498,15 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
      */
     private void testListChildren() {
         var element = this.elementSupplier.get();
-        var attribute = attributeRedSupplier.get();
-        addWithValueMethod.apply(element, attribute);
+        var attribute = addInitialMethod.apply(element);
+        attributeSetMethod.accept(attribute, valueRed);
 
+        var isChoiceField = (propertyTypeCodes != null) && (!propertyTypeCodes.isEmpty());
+        var propertyName = isChoiceField ? attributeName + "[x]" : attributeName;
         var children = element.children();
         assertThat(children)
-                .filteredOn(c -> c.getName().equals(attributeName))
+                .filteredOn(c -> c.getName().equals(propertyName))
+                .as("list of child elements with attribute name %s", propertyName)
                 .singleElement()
                 .satisfies(property -> {
                     assertThat(property.getTypeCode())
@@ -490,8 +536,15 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
     private void testMakeProperty() {
         var element = this.elementSupplier.get();
         var attribute = attributeSupplier.get();
-        var property = element.makeProperty(attributeName.hashCode(), attributeName);
-        assertThat(property).usingRecursiveComparison().isEqualTo(attribute);
+        var isChoiceField = (propertyTypeCodes != null) && (!propertyTypeCodes.isEmpty());
+        var propertyName = isChoiceField ? attributeName + "[x]" : attributeName;
+        var property = element.makeProperty(propertyName.hashCode(), propertyName);
+        if (isChoiceField) {
+            // for choice fields, auto-creation is not possible
+            assertThat(property).isNull();
+        } else {
+            assertThat(property).usingRecursiveComparison().isEqualTo(attribute);
+        }
     }
 
     /**
@@ -501,8 +554,8 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
      */
     private void testRemoveChild() {
         var element = this.elementSupplier.get();
-        var attribute = attributeRedSupplier.get();
-        addWithValueMethod.apply(element, attribute);
+        var attribute = addInitialMethod.apply(element);
+        attributeSetMethod.accept(attribute, valueRed);
         assertThat(this.hasMethod.test(element))
                 .as("result of has... before removing value")
                 .isTrue();
@@ -519,16 +572,14 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
      */
     private void testSetPropertyWithoutHash() {
         var element = this.elementSupplier.get();
-        var propertyRed = this.attributeRedSupplier.get();
+        var propertyRed = this.attributeSupplier.get();
+        attributeSetMethod.accept(propertyRed, valueRed);
         element.setProperty(attributeName, propertyRed);
-        assertThat(this.hasMethod.test(element))
-                .as("result of has... after adding value")
-                .isTrue();
         assertThat(this.getMethod.apply(element))
                 .as("result of get... after adding first value")
                 .containsExactly(propertyRed);
-
-        var propertyBlue = this.attributeBlueSupplier.get();
+        var propertyBlue = this.attributeSupplier.get();
+        attributeSetMethod.accept(propertyBlue, valueBlue);
         element.setProperty(attributeName, propertyBlue);
         assertThat(this.getMethod.apply(element))
                 .as("result of get... after adding second value")
@@ -542,16 +593,14 @@ public class MultipleComplexAttributeTester<T1 extends Element, T2 extends Eleme
      */
     private void testSetPropertyWithHash() {
         var element = this.elementSupplier.get();
-        var propertyRed = this.attributeRedSupplier.get();
+        var propertyRed = this.attributeSupplier.get();
+        attributeSetMethod.accept(propertyRed, valueRed);
         element.setProperty(attributeName.hashCode(), attributeName, propertyRed);
-        assertThat(this.hasMethod.test(element))
-                .as("result of has... after adding value")
-                .isTrue();
         assertThat(this.getMethod.apply(element))
                 .as("result of get... after adding first value")
                 .containsExactly(propertyRed);
-
-        var propertyBlue = this.attributeBlueSupplier.get();
+        var propertyBlue = this.attributeSupplier.get();
+        attributeSetMethod.accept(propertyBlue, valueBlue);
         element.setProperty(attributeName.hashCode(), attributeName, propertyBlue);
         assertThat(this.getMethod.apply(element))
                 .as("result of get... after adding second value")

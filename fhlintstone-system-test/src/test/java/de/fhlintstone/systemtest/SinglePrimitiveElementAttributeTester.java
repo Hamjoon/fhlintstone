@@ -22,7 +22,9 @@ package de.fhlintstone.systemtest;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
+import java.util.List;
 import java.util.function.BiConsumer;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
@@ -30,6 +32,7 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NonNull;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.r4.model.DateTimeType;
 import org.hl7.fhir.r4.model.Element;
 import org.hl7.fhir.r4.model.Patient;
 import org.hl7.fhir.r4.model.StringType;
@@ -48,7 +51,7 @@ import org.hl7.fhir.r4.model.StringType;
  *
  */
 @Builder(setterPrefix = "with")
-public class SinglePrimitiveAttributeTester<T1 extends Element, T2 extends Element, T3> {
+public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extends Element, T3> {
 
     /**
      * The name of the attribute under test.
@@ -58,11 +61,18 @@ public class SinglePrimitiveAttributeTester<T1 extends Element, T2 extends Eleme
     private final String attributeName;
 
     /**
-     * The expected type code.
+     * The expected type code of the attribute.
      */
     @Getter
     @NonNull
     private String attributeTypeCode;
+
+    /**
+     * The expected individual type codes of the property.
+     * If not set, the attributeTypeCode will be used.
+     */
+    @Getter
+    private List<String> propertyTypeCodes;
 
     /**
      * The expected minimum cardinality
@@ -420,9 +430,15 @@ public class SinglePrimitiveAttributeTester<T1 extends Element, T2 extends Eleme
     private void testGetTypesForProperty() {
         var element = this.elementSupplier.get();
         final var hash = this.attributeName.hashCode();
-        assertThat(element.getTypesForProperty(hash, attributeName))
-                .as("types reported for property")
-                .containsExactlyInAnyOrder(attributeTypeCode);
+        if (propertyTypeCodes != null) {
+            assertThat(element.getTypesForProperty(hash, attributeName))
+                    .as("types reported for property")
+                    .containsAll(propertyTypeCodes);
+        } else {
+            assertThat(element.getTypesForProperty(hash, attributeName))
+                    .as("types reported for property")
+                    .containsExactly(attributeTypeCode);
+        }
     }
 
     /**
@@ -436,11 +452,16 @@ public class SinglePrimitiveAttributeTester<T1 extends Element, T2 extends Eleme
         @SuppressWarnings("unchecked")
         T1 elementCopy = (T1) element.copy();
 
+        // DateTimeTypes might differ in the time zone naming when cloned (Europe/Berlin vs. GMT+01:00)
+        BiPredicate<DateTimeType, DateTimeType> dateTimeComparison = (d1, d2) -> d1.equalsShallow(d2);
+
         assertThat(this.hasMethod.test(elementCopy))
                 .as("result of has... after copying element")
                 .isTrue();
         assertThat(this.getMethod.apply(elementCopy))
                 .as("result of get... after copying element")
+                .usingRecursiveComparison()
+                .withEqualsForType(dateTimeComparison, DateTimeType.class)
                 .isEqualTo(this.valueRed);
     }
 
@@ -512,9 +533,12 @@ public class SinglePrimitiveAttributeTester<T1 extends Element, T2 extends Eleme
         var element = this.elementSupplier.get();
         this.setMethod.accept(element, this.valueRed);
 
+        var isChoiceField = (propertyTypeCodes != null) && (!propertyTypeCodes.isEmpty());
+        var propertyName = isChoiceField ? attributeName + "[x]" : attributeName;
         var children = element.children();
         assertThat(children)
-                .filteredOn(c -> c.getName().equals(attributeName))
+                .filteredOn(c -> c.getName().equals(propertyName))
+                .as("list of child elements with attribute name %s", propertyName)
                 .singleElement()
                 .satisfies(property -> {
                     assertThat(property.getTypeCode())

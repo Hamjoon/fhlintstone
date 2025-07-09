@@ -29,6 +29,7 @@ import lombok.NonNull;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4.model.Element;
 import org.hl7.fhir.r4.model.Extension;
+import org.hl7.fhir.r4.model.IdType;
 import org.hl7.fhir.r4.model.StringType;
 
 /**
@@ -42,7 +43,7 @@ import org.hl7.fhir.r4.model.StringType;
  * @param <T1> the generated type under test (the element type)
  */
 @Builder(setterPrefix = "with")
-public class AttributeIndependentTester<T1 extends Element> {
+public class AttributeIndependentElementTester<T1 extends Element> {
 
     /**
      * Creates a new element (object under test).
@@ -56,6 +57,13 @@ public class AttributeIndependentTester<T1 extends Element> {
      */
     @Getter
     private final String fhirType;
+
+    /**
+     * Whether the type is derived from a primitive type (that does not have an id attribute)
+     */
+    @Getter
+    @Builder.Default
+    private final boolean primitive = false;
 
     /**
      * Executes the tests.
@@ -81,9 +89,9 @@ public class AttributeIndependentTester<T1 extends Element> {
      * Tests {@link Element#fhirType()}.
      */
     void testFhirType() {
-        if (fhirType != null) {
+        if (this.fhirType != null) {
             var element = this.elementSupplier.get();
-            assertThat(element.fhirType()).isEqualTo(fhirType);
+            assertThat(element.fhirType()).isEqualTo(this.fhirType);
         }
     }
 
@@ -113,8 +121,10 @@ public class AttributeIndependentTester<T1 extends Element> {
      */
     void testRemoveChildOfBaseType() {
         var element = this.elementSupplier.get();
-        var extension1 = (Extension) element.addExtension().setId("ext1");
-        var extension2 = (Extension) element.addExtension().setId("ext2");
+        var extension1 = (Extension)
+                element.addExtension().setUrl("http://some.extension/1").setId("ext1");
+        var extension2 = (Extension)
+                element.addExtension().setUrl("http://some.extension/2").setId("ext2");
         element.removeChild("extension", extension1);
         assertThat(element.getExtension()).containsExactly(extension2);
     }
@@ -182,7 +192,7 @@ public class AttributeIndependentTester<T1 extends Element> {
         var element = this.elementSupplier.get();
         final var fieldName = "id";
         final var hash = fieldName.hashCode();
-        element.setProperty(hash, fieldName, new StringType("id42"));
+        element.setProperty(hash, fieldName, new IdType("id42"));
         assertThat(element.getId()).isEqualTo("id42");
     }
 
@@ -194,7 +204,7 @@ public class AttributeIndependentTester<T1 extends Element> {
     void testSetPropertyOfBaseTypeWithoutHash() {
         var element = this.elementSupplier.get();
         final var fieldName = "id";
-        element.setProperty(fieldName, new StringType("id42"));
+        element.setProperty(fieldName, new IdType("id42"));
         assertThat(element.getId()).isEqualTo("id42");
     }
 
@@ -204,9 +214,15 @@ public class AttributeIndependentTester<T1 extends Element> {
      * correctly delegates to the base type hierarchy.
      */
     void testEqualsDeepWithDifferingBaseAttributes() {
-        final var element1 = this.elementSupplier.get().setId("id1");
-        final var element2 = this.elementSupplier.get().setId("id2");
-        assertThat(element1.equalsDeep(element2)).isFalse();
+        if (!isPrimitive()) {
+            final var element1 = this.elementSupplier.get();
+            final var element2 = this.elementSupplier.get();
+            element1.setId("id1");
+            element2.setId("id2");
+            assertThat(element1.equalsDeep(element2))
+                    .as("result of equalsDeep with differing base attributes")
+                    .isFalse();
+        }
     }
 
     /**
@@ -215,9 +231,13 @@ public class AttributeIndependentTester<T1 extends Element> {
      * correctly recognizes differing types.
      */
     void testEqualsDeepWithDifferingType() {
-        final var element = this.elementSupplier.get().setId("id1");
-        final var otherElement = new StringType().setId("id1");
-        assertThat(element.equalsDeep(otherElement)).isFalse();
+        final var element = this.elementSupplier.get();
+        element.setId("id1");
+        final var otherElement = new StringType();
+        otherElement.setId("id1");
+        assertThat(element.equalsDeep(otherElement))
+                .as("result of equalsDeep with differing types")
+                .isFalse();
     }
 
     /**
@@ -226,9 +246,15 @@ public class AttributeIndependentTester<T1 extends Element> {
      * correctly delegates to the base type hierarchy.
      */
     void testEqualsShallowWithDifferingBaseAttributes() {
-        final var element1 = this.elementSupplier.get().setId("id1");
-        final var element2 = this.elementSupplier.get().setId("id2");
-        assertThat(element1.equalsShallow(element2)).isFalse();
+        if (!isPrimitive()) {
+            final var element1 = this.elementSupplier.get();
+            element1.setId("id1");
+            final var element2 = this.elementSupplier.get();
+            element2.setId("id2");
+            assertThat(element1.equalsShallow(element2))
+                    .as("result of equalsShallow with differing base attributes")
+                    .isFalse();
+        }
     }
 
     /**
@@ -237,8 +263,12 @@ public class AttributeIndependentTester<T1 extends Element> {
      * correctly recognizes differing types.
      */
     void testEqualsShallowWithDifferingType() {
-        final var element = this.elementSupplier.get().setId("id1");
-        final var otherElement = new StringType().setId("id1");
-        assertThat(element.equalsShallow(otherElement)).isFalse();
+        final var element = this.elementSupplier.get();
+        element.setId("id1");
+        final var otherElement = new StringType();
+        otherElement.setId("id1");
+        assertThat(element.equalsShallow(otherElement))
+                .as("result of equalsShallow with differing types")
+                .isFalse();
     }
 }

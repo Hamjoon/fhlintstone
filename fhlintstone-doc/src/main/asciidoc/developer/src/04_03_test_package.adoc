@@ -23,9 +23,11 @@ URL collisions between packages can lead to very confusing errors in the integra
 . Create the input folder `input/fsh` and place whatever FSH source files required into this folder.
 . Create a new file `package.json` with the package manifest or copy and adapt an existing manifest.
 . Create a new file `sushi-config.yaml` or copy and adapt an existing SUSHI configuration.
-. Create a new file `assembly.xml` or copy and adapt an existing configuration for the https://maven.apache.org/plugins/maven-assembly-plugin/[Maven Assembly Plugin].
 . Add a `Makefile` - preferably by copying an existing one. Make sure that all source files are listed in the `SOURCE_FILES` variable.
 . Extend the `PACKAGES` variable in the main https://codeberg.org/Fhlintstone/fhlintstone/src/branch/master/fhlintstone-test-data/src/main/fhir/Makefile[`Makefile`] to include the package in the semi-automatic build process.
 . Execute `make` in the base path https://codeberg.org/Fhlintstone/fhlintstone/src/branch/master/fhlintstone-test-data/src/main/fhir[`src/main/fhir`] to automatically build the package contents.
+. Create a new https://maven.apache.org/plugins/maven-assembly-plugin/assembly.html[assembly descriptor] in the folder `assembly` (which resides on the same level as the package folders).
+  By convention, the assembly descriptor is named after the package it belongs to.
+  It is advisable to copy and adapt an existing configuration.
 
 Note that you will have to execute the Maven build to ensure that the new package is distributed to the other submodules and can be used for local test executions.

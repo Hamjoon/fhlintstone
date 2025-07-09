@@ -40,7 +40,8 @@
 							<finalName>test-data</finalName>
 							<appendAssemblyId>true</appendAssemblyId>
 							<outputDirectory>${project.build.outputDirectory}</outputDirectory>
-							<descriptorSourceDirectory>src/main/fhir/</descriptorSourceDirectory>
+							<descriptorSourceDirectory>src/main/fhir/assembly/</descriptorSourceDirectory>
+							<ignoreMissingDescriptor>true</ignoreMissingDescriptor>
 						</configuration>
 					</execution>
 

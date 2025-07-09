@@ -1,0 +1,58 @@
+<Patient xmlns="http://hl7.org/fhir">
+  <id value="SamplePatientGeneral01" />
+  <meta>
+    <profile value="http://fhlintstone.de/test/pkg0024/StructureDefinition/PatientGeneral" />
+  </meta>
+  <extension url="http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionPatientDate">
+    <valueDateTime value="2024-01-02T03:04:05+06:00" />
+  </extension>
+  <extension url="http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionPatientString">
+    <valueString value="String 1" />
+  </extension>
+  <extension url="http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionPatientString">
+    <valueString value="String 2" />
+  </extension>
+  <extension url="http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionPatientString">
+    <valueString value="String 3" />
+  </extension>
+  <extension url="http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionPatientInteger">
+    <valueInteger value="1" />
+  </extension>
+  <extension url="http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionPatientInteger">
+    <valueInteger value="2" />
+  </extension>
+  <extension url="http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionPatientInteger">
+    <valueInteger value="42" />
+  </extension>
+  <extension url="http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionPatientBoolean">
+    <valueBoolean value="true" />
+  </extension>
+  <active value="true" />
+  <name>
+    <extension url="http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionHumanNameString">
+      <valueString value="String on Name" />
+    </extension>
+    <use value="official" />
+    <text value="John Doe" />
+    <family value="Doe" />
+    <given value="John" />
+  </name>
+  <contact>
+    <extension url="http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionContactInteger">
+      <valueInteger value="7" />
+    </extension>
+    <relationship>
+      <coding>
+        <system value="http://terminology.hl7.org/CodeSystem/v2-0131" />
+        <code value="C" />
+        <display value="Emergency Contact" />
+      </coding>
+    </relationship>
+    <name>
+      <use value="official" />
+      <text value="Jane Doe" />
+      <family value="Doe" />
+      <given value="Jane" />
+    </name>
+  </contact>
+</Patient>

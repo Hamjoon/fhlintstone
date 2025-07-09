@@ -20,9 +20,9 @@
 package de.fhlintstone.systemtest.model;
 
 import ca.uhn.fhir.model.api.annotation.Child;
-import de.fhlintstone.systemtest.AttributeIndependentTester;
-import de.fhlintstone.systemtest.MultiplePrimitiveAttributeTester;
-import de.fhlintstone.systemtest.SinglePrimitiveAttributeTester;
+import de.fhlintstone.systemtest.AttributeIndependentElementTester;
+import de.fhlintstone.systemtest.MultiplePrimitiveElementAttributeTester;
+import de.fhlintstone.systemtest.SinglePrimitiveElementAttributeTester;
 import de.fhlintstone.systemtest.TestUtilities;
 import java.text.ParseException;
 import java.util.Date;
@@ -40,7 +40,7 @@ class LogicalSubmodelTest {
 
     @Test
     void testAttributeIndependent() {
-        AttributeIndependentTester.<LogicalSubmodel>builder()
+        AttributeIndependentElementTester.<LogicalSubmodel>builder()
                 .withElementSupplier(LogicalSubmodel::new)
                 .withFhirType("FhlintstoneLogicalSubModel")
                 .build()
@@ -50,7 +50,7 @@ class LogicalSubmodelTest {
     @Test
     void testFieldNine() {
         // FieldNine 0..* string "any number of strings"
-        MultiplePrimitiveAttributeTester.<LogicalSubmodel, StringType, String>builder()
+        MultiplePrimitiveElementAttributeTester.<LogicalSubmodel, StringType, String>builder()
                 .withAttributeName("FieldNine")
                 .withAttributeTypeCode("string")
                 .withAttributeMinCardinality(0)
@@ -74,7 +74,7 @@ class LogicalSubmodelTest {
     @Test
     void testFieldTen() throws ParseException {
         // FieldTen 0..1 date "an optional date"
-        SinglePrimitiveAttributeTester.<LogicalSubmodel, DateType, Date>builder()
+        SinglePrimitiveElementAttributeTester.<LogicalSubmodel, DateType, Date>builder()
                 .withAttributeName("FieldTen")
                 .withAttributeTypeCode("date")
                 .withAttributeMinCardinality(0)

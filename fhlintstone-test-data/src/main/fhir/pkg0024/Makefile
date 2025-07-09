@@ -5,8 +5,21 @@
 # that would have to be installed on each build host.
 
 SOURCE_FILES = input/fsh/codesystem.fsh \
+               input/fsh/extension.fsh \
                input/fsh/model.fsh \
+               input/fsh/profile.fsh \
                input/fsh/valueset.fsh
+
+XML_TARGETS = fsh-generated/resources/Patient-SamplePatientGeneral01.xml \
+              fsh-generated/resources/Patient-SamplePatientSpecialized01.xml
+
+.PHONY: all
+all: fsh-generated/fsh-index.txt $(XML_TARGETS)
 
 fsh-generated/fsh-index.txt: $(SOURCE_FILES)
 	sushi -s
+
+$(XML_TARGETS): %.xml: %.json
+	fhir clear
+	fhir push $<
+	fhir save $@ --xml --pretty

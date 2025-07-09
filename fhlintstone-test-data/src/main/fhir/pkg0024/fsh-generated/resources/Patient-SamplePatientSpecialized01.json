@@ -1,0 +1,165 @@
+{
+  "resourceType": "Patient",
+  "id": "SamplePatientSpecialized01",
+  "meta": {
+    "profile": [
+      "http://fhlintstone.de/test/pkg0024/StructureDefinition/PatientSpecialized"
+    ]
+  },
+  "name": [
+    {
+      "given": [
+        "John"
+      ],
+      "use": "official",
+      "text": "John Doe",
+      "family": "Doe"
+    }
+  ],
+  "address": [
+    {
+      "line": [
+        "Sample Street 42a"
+      ],
+      "_line": [
+        {
+          "extension": [
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/iso21090-ADXP-streetName",
+              "valueString": "Sample Street"
+            },
+            {
+              "url": "http://hl7.org/fhir/StructureDefinition/iso21090-ADXP-houseNumber",
+              "valueString": "42a"
+            }
+          ]
+        }
+      ],
+      "city": "Smalltown",
+      "postalCode": "12345",
+      "country": "NZ"
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionPatientInteger",
+      "valueInteger": 42
+    },
+    {
+      "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionPatientBoolean",
+      "valueBoolean": true
+    },
+    {
+      "extension": [
+        {
+          "url": "stringField",
+          "valueString": "Level One String"
+        },
+        {
+          "extension": [
+            {
+              "url": "stringField",
+              "valueString": "Level Two A String"
+            },
+            {
+              "extension": [
+                {
+                  "url": "stringField",
+                  "valueString": "Level Three A1 String"
+                }
+              ],
+              "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionSpecializedPatientLevelThree"
+            },
+            {
+              "extension": [
+                {
+                  "url": "stringField",
+                  "valueString": "Level Three A2 String"
+                }
+              ],
+              "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionSpecializedPatientLevelThree"
+            }
+          ],
+          "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionSpecializedPatientLevelTwo"
+        },
+        {
+          "extension": [
+            {
+              "url": "stringField",
+              "valueString": "Level Two B String"
+            },
+            {
+              "extension": [
+                {
+                  "url": "stringField",
+                  "valueString": "Level Three B1 String"
+                }
+              ],
+              "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionSpecializedPatientLevelThree"
+            },
+            {
+              "extension": [
+                {
+                  "url": "stringField",
+                  "valueString": "Level Three B2 String"
+                }
+              ],
+              "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionSpecializedPatientLevelThree"
+            }
+          ],
+          "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionSpecializedPatientLevelTwo"
+        }
+      ],
+      "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionSpecializedPatientLevelOne"
+    },
+    {
+      "extension": [
+        {
+          "url": "data",
+          "valueString": "some string"
+        },
+        {
+          "valuePeriod": {
+            "start": "2020-01-01",
+            "end": "2020-12-31"
+          },
+          "url": "validity"
+        }
+      ],
+      "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionWithChoiceField"
+    },
+    {
+      "extension": [
+        {
+          "url": "data",
+          "valueDateTime": "1980-02-03T05:06:07+08:00"
+        },
+        {
+          "valuePeriod": {
+            "start": "2021-01-01",
+            "end": "2021-12-31"
+          },
+          "url": "validity"
+        }
+      ],
+      "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionWithChoiceField"
+    },
+    {
+      "extension": [
+        {
+          "url": "data",
+          "valueBoolean": true
+        },
+        {
+          "valuePeriod": {
+            "start": "2022-01-01",
+            "end": "2022-12-31"
+          },
+          "url": "validity"
+        }
+      ],
+      "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionWithChoiceField"
+    }
+  ],
+  "active": true
+}

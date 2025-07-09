@@ -23,11 +23,11 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 import ca.uhn.fhir.context.FhirContext;
 import ca.uhn.fhir.model.api.annotation.Child;
-import de.fhlintstone.systemtest.AttributeIndependentTester;
-import de.fhlintstone.systemtest.MultipleComplexAttributeTester;
-import de.fhlintstone.systemtest.MultiplePrimitiveAttributeTester;
-import de.fhlintstone.systemtest.SingleComplexAttributeTester;
-import de.fhlintstone.systemtest.SinglePrimitiveAttributeTester;
+import de.fhlintstone.systemtest.AttributeIndependentElementTester;
+import de.fhlintstone.systemtest.MultipleComplexElementAttributeTester;
+import de.fhlintstone.systemtest.MultiplePrimitiveElementAttributeTester;
+import de.fhlintstone.systemtest.SingleComplexElementAttributeTester;
+import de.fhlintstone.systemtest.SinglePrimitiveElementAttributeTester;
 import de.fhlintstone.systemtest.TestUtilities;
 import java.io.IOException;
 import java.text.ParseException;
@@ -49,12 +49,12 @@ class LogicalModelTest {
 
     @Test
     void testAttributeIndependent() {
-        AttributeIndependentTester.<LogicalModel>builder()
+        AttributeIndependentElementTester.<LogicalModel>builder()
                 .withElementSupplier(LogicalModel::new)
                 .withFhirType("FhlintstoneLogicalModel")
                 .build()
                 .runTests();
-        AttributeIndependentTester.<LogicalModel.FieldFiveType>builder()
+        AttributeIndependentElementTester.<LogicalModel.FieldFiveType>builder()
                 .withElementSupplier(LogicalModel.FieldFiveType::new)
                 .build()
                 .runTests();
@@ -63,7 +63,7 @@ class LogicalModelTest {
     @Test
     void testFieldOne() {
         // FieldOne 0..* string "any number of strings"
-        MultiplePrimitiveAttributeTester.<LogicalModel, StringType, String>builder()
+        MultiplePrimitiveElementAttributeTester.<LogicalModel, StringType, String>builder()
                 .withAttributeName("FieldOne")
                 .withAttributeTypeCode("string")
                 .withAttributeMinCardinality(0)
@@ -87,7 +87,7 @@ class LogicalModelTest {
     @Test
     void testFieldTwo() {
         // FieldTwo 0..1 date "an optional date"
-        SinglePrimitiveAttributeTester.<LogicalModel, DateType, Date>builder()
+        SinglePrimitiveElementAttributeTester.<LogicalModel, DateType, Date>builder()
                 .withAttributeName("FieldTwo")
                 .withAttributeTypeCode("date")
                 .withAttributeMinCardinality(0)
@@ -111,7 +111,7 @@ class LogicalModelTest {
     @Test
     void testFieldThree() {
         // FieldThree 1..* integer "one or multiple integers"
-        MultiplePrimitiveAttributeTester.<LogicalModel, IntegerType, Integer>builder()
+        MultiplePrimitiveElementAttributeTester.<LogicalModel, IntegerType, Integer>builder()
                 .withAttributeName("FieldThree")
                 .withAttributeTypeCode("integer")
                 .withAttributeMinCardinality(1)
@@ -135,7 +135,7 @@ class LogicalModelTest {
     @Test
     void testFieldFour() {
         // FieldFour 1..1 boolean "exactly one boolean"
-        SinglePrimitiveAttributeTester.<LogicalModel, BooleanType, Boolean>builder()
+        SinglePrimitiveElementAttributeTester.<LogicalModel, BooleanType, Boolean>builder()
                 .withAttributeName("FieldFour")
                 .withAttributeTypeCode("boolean")
                 .withAttributeMinCardinality(1)
@@ -161,7 +161,7 @@ class LogicalModelTest {
         // FieldFive 0..1 BackboneElement "an optional structure"
         //   FieldSix 0..1 date "with an an optional date"
         //   FieldSeven 0..* string "and any number of strings"
-        SingleComplexAttributeTester.<LogicalModel, LogicalModel.FieldFiveType>builder()
+        SingleComplexElementAttributeTester.<LogicalModel, LogicalModel.FieldFiveType>builder()
                 .withAttributeName("FieldFive")
                 .withAttributeTypeCode("BackboneElement")
                 .withAttributeMinCardinality(0)
@@ -180,7 +180,7 @@ class LogicalModelTest {
     @Test
     void testFieldSix() throws ParseException {
         // FieldSix 0..1 date "an optional date"
-        SinglePrimitiveAttributeTester.<LogicalModel.FieldFiveType, DateType, Date>builder()
+        SinglePrimitiveElementAttributeTester.<LogicalModel.FieldFiveType, DateType, Date>builder()
                 .withAttributeName("FieldSix")
                 .withAttributeTypeCode("date")
                 .withAttributeMinCardinality(0)
@@ -204,7 +204,7 @@ class LogicalModelTest {
     @Test
     void testFieldSeven() {
         // FieldSeven 0..* string "any number of strings"
-        MultiplePrimitiveAttributeTester.<LogicalModel.FieldFiveType, StringType, String>builder()
+        MultiplePrimitiveElementAttributeTester.<LogicalModel.FieldFiveType, StringType, String>builder()
                 .withAttributeName("FieldSeven")
                 .withAttributeTypeCode("string")
                 .withAttributeMinCardinality(0)
@@ -228,7 +228,7 @@ class LogicalModelTest {
     @Test
     void testFieldEight() {
         // FieldEight 0..* FhlintstoneLogicalSubModel "with complex sub-structure"
-        MultipleComplexAttributeTester.<LogicalModel, LogicalSubmodel>builder()
+        MultipleComplexElementAttributeTester.<LogicalModel, LogicalSubmodel>builder()
                 .withAttributeName("FieldEight")
                 .withAttributeTypeCode("http://fhlintstone.de/test/pkg0024/test-logical-submodel")
                 .withAttributeMinCardinality(0)

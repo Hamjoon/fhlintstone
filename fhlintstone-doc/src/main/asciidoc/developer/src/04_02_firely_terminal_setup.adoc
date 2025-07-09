@@ -1,0 +1,13 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-firely-terminal-setup]]
+=== Installing Firely Terminal
+
+Fhlintstone uses https://simplifier.net/downloads/firely-terminal[Firely Terminal] to convert <<g-resource,resources>> from JSON to XML for testing purposes. 
+
+While <<section-sushi-setup,SUSHI>> can be used to create resources (https://build.fhir.org/ig/HL7/fhir-shorthand/reference.html#defining-instances[instances]) that can be used to test the parsing and rendering process, it is only able to generate JSON files.
+Unfortunately, the HAPI implementations for XML and JSON have shown slightly different behavior in the past, so that we need to perform tests with both formats.
+To convert the instance resources contained in JSON files that were generated with SUSHI into XML files, Firely Terminal is used.
+Please follow the https://simplifier.net/downloads/firely-terminal[installation instructions] on the package site.
+Note that these https://docs.fire.ly/projects/Firely-Terminal/getting_started/InstallingFirelyTerminal.html[alternative installation instructions] offer platform-dependent instructions, but currently still refer to an outdated version of the .NET SDK dependency.
+Make sure that you add the `fhir` executable to the search path.

@@ -1,0 +1,89 @@
+{
+  "resourceType": "Patient",
+  "id": "SamplePatientGeneral01",
+  "meta": {
+    "profile": [
+      "http://fhlintstone.de/test/pkg0024/StructureDefinition/PatientGeneral"
+    ]
+  },
+  "name": [
+    {
+      "given": [
+        "John"
+      ],
+      "extension": [
+        {
+          "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionHumanNameString",
+          "valueString": "String on Name"
+        }
+      ],
+      "use": "official",
+      "text": "John Doe",
+      "family": "Doe"
+    }
+  ],
+  "contact": [
+    {
+      "relationship": [
+        {
+          "coding": [
+            {
+              "code": "C",
+              "system": "http://terminology.hl7.org/CodeSystem/v2-0131",
+              "display": "Emergency Contact"
+            }
+          ]
+        }
+      ],
+      "name": {
+        "given": [
+          "Jane"
+        ],
+        "use": "official",
+        "text": "Jane Doe",
+        "family": "Doe"
+      },
+      "extension": [
+        {
+          "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionContactInteger",
+          "valueInteger": 7
+        }
+      ]
+    }
+  ],
+  "extension": [
+    {
+      "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionPatientDate",
+      "valueDateTime": "2024-01-02T03:04:05+06:00"
+    },
+    {
+      "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionPatientString",
+      "valueString": "String 1"
+    },
+    {
+      "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionPatientString",
+      "valueString": "String 2"
+    },
+    {
+      "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionPatientString",
+      "valueString": "String 3"
+    },
+    {
+      "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionPatientInteger",
+      "valueInteger": 1
+    },
+    {
+      "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionPatientInteger",
+      "valueInteger": 2
+    },
+    {
+      "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionPatientInteger",
+      "valueInteger": 42
+    },
+    {
+      "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionPatientBoolean",
+      "valueBoolean": true
+    }
+  ],
+  "active": true
+}

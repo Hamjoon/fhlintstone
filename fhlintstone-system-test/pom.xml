@@ -49,6 +49,10 @@
 		</dependency>
 		<dependency>
 			<groupId>ca.uhn.hapi.fhir</groupId>
+			<artifactId>hapi-fhir-validation</artifactId>
+		</dependency>
+		<dependency>
+			<groupId>ca.uhn.hapi.fhir</groupId>
 			<artifactId>org.hl7.fhir.utilities</artifactId>
 		</dependency>
 		<!-- logging -->
@@ -204,6 +208,7 @@
 						</valueSetEnum>
 					</valueSetEnums>
 					<structureDefinitionClasses>
+						<!-- logical model -->
 						<structureDefinitionClass>
 							<structureDefinition>http://fhlintstone.de/test/pkg0024/test-logical-model</structureDefinition>
 							<targetNamespace>de.fhlintstone.systemtest.model</targetNamespace>
@@ -220,6 +225,71 @@
 							<structureDefinition>http://fhlintstone.de/test/pkg0024/test-logical-submodel</structureDefinition>
 							<targetNamespace>de.fhlintstone.systemtest.model</targetNamespace>
 							<className>LogicalSubmodel</className>
+						</structureDefinitionClass>
+						<!-- profiles with extensions -->
+						<structureDefinitionClass>
+							<structureDefinition>http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionSpecializedPatientLevelOne</structureDefinition>
+							<targetNamespace>de.fhlintstone.systemtest.profile</targetNamespace>
+							<className>ExtensionLevelOne</className>
+						</structureDefinitionClass>
+						<structureDefinitionClass>
+							<structureDefinition>http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionSpecializedPatientLevelTwo</structureDefinition>
+							<targetNamespace>de.fhlintstone.systemtest.profile</targetNamespace>
+							<className>ExtensionLevelTwo</className>
+						</structureDefinitionClass>
+						<structureDefinitionClass>
+							<structureDefinition>http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionSpecializedPatientLevelThree</structureDefinition>
+							<targetNamespace>de.fhlintstone.systemtest.profile</targetNamespace>
+							<className>ExtensionLevelThree</className>
+						</structureDefinitionClass>
+						<structureDefinitionClass>
+							<structureDefinition>http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionWithChoiceField</structureDefinition>
+							<targetNamespace>de.fhlintstone.systemtest.profile</targetNamespace>
+							<className>ExtensionWithChoiceField</className>
+						</structureDefinitionClass>
+						<structureDefinitionClass>
+							<structureDefinition>http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionWithFixedValue</structureDefinition>
+							<targetNamespace>de.fhlintstone.systemtest.profile</targetNamespace>
+							<className>ExtensionWithFixedValue</className>
+						</structureDefinitionClass>
+						<structureDefinitionClass>
+							<structureDefinition>http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtendedAddress</structureDefinition>
+							<targetNamespace>de.fhlintstone.systemtest.profile</targetNamespace>
+							<className>ExtendedAddress</className>
+							<nestedClasses>
+								<nestedClass>
+									<elementId>Address.line</elementId>
+									<superClass>org.hl7.fhir.r4.model.StringType</superClass>
+									<className>ExtendedLine</className>
+								</nestedClass>
+							</nestedClasses>
+						</structureDefinitionClass>
+						<structureDefinitionClass>
+							<structureDefinition>http://fhlintstone.de/test/pkg0024/StructureDefinition/PatientGeneral</structureDefinition>
+							<targetNamespace>de.fhlintstone.systemtest.profile</targetNamespace>
+							<className>PatientGeneral</className>
+							<nestedClasses>
+								<nestedClass>
+									<elementId>Patient.name</elementId>
+									<superClass>org.hl7.fhir.r4.model.HumanName</superClass>
+									<className>ExtendedName</className>
+								</nestedClass>
+								<nestedClass>
+									<elementId>Patient.contact</elementId>
+									<superClass>org.hl7.fhir.r4.model.Patient.ContactComponent</superClass>
+									<className>ExtendedContact</className>
+								</nestedClass>
+							</nestedClasses>
+						</structureDefinitionClass>
+						<structureDefinitionClass>
+							<structureDefinition>http://fhlintstone.de/test/pkg0024/StructureDefinition/PatientSpecialized</structureDefinition>
+							<targetNamespace>de.fhlintstone.systemtest.profile</targetNamespace>
+							<className>PatientSpecialized</className>
+						</structureDefinitionClass>
+						<structureDefinitionClass>
+							<structureDefinition>http://fhlintstone.de/test/pkg0024/StructureDefinition/PatientFixed</structureDefinition>
+							<targetNamespace>de.fhlintstone.systemtest.profile</targetNamespace>
+							<className>PatientFixed</className>
 						</structureDefinitionClass>
 					</structureDefinitionClasses>				
 				</configuration>
