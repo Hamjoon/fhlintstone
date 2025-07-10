@@ -20,7 +20,8 @@ Description: "General Patient (first level of derivation)"
                              ExtensionPatientString    named stringsExt  0..* and
                              ExtensionPatientInteger   named integersExt 1..* and
                              ExtensionPatientBoolean   named booleanExt  1..1
-* name.extension    contains ExtensionHumanNameString  named stringExt   0..1
+// TODO #161 disabled until top-level classes for anonymous nested types are supported
+// * name.extension    contains ExtensionHumanNameString  named stringExt   0..1
 * contact.extension contains ExtensionContactInteger   named integerExt  0..1
 
 Profile: PatientSpecialized
@@ -56,7 +57,8 @@ Description: "Sample of PatientGeneral"
   * text = "John Doe"
   * family = "Doe"
   * given = "John"
-  * extension[stringExt].valueString = "String on Name"
+// TODO #161 disabled until top-level classes for anonymous nested types are supported
+//  * extension[stringExt].valueString = "String on Name"
 * contact[+]
   * relationship.coding = http://terminology.hl7.org/CodeSystem/v2-0131#C "Emergency Contact"
   * name

@@ -33,7 +33,12 @@ import de.fhlintstone.systemtest.TestUtilities;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
+import java.util.List;
+import java.util.TimeZone;
+import lombok.extern.slf4j.XSlf4j;
 import org.hl7.fhir.r4.model.BooleanType;
+import org.hl7.fhir.r4.model.CodeableConcept;
+import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.DateTimeType;
 import org.hl7.fhir.r4.model.HumanName;
 import org.hl7.fhir.r4.model.HumanName.NameUse;
@@ -42,7 +47,12 @@ import org.hl7.fhir.r4.model.Patient;
 import org.hl7.fhir.r4.model.StringType;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
+import org.skyscreamer.jsonassert.JSONCompare;
+import org.skyscreamer.jsonassert.JSONCompareMode;
+import org.xmlunit.builder.DiffBuilder;
+import org.xmlunit.builder.Input;
 
+@XSlf4j
 class PatientGeneralTest {
 
     @Test
@@ -159,6 +169,7 @@ class PatientGeneralTest {
     }
 
     @Test
+    @Disabled("disabled until top-level classes for anonymous nested types are supported")
     void testNameStringExt() {
         // * name.extension contains ExtensionHumanNameString named stringExt 0..1
         SinglePrimitiveElementAttributeTester.<PatientGeneral.ExtendedName, StringType, String>builder()
@@ -170,12 +181,13 @@ class PatientGeneralTest {
                 .withAttributeSupplier(StringType::new)
                 .withValueRed("red")
                 .withValueBlue("blue")
-                .withGetMethod(PatientGeneral.ExtendedName::getStringExt)
-                .withHasMethod(PatientGeneral.ExtendedName::hasStringExt)
-                .withSetMethod(PatientGeneral.ExtendedName::setStringExt)
-                .withGetElementMethod(PatientGeneral.ExtendedName::getStringExtElement)
-                .withHasElementMethod(PatientGeneral.ExtendedName::hasStringExtElement)
-                .withSetElementMethod(PatientGeneral.ExtendedName::setStringExtElement)
+                // TODO #161 disabled until top-level classes for anonymous nested types are supported
+                //                .withGetMethod(PatientGeneral.ExtendedName::getStringExt)
+                //                .withHasMethod(PatientGeneral.ExtendedName::hasStringExt)
+                //                .withSetMethod(PatientGeneral.ExtendedName::setStringExt)
+                //                .withGetElementMethod(PatientGeneral.ExtendedName::getStringExtElement)
+                //                .withHasElementMethod(PatientGeneral.ExtendedName::hasStringExtElement)
+                //                .withSetElementMethod(PatientGeneral.ExtendedName::setStringExtElement)
                 .withAttributeGetMethod(StringType::getValue)
                 .withAttributeSetMethod(StringType::setValue)
                 .build()
@@ -318,8 +330,98 @@ class PatientGeneralTest {
     }
 
     @Test
-    @Disabled("not yet implemented")
-    void testRender() {
-        fail("Not yet implemented");
+    @Disabled("due to #167")
+    void testRenderToJSON() {
+        // TODO #167 re-enable after fixing duplicate extensions
+        final var context = FhirContext.forR4();
+        final var expectedPatient = TestUtilities.readResource("Patient-SamplePatientGeneral01.json");
+        final var patient = preparePatientForRendering();
+        final var jsonParser = context.newJsonParser().setPrettyPrint(true);
+        final var renderedPatient = jsonParser.encodeResourceToString(patient);
+        final var compareResult =
+                JSONCompare.compareJSON(expectedPatient, renderedPatient, JSONCompareMode.NON_EXTENSIBLE);
+        if (compareResult.failed()) {
+            logger.info("Expected:\n{}", expectedPatient);
+            logger.info("Rendered:\n{}", renderedPatient);
+            fail(compareResult.getMessage());
+        }
+    }
+
+    @Test
+    void testRenderToXML() {
+        final var context = FhirContext.forR4();
+        final var expectedPatient = TestUtilities.readResource("Patient-SamplePatientGeneral01.xml");
+        final var patient = preparePatientForRendering();
+        final var xmlParser = context.newXmlParser().setPrettyPrint(true);
+        final var renderedPatient = xmlParser.encodeResourceToString(patient);
+        final var diff = DiffBuilder.compare(Input.fromString(expectedPatient))
+                .withTest(Input.fromString(renderedPatient))
+                .ignoreWhitespace()
+                .build();
+        if (diff.hasDifferences()) {
+            logger.info("Expected:\n{}", expectedPatient);
+            logger.info("Rendered:\n{}", renderedPatient);
+            fail(diff.toString());
+        }
+    }
+
+    private PatientGeneral preparePatientForRendering() {
+        final var patient = new PatientGeneral();
+        patient.setId("SamplePatientGeneral01");
+
+        // * active = true
+        patient.setActive(true);
+        // * name[+]
+        //   * use = #official "Official"
+        //   * text = "John Doe"
+        //   * family = "Doe"
+        //   * given = "John"
+        //   * extension[stringExt].valueString = "String on Name"
+        // TODO #161 disabled until top-level classes for anonymous nested types are supported
+        // final var name = new PatientGeneral.ExtendedName();
+        final var name = new HumanName();
+        name.setUse(NameUse.OFFICIAL).setText("John Doe").setFamily("Doe").setGiven(List.of(new StringType("John")));
+        // TODO #161 disabled until top-level classes for anonymous nested types are supported
+        // name.setStringExt("String on Name");
+        patient.addName(name);
+
+        // * contact[+]
+        //   * relationship.coding = http://terminology.hl7.org/CodeSystem/v2-0131#C "Emergency Contact"
+        //   * name
+        //     * use = #official "Official"
+        //     * text = "Jane Doe"
+        //     * family = "Doe"
+        //     * given = "Jane"
+        //   * extension[integerExt].valueInteger = 7
+        final var contact = new PatientGeneral.ExtendedContact();
+        contact.addRelationship(new CodeableConcept(
+                new Coding("http://terminology.hl7.org/CodeSystem/v2-0131", "C", "Emergency Contact")));
+        contact.setName(new HumanName()
+                .setUse(NameUse.OFFICIAL)
+                .setText("Jane Doe")
+                .setFamily("Doe")
+                .setGiven(List.of(new StringType("Jane"))));
+        contact.setIntegerExt(7);
+        patient.addContact(contact);
+
+        // * extension[dateExt].valueDateTime = "2024-01-02T03:04:05+06:00"
+        patient.setDateExt(Date.from(Instant.from(DateTimeFormatter.ISO_DATE_TIME.parse("2024-01-02T03:04:05+06:00"))));
+        patient.getDateExtElement().setTimeZone(TimeZone.getTimeZone("GMT+06:00"));
+
+        // * extension[stringsExt][+].valueString = "String 1"
+        // * extension[stringsExt][+].valueString = "String 2"
+        // * extension[stringsExt][+].valueString = "String 3"
+        patient.setStringsExt(
+                List.of(new StringType("String 1"), new StringType("String 2"), new StringType("String 3")));
+
+        // * extension[integersExt][+].valueInteger = 1
+        // * extension[integersExt][+].valueInteger = 2
+        // * extension[integersExt][+].valueInteger = 42
+        patient.setIntegersExt(List.of(new IntegerType(1), new IntegerType(2), new IntegerType(42)));
+
+        // * extension[booleanExt].valueBoolean = true
+        patient.setBooleanExt(true);
+
+        return patient;
     }
 }

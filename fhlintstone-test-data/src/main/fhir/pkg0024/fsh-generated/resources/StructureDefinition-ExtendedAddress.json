@@ -360,7 +360,6 @@
         "path": "Address.line",
         "short": "Street name, number, direction & P.O. Box etc.",
         "definition": "This component contains the house number, apartment number, street name, street direction,  P.O. Box number, delivery hints, and similar address information.",
-        "comment": "Note that FHIR strings SHALL NOT exceed 1MB in size",
         "min": 0,
         "max": "*",
         "base": {
@@ -417,8 +416,8 @@
         "representation": [
           "xmlAttr"
         ],
-        "short": "Unique id for inter-element referencing",
-        "definition": "Unique id for the element within a resource (for internal references). This may be any string value that does not contain spaces.",
+        "short": "xml:id (or equivalent in JSON)",
+        "definition": "unique id for the element within a resource (for internal references)",
         "min": 0,
         "max": "1",
         "base": {
@@ -438,13 +437,7 @@
           }
         ],
         "isModifier": false,
-        "isSummary": false,
-        "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          }
-        ]
+        "isSummary": false
       },
       {
         "id": "Address.line.extension",
@@ -456,11 +449,10 @@
               "path": "url"
             }
           ],
-          "description": "Extensions are always sliced by (at least) url",
           "rules": "open"
         },
         "short": "Additional content defined by implementations",
-        "definition": "May be used to represent additional information that is not part of the basic definition of the element. To make the use of extensions safe and manageable, there is a strict set of governance  applied to the definition and use of extensions. Though any implementer can define an extension, there is a set of requirements that SHALL be met as part of the definition of the extension.",
+        "definition": "May be used to represent additional information that is not part of the basic definition of the resource. To make the use of extensions safe and manageable, there is a strict set of governance  applied to the definition and use of extensions. Though any implementer can define an extension, there is a set of requirements that SHALL be met as part of the definition of the extension.",
         "comment": "There can be no stigma associated with the use of extensions by any application, project, or standard - regardless of the institution or jurisdiction that uses or defines the extensions.  The use of extensions is what allows the FHIR specification to retain a core level of simplicity for everyone.",
         "alias": [
           "extensions",
@@ -492,25 +484,19 @@
             "severity": "error",
             "human": "Must have either extensions or value[x], not both",
             "expression": "extension.exists() != value.exists()",
-            "xpath": "exists(f:extension)!=exists(f:*[starts-with(local-name(.), \"value\")])",
+            "xpath": "exists(f:extension)!=exists(f:*[starts-with(local-name(.), 'value')])",
             "source": "http://hl7.org/fhir/StructureDefinition/Extension"
           }
         ],
         "isModifier": false,
-        "isSummary": false,
-        "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          }
-        ]
+        "isSummary": false
       },
       {
         "id": "Address.line.extension:streetName",
         "path": "Address.line.extension",
         "sliceName": "streetName",
         "short": "Additional content defined by implementations",
-        "definition": "May be used to represent additional information that is not part of the basic definition of the element. To make the use of extensions safe and manageable, there is a strict set of governance  applied to the definition and use of extensions. Though any implementer can define an extension, there is a set of requirements that SHALL be met as part of the definition of the extension.",
+        "definition": "May be used to represent additional information that is not part of the basic definition of the resource. To make the use of extensions safe and manageable, there is a strict set of governance  applied to the definition and use of extensions. Though any implementer can define an extension, there is a set of requirements that SHALL be met as part of the definition of the extension.",
         "comment": "There can be no stigma associated with the use of extensions by any application, project, or standard - regardless of the institution or jurisdiction that uses or defines the extensions.  The use of extensions is what allows the FHIR specification to retain a core level of simplicity for everyone.",
         "alias": [
           "extensions",
@@ -545,25 +531,19 @@
             "severity": "error",
             "human": "Must have either extensions or value[x], not both",
             "expression": "extension.exists() != value.exists()",
-            "xpath": "exists(f:extension)!=exists(f:*[starts-with(local-name(.), \"value\")])",
+            "xpath": "exists(f:extension)!=exists(f:*[starts-with(local-name(.), 'value')])",
             "source": "http://hl7.org/fhir/StructureDefinition/Extension"
           }
         ],
         "isModifier": false,
-        "isSummary": false,
-        "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          }
-        ]
+        "isSummary": false
       },
       {
         "id": "Address.line.extension:houseNumber",
         "path": "Address.line.extension",
         "sliceName": "houseNumber",
         "short": "Additional content defined by implementations",
-        "definition": "May be used to represent additional information that is not part of the basic definition of the element. To make the use of extensions safe and manageable, there is a strict set of governance  applied to the definition and use of extensions. Though any implementer can define an extension, there is a set of requirements that SHALL be met as part of the definition of the extension.",
+        "definition": "May be used to represent additional information that is not part of the basic definition of the resource. To make the use of extensions safe and manageable, there is a strict set of governance  applied to the definition and use of extensions. Though any implementer can define an extension, there is a set of requirements that SHALL be met as part of the definition of the extension.",
         "comment": "There can be no stigma associated with the use of extensions by any application, project, or standard - regardless of the institution or jurisdiction that uses or defines the extensions.  The use of extensions is what allows the FHIR specification to retain a core level of simplicity for everyone.",
         "alias": [
           "extensions",
@@ -598,18 +578,12 @@
             "severity": "error",
             "human": "Must have either extensions or value[x], not both",
             "expression": "extension.exists() != value.exists()",
-            "xpath": "exists(f:extension)!=exists(f:*[starts-with(local-name(.), \"value\")])",
+            "xpath": "exists(f:extension)!=exists(f:*[starts-with(local-name(.), 'value')])",
             "source": "http://hl7.org/fhir/StructureDefinition/Extension"
           }
         ],
         "isModifier": false,
-        "isSummary": false,
-        "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          }
-        ]
+        "isSummary": false
       },
       {
         "id": "Address.line.value",
@@ -618,7 +592,7 @@
           "xmlAttr"
         ],
         "short": "Primitive value for string",
-        "definition": "Primitive value for string",
+        "definition": "The actual value",
         "min": 0,
         "max": "1",
         "base": {
@@ -641,14 +615,15 @@
             ]
           }
         ],
-        "maxLength": 1048576
+        "maxLength": 1048576,
+        "isModifier": false,
+        "isSummary": false
       },
       {
         "id": "Address.city",
         "path": "Address.city",
         "short": "Name of city, town etc.",
         "definition": "The name of the city, town, suburb, village or other community or delivery center.",
-        "comment": "Note that FHIR strings SHALL NOT exceed 1MB in size",
         "alias": [
           "Municpality"
         ],
@@ -756,7 +731,6 @@
         "path": "Address.state",
         "short": "Sub-unit of country (abbreviations ok)",
         "definition": "Sub-unit of a country with limited sovereignty in a federally organized country. A code may be used if codes are in common use (e.g. US 2 letter state codes).",
-        "comment": "Note that FHIR strings SHALL NOT exceed 1MB in size",
         "alias": [
           "Province",
           "Territory"
@@ -809,7 +783,6 @@
         "path": "Address.postalCode",
         "short": "Postal code for area",
         "definition": "A postal code designating a region defined by the postal service.",
-        "comment": "Note that FHIR strings SHALL NOT exceed 1MB in size",
         "alias": [
           "Zip"
         ],
@@ -913,20 +886,9 @@
       },
       {
         "id": "Address.period",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
         "path": "Address.period",
         "short": "Time period when address was/is in use",
         "definition": "Time period when address was/is in use.",
-        "comment": "A Period specifies a range of time; the context of use will specify whether the entire range applies (e.g. \"the patient was an inpatient of the hospital for this time range\") or one value from the range applies (e.g. \"give to the patient between these two times\").\n\nPeriod is not used for a duration (a measure of elapsed time). See [Duration](datatypes.html#Duration).",
         "requirements": "Allows addresses to be placed in historical context.",
         "min": 0,
         "max": "1",
@@ -949,9 +911,6 @@
             }
           }
         ],
-        "condition": [
-          "ele-1"
-        ],
         "constraint": [
           {
             "key": "ele-1",
@@ -960,31 +919,11 @@
             "expression": "hasValue() or (children().count() > id.count())",
             "xpath": "@value|f:*|h:div",
             "source": "http://hl7.org/fhir/StructureDefinition/Element"
-          },
-          {
-            "key": "per-1",
-            "severity": "error",
-            "human": "If present, start SHALL have a lower value than end",
-            "expression": "start.hasValue().not() or end.hasValue().not() or (start <= end)",
-            "xpath": "not(exists(f:start/@value)) or not(exists(f:end/@value)) or (xs:dateTime(f:start/@value) <= xs:dateTime(f:end/@value))",
-            "source": "http://hl7.org/fhir/StructureDefinition/Period"
           }
         ],
         "isModifier": false,
         "isSummary": true,
         "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
-          {
-            "identity": "v2",
-            "map": "DR"
-          },
-          {
-            "identity": "rim",
-            "map": "IVL<TS>[lowClosed=\"true\" and highClosed=\"true\"] or URG<TS>[lowClosed=\"true\" and highClosed=\"true\"]"
-          },
           {
             "identity": "v2",
             "map": "XAD.12 / XAD.13 + XAD.14"
@@ -1003,6 +942,19 @@
   },
   "differential": {
     "element": [
+      {
+        "id": "Address.line.extension",
+        "path": "Address.line.extension",
+        "slicing": {
+          "discriminator": [
+            {
+              "type": "value",
+              "path": "url"
+            }
+          ],
+          "rules": "open"
+        }
+      },
       {
         "id": "Address.line.extension:streetName",
         "path": "Address.line.extension",

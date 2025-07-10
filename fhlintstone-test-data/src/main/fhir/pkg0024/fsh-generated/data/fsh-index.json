@@ -20,16 +20,16 @@
     "fshName": "SamplePatientGeneral01",
     "fshType": "Instance",
     "fshFile": "profile.fsh",
-    "startLine": 50,
-    "endLine": 75
+    "startLine": 51,
+    "endLine": 77
   },
   {
     "outputFile": "Patient-SamplePatientSpecialized01.json",
     "fshName": "SamplePatientSpecialized01",
     "fshType": "Instance",
     "fshFile": "profile.fsh",
-    "startLine": 77,
-    "endLine": 123
+    "startLine": 79,
+    "endLine": 125
   },
   {
     "outputFile": "StructureDefinition-ExtendedAddress.json",
@@ -132,8 +132,8 @@
     "fshName": "PatientFixed",
     "fshType": "Profile",
     "fshFile": "profile.fsh",
-    "startLine": 34,
-    "endLine": 46
+    "startLine": 35,
+    "endLine": 47
   },
   {
     "outputFile": "StructureDefinition-PatientGeneral.json",
@@ -141,15 +141,15 @@
     "fshType": "Profile",
     "fshFile": "profile.fsh",
     "startLine": 15,
-    "endLine": 24
+    "endLine": 25
   },
   {
     "outputFile": "StructureDefinition-PatientSpecialized.json",
     "fshName": "PatientSpecialized",
     "fshType": "Profile",
     "fshFile": "profile.fsh",
-    "startLine": 26,
-    "endLine": 32
+    "startLine": 27,
+    "endLine": 33
   },
   {
     "outputFile": "StructureDefinition-fhlintstone-logical-model.json",

@@ -11,12 +11,6 @@
       "given": [
         "John"
       ],
-      "extension": [
-        {
-          "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionHumanNameString",
-          "valueString": "String on Name"
-        }
-      ],
       "use": "official",
       "text": "John Doe",
       "family": "Doe"

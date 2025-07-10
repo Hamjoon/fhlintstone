@@ -63,28 +63,32 @@
             "severity": "error",
             "human": "If the resource is contained in another resource, it SHALL NOT contain nested Resources",
             "expression": "contained.contained.empty()",
-            "xpath": "not(parent::f:contained and f:contained)"
+            "xpath": "not(parent::f:contained and f:contained)",
+            "source": "http://hl7.org/fhir/StructureDefinition/DomainResource"
           },
           {
             "key": "dom-3",
             "severity": "error",
             "human": "If the resource is contained in another resource, it SHALL be referred to from elsewhere in the resource or SHALL refer to the containing resource",
             "expression": "contained.where((('#'+id in (%resource.descendants().reference | %resource.descendants().as(canonical) | %resource.descendants().as(uri) | %resource.descendants().as(url))) or descendants().where(reference = '#').exists() or descendants().where(as(canonical) = '#').exists() or descendants().where(as(canonical) = '#').exists()).not()).trace('unmatched', id).empty()",
-            "xpath": "not(exists(for $id in f:contained/*/f:id/@value return $contained[not(parent::*/descendant::f:reference/@value=concat('#', $contained/*/id/@value) or descendant::f:reference[@value='#'])]))"
+            "xpath": "not(exists(for $id in f:contained/*/f:id/@value return $contained[not(parent::*/descendant::f:reference/@value=concat('#', $contained/*/id/@value) or descendant::f:reference[@value='#'])]))",
+            "source": "http://hl7.org/fhir/StructureDefinition/DomainResource"
           },
           {
             "key": "dom-4",
             "severity": "error",
             "human": "If a resource is contained in another resource, it SHALL NOT have a meta.versionId or a meta.lastUpdated",
             "expression": "contained.meta.versionId.empty() and contained.meta.lastUpdated.empty()",
-            "xpath": "not(exists(f:contained/*/f:meta/f:versionId)) and not(exists(f:contained/*/f:meta/f:lastUpdated))"
+            "xpath": "not(exists(f:contained/*/f:meta/f:versionId)) and not(exists(f:contained/*/f:meta/f:lastUpdated))",
+            "source": "http://hl7.org/fhir/StructureDefinition/DomainResource"
           },
           {
             "key": "dom-5",
             "severity": "error",
             "human": "If a resource is contained in another resource, it SHALL NOT have a security label",
             "expression": "contained.meta.security.empty()",
-            "xpath": "not(exists(f:contained/*/f:meta/f:security))"
+            "xpath": "not(exists(f:contained/*/f:meta/f:security))",
+            "source": "http://hl7.org/fhir/StructureDefinition/DomainResource"
           },
           {
             "extension": [
@@ -101,7 +105,8 @@
             "severity": "warning",
             "human": "A resource should have narrative for robust management",
             "expression": "text.`div`.exists()",
-            "xpath": "exists(f:text/h:div)"
+            "xpath": "exists(f:text/h:div)",
+            "source": "http://hl7.org/fhir/StructureDefinition/DomainResource"
           }
         ],
         "isModifier": false,
@@ -345,7 +350,7 @@
               "path": "url"
             }
           ],
-          "description": "Extensions are always sliced by (at least) url",
+          "ordered": false,
           "rules": "open"
         },
         "short": "Additional content defined by implementations",
@@ -609,16 +614,6 @@
       {
         "id": "Patient.modifierExtension",
         "path": "Patient.modifierExtension",
-        "slicing": {
-          "discriminator": [
-            {
-              "type": "value",
-              "path": "url"
-            }
-          ],
-          "description": "Extensions are always sliced by (at least) url",
-          "rules": "open"
-        },
         "short": "Extensions that cannot be ignored",
         "definition": "May be used to represent additional information that is not part of the basic definition of the resource and that modifies the understanding of the element that contains it and/or the understanding of the containing element's descendants. Usually modifier elements provide negation or qualification. To make the use of extensions safe and manageable, there is a strict set of governance applied to the definition and use of extensions. Though any implementer is allowed to define an extension, there is a set of requirements that SHALL be met as part of the definition of the extension. Applications processing a resource are required to check for modifier extensions.\n\nModifier extensions SHALL NOT change the meaning of any elements on Resource or DomainResource (including cannot change the meaning of modifierExtension itself).",
         "comment": "There can be no stigma associated with the use of extensions by any application, project, or standard - regardless of the institution or jurisdiction that uses or defines the extensions.  The use of extensions is what allows the FHIR specification to retain a core level of simplicity for everyone.",
@@ -669,16 +664,6 @@
       },
       {
         "id": "Patient.identifier",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
         "path": "Patient.identifier",
         "short": "An identifier for this patient",
         "definition": "An identifier for this patient.",
@@ -695,9 +680,6 @@
             "code": "Identifier"
           }
         ],
-        "condition": [
-          "ele-1"
-        ],
         "constraint": [
           {
             "key": "ele-1",
@@ -711,22 +693,6 @@
         "isModifier": false,
         "isSummary": true,
         "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
-          {
-            "identity": "v2",
-            "map": "CX / EI (occasionally, more often EI maps to a resource id or a URL)"
-          },
-          {
-            "identity": "rim",
-            "map": "II - The Identifier class is a little looser than the v3 type II because it allows URIs as well as registered OIDs or GUIDs.  Also maps to Role[classCode=IDENT]"
-          },
-          {
-            "identity": "servd",
-            "map": "Identifier"
-          },
           {
             "identity": "w5",
             "map": "FiveWs.identifier"
@@ -795,16 +761,6 @@
       },
       {
         "id": "Patient.name",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
         "path": "Patient.name",
         "short": "A name associated with the patient",
         "definition": "A name associated with the individual.",
@@ -822,9 +778,6 @@
             "code": "HumanName"
           }
         ],
-        "condition": [
-          "ele-1"
-        ],
         "constraint": [
           {
             "key": "ele-1",
@@ -838,22 +791,6 @@
         "isModifier": false,
         "isSummary": true,
         "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
-          {
-            "identity": "v2",
-            "map": "XPN"
-          },
-          {
-            "identity": "rim",
-            "map": "EN (actually, PN)"
-          },
-          {
-            "identity": "servd",
-            "map": "ProviderName"
-          },
           {
             "identity": "v2",
             "map": "PID-5, PID-9"
@@ -869,529 +806,7 @@
         ]
       },
       {
-        "id": "Patient.name.id",
-        "path": "Patient.name.id",
-        "representation": [
-          "xmlAttr"
-        ],
-        "short": "Unique id for inter-element referencing",
-        "definition": "Unique id for the element within a resource (for internal references). This may be any string value that does not contain spaces.",
-        "min": 0,
-        "max": "1",
-        "base": {
-          "path": "Element.id",
-          "min": 0,
-          "max": "1"
-        },
-        "type": [
-          {
-            "code": "http://hl7.org/fhirpath/System.String",
-            "extension": [
-              {
-                "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-fhir-type",
-                "valueUrl": "string"
-              }
-            ]
-          }
-        ],
-        "isModifier": false,
-        "isSummary": false,
-        "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          }
-        ]
-      },
-      {
-        "id": "Patient.name.extension",
-        "path": "Patient.name.extension",
-        "slicing": {
-          "discriminator": [
-            {
-              "type": "value",
-              "path": "url"
-            }
-          ],
-          "description": "Extensions are always sliced by (at least) url",
-          "rules": "open"
-        },
-        "short": "Additional content defined by implementations",
-        "definition": "May be used to represent additional information that is not part of the basic definition of the element. To make the use of extensions safe and manageable, there is a strict set of governance  applied to the definition and use of extensions. Though any implementer can define an extension, there is a set of requirements that SHALL be met as part of the definition of the extension.",
-        "comment": "There can be no stigma associated with the use of extensions by any application, project, or standard - regardless of the institution or jurisdiction that uses or defines the extensions.  The use of extensions is what allows the FHIR specification to retain a core level of simplicity for everyone.",
-        "alias": [
-          "extensions",
-          "user content"
-        ],
-        "min": 0,
-        "max": "*",
-        "base": {
-          "path": "Element.extension",
-          "min": 0,
-          "max": "*"
-        },
-        "type": [
-          {
-            "code": "Extension"
-          }
-        ],
-        "constraint": [
-          {
-            "key": "ele-1",
-            "severity": "error",
-            "human": "All FHIR elements must have a @value or children",
-            "expression": "hasValue() or (children().count() > id.count())",
-            "xpath": "@value|f:*|h:div",
-            "source": "http://hl7.org/fhir/StructureDefinition/Element"
-          },
-          {
-            "key": "ext-1",
-            "severity": "error",
-            "human": "Must have either extensions or value[x], not both",
-            "expression": "extension.exists() != value.exists()",
-            "xpath": "exists(f:extension)!=exists(f:*[starts-with(local-name(.), \"value\")])",
-            "source": "http://hl7.org/fhir/StructureDefinition/Extension"
-          }
-        ],
-        "isModifier": false,
-        "isSummary": false,
-        "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          }
-        ]
-      },
-      {
-        "id": "Patient.name.extension:stringExt",
-        "path": "Patient.name.extension",
-        "sliceName": "stringExt",
-        "short": "Additional content defined by implementations",
-        "definition": "May be used to represent additional information that is not part of the basic definition of the element. To make the use of extensions safe and manageable, there is a strict set of governance  applied to the definition and use of extensions. Though any implementer can define an extension, there is a set of requirements that SHALL be met as part of the definition of the extension.",
-        "comment": "There can be no stigma associated with the use of extensions by any application, project, or standard - regardless of the institution or jurisdiction that uses or defines the extensions.  The use of extensions is what allows the FHIR specification to retain a core level of simplicity for everyone.",
-        "alias": [
-          "extensions",
-          "user content"
-        ],
-        "min": 0,
-        "max": "1",
-        "base": {
-          "path": "Element.extension",
-          "min": 0,
-          "max": "*"
-        },
-        "type": [
-          {
-            "code": "Extension",
-            "profile": [
-              "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionHumanNameString"
-            ]
-          }
-        ],
-        "constraint": [
-          {
-            "key": "ele-1",
-            "severity": "error",
-            "human": "All FHIR elements must have a @value or children",
-            "expression": "hasValue() or (children().count() > id.count())",
-            "xpath": "@value|f:*|h:div",
-            "source": "http://hl7.org/fhir/StructureDefinition/Element"
-          },
-          {
-            "key": "ext-1",
-            "severity": "error",
-            "human": "Must have either extensions or value[x], not both",
-            "expression": "extension.exists() != value.exists()",
-            "xpath": "exists(f:extension)!=exists(f:*[starts-with(local-name(.), \"value\")])",
-            "source": "http://hl7.org/fhir/StructureDefinition/Extension"
-          }
-        ],
-        "isModifier": false,
-        "isSummary": false,
-        "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          }
-        ]
-      },
-      {
-        "id": "Patient.name.use",
-        "path": "Patient.name.use",
-        "short": "usual | official | temp | nickname | anonymous | old | maiden",
-        "definition": "Identifies the purpose for this name.",
-        "comment": "Applications can assume that a name is current unless it explicitly says that it is temporary or old.",
-        "requirements": "Allows the appropriate name for a particular context of use to be selected from among a set of names.",
-        "min": 0,
-        "max": "1",
-        "base": {
-          "path": "HumanName.use",
-          "min": 0,
-          "max": "1"
-        },
-        "type": [
-          {
-            "code": "code"
-          }
-        ],
-        "constraint": [
-          {
-            "key": "ele-1",
-            "severity": "error",
-            "human": "All FHIR elements must have a @value or children",
-            "expression": "hasValue() or (children().count() > id.count())",
-            "xpath": "@value|f:*|h:div",
-            "source": "http://hl7.org/fhir/StructureDefinition/Element"
-          }
-        ],
-        "isModifier": true,
-        "isModifierReason": "This is labeled as \"Is Modifier\" because applications should not mistake a temporary or old name etc.for a current/permanent one",
-        "isSummary": true,
-        "binding": {
-          "extension": [
-            {
-              "url": "http://hl7.org/fhir/StructureDefinition/elementdefinition-bindingName",
-              "valueString": "NameUse"
-            }
-          ],
-          "strength": "required",
-          "description": "The use of a human name.",
-          "valueSet": "http://hl7.org/fhir/ValueSet/name-use|4.0.1"
-        },
-        "mapping": [
-          {
-            "identity": "v2",
-            "map": "XPN.7, but often indicated by which field contains the name"
-          },
-          {
-            "identity": "rim",
-            "map": "unique(./use)"
-          },
-          {
-            "identity": "servd",
-            "map": "./NamePurpose"
-          }
-        ]
-      },
-      {
-        "id": "Patient.name.text",
-        "path": "Patient.name.text",
-        "short": "Text representation of the full name",
-        "definition": "Specifies the entire name as it should be displayed e.g. on an application UI. This may be provided instead of or as well as the specific parts.",
-        "comment": "Can provide both a text representation and parts. Applications updating a name SHALL ensure that when both text and parts are present,  no content is included in the text that isn't found in a part.",
-        "requirements": "A renderable, unencoded form.",
-        "min": 0,
-        "max": "1",
-        "base": {
-          "path": "HumanName.text",
-          "min": 0,
-          "max": "1"
-        },
-        "type": [
-          {
-            "code": "string"
-          }
-        ],
-        "constraint": [
-          {
-            "key": "ele-1",
-            "severity": "error",
-            "human": "All FHIR elements must have a @value or children",
-            "expression": "hasValue() or (children().count() > id.count())",
-            "xpath": "@value|f:*|h:div",
-            "source": "http://hl7.org/fhir/StructureDefinition/Element"
-          }
-        ],
-        "isModifier": false,
-        "isSummary": true,
-        "mapping": [
-          {
-            "identity": "v2",
-            "map": "implied by XPN.11"
-          },
-          {
-            "identity": "rim",
-            "map": "./formatted"
-          }
-        ]
-      },
-      {
-        "id": "Patient.name.family",
-        "path": "Patient.name.family",
-        "short": "Family name (often called 'Surname')",
-        "definition": "The part of a name that links to the genealogy. In some cultures (e.g. Eritrea) the family name of a son is the first name of his father.",
-        "comment": "Family Name may be decomposed into specific parts using extensions (de, nl, es related cultures).",
-        "alias": [
-          "surname"
-        ],
-        "min": 0,
-        "max": "1",
-        "base": {
-          "path": "HumanName.family",
-          "min": 0,
-          "max": "1"
-        },
-        "type": [
-          {
-            "code": "string"
-          }
-        ],
-        "constraint": [
-          {
-            "key": "ele-1",
-            "severity": "error",
-            "human": "All FHIR elements must have a @value or children",
-            "expression": "hasValue() or (children().count() > id.count())",
-            "xpath": "@value|f:*|h:div",
-            "source": "http://hl7.org/fhir/StructureDefinition/Element"
-          }
-        ],
-        "isModifier": false,
-        "isSummary": true,
-        "mapping": [
-          {
-            "identity": "v2",
-            "map": "XPN.1/FN.1"
-          },
-          {
-            "identity": "rim",
-            "map": "./part[partType = FAM]"
-          },
-          {
-            "identity": "servd",
-            "map": "./FamilyName"
-          }
-        ]
-      },
-      {
-        "id": "Patient.name.given",
-        "path": "Patient.name.given",
-        "short": "Given names (not always 'first'). Includes middle names",
-        "definition": "Given name.",
-        "comment": "If only initials are recorded, they may be used in place of the full name parts. Initials may be separated into multiple given names but often aren't due to paractical limitations.  This element is not called \"first name\" since given names do not always come first.",
-        "alias": [
-          "first name",
-          "middle name"
-        ],
-        "min": 0,
-        "max": "*",
-        "base": {
-          "path": "HumanName.given",
-          "min": 0,
-          "max": "*"
-        },
-        "type": [
-          {
-            "code": "string"
-          }
-        ],
-        "orderMeaning": "Given Names appear in the correct order for presenting the name",
-        "constraint": [
-          {
-            "key": "ele-1",
-            "severity": "error",
-            "human": "All FHIR elements must have a @value or children",
-            "expression": "hasValue() or (children().count() > id.count())",
-            "xpath": "@value|f:*|h:div",
-            "source": "http://hl7.org/fhir/StructureDefinition/Element"
-          }
-        ],
-        "isModifier": false,
-        "isSummary": true,
-        "mapping": [
-          {
-            "identity": "v2",
-            "map": "XPN.2 + XPN.3"
-          },
-          {
-            "identity": "rim",
-            "map": "./part[partType = GIV]"
-          },
-          {
-            "identity": "servd",
-            "map": "./GivenNames"
-          }
-        ]
-      },
-      {
-        "id": "Patient.name.prefix",
-        "path": "Patient.name.prefix",
-        "short": "Parts that come before the name",
-        "definition": "Part of the name that is acquired as a title due to academic, legal, employment or nobility status, etc. and that appears at the start of the name.",
-        "comment": "Note that FHIR strings SHALL NOT exceed 1MB in size",
-        "min": 0,
-        "max": "*",
-        "base": {
-          "path": "HumanName.prefix",
-          "min": 0,
-          "max": "*"
-        },
-        "type": [
-          {
-            "code": "string"
-          }
-        ],
-        "orderMeaning": "Prefixes appear in the correct order for presenting the name",
-        "constraint": [
-          {
-            "key": "ele-1",
-            "severity": "error",
-            "human": "All FHIR elements must have a @value or children",
-            "expression": "hasValue() or (children().count() > id.count())",
-            "xpath": "@value|f:*|h:div",
-            "source": "http://hl7.org/fhir/StructureDefinition/Element"
-          }
-        ],
-        "isModifier": false,
-        "isSummary": true,
-        "mapping": [
-          {
-            "identity": "v2",
-            "map": "XPN.5"
-          },
-          {
-            "identity": "rim",
-            "map": "./part[partType = PFX]"
-          },
-          {
-            "identity": "servd",
-            "map": "./TitleCode"
-          }
-        ]
-      },
-      {
-        "id": "Patient.name.suffix",
-        "path": "Patient.name.suffix",
-        "short": "Parts that come after the name",
-        "definition": "Part of the name that is acquired as a title due to academic, legal, employment or nobility status, etc. and that appears at the end of the name.",
-        "comment": "Note that FHIR strings SHALL NOT exceed 1MB in size",
-        "min": 0,
-        "max": "*",
-        "base": {
-          "path": "HumanName.suffix",
-          "min": 0,
-          "max": "*"
-        },
-        "type": [
-          {
-            "code": "string"
-          }
-        ],
-        "orderMeaning": "Suffixes appear in the correct order for presenting the name",
-        "constraint": [
-          {
-            "key": "ele-1",
-            "severity": "error",
-            "human": "All FHIR elements must have a @value or children",
-            "expression": "hasValue() or (children().count() > id.count())",
-            "xpath": "@value|f:*|h:div",
-            "source": "http://hl7.org/fhir/StructureDefinition/Element"
-          }
-        ],
-        "isModifier": false,
-        "isSummary": true,
-        "mapping": [
-          {
-            "identity": "v2",
-            "map": "XPN/4"
-          },
-          {
-            "identity": "rim",
-            "map": "./part[partType = SFX]"
-          }
-        ]
-      },
-      {
-        "id": "Patient.name.period",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
-        "path": "Patient.name.period",
-        "short": "Time period when name was/is in use",
-        "definition": "Indicates the period of time when this name was valid for the named person.",
-        "comment": "A Period specifies a range of time; the context of use will specify whether the entire range applies (e.g. \"the patient was an inpatient of the hospital for this time range\") or one value from the range applies (e.g. \"give to the patient between these two times\").\n\nPeriod is not used for a duration (a measure of elapsed time). See [Duration](datatypes.html#Duration).",
-        "requirements": "Allows names to be placed in historical context.",
-        "min": 0,
-        "max": "1",
-        "base": {
-          "path": "HumanName.period",
-          "min": 0,
-          "max": "1"
-        },
-        "type": [
-          {
-            "code": "Period"
-          }
-        ],
-        "condition": [
-          "ele-1"
-        ],
-        "constraint": [
-          {
-            "key": "ele-1",
-            "severity": "error",
-            "human": "All FHIR elements must have a @value or children",
-            "expression": "hasValue() or (children().count() > id.count())",
-            "xpath": "@value|f:*|h:div",
-            "source": "http://hl7.org/fhir/StructureDefinition/Element"
-          },
-          {
-            "key": "per-1",
-            "severity": "error",
-            "human": "If present, start SHALL have a lower value than end",
-            "expression": "start.hasValue().not() or end.hasValue().not() or (start <= end)",
-            "xpath": "not(exists(f:start/@value)) or not(exists(f:end/@value)) or (xs:dateTime(f:start/@value) <= xs:dateTime(f:end/@value))",
-            "source": "http://hl7.org/fhir/StructureDefinition/Period"
-          }
-        ],
-        "isModifier": false,
-        "isSummary": true,
-        "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
-          {
-            "identity": "v2",
-            "map": "DR"
-          },
-          {
-            "identity": "rim",
-            "map": "IVL<TS>[lowClosed=\"true\" and highClosed=\"true\"] or URG<TS>[lowClosed=\"true\" and highClosed=\"true\"]"
-          },
-          {
-            "identity": "v2",
-            "map": "XPN.13 + XPN.14"
-          },
-          {
-            "identity": "rim",
-            "map": "./usablePeriod[type=\"IVL<TS>\"]"
-          },
-          {
-            "identity": "servd",
-            "map": "./StartDate and ./EndDate"
-          }
-        ]
-      },
-      {
         "id": "Patient.telecom",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
         "path": "Patient.telecom",
         "short": "A contact detail for the individual",
         "definition": "A contact detail (e.g. a telephone number or an email address) by which the individual may be contacted.",
@@ -1409,18 +824,7 @@
             "code": "ContactPoint"
           }
         ],
-        "condition": [
-          "ele-1"
-        ],
         "constraint": [
-          {
-            "key": "cpt-2",
-            "severity": "error",
-            "human": "A system is required if a value is provided.",
-            "expression": "value.empty() or system.exists()",
-            "xpath": "not(exists(f:value)) or exists(f:system)",
-            "source": "http://hl7.org/fhir/StructureDefinition/ContactPoint"
-          },
           {
             "key": "ele-1",
             "severity": "error",
@@ -1433,22 +837,6 @@
         "isModifier": false,
         "isSummary": true,
         "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
-          {
-            "identity": "v2",
-            "map": "XTN"
-          },
-          {
-            "identity": "rim",
-            "map": "TEL"
-          },
-          {
-            "identity": "servd",
-            "map": "ContactPoint"
-          },
           {
             "identity": "v2",
             "map": "PID-13, PID-14, PID-40"
@@ -1576,16 +964,6 @@
       },
       {
         "id": "Patient.deceased[x]",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
         "path": "Patient.deceased[x]",
         "short": "Indicates if the individual is deceased or not",
         "definition": "Indicates if the individual is deceased or not.",
@@ -1606,9 +984,6 @@
             "code": "dateTime"
           }
         ],
-        "condition": [
-          "ele-1"
-        ],
         "constraint": [
           {
             "key": "ele-1",
@@ -1623,10 +998,6 @@
         "isModifierReason": "This element is labeled as a modifier because once a patient is marked as deceased, the actions that are appropriate to perform on the patient may be significantly different.",
         "isSummary": true,
         "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
           {
             "identity": "v2",
             "map": "PID-30  (bool) and PID-29 (datetime)"
@@ -1643,16 +1014,6 @@
       },
       {
         "id": "Patient.address",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
         "path": "Patient.address",
         "short": "An address for the individual",
         "definition": "An address for the individual.",
@@ -1670,9 +1031,6 @@
             "code": "Address"
           }
         ],
-        "condition": [
-          "ele-1"
-        ],
         "constraint": [
           {
             "key": "ele-1",
@@ -1686,22 +1044,6 @@
         "isModifier": false,
         "isSummary": true,
         "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
-          {
-            "identity": "v2",
-            "map": "XAD"
-          },
-          {
-            "identity": "rim",
-            "map": "AD"
-          },
-          {
-            "identity": "servd",
-            "map": "Address"
-          },
           {
             "identity": "v2",
             "map": "PID-11"
@@ -1718,20 +1060,9 @@
       },
       {
         "id": "Patient.maritalStatus",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
         "path": "Patient.maritalStatus",
         "short": "Marital (civil) status of a patient",
         "definition": "This field contains a patient's most recent marital (civil) status.",
-        "comment": "Not all terminology uses fit this general pattern. In some cases, models should not use CodeableConcept and use Coding directly and provide their own structure for managing text, codings, translations and the relationship between elements and pre- and post-coordination.",
         "requirements": "Most, if not all systems capture it.",
         "min": 0,
         "max": "1",
@@ -1745,9 +1076,6 @@
             "code": "CodeableConcept"
           }
         ],
-        "condition": [
-          "ele-1"
-        ],
         "constraint": [
           {
             "key": "ele-1",
@@ -1759,6 +1087,7 @@
           }
         ],
         "isModifier": false,
+        "isSummary": false,
         "binding": {
           "extension": [
             {
@@ -1776,22 +1105,6 @@
         },
         "mapping": [
           {
-            "identity": "rim",
-            "map": "n/a"
-          },
-          {
-            "identity": "v2",
-            "map": "CE/CNE/CWE"
-          },
-          {
-            "identity": "rim",
-            "map": "CD"
-          },
-          {
-            "identity": "orim",
-            "map": "fhir:CodeableConcept rdfs:subClassOf dt:CD"
-          },
-          {
             "identity": "v2",
             "map": "PID-16"
           },
@@ -1807,16 +1120,6 @@
       },
       {
         "id": "Patient.multipleBirth[x]",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
         "path": "Patient.multipleBirth[x]",
         "short": "Whether patient is part of a multiple birth",
         "definition": "Indicates whether the patient is part of a multiple (boolean) or indicates the actual birth order (integer).",
@@ -1837,9 +1140,6 @@
             "code": "integer"
           }
         ],
-        "condition": [
-          "ele-1"
-        ],
         "constraint": [
           {
             "key": "ele-1",
@@ -1851,11 +1151,8 @@
           }
         ],
         "isModifier": false,
+        "isSummary": false,
         "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
           {
             "identity": "v2",
             "map": "PID-24 (bool), PID-25 (integer)"
@@ -1872,16 +1169,6 @@
       },
       {
         "id": "Patient.photo",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
         "path": "Patient.photo",
         "short": "Image of the patient",
         "definition": "Image of the patient.",
@@ -1899,18 +1186,7 @@
             "code": "Attachment"
           }
         ],
-        "condition": [
-          "ele-1"
-        ],
         "constraint": [
-          {
-            "key": "att-1",
-            "severity": "error",
-            "human": "If the Attachment has data, it SHALL have a contentType",
-            "expression": "data.empty() or contentType.exists()",
-            "xpath": "not(exists(f:data)) or exists(f:contentType)",
-            "source": "http://hl7.org/fhir/StructureDefinition/Attachment"
-          },
           {
             "key": "ele-1",
             "severity": "error",
@@ -1921,19 +1197,8 @@
           }
         ],
         "isModifier": false,
+        "isSummary": false,
         "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
-          {
-            "identity": "v2",
-            "map": "ED/RP"
-          },
-          {
-            "identity": "rim",
-            "map": "ED"
-          },
           {
             "identity": "v2",
             "map": "OBX-5 - needs a profile"
@@ -1951,14 +1216,6 @@
       {
         "id": "Patient.contact",
         "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          },
           {
             "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-explicit-type-name",
             "valueString": "Contact"
@@ -1981,9 +1238,6 @@
             "code": "BackboneElement"
           }
         ],
-        "condition": [
-          "ele-1"
-        ],
         "constraint": [
           {
             "key": "ele-1",
@@ -1998,16 +1252,12 @@
             "severity": "error",
             "human": "SHALL at least contain a contact's details or a reference to an organization",
             "expression": "name.exists() or telecom.exists() or address.exists() or organization.exists()",
-            "xpath": "exists(f:name) or exists(f:telecom) or exists(f:address) or exists(f:organization)",
-            "source": "http://hl7.org/fhir/StructureDefinition/Patient"
+            "xpath": "exists(f:name) or exists(f:telecom) or exists(f:address) or exists(f:organization)"
           }
         ],
         "isModifier": false,
+        "isSummary": false,
         "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
           {
             "identity": "rim",
             "map": "player[classCode=PSN|ANM and determinerCode=INSTANCE]/scopedRole[classCode=CON]"
@@ -2063,7 +1313,7 @@
               "path": "url"
             }
           ],
-          "description": "Extensions are always sliced by (at least) url",
+          "ordered": false,
           "rules": "open"
         },
         "short": "Additional content defined by implementations",
@@ -2219,20 +1469,9 @@
       },
       {
         "id": "Patient.contact.relationship",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
         "path": "Patient.contact.relationship",
         "short": "The kind of relationship",
         "definition": "The nature of the relationship between the patient and the contact person.",
-        "comment": "Not all terminology uses fit this general pattern. In some cases, models should not use CodeableConcept and use Coding directly and provide their own structure for managing text, codings, translations and the relationship between elements and pre- and post-coordination.",
         "requirements": "Used to determine which contact person is the most relevant to approach, depending on circumstances.",
         "min": 0,
         "max": "*",
@@ -2246,9 +1485,6 @@
             "code": "CodeableConcept"
           }
         ],
-        "condition": [
-          "ele-1"
-        ],
         "constraint": [
           {
             "key": "ele-1",
@@ -2260,6 +1496,7 @@
           }
         ],
         "isModifier": false,
+        "isSummary": false,
         "binding": {
           "extension": [
             {
@@ -2272,22 +1509,6 @@
           "valueSet": "http://hl7.org/fhir/ValueSet/patient-contactrelationship"
         },
         "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
-          {
-            "identity": "v2",
-            "map": "CE/CNE/CWE"
-          },
-          {
-            "identity": "rim",
-            "map": "CD"
-          },
-          {
-            "identity": "orim",
-            "map": "fhir:CodeableConcept rdfs:subClassOf dt:CD"
-          },
           {
             "identity": "v2",
             "map": "NK1-7, NK1-3"
@@ -2304,20 +1525,9 @@
       },
       {
         "id": "Patient.contact.name",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
         "path": "Patient.contact.name",
         "short": "A name associated with the contact person",
         "definition": "A name associated with the contact person.",
-        "comment": "Names may be changed, or repudiated, or people may have different names in different contexts. Names may be divided into parts of different type that have variable significance depending on context, though the division into parts does not always matter. With personal names, the different parts might or might not be imbued with some implicit meaning; various cultures associate different importance with the name parts and the degree to which systems must care about name parts around the world varies widely.",
         "requirements": "Contact persons need to be identified by name, but it is uncommon to need details about multiple other names for that contact person.",
         "min": 0,
         "max": "1",
@@ -2331,9 +1541,6 @@
             "code": "HumanName"
           }
         ],
-        "condition": [
-          "ele-1"
-        ],
         "constraint": [
           {
             "key": "ele-1",
@@ -2345,23 +1552,8 @@
           }
         ],
         "isModifier": false,
+        "isSummary": false,
         "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
-          {
-            "identity": "v2",
-            "map": "XPN"
-          },
-          {
-            "identity": "rim",
-            "map": "EN (actually, PN)"
-          },
-          {
-            "identity": "servd",
-            "map": "ProviderName"
-          },
           {
             "identity": "v2",
             "map": "NK1-2"
@@ -2378,16 +1570,6 @@
       },
       {
         "id": "Patient.contact.telecom",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
         "path": "Patient.contact.telecom",
         "short": "A contact detail for the person",
         "definition": "A contact detail for the person, e.g. a telephone number or an email address.",
@@ -2405,18 +1587,7 @@
             "code": "ContactPoint"
           }
         ],
-        "condition": [
-          "ele-1"
-        ],
         "constraint": [
-          {
-            "key": "cpt-2",
-            "severity": "error",
-            "human": "A system is required if a value is provided.",
-            "expression": "value.empty() or system.exists()",
-            "xpath": "not(exists(f:value)) or exists(f:system)",
-            "source": "http://hl7.org/fhir/StructureDefinition/ContactPoint"
-          },
           {
             "key": "ele-1",
             "severity": "error",
@@ -2427,23 +1598,8 @@
           }
         ],
         "isModifier": false,
+        "isSummary": false,
         "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
-          {
-            "identity": "v2",
-            "map": "XTN"
-          },
-          {
-            "identity": "rim",
-            "map": "TEL"
-          },
-          {
-            "identity": "servd",
-            "map": "ContactPoint"
-          },
           {
             "identity": "v2",
             "map": "NK1-5, NK1-6, NK1-40"
@@ -2460,20 +1616,9 @@
       },
       {
         "id": "Patient.contact.address",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
         "path": "Patient.contact.address",
         "short": "Address for the contact person",
         "definition": "Address for the contact person.",
-        "comment": "Note: address is intended to describe postal addresses for administrative purposes, not to describe absolute geographical coordinates.  Postal addresses are often used as proxies for physical locations (also see the [Location](location.html#) resource).",
         "requirements": "Need to keep track where the contact person can be contacted per postal mail or visited.",
         "min": 0,
         "max": "1",
@@ -2487,9 +1632,6 @@
             "code": "Address"
           }
         ],
-        "condition": [
-          "ele-1"
-        ],
         "constraint": [
           {
             "key": "ele-1",
@@ -2501,23 +1643,8 @@
           }
         ],
         "isModifier": false,
+        "isSummary": false,
         "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
-          {
-            "identity": "v2",
-            "map": "XAD"
-          },
-          {
-            "identity": "rim",
-            "map": "AD"
-          },
-          {
-            "identity": "servd",
-            "map": "Address"
-          },
           {
             "identity": "v2",
             "map": "NK1-4"
@@ -2594,20 +1721,9 @@
       },
       {
         "id": "Patient.contact.organization",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
         "path": "Patient.contact.organization",
         "short": "Organization that is associated with the contact",
         "definition": "Organization on behalf of which the contact is acting or for which the contact is working.",
-        "comment": "References SHALL be a reference to an actual FHIR resource, and SHALL be resolveable (allowing for access control, temporary unavailability, etc.). Resolution can be either by retrieval from the URL, or, where applicable by resource type, by treating an absolute reference as a canonical URL and looking it up in a local registry/repository.",
         "requirements": "For guardians or business related contacts, the organization is relevant.",
         "min": 0,
         "max": "1",
@@ -2625,7 +1741,6 @@
           }
         ],
         "condition": [
-          "ele-1",
           "pat-1"
         ],
         "constraint": [
@@ -2636,26 +1751,11 @@
             "expression": "hasValue() or (children().count() > id.count())",
             "xpath": "@value|f:*|h:div",
             "source": "http://hl7.org/fhir/StructureDefinition/Element"
-          },
-          {
-            "key": "ref-1",
-            "severity": "error",
-            "human": "SHALL have a contained resource if a local reference is provided",
-            "expression": "reference.startsWith('#').not() or (reference.substring(1).trace('url') in %rootResource.contained.id.trace('ids'))",
-            "xpath": "not(starts-with(f:reference/@value, '#')) or exists(ancestor::*[self::f:entry or self::f:parameter]/f:resource/f:*/f:contained/f:*[f:id/@value=substring-after(current()/f:reference/@value, '#')]|/*/f:contained/f:*[f:id/@value=substring-after(current()/f:reference/@value, '#')])",
-            "source": "http://hl7.org/fhir/StructureDefinition/Reference"
           }
         ],
         "isModifier": false,
+        "isSummary": false,
         "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
-          {
-            "identity": "rim",
-            "map": "The target of a resource reference is a RIM entry point (Act, Role, or Entity)"
-          },
           {
             "identity": "v2",
             "map": "NK1-13, NK1-30, NK1-31, NK1-32, NK1-41"
@@ -2672,20 +1772,9 @@
       },
       {
         "id": "Patient.contact.period",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
         "path": "Patient.contact.period",
         "short": "The period during which this contact person or organization is valid to be contacted relating to this patient",
         "definition": "The period during which this contact person or organization is valid to be contacted relating to this patient.",
-        "comment": "A Period specifies a range of time; the context of use will specify whether the entire range applies (e.g. \"the patient was an inpatient of the hospital for this time range\") or one value from the range applies (e.g. \"give to the patient between these two times\").\n\nPeriod is not used for a duration (a measure of elapsed time). See [Duration](datatypes.html#Duration).",
         "min": 0,
         "max": "1",
         "base": {
@@ -2698,9 +1787,6 @@
             "code": "Period"
           }
         ],
-        "condition": [
-          "ele-1"
-        ],
         "constraint": [
           {
             "key": "ele-1",
@@ -2709,30 +1795,11 @@
             "expression": "hasValue() or (children().count() > id.count())",
             "xpath": "@value|f:*|h:div",
             "source": "http://hl7.org/fhir/StructureDefinition/Element"
-          },
-          {
-            "key": "per-1",
-            "severity": "error",
-            "human": "If present, start SHALL have a lower value than end",
-            "expression": "start.hasValue().not() or end.hasValue().not() or (start <= end)",
-            "xpath": "not(exists(f:start/@value)) or not(exists(f:end/@value)) or (xs:dateTime(f:start/@value) <= xs:dateTime(f:end/@value))",
-            "source": "http://hl7.org/fhir/StructureDefinition/Period"
           }
         ],
         "isModifier": false,
+        "isSummary": false,
         "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
-          {
-            "identity": "v2",
-            "map": "DR"
-          },
-          {
-            "identity": "rim",
-            "map": "IVL<TS>[lowClosed=\"true\" and highClosed=\"true\"] or URG<TS>[lowClosed=\"true\" and highClosed=\"true\"]"
-          },
           {
             "identity": "rim",
             "map": "effectiveTime"
@@ -2745,16 +1812,6 @@
       },
       {
         "id": "Patient.communication",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
         "path": "Patient.communication",
         "short": "A language which may be used to communicate with the patient about his or her health",
         "definition": "A language which may be used to communicate with the patient about his or her health.",
@@ -2772,9 +1829,6 @@
             "code": "BackboneElement"
           }
         ],
-        "condition": [
-          "ele-1"
-        ],
         "constraint": [
           {
             "key": "ele-1",
@@ -2786,11 +1840,8 @@
           }
         ],
         "isModifier": false,
+        "isSummary": false,
         "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
           {
             "identity": "rim",
             "map": "LanguageCommunication"
@@ -2839,16 +1890,6 @@
       {
         "id": "Patient.communication.extension",
         "path": "Patient.communication.extension",
-        "slicing": {
-          "discriminator": [
-            {
-              "type": "value",
-              "path": "url"
-            }
-          ],
-          "description": "Extensions are always sliced by (at least) url",
-          "rules": "open"
-        },
         "short": "Additional content defined by implementations",
         "definition": "May be used to represent additional information that is not part of the basic definition of the element. To make the use of extensions safe and manageable, there is a strict set of governance  applied to the definition and use of extensions. Though any implementer can define an extension, there is a set of requirements that SHALL be met as part of the definition of the extension.",
         "comment": "There can be no stigma associated with the use of extensions by any application, project, or standard - regardless of the institution or jurisdiction that uses or defines the extensions.  The use of extensions is what allows the FHIR specification to retain a core level of simplicity for everyone.",
@@ -2949,16 +1990,6 @@
       },
       {
         "id": "Patient.communication.language",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
         "path": "Patient.communication.language",
         "short": "The language which can be used to communicate with the patient about his or her health",
         "definition": "The ISO-639-1 alpha 2 code in lower case for the language, optionally followed by a hyphen and the ISO-3166-1 alpha 2 code for the region in upper case; e.g. \"en\" for English, or \"en-US\" for American English versus \"en-EN\" for England English.",
@@ -2976,9 +2007,6 @@
             "code": "CodeableConcept"
           }
         ],
-        "condition": [
-          "ele-1"
-        ],
         "constraint": [
           {
             "key": "ele-1",
@@ -2990,6 +2018,7 @@
           }
         ],
         "isModifier": false,
+        "isSummary": false,
         "binding": {
           "extension": [
             {
@@ -3010,22 +2039,6 @@
           "valueSet": "http://hl7.org/fhir/ValueSet/languages"
         },
         "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
-          {
-            "identity": "v2",
-            "map": "CE/CNE/CWE"
-          },
-          {
-            "identity": "rim",
-            "map": "CD"
-          },
-          {
-            "identity": "orim",
-            "map": "fhir:CodeableConcept rdfs:subClassOf dt:CD"
-          },
           {
             "identity": "v2",
             "map": "PID-15, LAN-2"
@@ -3088,16 +2101,6 @@
       },
       {
         "id": "Patient.generalPractitioner",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
         "path": "Patient.generalPractitioner",
         "short": "Patient's nominated primary care provider",
         "definition": "Patient's nominated care provider.",
@@ -3122,9 +2125,6 @@
             ]
           }
         ],
-        "condition": [
-          "ele-1"
-        ],
         "constraint": [
           {
             "key": "ele-1",
@@ -3133,26 +2133,11 @@
             "expression": "hasValue() or (children().count() > id.count())",
             "xpath": "@value|f:*|h:div",
             "source": "http://hl7.org/fhir/StructureDefinition/Element"
-          },
-          {
-            "key": "ref-1",
-            "severity": "error",
-            "human": "SHALL have a contained resource if a local reference is provided",
-            "expression": "reference.startsWith('#').not() or (reference.substring(1).trace('url') in %rootResource.contained.id.trace('ids'))",
-            "xpath": "not(starts-with(f:reference/@value, '#')) or exists(ancestor::*[self::f:entry or self::f:parameter]/f:resource/f:*/f:contained/f:*[f:id/@value=substring-after(current()/f:reference/@value, '#')]|/*/f:contained/f:*[f:id/@value=substring-after(current()/f:reference/@value, '#')])",
-            "source": "http://hl7.org/fhir/StructureDefinition/Reference"
           }
         ],
         "isModifier": false,
+        "isSummary": false,
         "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
-          {
-            "identity": "rim",
-            "map": "The target of a resource reference is a RIM entry point (Act, Role, or Entity)"
-          },
           {
             "identity": "v2",
             "map": "PD1-4"
@@ -3169,16 +2154,6 @@
       },
       {
         "id": "Patient.managingOrganization",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
         "path": "Patient.managingOrganization",
         "short": "Organization that is the custodian of the patient record",
         "definition": "Organization that is the custodian of the patient record.",
@@ -3199,9 +2174,6 @@
             ]
           }
         ],
-        "condition": [
-          "ele-1"
-        ],
         "constraint": [
           {
             "key": "ele-1",
@@ -3210,27 +2182,11 @@
             "expression": "hasValue() or (children().count() > id.count())",
             "xpath": "@value|f:*|h:div",
             "source": "http://hl7.org/fhir/StructureDefinition/Element"
-          },
-          {
-            "key": "ref-1",
-            "severity": "error",
-            "human": "SHALL have a contained resource if a local reference is provided",
-            "expression": "reference.startsWith('#').not() or (reference.substring(1).trace('url') in %rootResource.contained.id.trace('ids'))",
-            "xpath": "not(starts-with(f:reference/@value, '#')) or exists(ancestor::*[self::f:entry or self::f:parameter]/f:resource/f:*/f:contained/f:*[f:id/@value=substring-after(current()/f:reference/@value, '#')]|/*/f:contained/f:*[f:id/@value=substring-after(current()/f:reference/@value, '#')])",
-            "source": "http://hl7.org/fhir/StructureDefinition/Reference"
           }
         ],
         "isModifier": false,
         "isSummary": true,
         "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
-          {
-            "identity": "rim",
-            "map": "The target of a resource reference is a RIM entry point (Act, Role, or Entity)"
-          },
           {
             "identity": "rim",
             "map": "scoper"
@@ -3243,16 +2199,6 @@
       },
       {
         "id": "Patient.link",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
         "path": "Patient.link",
         "short": "Link to another patient resource that concerns the same actual person",
         "definition": "Link to another patient resource that concerns the same actual patient.",
@@ -3270,9 +2216,6 @@
             "code": "BackboneElement"
           }
         ],
-        "condition": [
-          "ele-1"
-        ],
         "constraint": [
           {
             "key": "ele-1",
@@ -3287,10 +2230,6 @@
         "isModifierReason": "This element is labeled as a modifier because it might not be the main Patient resource, and the referenced patient should be used instead of this Patient record. This is when the link.type value is 'replaced-by'",
         "isSummary": true,
         "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
           {
             "identity": "rim",
             "map": "outboundLink"
@@ -3339,16 +2278,6 @@
       {
         "id": "Patient.link.extension",
         "path": "Patient.link.extension",
-        "slicing": {
-          "discriminator": [
-            {
-              "type": "value",
-              "path": "url"
-            }
-          ],
-          "description": "Extensions are always sliced by (at least) url",
-          "rules": "open"
-        },
         "short": "Additional content defined by implementations",
         "definition": "May be used to represent additional information that is not part of the basic definition of the element. To make the use of extensions safe and manageable, there is a strict set of governance  applied to the definition and use of extensions. Though any implementer can define an extension, there is a set of requirements that SHALL be met as part of the definition of the extension.",
         "comment": "There can be no stigma associated with the use of extensions by any application, project, or standard - regardless of the institution or jurisdiction that uses or defines the extensions.  The use of extensions is what allows the FHIR specification to retain a core level of simplicity for everyone.",
@@ -3449,16 +2378,6 @@
       },
       {
         "id": "Patient.link.other",
-        "extension": [
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-standards-status",
-            "valueCode": "normative"
-          },
-          {
-            "url": "http://hl7.org/fhir/StructureDefinition/structuredefinition-normative-version",
-            "valueCode": "4.0.0"
-          }
-        ],
         "path": "Patient.link.other",
         "short": "The other patient or related person resource that the link refers to",
         "definition": "The other patient resource that the link refers to.",
@@ -3485,9 +2404,6 @@
             ]
           }
         ],
-        "condition": [
-          "ele-1"
-        ],
         "constraint": [
           {
             "key": "ele-1",
@@ -3496,27 +2412,11 @@
             "expression": "hasValue() or (children().count() > id.count())",
             "xpath": "@value|f:*|h:div",
             "source": "http://hl7.org/fhir/StructureDefinition/Element"
-          },
-          {
-            "key": "ref-1",
-            "severity": "error",
-            "human": "SHALL have a contained resource if a local reference is provided",
-            "expression": "reference.startsWith('#').not() or (reference.substring(1).trace('url') in %rootResource.contained.id.trace('ids'))",
-            "xpath": "not(starts-with(f:reference/@value, '#')) or exists(ancestor::*[self::f:entry or self::f:parameter]/f:resource/f:*/f:contained/f:*[f:id/@value=substring-after(current()/f:reference/@value, '#')]|/*/f:contained/f:*[f:id/@value=substring-after(current()/f:reference/@value, '#')])",
-            "source": "http://hl7.org/fhir/StructureDefinition/Reference"
           }
         ],
         "isModifier": false,
         "isSummary": true,
         "mapping": [
-          {
-            "identity": "rim",
-            "map": "n/a"
-          },
-          {
-            "identity": "rim",
-            "map": "The target of a resource reference is a RIM entry point (Act, Role, or Entity)"
-          },
           {
             "identity": "v2",
             "map": "PID-3, MRG-1"
@@ -3589,6 +2489,16 @@
       {
         "id": "Patient.extension",
         "path": "Patient.extension",
+        "slicing": {
+          "discriminator": [
+            {
+              "type": "value",
+              "path": "url"
+            }
+          ],
+          "ordered": false,
+          "rules": "open"
+        },
         "min": 2
       },
       {
@@ -3652,19 +2562,18 @@
         ]
       },
       {
-        "id": "Patient.name.extension:stringExt",
-        "path": "Patient.name.extension",
-        "sliceName": "stringExt",
-        "min": 0,
-        "max": "1",
-        "type": [
-          {
-            "code": "Extension",
-            "profile": [
-              "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionHumanNameString"
-            ]
-          }
-        ]
+        "id": "Patient.contact.extension",
+        "path": "Patient.contact.extension",
+        "slicing": {
+          "discriminator": [
+            {
+              "type": "value",
+              "path": "url"
+            }
+          ],
+          "ordered": false,
+          "rules": "open"
+        }
       },
       {
         "id": "Patient.contact.extension:integerExt",

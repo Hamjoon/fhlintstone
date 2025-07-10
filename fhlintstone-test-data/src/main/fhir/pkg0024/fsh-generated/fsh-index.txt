@@ -1,8 +1,8 @@
 Output File                                                     Name                                   Type        FSH File        Lines
 CodeSystem-fhlintstone-test-hierarchy-cs.json                   FhlintstoneTestHierarchyCS             CodeSystem  codesystem.fsh  34 - 48
 CodeSystem-fhlintstone-test-letters-cs.json                     FhlintstoneTestLettersCS               CodeSystem  codesystem.fsh  1 - 32
-Patient-SamplePatientGeneral01.json                             SamplePatientGeneral01                 Instance    profile.fsh     50 - 75
-Patient-SamplePatientSpecialized01.json                         SamplePatientSpecialized01             Instance    profile.fsh     77 - 123
+Patient-SamplePatientGeneral01.json                             SamplePatientGeneral01                 Instance    profile.fsh     51 - 77
+Patient-SamplePatientSpecialized01.json                         SamplePatientSpecialized01             Instance    profile.fsh     79 - 125
 StructureDefinition-ExtendedAddress.json                        ExtendedAddress                        Profile     profile.fsh     3 - 13
 StructureDefinition-ExtensionContactInteger.json                ExtensionContactInteger                Extension   extension.fsh   36 - 41
 StructureDefinition-ExtensionHumanNameString.json               ExtensionHumanNameString               Extension   extension.fsh   29 - 34
@@ -15,9 +15,9 @@ StructureDefinition-ExtensionSpecializedPatientLevelThree.json  ExtensionSpecial
 StructureDefinition-ExtensionSpecializedPatientLevelTwo.json    ExtensionSpecializedPatientLevelTwo    Extension   extension.fsh   53 - 61
 StructureDefinition-ExtensionWithChoiceField.json               ExtensionWithChoiceField               Extension   extension.fsh   72 - 83
 StructureDefinition-ExtensionWithFixedValue.json                ExtensionWithFixedValue                Extension   extension.fsh   85 - 96
-StructureDefinition-PatientFixed.json                           PatientFixed                           Profile     profile.fsh     34 - 46
-StructureDefinition-PatientGeneral.json                         PatientGeneral                         Profile     profile.fsh     15 - 24
-StructureDefinition-PatientSpecialized.json                     PatientSpecialized                     Profile     profile.fsh     26 - 32
+StructureDefinition-PatientFixed.json                           PatientFixed                           Profile     profile.fsh     35 - 47
+StructureDefinition-PatientGeneral.json                         PatientGeneral                         Profile     profile.fsh     15 - 25
+StructureDefinition-PatientSpecialized.json                     PatientSpecialized                     Profile     profile.fsh     27 - 33
 StructureDefinition-fhlintstone-logical-model.json              FhlintstoneLogicalModel                Logical     model.fsh       12 - 25
 StructureDefinition-fhlintstone-logical-submodel.json           FhlintstoneLogicalSubModel             Logical     model.fsh       3 - 10
 ValueSet-fhlintstone-filtered-vs.json                           FhlintstoneFilteredVS                  ValueSet    valueset.fsh    40 - 45
