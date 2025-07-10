@@ -27,6 +27,10 @@
 		</license>
 	</licenses>
 
+	<properties>
+		<main.basedir>${project.parent.basedir}</main.basedir>
+	</properties>
+	
 	<build>
 		<plugins>
 			<!-- provision files to dependent packages -->

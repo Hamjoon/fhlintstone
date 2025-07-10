@@ -23,6 +23,10 @@
 		</license>
 	</licenses>
 
+	<properties>
+		<main.basedir>${project.parent.basedir}</main.basedir>
+	</properties>
+	
 	<build>
 		<plugins>
 			<plugin>

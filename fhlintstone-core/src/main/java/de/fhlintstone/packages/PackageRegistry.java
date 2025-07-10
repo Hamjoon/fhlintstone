@@ -137,10 +137,10 @@ public class PackageRegistry implements IPackageRegistry {
                     fhirPackage.getVersion(),
                     packageFileName);
             return logger.exit(fhirPackage);
-        } catch (final IOException e) {
+        } catch (final IOException | NullPointerException e) {
             throw logger.throwing(new PackageFileException(
                     String.format(
-                            "Package file %s is not a valid .tar.gz archive or contains an invalid manifest",
+                            "Package file %s is not a valid .tar.gz archive, is missing the package folder or contains an invalid manifest",
                             packageFileName),
                     e));
         }

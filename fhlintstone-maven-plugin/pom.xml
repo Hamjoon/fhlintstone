@@ -24,10 +24,15 @@
 	</licenses>
 
 	<packaging>maven-plugin</packaging>
+	
 	<prerequisites>
 		<maven>${maven.version}</maven>
 	</prerequisites>
 
+	<properties>
+		<main.basedir>${project.parent.basedir}</main.basedir>
+	</properties>
+	
 	<dependencies>
 		<dependency>
 			<groupId>de.fhlintstone</groupId>
