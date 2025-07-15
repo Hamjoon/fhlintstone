@@ -808,9 +808,9 @@ class CodeEmitterTest {
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
 
-        // can't really check the implementations here, at least not without parsing the source code
-        assertThat(generatedClass.getMethod("hasExtension").getDeclaringClass()).isEqualTo(generatedClass);
-        assertThat(generatedClass.getMethod("getExtension").getDeclaringClass()).isEqualTo(generatedClass);
+        // Flag is not a PrimitiveType, so the methods should not be overridden
+        assertThat(generatedClass.getMethod("hasExtension").getDeclaringClass()).isNotEqualTo(generatedClass);
+        assertThat(generatedClass.getMethod("getExtension").getDeclaringClass()).isNotEqualTo(generatedClass);
     }
 
     @Test
@@ -854,9 +854,9 @@ class CodeEmitterTest {
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
 
-        // can't really check the implementations here, at least not without parsing the source code
-        assertThat(generatedClass.getMethod("hasExtension").getDeclaringClass()).isEqualTo(generatedClass);
-        assertThat(generatedClass.getMethod("getExtension").getDeclaringClass()).isEqualTo(generatedClass);
+        // Flag is not a PrimitiveType, so the methods should not be overridden
+        assertThat(generatedClass.getMethod("hasExtension").getDeclaringClass()).isNotEqualTo(generatedClass);
+        assertThat(generatedClass.getMethod("getExtension").getDeclaringClass()).isNotEqualTo(generatedClass);
     }
 
     @Test
@@ -900,11 +900,11 @@ class CodeEmitterTest {
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
 
-        // can't really check the implementations here, at least not without parsing the source code
+        // Flag is not a PrimitiveType, so the methods should not be overridden
         assertThat(generatedClass.getMethod("hasModifierExtension").getDeclaringClass())
-                .isEqualTo(generatedClass);
+                .isNotEqualTo(generatedClass);
         assertThat(generatedClass.getMethod("getModifierExtension").getDeclaringClass())
-                .isEqualTo(generatedClass);
+                .isNotEqualTo(generatedClass);
     }
 
     @Test
@@ -949,11 +949,11 @@ class CodeEmitterTest {
         this.emitter.generate(classData);
         final var generatedClass = compileSourceFile(className);
 
-        // can't really check the implementations here, at least not without parsing the source code
+        // Flag is not a PrimitiveType, so the methods should not be overridden
         assertThat(generatedClass.getMethod("hasModifierExtension").getDeclaringClass())
-                .isEqualTo(generatedClass);
+                .isNotEqualTo(generatedClass);
         assertThat(generatedClass.getMethod("getModifierExtension").getDeclaringClass())
-                .isEqualTo(generatedClass);
+                .isNotEqualTo(generatedClass);
     }
 
     // ======================================================================================================

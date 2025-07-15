@@ -114,6 +114,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
                 .withClassName(className)
                 .withSuperclassName(superClassName)
                 .withAbstractClass(isAbstract)
+                .withDerivedFromPrimitiveType(this.frameworkTypeLocator.isDerivedFromPrimitiveType(superClassName))
                 .withStructureDefinitionURL(typeInformation.getResourceURI().toString())
                 .withStructureDefinitionName(typeInformation.getDefinitionName())
                 .withDescription(typeInformation.getDescription())
@@ -188,6 +189,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
                 .withClassName(className)
                 .withSuperclassName(superClassName)
                 .withAbstractClass(isAbstract)
+                .withDerivedFromPrimitiveType(this.frameworkTypeLocator.isDerivedFromPrimitiveType(superClassName))
                 .withClassAnnotation(typeInformation.getClassAnnotation())
                 .build();
         return logger.exit(classData);

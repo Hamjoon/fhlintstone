@@ -47,6 +47,9 @@ public abstract class ClassData implements IClassData {
     private final boolean abstractClass;
 
     @Getter
+    private final boolean derivedFromPrimitiveType;
+
+    @Getter
     private final Optional<ClassAnnotation> classAnnotation;
 
     private final List<IClassAttribute> attributeList = new ArrayList<>();

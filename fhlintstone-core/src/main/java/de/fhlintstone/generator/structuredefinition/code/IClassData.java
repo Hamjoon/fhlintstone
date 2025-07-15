@@ -51,6 +51,14 @@ public interface IClassData {
     boolean isAbstractClass();
 
     /**
+     * Whether the class to be generated is derived from PrimitiveType. If that is the case,
+     * additional methods need to be overridden in order to fix a potential bug in the HAPI
+     * renderers that cause extensions to be ignored.
+     * @return <code>true</code> if the class is derived from PrimitiveType
+     */
+    boolean isDerivedFromPrimitiveType();
+
+    /**
      * The class annotation mode
      * @return the class annotation mode
      * @see ClassAnnotation

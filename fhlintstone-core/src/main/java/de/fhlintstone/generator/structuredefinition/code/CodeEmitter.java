@@ -174,12 +174,13 @@ public class CodeEmitter implements ICodeEmitter {
         final var classAnnotation = nestedClass.getClassAnnotation();
         if (classAnnotation.isPresent()) {
             switch (classAnnotation.get()) {
-                case RESOURCE -> logger.warn(
-                        "Adding @ResourceDef annotations to nested classes is not supported at the moment.");
-                case DATATYPE -> logger.warn(
-                        "Adding @DatatypeDef annotations to nested classes is not supported at the moment.");
-                case BLOCK -> classBuilder.addAnnotation(
-                        AnnotationSpec.builder(Block.class).build());
+                case RESOURCE ->
+                    logger.warn("Adding @ResourceDef annotations to nested classes is not supported at the moment.");
+                case DATATYPE ->
+                    logger.warn("Adding @DatatypeDef annotations to nested classes is not supported at the moment.");
+                case BLOCK ->
+                    classBuilder.addAnnotation(
+                            AnnotationSpec.builder(Block.class).build());
             }
         }
         return logger.exit(classBuilder);
@@ -204,10 +205,12 @@ public class CodeEmitter implements ICodeEmitter {
         generateMethodRemoveChild(classBuilder, classData);
         generateMethodSetPropertyByHash(classBuilder, classData);
         generateMethodSetPropertyByName(classBuilder, classData);
-        generateMethodGetExtension(classBuilder, classData);
-        generateMethodHasExtension(classBuilder, classData);
-        generateMethodGetModifierExtension(classBuilder, classData);
-        generateMethodHasModifierExtension(classBuilder, classData);
+        if (classData.isDerivedFromPrimitiveType()) {
+            generateMethodGetExtension(classBuilder, classData);
+            generateMethodHasExtension(classBuilder, classData);
+            generateMethodGetModifierExtension(classBuilder, classData);
+            generateMethodHasModifierExtension(classBuilder, classData);
+        }
         generateMethodCreate(classBuilder, classData);
     }
 

@@ -330,9 +330,7 @@ class PatientGeneralTest {
     }
 
     @Test
-    @Disabled("due to #167")
     void testRenderToJSON() {
-        // TODO #167 re-enable after fixing duplicate extensions
         final var context = FhirContext.forR4();
         final var expectedPatient = TestUtilities.readResource("Patient-SamplePatientGeneral01.json");
         final var patient = preparePatientForRendering();
