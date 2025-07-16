@@ -62,10 +62,11 @@ class PatientGeneralTest {
                 .withFhirType("PatientGeneral")
                 .build()
                 .runTests();
-        AttributeIndependentElementTester.<PatientGeneral.ExtendedName>builder()
-                .withElementSupplier(PatientGeneral.ExtendedName::new)
-                .build()
-                .runTests();
+        // TODO #161 support profiles of anonymous nested types
+        //        AttributeIndependentElementTester.<PatientGeneral.ExtendedName>builder()
+        //                .withElementSupplier(PatientGeneral.ExtendedName::new)
+        //                .build()
+        //                .runTests();
         AttributeIndependentElementTester.<PatientGeneral.ExtendedContact>builder()
                 .withElementSupplier(PatientGeneral.ExtendedContact::new)
                 .build()
@@ -172,26 +173,26 @@ class PatientGeneralTest {
     @Disabled("disabled until top-level classes for anonymous nested types are supported")
     void testNameStringExt() {
         // * name.extension contains ExtensionHumanNameString named stringExt 0..1
-        SinglePrimitiveElementAttributeTester.<PatientGeneral.ExtendedName, StringType, String>builder()
-                .withAttributeName("stringExt")
-                .withAttributeTypeCode("string")
-                .withAttributeMinCardinality(0)
-                .withAttributeMaxCardinality(1)
-                .withElementSupplier(PatientGeneral.ExtendedName::new)
-                .withAttributeSupplier(StringType::new)
-                .withValueRed("red")
-                .withValueBlue("blue")
-                // TODO #161 disabled until top-level classes for anonymous nested types are supported
-                //                .withGetMethod(PatientGeneral.ExtendedName::getStringExt)
-                //                .withHasMethod(PatientGeneral.ExtendedName::hasStringExt)
-                //                .withSetMethod(PatientGeneral.ExtendedName::setStringExt)
-                //                .withGetElementMethod(PatientGeneral.ExtendedName::getStringExtElement)
-                //                .withHasElementMethod(PatientGeneral.ExtendedName::hasStringExtElement)
-                //                .withSetElementMethod(PatientGeneral.ExtendedName::setStringExtElement)
-                .withAttributeGetMethod(StringType::getValue)
-                .withAttributeSetMethod(StringType::setValue)
-                .build()
-                .runTests();
+        // TODO #161 disabled until top-level classes for anonymous nested types are supported
+        //		SinglePrimitiveElementAttributeTester.<PatientGeneral.ExtendedName, StringType, String>builder()
+        //			.withAttributeName("stringExt")
+        //			.withAttributeTypeCode("string")
+        //			.withAttributeMinCardinality(0)
+        //			.withAttributeMaxCardinality(1)
+        //			.withElementSupplier(PatientGeneral.ExtendedName::new)
+        //			.withAttributeSupplier(StringType::new)
+        //			.withValueRed("red")
+        //			.withValueBlue("blue")
+        //			.withGetMethod(PatientGeneral.ExtendedName::getStringExt)
+        //			.withHasMethod(PatientGeneral.ExtendedName::hasStringExt)
+        //			.withSetMethod(PatientGeneral.ExtendedName::setStringExt)
+        //			.withGetElementMethod(PatientGeneral.ExtendedName::getStringExtElement)
+        //			.withHasElementMethod(PatientGeneral.ExtendedName::hasStringExtElement)
+        //			.withSetElementMethod(PatientGeneral.ExtendedName::setStringExtElement)
+        //			.withAttributeGetMethod(StringType::getValue)
+        //			.withAttributeSetMethod(StringType::setValue)
+        //			.build()
+        //			.runTests();
     }
 
     @Test

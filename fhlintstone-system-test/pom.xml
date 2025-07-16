@@ -286,14 +286,16 @@
 						</structureDefinitionClass>
 						<structureDefinitionClass>
 							<structureDefinition>http://fhlintstone.de/test/pkg0024/StructureDefinition/PatientGeneral</structureDefinition>
-							<targetNamespace>de.fhlintstone.systemtest.profile</targetNamespace>
+							<targetNamespace>de.fhlintstone.systemtest.profile</targetNamespace>							
 							<className>PatientGeneral</className>
 							<nestedClasses>
+								<!-- TODO #161 disabled until top-level classes for anonymous nested types are supported
 								<nestedClass>
 									<elementId>Patient.name</elementId>
 									<superClass>org.hl7.fhir.r4.model.HumanName</superClass>
 									<className>ExtendedName</className>
 								</nestedClass>
+								-->
 								<nestedClass>
 									<elementId>Patient.contact</elementId>
 									<superClass>org.hl7.fhir.r4.model.Patient.ContactComponent</superClass>

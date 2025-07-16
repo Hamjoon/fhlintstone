@@ -1226,7 +1226,6 @@
             "code": "code"
           }
         ],
-        "patternCode": "postal",
         "example": [
           {
             "label": "General",
@@ -1290,6 +1289,7 @@
             "code": "code"
           }
         ],
+        "patternCode": "postal",
         "example": [
           {
             "label": "General",
@@ -3411,8 +3411,8 @@
         "fixedBoolean": true
       },
       {
-        "id": "Patient.address.use",
-        "path": "Patient.address.use",
+        "id": "Patient.address.type",
+        "path": "Patient.address.type",
         "patternCode": "postal"
       },
       {

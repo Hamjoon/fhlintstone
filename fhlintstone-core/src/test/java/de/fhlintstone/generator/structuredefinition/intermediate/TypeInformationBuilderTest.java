@@ -255,15 +255,15 @@ class TypeInformationBuilderTest {
         final var extensionAccessor = mockAccessorWithSnapshot(extensionResource, "DefinitionName", baseUri);
         final var extensionClassName = mockClassConfiguration(extensionUri);
 
-        final var extensionType = mock(TypeName.class);
-        when(this.frameworkTypeLocator.getExtensionType()).thenReturn(extensionType);
+        final var backboneElementType = mock(TypeName.class);
+        when(this.frameworkTypeLocator.getBackboneElementType()).thenReturn(backboneElementType);
 
         mockElementTree(baseAccessor, extensionAccessor);
 
         when(this.structureDefinitionIntrospector.getExtensionType(extensionAccessor))
                 .thenReturn(ExtensionType.COMPLEX);
         when(this.structureDefinitionIntrospector.getClassAnnotation(extensionAccessor))
-                .thenReturn(Optional.of(ClassAnnotation.DATATYPE));
+                .thenReturn(Optional.of(ClassAnnotation.BLOCK));
 
         mockPackage(extensionUri, "http://some.canonical.url");
 
@@ -274,8 +274,8 @@ class TypeInformationBuilderTest {
         assertThat(typeInformation.getResource()).isEqualTo(extensionResource);
         assertThat(typeInformation.isGenerated()).isTrue();
         assertThat(typeInformation.getTypeName()).isEqualTo(extensionClassName);
-        assertThat(typeInformation.getParentTypeName()).contains(extensionType);
-        assertThat(typeInformation.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
+        assertThat(typeInformation.getParentTypeName()).contains(backboneElementType);
+        assertThat(typeInformation.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
     }
 
     @ParameterizedTest

@@ -19,9 +19,8 @@
  */
 package de.fhlintstone.systemtest.profile;
 
-import ca.uhn.fhir.model.api.annotation.Child;
 import de.fhlintstone.systemtest.AttributeIndependentElementTester;
-import de.fhlintstone.systemtest.MultiplePrimitiveElementAttributeTester;
+import de.fhlintstone.systemtest.SinglePrimitiveElementAttributeTester;
 import org.hl7.fhir.r4.model.StringType;
 import org.junit.jupiter.api.Test;
 
@@ -41,21 +40,21 @@ class ExtensionLevelThreeTest {
         // * extension contains stringField 0..*
         // * extension[stringField]
         //   * value[x] only string
-        MultiplePrimitiveElementAttributeTester.<ExtensionLevelThree, StringType, String>builder()
+        SinglePrimitiveElementAttributeTester.<ExtensionLevelThree, StringType, String>builder()
                 .withAttributeName("stringField")
                 .withAttributeTypeCode("string")
                 .withAttributeMinCardinality(0)
-                .withAttributeMaxCardinality(Child.MAX_UNLIMITED)
+                .withAttributeMaxCardinality(1)
                 .withElementSupplier(ExtensionLevelThree::new)
                 .withAttributeSupplier(StringType::new)
                 .withValueRed("red")
                 .withValueBlue("blue")
-                .withAddInitialMethod(ExtensionLevelThree::addStringField)
-                .withAddWithValueMethod(ExtensionLevelThree::addStringField)
                 .withGetMethod(ExtensionLevelThree::getStringField)
-                .withGetFirstRepMethod(ExtensionLevelThree::getStringFieldFirstRep)
                 .withHasMethod(ExtensionLevelThree::hasStringField)
                 .withSetMethod(ExtensionLevelThree::setStringField)
+                .withGetElementMethod(ExtensionLevelThree::getStringFieldElement)
+                .withHasElementMethod(ExtensionLevelThree::hasStringFieldElement)
+                .withSetElementMethod(ExtensionLevelThree::setStringFieldElement)
                 .withAttributeGetMethod(StringType::getValue)
                 .withAttributeSetMethod(StringType::setValue)
                 .build()

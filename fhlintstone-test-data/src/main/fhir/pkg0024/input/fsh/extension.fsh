@@ -45,7 +45,7 @@ Context: Patient
 Title: "Level One Extension of SpecializedPatient"
 Description: "Complex Extension on Level One (extends SpecializedPatient)"
 * extension contains 
-    stringField 0..* and
+    stringField 0..1 and
     ExtensionSpecializedPatientLevelTwo named levelTwo 0..*
 * extension[stringField]
   * value[x] only string
@@ -55,7 +55,7 @@ Context: Extension
 Title: "Level Two Extension of SpecializedPatient"
 Description: "Complex Extension on Level Two (extends the Level One Extension)"
 * extension contains 
-    stringField 0..* and
+    stringField 0..1 and
     ExtensionSpecializedPatientLevelThree named levelThree 0..*
 * extension[stringField]
   * value[x] only string
@@ -65,7 +65,7 @@ Context: Extension
 Title: "Level Three Extension of SpecializedPatient"
 Description: "Complex Extension on Level Three (extends the Level Two Extension)"
 * extension contains 
-    stringField 0..*  
+    stringField 0..1  
 * extension[stringField]
   * value[x] only string  
 

@@ -230,8 +230,9 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
         logger.entry(structureDefinition);
         switch (getExtensionType(structureDefinition)) {
             case COMPLEX:
-                // complex extensions with generated classes have to be generated as Datatype to allow for serialization
-                return logger.exit(Optional.of(ClassAnnotation.DATATYPE));
+                // complex extensions with generated classes have to be generated as Block
+                // see #171: when tagged with @Datatype, an extraneous element is introduced
+                return logger.exit(Optional.of(ClassAnnotation.BLOCK));
             case SIMPLE:
                 // no class is generated for simple extensions, so no extensions are required either
                 return logger.exit(Optional.empty());

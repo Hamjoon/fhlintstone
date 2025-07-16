@@ -19,14 +19,21 @@
  */
 package de.fhlintstone.systemtest.profile;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.mockito.Mockito.mock;
+
 import de.fhlintstone.systemtest.AttributeIndependentElementTester;
 import de.fhlintstone.systemtest.SingleComplexElementAttributeTester;
 import de.fhlintstone.systemtest.TestUtilities;
 import java.util.List;
+import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.r4.model.Base64BinaryType;
 import org.hl7.fhir.r4.model.BooleanType;
 import org.hl7.fhir.r4.model.DateTimeType;
 import org.hl7.fhir.r4.model.Period;
 import org.hl7.fhir.r4.model.StringType;
+import org.hl7.fhir.r4.model.Type;
 import org.junit.jupiter.api.Test;
 
 class ExtensionWithChoiceFieldTest {
@@ -50,6 +57,7 @@ class ExtensionWithChoiceFieldTest {
                 .withAttributeName("data")
                 .withAttributeTypeCode("dateTime|string|boolean")
                 .withPropertyTypeCodes(List.of("dateTime", "string", "boolean"))
+                .withPropertyNames(List.of("data", "data[x]", "dataDateTime", "dataString", "dataBoolean"))
                 .withAttributeMinCardinality(0)
                 .withAttributeMaxCardinality(1)
                 .withElementSupplier(ExtensionWithChoiceField::new)
@@ -65,6 +73,7 @@ class ExtensionWithChoiceFieldTest {
                 .withAttributeName("data")
                 .withAttributeTypeCode("dateTime|string|boolean")
                 .withPropertyTypeCodes(List.of("dateTime", "string", "boolean"))
+                .withPropertyNames(List.of("data", "data[x]", "dataDateTime", "dataString", "dataBoolean"))
                 .withAttributeMinCardinality(0)
                 .withAttributeMaxCardinality(1)
                 .withElementSupplier(ExtensionWithChoiceField::new)
@@ -80,6 +89,7 @@ class ExtensionWithChoiceFieldTest {
                 .withAttributeName("data")
                 .withAttributeTypeCode("dateTime|string|boolean")
                 .withPropertyTypeCodes(List.of("dateTime", "string", "boolean"))
+                .withPropertyNames(List.of("data", "data[x]", "dataDateTime", "dataString", "dataBoolean"))
                 .withAttributeMinCardinality(0)
                 .withAttributeMaxCardinality(1)
                 .withElementSupplier(ExtensionWithChoiceField::new)
@@ -91,6 +101,56 @@ class ExtensionWithChoiceFieldTest {
                 .withSetMethod(ExtensionWithChoiceField::setData)
                 .build()
                 .runTests();
+    }
+
+    @Test
+    void test_HasData_GetData_AutoCreation() {
+        final var extensionWithoutContent = new ExtensionWithChoiceField();
+        assertThat(extensionWithoutContent.hasData()).isFalse();
+
+        final var extensionWithDateTimeContent = new ExtensionWithChoiceField();
+        assertThat(extensionWithDateTimeContent.getDataDateTimeType())
+                .isNotNull()
+                .actual()
+                .setValue(TestUtilities.getDate(2021, 1, 1));
+        assertThat(extensionWithDateTimeContent.hasData()).isTrue();
+
+        final var extensionWithStringContent = new ExtensionWithChoiceField();
+        assertThat(extensionWithStringContent.getDataStringType())
+                .isNotNull()
+                .actual()
+                .setValue("foobar");
+        assertThat(extensionWithStringContent.hasData()).isTrue();
+
+        final var extensionWithBooleanContent = new ExtensionWithChoiceField();
+        // test the auto-creation
+        assertThat(extensionWithBooleanContent.getDataBooleanType())
+                .isNotNull()
+                .actual()
+                .setValue(true);
+        assertThat(extensionWithBooleanContent.hasData()).isTrue();
+    }
+
+    @Test
+    void test_SetData_GetData_TypeHandling() {
+        final var extensionWithDateTimeContent = new ExtensionWithChoiceField();
+        extensionWithDateTimeContent.setData((Type) mock(DateTimeType.class));
+        assertThatExceptionOfType(FHIRException.class).isThrownBy(extensionWithDateTimeContent::getDataStringType);
+        assertThatExceptionOfType(FHIRException.class).isThrownBy(extensionWithDateTimeContent::getDataBooleanType);
+
+        final var extensionWithStringContent = new ExtensionWithChoiceField();
+        extensionWithStringContent.setData((Type) mock(StringType.class));
+        assertThatExceptionOfType(FHIRException.class).isThrownBy(extensionWithStringContent::getDataDateTimeType);
+        assertThatExceptionOfType(FHIRException.class).isThrownBy(extensionWithStringContent::getDataBooleanType);
+
+        final var extensionWithBooleanContent = new ExtensionWithChoiceField();
+        extensionWithBooleanContent.setData((Type) mock(BooleanType.class));
+        assertThatExceptionOfType(FHIRException.class).isThrownBy(extensionWithBooleanContent::getDataDateTimeType);
+        assertThatExceptionOfType(FHIRException.class).isThrownBy(extensionWithBooleanContent::getDataStringType);
+
+        final var extensionWithInvalidContent = new ExtensionWithChoiceField();
+        assertThatExceptionOfType(FHIRException.class)
+                .isThrownBy(() -> extensionWithInvalidContent.setData(mock(Base64BinaryType.class)));
     }
 
     @Test

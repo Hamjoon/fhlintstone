@@ -57,7 +57,7 @@
   </extension>
   <extension url="http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionWithChoiceField">
     <extension url="data">
-      <valueDateTime value="1980-02-03T05:06:07+08:00" />
+      <valueDateTime value="1980-02-03T05:06:07+01:00" />
     </extension>
     <extension url="validity">
       <valuePeriod>

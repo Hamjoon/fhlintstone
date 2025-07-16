@@ -60,6 +60,13 @@ public class SingleComplexElementAttributeTester<T1 extends Element, T2 extends 
     private final String attributeName;
 
     /**
+     * The expected individual names of the properties.
+     * If not set, the attributeName will be used.
+     */
+    @Getter
+    private List<String> propertyNames;
+
+    /**
      * The expected type code of the attribute.
      */
     @Getter
@@ -197,26 +204,29 @@ public class SingleComplexElementAttributeTester<T1 extends Element, T2 extends 
      * returns a correct initial property object.
      */
     void testGetNamedPropertyWithoutHash() {
-        var element = this.elementSupplier.get();
-        var property = element.getNamedProperty(this.attributeName);
-        assertThat(property.getName())
-                .as("name of property generated for attribute")
-                .isEqualTo(this.attributeName);
-        assertThat(property.getTypeCode())
-                .as("type code of property generated for attribute")
-                .isEqualTo(this.attributeTypeCode);
-        assertThat(property.getMinCardinality())
-                .as("minimum cardinality of property generated for attribute")
-                .isEqualTo(this.attributeMinCardinality);
-        assertThat(property.getMaxCardinality())
-                .as("maximum cardinality of property generated for attribute")
-                .isEqualTo(this.attributeMaxCardinality);
-        assertThat(property.hasValues())
-                .as("result of hasValues of property before setting a value")
-                .isFalse();
-        assertThat(property.getValues())
-                .as("result of getValues of property before setting a value")
-                .isEmpty();
+        var names = propertyNames != null ? propertyNames : List.of(attributeName);
+        for (var propertyName : names) {
+            var element = this.elementSupplier.get();
+            var property = element.getNamedProperty(propertyName);
+            assertThat(property.getName())
+                    .as("name of property generated for attribute")
+                    .isEqualTo(propertyName);
+            assertThat(property.getTypeCode())
+                    .as("type code of property generated for attribute")
+                    .isEqualTo(this.attributeTypeCode);
+            assertThat(property.getMinCardinality())
+                    .as("minimum cardinality of property generated for attribute")
+                    .isEqualTo(this.attributeMinCardinality);
+            assertThat(property.getMaxCardinality())
+                    .as("maximum cardinality of property generated for attribute")
+                    .isEqualTo(this.attributeMaxCardinality);
+            assertThat(property.hasValues())
+                    .as("result of hasValues of property before setting a value")
+                    .isFalse();
+            assertThat(property.getValues())
+                    .as("result of getValues of property before setting a value")
+                    .isEmpty();
+        }
     }
 
     /**
@@ -224,26 +234,29 @@ public class SingleComplexElementAttributeTester<T1 extends Element, T2 extends 
      * returns a correct initial property object.
      */
     void testGetNamedPropertyWithHash() {
-        var element = this.elementSupplier.get();
-        var property = element.getNamedProperty(this.attributeName.hashCode(), this.attributeName, false);
-        assertThat(property.getName())
-                .as("name of property generated for attribute")
-                .isEqualTo(this.attributeName);
-        assertThat(property.getTypeCode())
-                .as("type code of property generated for attribute")
-                .isEqualTo(this.attributeTypeCode);
-        assertThat(property.getMinCardinality())
-                .as("minimum cardinality of property generated for attribute")
-                .isEqualTo(this.attributeMinCardinality);
-        assertThat(property.getMaxCardinality())
-                .as("maximum cardinality of property generated for attribute")
-                .isEqualTo(this.attributeMaxCardinality);
-        assertThat(property.hasValues())
-                .as("result of hasValues of property before setting a value")
-                .isFalse();
-        assertThat(property.getValues())
-                .as("result of getValues of property before setting a value")
-                .isEmpty();
+        var names = propertyNames != null ? propertyNames : List.of(attributeName);
+        for (var propertyName : names) {
+            var element = this.elementSupplier.get();
+            var property = element.getNamedProperty(propertyName.hashCode(), propertyName, false);
+            assertThat(property.getName())
+                    .as("name of property generated for attribute")
+                    .isEqualTo(propertyName);
+            assertThat(property.getTypeCode())
+                    .as("type code of property generated for attribute")
+                    .isEqualTo(this.attributeTypeCode);
+            assertThat(property.getMinCardinality())
+                    .as("minimum cardinality of property generated for attribute")
+                    .isEqualTo(this.attributeMinCardinality);
+            assertThat(property.getMaxCardinality())
+                    .as("maximum cardinality of property generated for attribute")
+                    .isEqualTo(this.attributeMaxCardinality);
+            assertThat(property.hasValues())
+                    .as("result of hasValues of property before setting a value")
+                    .isFalse();
+            assertThat(property.getValues())
+                    .as("result of getValues of property before setting a value")
+                    .isEmpty();
+        }
     }
 
     /**
@@ -251,27 +264,30 @@ public class SingleComplexElementAttributeTester<T1 extends Element, T2 extends 
      * correctly react to changing values.
      */
     void testGetNamedPropertyWithChanges() {
-        var element = this.elementSupplier.get();
-        var property = element.getNamedProperty(this.attributeName);
-        assertThat(property.hasValues())
-                .as("result of hasValues of property before setting a value")
-                .isFalse();
-        assertThat(property.getValues())
-                .as("result of getValues of property before setting a value")
-                .isEmpty();
+        var names = propertyNames != null ? propertyNames : List.of(attributeName);
+        for (var propertyName : names) {
+            var element = this.elementSupplier.get();
+            var property = element.getNamedProperty(propertyName);
+            assertThat(property.hasValues())
+                    .as("result of hasValues of property %s before setting a value", propertyName)
+                    .isFalse();
+            assertThat(property.getValues())
+                    .as("result of getValues of property %s before setting a value", propertyName)
+                    .isEmpty();
 
-        final var attributeRed = this.attributeRedSupplier.get();
-        this.setMethod.accept(element, attributeRed);
+            final var attributeRed = this.attributeRedSupplier.get();
+            this.setMethod.accept(element, attributeRed);
 
-        property = element.getNamedProperty(this.attributeName);
-        assertThat(property.hasValues())
-                .as("result of hasValues of property after setting a value")
-                .isTrue();
-        assertThat(property.getValues())
-                .singleElement()
-                .as("value of property")
-                .usingRecursiveComparison()
-                .isEqualTo(attributeRed);
+            property = element.getNamedProperty(propertyName);
+            assertThat(property.hasValues())
+                    .as("result of hasValues of property %s after setting a value", propertyName)
+                    .isTrue();
+            assertThat(property.getValues())
+                    .singleElement()
+                    .as("value of property %s", propertyName)
+                    .usingRecursiveComparison()
+                    .isEqualTo(attributeRed);
+        }
     }
 
     /**

@@ -60,6 +60,13 @@ public class MultiplePrimitiveElementAttributeTester<T1 extends Element, T2 exte
     private final String attributeName;
 
     /**
+     * The expected individual names of the properties.
+     * If not set, the attributeName will be used.
+     */
+    @Getter
+    private List<String> propertyNames;
+
+    /**
      * The expected type code of the attribute.
      */
     @Getter
@@ -315,26 +322,29 @@ public class MultiplePrimitiveElementAttributeTester<T1 extends Element, T2 exte
      * returns a correct initial property object.
      */
     void testGetNamedPropertyWithoutHash() {
-        var element = this.elementSupplier.get();
-        var property = element.getNamedProperty(this.attributeName);
-        assertThat(property.getName())
-                .as("name of property generated for attribute")
-                .isEqualTo(this.attributeName);
-        assertThat(property.getTypeCode())
-                .as("type code of property generated for attribute")
-                .isEqualTo(this.attributeTypeCode);
-        assertThat(property.getMinCardinality())
-                .as("minimum cardinality of property generated for attribute")
-                .isEqualTo(this.attributeMinCardinality);
-        assertThat(property.getMaxCardinality())
-                .as("maximum cardinality of property generated for attribute")
-                .isEqualTo(this.attributeMaxCardinality);
-        assertThat(property.hasValues())
-                .as("result of hasValues of property before setting a value")
-                .isFalse();
-        assertThat(property.getValues())
-                .as("result of getValues of property before setting a value")
-                .isEmpty();
+        var names = propertyNames != null ? propertyNames : List.of(attributeName);
+        for (var propertyName : names) {
+            var element = this.elementSupplier.get();
+            var property = element.getNamedProperty(propertyName);
+            assertThat(property.getName())
+                    .as("name of property generated for attribute")
+                    .isEqualTo(propertyName);
+            assertThat(property.getTypeCode())
+                    .as("type code of property generated for attribute")
+                    .isEqualTo(this.attributeTypeCode);
+            assertThat(property.getMinCardinality())
+                    .as("minimum cardinality of property generated for attribute")
+                    .isEqualTo(this.attributeMinCardinality);
+            assertThat(property.getMaxCardinality())
+                    .as("maximum cardinality of property generated for attribute")
+                    .isEqualTo(this.attributeMaxCardinality);
+            assertThat(property.hasValues())
+                    .as("result of hasValues of property before setting a value")
+                    .isFalse();
+            assertThat(property.getValues())
+                    .as("result of getValues of property before setting a value")
+                    .isEmpty();
+        }
     }
 
     /**
@@ -342,26 +352,29 @@ public class MultiplePrimitiveElementAttributeTester<T1 extends Element, T2 exte
      * returns a correct initial property object.
      */
     void testGetNamedPropertyWithHash() {
-        var element = this.elementSupplier.get();
-        var property = element.getNamedProperty(this.attributeName.hashCode(), this.attributeName, false);
-        assertThat(property.getName())
-                .as("name of property generated for attribute")
-                .isEqualTo(this.attributeName);
-        assertThat(property.getTypeCode())
-                .as("type code of property generated for attribute")
-                .isEqualTo(this.attributeTypeCode);
-        assertThat(property.getMinCardinality())
-                .as("minimum cardinality of property generated for attribute")
-                .isEqualTo(this.attributeMinCardinality);
-        assertThat(property.getMaxCardinality())
-                .as("maximum cardinality of property generated for attribute")
-                .isEqualTo(this.attributeMaxCardinality);
-        assertThat(property.hasValues())
-                .as("result of hasValues of property before setting a value")
-                .isFalse();
-        assertThat(property.getValues())
-                .as("result of getValues of property before setting a value")
-                .isEmpty();
+        var names = propertyNames != null ? propertyNames : List.of(attributeName);
+        for (var propertyName : names) {
+            var element = this.elementSupplier.get();
+            var property = element.getNamedProperty(propertyName.hashCode(), propertyName, false);
+            assertThat(property.getName())
+                    .as("name of property generated for attribute")
+                    .isEqualTo(this.attributeName);
+            assertThat(property.getTypeCode())
+                    .as("type code of property generated for attribute")
+                    .isEqualTo(this.attributeTypeCode);
+            assertThat(property.getMinCardinality())
+                    .as("minimum cardinality of property generated for attribute")
+                    .isEqualTo(this.attributeMinCardinality);
+            assertThat(property.getMaxCardinality())
+                    .as("maximum cardinality of property generated for attribute")
+                    .isEqualTo(this.attributeMaxCardinality);
+            assertThat(property.hasValues())
+                    .as("result of hasValues of property before setting a value")
+                    .isFalse();
+            assertThat(property.getValues())
+                    .as("result of getValues of property before setting a value")
+                    .isEmpty();
+        }
     }
 
     /**

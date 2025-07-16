@@ -178,7 +178,7 @@
           "user content"
         ],
         "min": 0,
-        "max": "*",
+        "max": "1",
         "base": {
           "path": "Element.extension",
           "min": 0,
@@ -671,7 +671,7 @@
         "path": "Extension.extension",
         "sliceName": "stringField",
         "min": 0,
-        "max": "*"
+        "max": "1"
       },
       {
         "id": "Extension.extension:stringField.extension",

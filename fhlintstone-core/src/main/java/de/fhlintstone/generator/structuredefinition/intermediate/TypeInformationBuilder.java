@@ -353,7 +353,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             throws GeneratorException {
         logger.entry(uri);
         final var newType = prepareTopLevelClassInformation(
-                classConfiguration, resource, uri, accessor, this.frameworkTypeLocator.getExtensionType());
+                classConfiguration, resource, uri, accessor, this.frameworkTypeLocator.getBackboneElementType());
         generateExtensionAttributes(newType, elementTree.getRootNode());
         return logger.exit(newType);
     }
@@ -861,8 +861,9 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                     }
                 }
             }
-            default -> throw logger.throwing(
-                    new IllegalStateException("Extension type must be SIMPLE or COMPLEX at this point"));
+            default ->
+                throw logger.throwing(
+                        new IllegalStateException("Extension type must be SIMPLE or COMPLEX at this point"));
         }
         return logger.exit(modelTypes);
     }

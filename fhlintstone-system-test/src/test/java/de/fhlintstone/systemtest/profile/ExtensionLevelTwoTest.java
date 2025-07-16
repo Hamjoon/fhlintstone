@@ -22,7 +22,7 @@ package de.fhlintstone.systemtest.profile;
 import ca.uhn.fhir.model.api.annotation.Child;
 import de.fhlintstone.systemtest.AttributeIndependentElementTester;
 import de.fhlintstone.systemtest.MultipleComplexElementAttributeTester;
-import de.fhlintstone.systemtest.MultiplePrimitiveElementAttributeTester;
+import de.fhlintstone.systemtest.SinglePrimitiveElementAttributeTester;
 import org.hl7.fhir.r4.model.StringType;
 import org.junit.jupiter.api.Test;
 
@@ -39,24 +39,24 @@ class ExtensionLevelTwoTest {
 
     @Test
     void testStringField() {
-        // * extension contains stringField 0..*
+        // * extension contains stringField 0..1
         // * extension[stringField]
         //   * value[x] only string
-        MultiplePrimitiveElementAttributeTester.<ExtensionLevelTwo, StringType, String>builder()
+        SinglePrimitiveElementAttributeTester.<ExtensionLevelTwo, StringType, String>builder()
                 .withAttributeName("stringField")
                 .withAttributeTypeCode("string")
                 .withAttributeMinCardinality(0)
-                .withAttributeMaxCardinality(Child.MAX_UNLIMITED)
+                .withAttributeMaxCardinality(1)
                 .withElementSupplier(ExtensionLevelTwo::new)
                 .withAttributeSupplier(StringType::new)
                 .withValueRed("red")
                 .withValueBlue("blue")
-                .withAddInitialMethod(ExtensionLevelTwo::addStringField)
-                .withAddWithValueMethod(ExtensionLevelTwo::addStringField)
                 .withGetMethod(ExtensionLevelTwo::getStringField)
-                .withGetFirstRepMethod(ExtensionLevelTwo::getStringFieldFirstRep)
                 .withHasMethod(ExtensionLevelTwo::hasStringField)
                 .withSetMethod(ExtensionLevelTwo::setStringField)
+                .withGetElementMethod(ExtensionLevelTwo::getStringFieldElement)
+                .withHasElementMethod(ExtensionLevelTwo::hasStringFieldElement)
+                .withSetElementMethod(ExtensionLevelTwo::setStringFieldElement)
                 .withAttributeGetMethod(StringType::getValue)
                 .withAttributeSetMethod(StringType::setValue)
                 .build()
@@ -73,8 +73,8 @@ class ExtensionLevelTwoTest {
                 .withAttributeMaxCardinality(Child.MAX_UNLIMITED)
                 .withElementSupplier(ExtensionLevelTwo::new)
                 .withAttributeSupplier(ExtensionLevelThree::new)
-                .withAttributeRedSupplier(() -> new ExtensionLevelThree().addStringField(new StringType("red")))
-                .withAttributeBlueSupplier(() -> new ExtensionLevelThree().addStringField(new StringType("blue")))
+                .withAttributeRedSupplier(() -> new ExtensionLevelThree().setStringField("red"))
+                .withAttributeBlueSupplier(() -> new ExtensionLevelThree().setStringField("blue"))
                 .withAddInitialMethod(ExtensionLevelTwo::addLevelThree)
                 .withAddWithValueMethod(ExtensionLevelTwo::addLevelThree)
                 .withGetMethod(ExtensionLevelTwo::getLevelThree)

@@ -118,7 +118,7 @@ class StructureDefinitionIntrospectorIT {
                 "http://fhlintstone.de/test/pkg0016/test-patient, RESOURCE",
                 "http://fhlintstone.de/test/pkg0016/test-sub-patient, RESOURCE",
                 "http://fhlintstone.de/test/pkg0016/test-extension-simple, (none)",
-                "http://fhlintstone.de/test/pkg0016/test-extension-complex, DATATYPE"
+                "http://fhlintstone.de/test/pkg0016/test-extension-complex, BLOCK"
             },
             nullValues = {"(none)"})
     void test_GetClassAnnotation(String resourceURI, String expectedAnnotation)

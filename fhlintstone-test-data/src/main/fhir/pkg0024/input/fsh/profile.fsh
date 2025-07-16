@@ -43,7 +43,7 @@ Description: "Patient with some fixed and pattern values set"
 * multipleBirth[x] = 0 (exactly)
 * maritalStatus.coding = http://terminology.hl7.org/CodeSystem/v3-MaritalStatus#UNK "not recorded"
 * maritalStatus.text = "not recorded"
-* address.use = http://hl7.org/fhir/address-type#postal "postal"
+* address.type = http://hl7.org/fhir/address-type#postal "postal"
 * address.line = "FooBar 42" (exactly)
 
 // ===== instances ================================================================================
@@ -114,7 +114,7 @@ Description: "Sample of PatientSpecialized"
     * start = "2020-01-01"
     * end   = "2020-12-31"
 * extension[choiceExt][+]
-  * extension[data].valueDateTime = "1980-02-03T05:06:07+08:00"
+  * extension[data].valueDateTime = "1980-02-03T05:06:07+01:00"
   * extension[validity].valuePeriod
     * start = "2021-01-01"
     * end   = "2021-12-31"
