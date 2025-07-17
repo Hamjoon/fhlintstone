@@ -3,6 +3,7 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
+	<!-- For consistency, keep entries in the order specified by the reference documentation at https://maven.apache.org/ref/3.9.11/maven-model/maven.html -->
 	
 	<parent>
 		<artifactId>fhlintstone</artifactId>
@@ -11,6 +12,8 @@
 	</parent>
 
 	<artifactId>fhlintstone-maven-plugin</artifactId>
+	<packaging>maven-plugin</packaging>
+	
 	<name>${project.groupId}:${project.artifactId}</name>
 	<description>Provides the plug-in that integrates the Fhlintstone code
 		generator into the Maven environment.</description>
@@ -22,8 +25,6 @@
 			<url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
 		</license>
 	</licenses>
-
-	<packaging>maven-plugin</packaging>
 	
 	<prerequisites>
 		<maven>${maven.version}</maven>

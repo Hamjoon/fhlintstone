@@ -3,15 +3,16 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
+	<!-- For consistency, keep entries in the order specified by the reference documentation at https://maven.apache.org/ref/3.9.11/maven-model/maven.html -->
 
 	<groupId>de.fhlintstone</groupId>
 	<artifactId>fhlintstone</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
+	<packaging>pom</packaging>
 
 	<name>${project.groupId}:${project.artifactId}</name>
 	<description>Fhlintstone code generator for HAPI FHIR</description>
 	<url>https://codeberg.org/Fhlintstone</url>
-
 	<licenses>
 		<license>
 			<name>The Apache License, Version 2.0</name>
@@ -40,13 +41,34 @@
 		</developer>
 	</developers>
 
+	<modules>
+		<module>hl7-fhir-core-data</module>
+		<module>fhlintstone-test-data</module>
+		<module>fhlintstone-core</module>
+		<module>fhlintstone-maven-plugin</module>
+		<module>fhlintstone-cli</module>
+		<module>fhlintstone-system-test</module>
+		<module>fhlintstone-demo-data</module>
+		<module>fhlintstone-demo</module>
+		<module>fhlintstone-doc</module>
+	</modules>
+
 	<scm>
 		<connection>scm:git:git://codeberg.org/Fhlintstone/fhlintstone.git</connection>
 		<developerConnection>scm:git:ssh://git@codeberg.org/Fhlintstone/fhlintstone.git</developerConnection>
 		<url>https://codeberg.org/Fhlintstone/fhlintstone</url>
 	</scm>
 
-	<packaging>pom</packaging>
+	<distributionManagement>
+		<repository>
+			<id>codeberg</id>
+			<url>https://codeberg.org/api/packages/Fhlintstone/maven</url>
+		</repository>
+		<snapshotRepository>
+			<id>codeberg</id>
+			<url>https://codeberg.org/api/packages/Fhlintstone/maven</url>
+		</snapshotRepository>
+	</distributionManagement>
 
 	<properties>
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -54,7 +76,7 @@
 		<maven.compiler.target>21</maven.compiler.target>
 		<maven.version>3.9.9</maven.version>
 		<main.basedir>${project.basedir}</main.basedir>
-		
+
 		<!-- 
 			Versions of dependencies are defined using properties. 
 		    Versions of plug-ins are specified directly in the pluginManagement section below. 
@@ -89,18 +111,6 @@
 		<org.xmlunit.version>2.10.3</org.xmlunit.version>
 	</properties>	
 	
-	<modules>
-		<module>hl7-fhir-core-data</module>
-		<module>fhlintstone-test-data</module>
-		<module>fhlintstone-core</module>
-		<module>fhlintstone-maven-plugin</module>
-		<module>fhlintstone-cli</module>
-		<module>fhlintstone-system-test</module>
-		<module>fhlintstone-demo-data</module>
-		<module>fhlintstone-demo</module>
-		<module>fhlintstone-doc</module>
-	</modules>
-
 	<dependencyManagement>
 		<dependencies>
 			<!-- HAPI FHIR -->
@@ -312,6 +322,13 @@
 		</dependencies>
 	</dependencyManagement>
 
+	<repositories>
+		<repository>
+			<id>codeberg</id>
+			<url>https://codeberg.org/api/packages/Fhlintstone/maven</url>
+		</repository>
+	</repositories>
+
 	<build>
 		<pluginManagement>
 			<!-- Only pin plug-in versions here. Use mvn versions:display-plugin-updates to check for updates. -->
@@ -347,6 +364,10 @@
 					<version>3.5.3</version>
 				</plugin>
 				<plugin>
+					<artifactId>maven-gpg-plugin</artifactId>
+					<version>3.2.8</version>
+				</plugin>
+				<plugin>
 					<artifactId>maven-install-plugin</artifactId>
 					<version>3.1.4</version>
 				</plugin>
@@ -369,6 +390,10 @@
 				<plugin>
 					<artifactId>maven-remote-resources-plugin</artifactId>
 					<version>3.3.0</version>
+				</plugin>
+				<plugin>
+					<artifactId>maven-release-plugin</artifactId>
+					<version>3.1.1</version>
 				</plugin>
 				<plugin>
 					<artifactId>maven-resources-plugin</artifactId>
@@ -449,6 +474,13 @@
 						</dependency>
 					</dependencies>
 				</plugin>
+				<!-- deployment to central repository -->
+				<plugin>
+					<groupId>org.sonatype.central</groupId>
+					<artifactId>central-publishing-maven-plugin</artifactId>
+					<version>0.8.0</version>
+					<extensions>true</extensions>
+				</plugin>
 			</plugins>
 		</pluginManagement>
 
@@ -516,7 +548,71 @@
 				</executions>
 			</plugin>
 
+			<!-- enable signing of the release artifacts -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-gpg-plugin</artifactId>
+				<executions>
+					<execution>
+						<goals>
+							<goal>sign</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- deployment to central repository -->
+			<plugin>
+				<groupId>org.sonatype.central</groupId>
+				<artifactId>central-publishing-maven-plugin</artifactId>
+				<extensions>true</extensions>
+				<configuration>
+					<publishingServerId>central</publishingServerId>
+				</configuration>
+			</plugin>
+
 		</plugins>
 	</build>
+
+	<profiles>
+		<profile>
+			<id>release</id>
+			<build>
+				<plugins>
+					<!-- enable signing of the release artifacts -->
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-gpg-plugin</artifactId>
+						<executions>
+							<execution>
+								<goals>
+									<goal>sign</goal>
+								</goals>
+							</execution>
+						</executions>
+					</plugin>
+
+					<!-- manage release process -->
+					<plugin>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-release-plugin</artifactId>
+						<configuration>
+							<autoVersionSubmodules>true</autoVersionSubmodules>
+						</configuration>
+					</plugin>
+
+					<!-- deployment to central repository -->
+					<plugin>
+						<groupId>org.sonatype.central</groupId>
+						<artifactId>central-publishing-maven-plugin</artifactId>
+						<extensions>true</extensions>
+						<configuration>
+							<publishingServerId>central</publishingServerId>
+						</configuration>
+					</plugin>
+				</plugins>
+			</build>
+		</profile>
+	</profiles>
 
 </project>

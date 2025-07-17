@@ -2,6 +2,7 @@
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
+	<!-- For consistency, keep entries in the order specified by the reference documentation at https://maven.apache.org/ref/3.9.11/maven-model/maven.html -->
 
 	<parent>
 		<groupId>de.fhlintstone</groupId>
@@ -10,11 +11,11 @@
 	</parent>
 
 	<artifactId>fhlintstone-demo</artifactId>
+
 	<name>${project.groupId}:${project.artifactId}</name>
 	<description>Sample project that demonstrates the use of the Fhlintstone
 		code generator.</description>
 	<url>https://codeberg.org/Fhlintstone</url>
-
 	<licenses>
 		<license>
 			<name>The Apache License, Version 2.0</name>
