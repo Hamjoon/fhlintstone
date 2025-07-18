@@ -19,6 +19,7 @@
  */
 package de.fhlintstone.packages;
 
+import ca.uhn.fhir.parser.DataFormatException;
 import ca.uhn.fhir.parser.IParser;
 import ca.uhn.fhir.parser.LenientErrorHandler;
 import com.google.common.collect.ImmutableList;
@@ -280,28 +281,43 @@ public class PackageRegistry implements IPackageRegistry {
      * @param packageFolder
      */
     private void readPackageContents(IFhirPackage fhirPackage, final NpmPackageFolder packageFolder) {
+        var ignoredResources = 0;
         for (final String nextFile : packageFolder.listFiles()) {
             if (nextFile.toLowerCase(Locale.US).endsWith(".json")) {
                 final String input = new String(packageFolder.getContent().get(nextFile), StandardCharsets.UTF_8);
                 final IParser parser = this.contextProvider.newJsonParser();
                 parser.setParserErrorHandler(new LenientErrorHandler(false));
-                final IBaseResource resource = parser.parseResource(input);
-
-                final var resourceType = readResourceType(resource, nextFile);
-                if (resourceType.isPresent()) {
-                    final var resourceURI = this.resourceUtilities.readResourceURI(resource);
-                    final Optional<URI> uri = resourceURI.uri();
-                    if (uri.isEmpty()) {
-                        logger.debug("Unable to determine URI of resource contained in {}, file is ignored", nextFile);
+                IBaseResource resource;
+                try {
+                    resource = parser.parseResource(input);
+                    final var resourceType = readResourceType(resource, nextFile);
+                    if (resourceType.isPresent()) {
+                        final var resourceURI = this.resourceUtilities.readResourceURI(resource);
+                        final Optional<URI> uri = resourceURI.uri();
+                        if (uri.isEmpty()) {
+                            logger.debug(
+                                    "Unable to determine URI of resource contained in {}, file is ignored", nextFile);
+                        } else {
+                            final var info = new ResourceInformation(
+                                    resourceType.get(), uri.get(), resourceURI.version(), fhirPackage, resource);
+                            this.resourcesByPackage.put(fhirPackage, info);
+                            this.resourcesByURI.put(info.uri, info);
+                            this.resourcesByType.put(resourceType.get(), info);
+                        }
                     } else {
-                        final var info = new ResourceInformation(
-                                resourceType.get(), uri.get(), resourceURI.version(), fhirPackage, resource);
-                        this.resourcesByPackage.put(fhirPackage, info);
-                        this.resourcesByURI.put(info.uri, info);
-                        this.resourcesByType.put(resourceType.get(), info);
+                        ignoredResources++;
                     }
+                } catch (final DataFormatException e) {
+                    logger.debug("Unable to parse resource contained in file {}, file is ignored", nextFile, e);
+                    ignoredResources++;
                 }
             }
+        }
+        if (ignoredResources > 0) {
+            logger.warn(
+                    "{} resources in package {} were ignored because the resource could not be parsed or the resource type could not determined. For more details, check the debug log.",
+                    ignoredResources,
+                    fhirPackage.getName());
         }
     }
 
@@ -317,7 +333,7 @@ public class PackageRegistry implements IPackageRegistry {
         try {
             return logger.exit(Optional.of(FhirResourceType.fromResource(resource)));
         } catch (final IllegalArgumentException e) {
-            logger.warn("Unable to determine type of resource contained in {}, file is ignored", fileName, e);
+            logger.debug("Unable to determine type of resource contained in {}, file is ignored", fileName, e);
             return logger.exit(Optional.empty());
         }
     }
