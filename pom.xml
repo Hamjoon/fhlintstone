@@ -54,8 +54,8 @@
 	</modules>
 
 	<scm>
-		<connection>scm:git:git://codeberg.org/Fhlintstone/fhlintstone.git</connection>
-		<developerConnection>scm:git:ssh://git@codeberg.org/Fhlintstone/fhlintstone.git</developerConnection>
+		<connection>scm:git:https://codeberg.org/Fhlintstone/fhlintstone.git</connection>
+		<developerConnection>scm:git:https://codeberg.org/Fhlintstone/fhlintstone.git</developerConnection>
 		<url>https://codeberg.org/Fhlintstone/fhlintstone</url>
 	</scm>
 
