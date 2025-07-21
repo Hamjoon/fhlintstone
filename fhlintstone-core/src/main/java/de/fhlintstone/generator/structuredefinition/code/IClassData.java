@@ -51,6 +51,16 @@ public interface IClassData {
     boolean isAbstractClass();
 
     /**
+     * @return the name of the FHIR StructureDefinition
+     */
+    String getStructureDefinitionName();
+
+    /**
+     * @return the URL of the FHIR StructureDefinition
+     */
+    String getStructureDefinitionURL();
+
+    /**
      * Whether the class to be generated is derived from PrimitiveType. If that is the case,
      * additional methods need to be overridden in order to fix a potential bug in the HAPI
      * renderers that cause extensions to be ignored.

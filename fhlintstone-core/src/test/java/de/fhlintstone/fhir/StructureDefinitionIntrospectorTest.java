@@ -29,6 +29,7 @@ import org.hl7.fhir.r4.model.Address;
 import org.hl7.fhir.r4.model.Base;
 import org.hl7.fhir.r4.model.Patient;
 import org.hl7.fhir.r4.model.Patient.PatientCommunicationComponent;
+import org.hl7.fhir.r4.model.Reference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -72,19 +73,25 @@ class StructureDefinitionIntrospectorTest {
     }
 
     @Test
-    void test_determineClassAnnotationForFrameworkType_ForResource() {
+    void test_determineClassAnnotationForFrameworkType_ForPatient() {
         final var annotation = this.introspector.getClassAnnotationForFrameworkType(ClassName.get(Patient.class));
         assertThat(annotation).contains(ClassAnnotation.RESOURCE);
     }
 
     @Test
-    void test_determineClassAnnotationForFrameworkType_ForDatatype() {
+    void test_determineClassAnnotationForFrameworkType_ForReference() {
+        final var annotation = this.introspector.getClassAnnotationForFrameworkType(ClassName.get(Reference.class));
+        assertThat(annotation).contains(ClassAnnotation.DATATYPE);
+    }
+
+    @Test
+    void test_determineClassAnnotationForFrameworkType_ForAddress() {
         final var annotation = this.introspector.getClassAnnotationForFrameworkType(ClassName.get(Address.class));
         assertThat(annotation).contains(ClassAnnotation.DATATYPE);
     }
 
     @Test
-    void test_determineClassAnnotationForFrameworkType_ForBlock() {
+    void test_determineClassAnnotationForFrameworkType_ForPatientCommunicationComponent() {
         final var annotation = this.introspector.getClassAnnotationForFrameworkType(
                 ClassName.get(PatientCommunicationComponent.class));
         assertThat(annotation).contains(ClassAnnotation.BLOCK);

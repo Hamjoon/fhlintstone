@@ -1119,7 +1119,7 @@ class TypeInformationBuilderIT {
                     assertThat(nestedNameType.getDescription()).isEmpty();
                     assertThat(nestedNameType.getTypeName())
                             .isEqualTo(ClassName.get("name.space", "TestPatient", "ExtendedName"));
-                    assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
+                    assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
                     assertThat(nestedNameType.getTopLevelConfiguration()).isPresent();
                     assertThat(nestedNameType.getNestedConfiguration()).isPresent();
                     assertThat(nestedNameType.getParentTypeName()).contains(ClassName.get(HumanName.class));
@@ -1204,7 +1204,7 @@ class TypeInformationBuilderIT {
                     assertThat(nestedNameType.getDescription()).isEmpty();
                     assertThat(nestedNameType.getTypeName())
                             .isEqualTo(ClassName.get("name.space", "TestAddress", "ExtendedLine"));
-                    assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
+                    assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
                     assertThat(nestedNameType.getTopLevelConfiguration()).isPresent();
                     assertThat(nestedNameType.getNestedConfiguration()).isPresent();
                     assertThat(nestedNameType.getParentTypeName()).contains(ClassName.get(StringType.class));

@@ -94,3 +94,10 @@ Description: "Complex Extension of Patient with fixed values"
 * extension[fixedStringField]
   * value[x] only string
   * valueString = "Fixed Value" (exactly)
+
+Extension: ExtensionManagingOrganization
+Context: Reference
+Title: "Integer Extension of Patient.managingOrganization"
+Description: "Extension of Patient.managingOrganization with a non-repeating integer field"
+* value[x] 1..1
+* value[x] only integer

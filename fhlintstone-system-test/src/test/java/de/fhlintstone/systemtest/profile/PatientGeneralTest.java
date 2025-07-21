@@ -44,6 +44,7 @@ import org.hl7.fhir.r4.model.HumanName;
 import org.hl7.fhir.r4.model.HumanName.NameUse;
 import org.hl7.fhir.r4.model.IntegerType;
 import org.hl7.fhir.r4.model.Patient;
+import org.hl7.fhir.r4.model.Reference;
 import org.hl7.fhir.r4.model.StringType;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -69,6 +70,10 @@ class PatientGeneralTest {
         //                .runTests();
         AttributeIndependentElementTester.<PatientGeneral.ExtendedContact>builder()
                 .withElementSupplier(PatientGeneral.ExtendedContact::new)
+                .build()
+                .runTests();
+        AttributeIndependentElementTester.<PatientGeneral.ExtendedManagingOrganization>builder()
+                .withElementSupplier(PatientGeneral.ExtendedManagingOrganization::new)
                 .build()
                 .runTests();
     }
@@ -220,6 +225,31 @@ class PatientGeneralTest {
     }
 
     @Test
+    void testManagingOrganizationIntegerExt() {
+        // * managingOrganization.extension contains ExtensionManagingOrganization named integerExt 0..1
+        SinglePrimitiveElementAttributeTester
+                .<PatientGeneral.ExtendedManagingOrganization, IntegerType, Integer>builder()
+                .withAttributeName("integerExt")
+                .withAttributeTypeCode("integer")
+                .withAttributeMinCardinality(0)
+                .withAttributeMaxCardinality(1)
+                .withElementSupplier(PatientGeneral.ExtendedManagingOrganization::new)
+                .withAttributeSupplier(IntegerType::new)
+                .withValueRed(Integer.valueOf(1))
+                .withValueBlue(Integer.valueOf(42))
+                .withGetMethod(PatientGeneral.ExtendedManagingOrganization::getIntegerExt)
+                .withHasMethod(PatientGeneral.ExtendedManagingOrganization::hasIntegerExt)
+                .withSetMethod(PatientGeneral.ExtendedManagingOrganization::setIntegerExt)
+                .withGetElementMethod(PatientGeneral.ExtendedManagingOrganization::getIntegerExtElement)
+                .withHasElementMethod(PatientGeneral.ExtendedManagingOrganization::hasIntegerExtElement)
+                .withSetElementMethod(PatientGeneral.ExtendedManagingOrganization::setIntegerExtElement)
+                .withAttributeGetMethod(IntegerType::getValue)
+                .withAttributeSetMethod(IntegerType::setValue)
+                .build()
+                .runTests();
+    }
+
+    @Test
     void testParseFromJSON() {
         final var context = FhirContext.forR4();
         context.registerCustomType(PatientGeneral.class);
@@ -328,6 +358,24 @@ class PatientGeneralTest {
         // * extension[booleanExt].valueBoolean = true
         assertThat(patient.hasBooleanExt()).isTrue();
         assertThat(patient.getBooleanExt()).isTrue();
+
+        // * managingOrganization
+        assertThat(patient.getManagingOrganization())
+                // TODO #162 we have to work with the default type for the time being
+                // .isInstanceOfSatisfying(PatientGeneral.ExtendedManagingOrganization.class, orgReference -> {
+                .isInstanceOfSatisfying(Reference.class, orgReference -> {
+                    // TODO #162 check extension once parsing (see above) works
+                    //   * extension[integerExt].valueInteger = 21
+
+                    //   * reference = "urn:uid:8db0281e-c542-4895-af78-27cf0665030f"
+                    assertThat(orgReference.getReference()).isEqualTo("urn:uid:8db0281e-c542-4895-af78-27cf0665030f");
+
+                    //   * type = "Organization"
+                    assertThat(orgReference.getType()).isEqualTo("Organization");
+
+                    //   * display = "Some Organization"
+                    assertThat(orgReference.getDisplay()).isEqualTo("Some Organization");
+                });
     }
 
     @Test
@@ -420,6 +468,22 @@ class PatientGeneralTest {
 
         // * extension[booleanExt].valueBoolean = true
         patient.setBooleanExt(true);
+
+        // * managingOrganization
+        final var managingOrganization = new PatientGeneral.ExtendedManagingOrganization();
+        patient.setManagingOrganization(managingOrganization);
+
+        //   * extension[integerExt].valueInteger = 21
+        managingOrganization.setIntegerExt(21);
+
+        //   * reference = "urn:uid:8db0281e-c542-4895-af78-27cf0665030f"
+        managingOrganization.setReference("urn:uid:8db0281e-c542-4895-af78-27cf0665030f");
+
+        //   * type = "Organization"
+        managingOrganization.setType("Organization");
+
+        //   * display = "Some Organization"
+        managingOrganization.setDisplay("Some Organization");
 
         return patient;
     }

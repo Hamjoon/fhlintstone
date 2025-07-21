@@ -114,7 +114,8 @@ class StructureDefinitionIntrospectorIT {
     @CsvSource(
             value = {
                 "http://hl7.org/fhir/StructureDefinition/Patient, RESOURCE",
-                "http://hl7.org/fhir/StructureDefinition/BackboneElement, DATATYPE",
+                "http://hl7.org/fhir/StructureDefinition/BackboneElement, BLOCK",
+                "http://hl7.org/fhir/StructureDefinition/Reference, DATATYPE",
                 "http://fhlintstone.de/test/pkg0016/test-patient, RESOURCE",
                 "http://fhlintstone.de/test/pkg0016/test-sub-patient, RESOURCE",
                 "http://fhlintstone.de/test/pkg0016/test-extension-simple, (none)",

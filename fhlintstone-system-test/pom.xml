@@ -302,6 +302,11 @@
 									<superClass>org.hl7.fhir.r4.model.Patient.ContactComponent</superClass>
 									<className>ExtendedContact</className>
 								</nestedClass>
+								<nestedClass>
+									<elementId>Patient.managingOrganization</elementId>
+									<superClass>org.hl7.fhir.r4.model.Reference</superClass>
+									<className>ExtendedManagingOrganization</className>
+								</nestedClass>
 							</nestedClasses>
 						</structureDefinitionClass>
 						<structureDefinitionClass>

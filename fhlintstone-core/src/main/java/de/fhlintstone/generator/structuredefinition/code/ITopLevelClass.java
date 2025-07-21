@@ -35,16 +35,6 @@ public interface ITopLevelClass extends IClassData {
     String getOutputPath();
 
     /**
-     * @return the name of the FHIR StructureDefinition
-     */
-    String getStructureDefinitionName();
-
-    /**
-     * @return the URL of the FHIR StructureDefinition
-     */
-    String getStructureDefinitionURL();
-
-    /**
      * @return the description of the StructureDefinition
      */
     Optional<String> getDescription();

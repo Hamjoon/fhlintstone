@@ -235,6 +235,58 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         elementId, topLevelAccessor.getName().orElse("(none)"))));
 
         // Determine the type code of the element (for now we assume there's only one type code and ignore the profile).
+        final var typeCode = determineNestedElementTypeCode(uri, topLevelAccessor, elementId, elementNode);
+
+        // Determine the annotation to put on the nested class.
+        Optional<ClassAnnotation> classAnnotation;
+        try {
+            final var structureDefinitionReference =
+                    this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(typeCode);
+            final var structureDefinition =
+                    this.accessorProvider.provideStructureDefinitionAccessor(structureDefinitionReference);
+            classAnnotation = this.structureDefinitionIntrospector.getClassAnnotation(structureDefinition);
+        } catch (final URISyntaxException e) {
+            throw new GeneratorException(String.format(
+                    "Unable to determine StructureDefinition URI from type code %s for element %s in element tree of StructureDefinition %s",
+                    typeCode, elementId, topLevelAccessor.getName().orElse("(none)")));
+        }
+
+        final var nestedTypeName = this.generatedTypeNameRegistry
+                .getNestedClassName(uri, elementId)
+                .orElseThrow();
+        final var parentType = ClassName.bestGuess(nestedConfiguration.getSuperClass());
+        final var newType = TypeInformation.builder()
+                .withResourceURI(uri)
+                .withResource(resource)
+                .withElementId(Optional.of(elementId))
+                .withGenerated(true)
+                .withDefinitionName(typeCode)
+                .withTypeName(nestedTypeName)
+                .withClassAnnotation(classAnnotation)
+                .withTopLevelConfiguration(Optional.of(topLevelConfiguration))
+                .withNestedConfiguration(Optional.of(nestedConfiguration))
+                .withParentTypeName(Optional.of(parentType))
+                .build();
+        generateStructureAttributes(newType, elementNode);
+        return logger.exit(newType);
+    }
+
+    /**
+     * Determine the type code of the element used to generate a nested class.
+     * @param uri
+     * @param topLevelAccessor
+     * @param elementId
+     * @param elementNode
+     * @return
+     * @throws GeneratorException
+     */
+    private String determineNestedElementTypeCode(
+            URI uri,
+            IStructureDefinitionAccessor topLevelAccessor,
+            final String elementId,
+            final IElementTreeNode elementNode)
+            throws GeneratorException {
+        logger.entry(elementNode);
         final var typeCodes = elementNode.getSnapshotElement().getType().stream()
                 .map(type -> type.getCode())
                 .filter(Optional::isPresent)
@@ -250,24 +302,8 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                     elementId, topLevelAccessor.getName().orElse("(none)")));
         }
         final var typeCode = typeCodes.iterator().next();
-
-        final var nestedTypeName = this.generatedTypeNameRegistry
-                .getNestedClassName(uri, elementId)
-                .orElseThrow();
-        final var newType = TypeInformation.builder()
-                .withResourceURI(uri)
-                .withResource(resource)
-                .withElementId(Optional.of(elementId))
-                .withGenerated(true)
-                .withDefinitionName(typeCode)
-                .withTypeName(nestedTypeName)
-                .withClassAnnotation(Optional.of(ClassAnnotation.BLOCK))
-                .withTopLevelConfiguration(Optional.of(topLevelConfiguration))
-                .withNestedConfiguration(Optional.of(nestedConfiguration))
-                .withParentTypeName(Optional.of(ClassName.bestGuess(nestedConfiguration.getSuperClass())))
-                .build();
-        generateStructureAttributes(newType, elementNode);
-        return logger.exit(newType);
+        logger.debug("Type code of element {} of StructureDefinition {} is {}", elementId, uri, typeCode);
+        return logger.exit(typeCode);
     }
 
     /**

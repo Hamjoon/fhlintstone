@@ -47,6 +47,12 @@ public abstract class ClassData implements IClassData {
     private final boolean abstractClass;
 
     @Getter
+    private final String structureDefinitionName;
+
+    @Getter
+    private final String structureDefinitionURL;
+
+    @Getter
     private final boolean derivedFromPrimitiveType;
 
     @Getter

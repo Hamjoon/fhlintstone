@@ -243,9 +243,17 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
                 final var result = seachBaseStructureHierarchy(structureDefinition, sd -> {
                     final var uri = URI.create(sd.getUrl().orElseThrow());
                     final var frameworkType = this.frameworkTypeLocator.determineType(uri);
-                    return frameworkType.isPresent()
-                            ? getClassAnnotationForFrameworkType(frameworkType.get())
-                            : Optional.empty();
+                    if (frameworkType.isPresent()) {
+                        // If the implementation is a descendant of BackboneElement, we have to place a
+                        // @Block annotation on it to have it serialized correctly
+                        if (frameworkType.get().equals(this.frameworkTypeLocator.getBackboneElementType())) {
+                            return Optional.of(ClassAnnotation.BLOCK);
+                        } else {
+                            return getClassAnnotationForFrameworkType(frameworkType.get());
+                        }
+                    } else {
+                        return Optional.empty();
+                    }
                 });
                 return logger.exit(result);
         }

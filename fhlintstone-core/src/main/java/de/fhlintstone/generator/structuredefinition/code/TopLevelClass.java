@@ -38,12 +38,6 @@ public final class TopLevelClass extends ClassData implements ITopLevelClass {
     private final String outputPath;
 
     @Getter
-    private final String structureDefinitionName;
-
-    @Getter
-    private final String structureDefinitionURL;
-
-    @Getter
     private final Optional<String> description;
 
     private final List<INestedClass> nestedClassList = new ArrayList<>();

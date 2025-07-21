@@ -16,13 +16,14 @@ Profile: PatientGeneral
 Parent: Patient
 Title: "General Patient"
 Description: "General Patient (first level of derivation)"
-* extension         contains ExtensionPatientDate      named dateExt     0..1 and
-                             ExtensionPatientString    named stringsExt  0..* and
-                             ExtensionPatientInteger   named integersExt 1..* and
-                             ExtensionPatientBoolean   named booleanExt  1..1
+* extension contains ExtensionPatientDate    named dateExt     0..1 and
+                     ExtensionPatientString  named stringsExt  0..* and
+                     ExtensionPatientInteger named integersExt 1..* and
+                     ExtensionPatientBoolean named booleanExt  1..1
 // TODO #161 disabled until top-level classes for anonymous nested types are supported
-// * name.extension    contains ExtensionHumanNameString  named stringExt   0..1
-* contact.extension contains ExtensionContactInteger   named integerExt  0..1
+// * name.extension contains ExtensionHumanNameString named stringExt   0..1
+* contact.extension contains ExtensionContactInteger named integerExt  0..1
+* managingOrganization.extension contains ExtensionManagingOrganization named integerExt 0..1
 
 Profile: PatientSpecialized
 Parent: PatientGeneral
@@ -75,6 +76,11 @@ Description: "Sample of PatientGeneral"
 * extension[integersExt][+].valueInteger = 2
 * extension[integersExt][+].valueInteger = 42
 * extension[booleanExt].valueBoolean = true
+* managingOrganization
+  * extension[integerExt].valueInteger = 21
+  * reference = "urn:uid:8db0281e-c542-4895-af78-27cf0665030f"
+  * type = "Organization"
+  * display = "Some Organization"
 
 Instance: SamplePatientSpecialized01
 InstanceOf: PatientSpecialized

@@ -79,5 +79,16 @@
       "valueBoolean": true
     }
   ],
+  "managingOrganization": {
+    "extension": [
+      {
+        "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionManagingOrganization",
+        "valueInteger": 21
+      }
+    ],
+    "reference": "urn:uid:8db0281e-c542-4895-af78-27cf0665030f",
+    "type": "Organization",
+    "display": "Some Organization"
+  },
   "active": true
 }

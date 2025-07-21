@@ -161,8 +161,10 @@ public class CodeEmitter implements ICodeEmitter {
 
     /**
      * Initializes the class builder for a nested class.
+     * @throws GeneratorException
      */
-    private TypeSpec.Builder initializeNestedBuilder(ITopLevelClass topLevelClass, INestedClass nestedClass) {
+    private TypeSpec.Builder initializeNestedBuilder(ITopLevelClass topLevelClass, INestedClass nestedClass)
+            throws GeneratorException {
         logger.entry(topLevelClass, nestedClass);
         final var classBuilder = TypeSpec.classBuilder(nestedClass.getClassName())
                 .superclass(nestedClass.getSuperclassName())
@@ -175,9 +177,12 @@ public class CodeEmitter implements ICodeEmitter {
         if (classAnnotation.isPresent()) {
             switch (classAnnotation.get()) {
                 case RESOURCE ->
-                    logger.warn("Adding @ResourceDef annotations to nested classes is not supported at the moment.");
+                    throw logger.throwing(new GeneratorException(
+                            "Adding @ResourceDef annotations to nested classes is not supported at the moment."));
                 case DATATYPE ->
-                    logger.warn("Adding @DatatypeDef annotations to nested classes is not supported at the moment.");
+                    classBuilder.addAnnotation(AnnotationSpec.builder(DatatypeDef.class)
+                            .addMember("name", "$S", nestedClass.getStructureDefinitionName())
+                            .build());
                 case BLOCK ->
                     classBuilder.addAnnotation(
                             AnnotationSpec.builder(Block.class).build());
