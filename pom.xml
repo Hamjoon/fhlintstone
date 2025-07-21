@@ -548,6 +548,17 @@
 				</executions>
 			</plugin>
 
+			<!-- manage release process -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-release-plugin</artifactId>
+				<configuration>
+					<autoVersionSubmodules>true</autoVersionSubmodules>
+					<releaseProfiles>release</releaseProfiles>
+					<scmShallowClone>false</scmShallowClone>
+				</configuration>
+			</plugin>
+
 		</plugins>
 	</build>
 
@@ -569,15 +580,6 @@
 						</executions>
 					</plugin>
 
-					<!-- manage release process -->
-					<plugin>
-						<groupId>org.apache.maven.plugins</groupId>
-						<artifactId>maven-release-plugin</artifactId>
-						<configuration>
-							<autoVersionSubmodules>true</autoVersionSubmodules>
-						</configuration>
-					</plugin>
-
 					<!-- deployment to central repository -->
 					<plugin>
 						<groupId>org.sonatype.central</groupId>
@@ -585,6 +587,9 @@
 						<extensions>true</extensions>
 						<configuration>
 							<publishingServerId>central</publishingServerId>
+							<excludeArtifacts>
+								<excludeArtifact>fhlintstone-system-test</excludeArtifact>
+							</excludeArtifacts>
 						</configuration>
 					</plugin>
 				</plugins>
