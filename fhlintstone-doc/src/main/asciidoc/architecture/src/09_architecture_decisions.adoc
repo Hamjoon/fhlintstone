@@ -3,4 +3,4 @@ ifndef::imagesdir[:imagesdir: ../images]
 [[section-design-decisions]]
 == Architecture Decisions
 
-No formal ADRs have been recorded so far. 
+include::09_01_config_file_format.adoc[]

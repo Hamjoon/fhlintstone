@@ -1,0 +1,470 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-adr-01]]
+=== ADR01: Configuration File Format
+
+* Status: proposed
+* Deciders: 
+* Date: 
+
+Technical Story: https://codeberg.org/Fhlintstone/fhlintstone/issues/87[Issue 87]
+
+==== Context and Problem Statement
+
+Initially, Fhlintstone contains three separate configuration class hierarchies: One in the core, one in the CLI and one in the Maven integration. With the growing complexity, this takes up unnecessary maintenance effort, especially to keep the transformation between these instances tested sufficiently.
+
+A secondary but related issue is that the current setup (with a standalone configuration file for CLI only and a Maven-integrated configuration) makes it hard to provide tooling in the CLI that would modify the configuration (e.g. an auto-discovery tool).
+
+https://codeberg.org/Fhlintstone/fhlintstone/issues/87[Issue 87] proposes to 
+
+* use a standalone configuration file for both Maven and CLI (like for example the maven archiver plugin does)
+* create a new submodule that contains a single configuration model that replaces the three existing models
+* move all parsing and validation functions to the config model
+* provide a (simple) key-value based variable replacement facility in the configuration (e.g. to transfer Maven variables into the configuration to set the paths)
+
+In order to implement this, a decision is required as to *which file format should be used for the configuration file*. 
+
+==== Decision Drivers
+
+[options="header",cols="1,2,8"]
+|===
+| ID  | Description
+      | Explanation
+| D01 | ease of use
+      | Covers familiarity of developers with the file format, simplicity (i.e. lack of overly complicated or obscure features), and editor support.
+| D02 | parser 
+      | Availability and maturity of parser library.
+| D03 | renderer
+      | Availability of rendering library (for config generation / full roundtrip support).
+| D04 | comments
+      | Support for comments within the configuration.
+| D05 | constants
+      | Format-level support for constants/aliases/reusable configuration fragments. 
+        Use case: configure selected settings (e.g. the target namespace) for ValueSet enums or StructureDefinition classes only once and re-use the values throughout the configuration
+| D06 | maintainability
+      | Ease of maintenance for Fhlintstone development (e.g adding further options).
+|===
+
+==== Considered Options
+
+[options="header",cols="2,1,1,1,1,1,1"]
+|===
+| Option                              | D01   | D02   | D03   | D04   | D05   | D06
+| <<section-adr-01-option-o01-json>>  | Pro   | Pro   | Pro   | Con   | Con   | Undec
+| <<section-adr-01-option-o02-xml>>   | Pro   | Pro   | Pro   | Pro   | Con   | Undec
+| <<section-adr-01-option-o03-jsonc>> | Pro   | Con   | Undec | Pro   | Con   | Undec
+| <<section-adr-01-option-o04-yaml>>  | Pro   | Pro   | Pro   | Pro   | Pro   | Undec
+| <<section-adr-01-option-o05-toml>>  | Undec | Pro   | Pro   | Pro   | Con   | Undec
+| <<section-adr-01-option-o06-hocon>> | Con   | Pro   | Pro   | Pro   | Pro   | Undec
+|===
+
+==== Decision Outcome 
+
+Preferred: <<section-adr-01-option-o04-yaml>> - evaluate SnakeYaml for further use.
+
+==== Pros and Cons of the Options
+
+[[section-adr-01-option-o01-json]]
+===== O01: JSON
+
+https://www.json.org/[format definition]
+
+.Example
+[source,json%collapsible]
+----
+{
+	"configuration": {
+		"fhirVersion": "R4",
+		"outputPath": "${project.build.directory}/generated-sources/fhir",
+		"packageSources": [
+			"./hl7.fhir.r4.core-4.0.1.tgz",
+			"/test-data-pkg0024.tgz"
+		],
+		"valueSetEnums": [
+			{
+				"valueSet": "http://fhlintstone.de/test/pkg0024/letters",
+				"targetNamespace": "de.fhlintstone.systemtest.valueset",
+				"enumName": "LettersValueSet"
+			},
+			{
+				"valueSet": "http://fhlintstone.de/test/pkg0024/referenced-value-sets",
+				"targetNamespace": "de.fhlintstone.systemtest.valueset",
+				"enumName": "ReferencedValueSet"
+			}
+		],
+		"structureDefinitionClasses": [
+			{
+				"structureDefinition": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionSpecializedPatientLevelTwo",
+				"targetNamespace": "de.fhlintstone.systemtest.profile",
+				"className": "ExtensionLevelTwo"
+			},
+			{
+				"structureDefinition": "http://fhlintstone.de/test/pkg0024/test-logical-model",
+				"targetNamespace": "de.fhlintstone.systemtest.model",
+				"className": "LogicalModel",
+				"nestedClasses": [
+					{
+						"elementId": "test-logical-model.FieldFive",
+						"superClass": "org.hl7.fhir.r4.model.BackboneElement",
+						"className": "FieldFiveType"
+					}
+                ]
+            }
+        ]
+	}
+}
+----
+
+[options="header",cols="1,2,8"]
+|===
+| ID  | Description
+      | Pro/Con/Undec
+| D01 | ease of use
+      | Pro: high familiarity (one of the main formats of FHIR ressources), relatively simple (but need to quote everything), very wide-spread editor support
+| D02 | parser 
+      | Pro: Various parser libraries available (https://www.innoq.com/en/articles/2022/02/java-json/[comparison], https://www.baeldung.com/java-json[another comparison])
+| D03 | renderer
+      | Pro: Rendering is supported by many libraries
+| D04 | comments
+      | Con: not supported
+| D05 | constants
+      | Con: not supported
+| D06 | maintainability
+      | Undec: depends on actual library used, but possibly pro when using data binding
+|===
+
+[[section-adr-01-option-o02-xml]]
+===== O02: XML
+
+https://www.w3.org/TR/xml/[format definition]
+
+.Example
+[source,xml%collapsible]
+----
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+	<fhirVersion>R4</fhirVersion>
+	<outputPath>${project.build.directory}/generated-sources/fhir</outputPath>
+	<packageSources>
+		<sourceFile>./hl7.fhir.r4.core-4.0.1.tgz</sourceFile>
+		<sourceFile>/test-data-pkg0024.tgz</sourceFile>
+	</packageSources>
+	<valueSetEnums>
+		<valueSetEnum>
+			<valueSet>http://fhlintstone.de/test/pkg0024/letters</valueSet>
+			<targetNamespace>de.fhlintstone.systemtest.valueset</targetNamespace>
+			<enumName>LettersValueSet</enumName>
+		</valueSetEnum>
+		<valueSetEnum>
+			<valueSet>http://fhlintstone.de/test/pkg0024/referenced-value-sets</valueSet>
+			<targetNamespace>de.fhlintstone.systemtest.valueset</targetNamespace>
+			<enumName>ReferencedValueSet</enumName>
+		</valueSetEnum>
+	</valueSetEnums>
+	<structureDefinitionClasses>
+		<structureDefinitionClass>
+			<structureDefinition>http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionSpecializedPatientLevelTwo</structureDefinition>
+			<targetNamespace>de.fhlintstone.systemtest.profile</targetNamespace>
+			<className>ExtensionLevelTwo</className>
+		</structureDefinitionClass>
+		<!-- comment -->
+		<structureDefinitionClass>
+			<structureDefinition>http://fhlintstone.de/test/pkg0024/test-logical-model</structureDefinition>
+			<targetNamespace>de.fhlintstone.systemtest.model</targetNamespace>
+			<className>LogicalModel</className>
+			<nestedClasses>
+				<nestedClass>
+					<elementId>test-logical-model.FieldFive</elementId>
+					<superClass>org.hl7.fhir.r4.model.BackboneElement</superClass>
+					<className>FieldFiveType</className>
+				</nestedClass>
+			</nestedClasses>
+		</structureDefinitionClass>
+	</structureDefinitionClasses>				
+</configuration>
+----
+
+[options="header",cols="1,2,8"]
+|===
+| ID  | Description
+      | Pro/Con/Undec
+| D01 | ease of use
+      | Pro: high familiarity (one of the main formats of FHIR ressources), relatively simple (but verbose), very wide-spread editor support
+| D02 | parser 
+      | Pro: Various parser libraries available
+| D03 | renderer
+      | Pro: Rendering is supported by many libraries
+| D04 | comments
+      | Pro: Supported natively
+| D05 | constants
+      | Con: not supported (entities don't count)
+| D06 | maintainability
+      | Undec: depends on actual library used, but possibly pro when using data binding
+|===
+
+[[section-adr-01-option-o03-jsonc]]
+===== O03: JSONC
+
+https://jsonc.org/[format definition]
+
+.Example
+[source,jsonc%collapsible]
+----
+{
+	"configuration": {
+		"fhirVersion": "R4",
+		"outputPath": "${project.build.directory}/generated-sources/fhir",
+		"packageSources": [
+			"./hl7.fhir.r4.core-4.0.1.tgz",
+			"/test-data-pkg0024.tgz"
+		],
+		"valueSetEnums": [
+			{
+				"valueSet": "http://fhlintstone.de/test/pkg0024/letters",
+				"targetNamespace": "de.fhlintstone.systemtest.valueset",
+				"enumName": "LettersValueSet"
+			},
+			{
+				"valueSet": "http://fhlintstone.de/test/pkg0024/referenced-value-sets",
+				"targetNamespace": "de.fhlintstone.systemtest.valueset",
+				"enumName": "ReferencedValueSet"
+			}
+		],
+		"structureDefinitionClasses": [
+			{
+				"structureDefinition": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionSpecializedPatientLevelTwo",
+				"targetNamespace": "de.fhlintstone.systemtest.profile",
+				"className": "ExtensionLevelTwo"
+			},
+            // comment
+			{
+				"structureDefinition": "http://fhlintstone.de/test/pkg0024/test-logical-model",
+				"targetNamespace": "de.fhlintstone.systemtest.model",
+				"className": "LogicalModel",
+				"nestedClasses": [
+					{
+						"elementId": "test-logical-model.FieldFive",
+						"superClass": "org.hl7.fhir.r4.model.BackboneElement",
+						"className": "FieldFiveType"
+					}
+                ]
+            }
+        ]
+	}
+}
+----
+
+[options="header",cols="1,2,8"]
+|===
+| ID  | Description
+      | Pro/Con/Undec
+| D01 | ease of use
+      | Pro: high familiarity (very similar to one of the main formats of FHIR ressources), relatively simple (but need to quote everything), good editor support
+| D02 | parser 
+      | Con: first search has shown very few parsers for Java
+| D03 | renderer
+      | Undec: JSON renderers could be used to render JSONC. Comments would be lost, but that is true for most other formats as well.
+| D04 | comments
+      | Pro: supported
+| D05 | constants
+      | Con: not supported
+| D06 | maintainability
+      | Undec: depends on actual library used
+|===
+
+[[section-adr-01-option-o04-yaml]]
+===== O04: YAML
+
+https://yaml.org/[format definition], 
+https://yaml-online-parser.appspot.com/[online YAML parser],
+https://blogs.perl.org/users/tinita/2019/05/reusing-data-with-yaml-anchors-aliases-and-merge-keys.html[Reusing data with YAML Anchors, Aliases and Merge Keys]
+
+.Example
+[source,yaml%collapsible]
+----
+---
+valueSetStandard: &VSNS 
+  targetNamespace: "de.fhlintstone.systemtest.valueset"
+
+configuration:
+  fhirVersion: R4
+  outputPath: ${project.build.directory}/generated-sources/fhir
+  packageSources:
+    sourceFile:
+    - ./hl7.fhir.r4.core-4.0.1.tgz
+    - /test-data-pkg0024.tgz
+  valueSetEnums:
+    valueSetEnum:
+    - valueSet: http://fhlintstone.de/test/pkg0024/letters
+      enumName: LettersValueSet
+      << : *VSNS
+    - valueSet: http://fhlintstone.de/test/pkg0024/referenced-value-sets
+      enumName: ReferencedValueSet
+      << : *VSNS
+  structureDefinitionClasses:
+    structureDefinitionClass:
+    - structureDefinition: http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionSpecializedPatientLevelTwo
+      targetNamespace: de.fhlintstone.systemtest.profile
+      className: ExtensionLevelTwo
+    # comment
+    - structureDefinition: http://fhlintstone.de/test/pkg0024/test-logical-model
+      targetNamespace: de.fhlintstone.systemtest.model
+      className: LogicalModel
+      nestedClasses:
+        nestedClass:
+          elementId: test-logical-model.FieldFive
+          superClass: org.hl7.fhir.r4.model.BackboneElement
+          className: FieldFiveType
+----
+
+(Note: The example above uses the https://yaml.org/type/merge.html[Merge Key Language Independent Type for YAML Version 1.1], which is not available for YAML 1.2.)
+
+[options="header",cols="1,2,8"]
+|===
+| ID  | Description
+      | Pro/Con/Undec
+| D01 | ease of use
+      | Pro: familiar to many developers, althogh specification contains many features; wide-spread editor support
+| D02 | parser 
+      | Pro: https://github.com/snakeyaml/snakeyaml[SnakeYAML] is available and actively maintained
+| D03 | renderer
+      | Pro: supported by SnakeYAML
+| D04 | comments
+      | Pro: supported
+| D05 | constants
+      | Pro: supported (extremely flexible, but syntax is non-intuitive)
+| D06 | maintainability
+      | Undec: https://bitbucket.org/snakeyaml/snakeyaml/wiki/Documentation#markdown-header-providing-the-top-level-type[deserialization of custom types] is supported in SnakeYAML 1.1, but has been removed from 1.2 (apparently to be moved to a different project)
+|===
+
+[[section-adr-01-option-o05-toml]]
+===== O05: TOML
+
+https://toml.io/en/[format definition]
+
+.Example
+[source,toml%collapsible]
+----
+[configuration]
+fhirVersion = "R4"
+outputPath = "${project.build.directory}/generated-sources/fhir"
+
+[packageSources]
+sourceFile = [ 
+	"./hl7.fhir.r4.core-4.0.1.tgz", 
+    "/test-data-pkg0024.tgz" 
+]
+
+[[valueSets]]
+canonical = "http://fhlintstone.de/test/pkg0024/letters"
+targetNamespace = "de.fhlintstone.systemtest.valueset"
+enumName = "LettersValueSet"
+
+[[valueSets]]
+canonical = "http://fhlintstone.de/test/pkg0024/referenced-value-sets"
+targetNamespace = "de.fhlintstone.systemtest.valueset"
+enumName = "ReferencedValueSet"
+
+[[structureDefinition]]
+canonical = "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionSpecializedPatientLevelTwo"
+targetNamespace = "de.fhlintstone.systemtest.profile"
+className = "ExtensionLevelTwo"
+
+# comment
+[[structureDefinition]]
+canonical = "http://fhlintstone.de/test/pkg0024/test-logical-model"
+targetNamespace = "de.fhlintstone.systemtest.model"
+className = "LogicalModel"
+[[structureDefinition.nestedClasses]]
+elementId = "test-logical-model.FieldFive"
+superClass = "org.hl7.fhir.r4.model.BackboneElement"
+className = "FieldFiveType"
+----
+
+[options="header",cols="1,2,8"]
+|===
+| ID  | Description
+      | Pro/Con/Undec
+| D01 | ease of use
+      | Undec: less well known but very simple format; good editor support
+| D02 | parser 
+      | Pro: https://github.com/toml-lang/toml/wiki[wiki] lists 4 projects, most of which are actively maintained 
+| D03 | renderer
+      | Pro: supported at least by https://github.com/WasabiThumb/jtoml/wiki/Writing[WasabiThumb] and https://github.com/TheElectronWill/night-config/wiki/Parsers-and-Writers#configwriter[night-config]
+| D04 | comments
+      | Pro: supported
+| D05 | constants
+      | Con: not supported
+| D06 | maintainability
+      | Undec: depends on actual library used
+|===
+
+[[section-adr-01-option-o06-hocon]]
+===== O06: HOCON
+
+https://github.com/lightbend/config/blob/main/HOCON.md[format definition]
+
+.Example
+[source,hocon%collapsible]
+----
+fhirVersion=R4
+outputPath="${project.build.directory}/generated-sources/fhir"
+packageSources=[
+    "./hl7.fhir.r4.core-4.0.1.tgz",
+    "/test-data-pkg0024.tgz"
+]
+structureDefinitionClasses=[
+    {
+        className=ExtensionLevelTwo
+        structureDefinition="http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionSpecializedPatientLevelTwo"
+        targetNamespace="de.fhlintstone.systemtest.profile"
+    },
+    # comment
+    {
+        className=LogicalModel
+        nestedClasses=[
+            {
+                className=FieldFiveType
+                elementId="test-logical-model.FieldFive"
+                superClass="org.hl7.fhir.r4.model.BackboneElement"
+            }
+        ]
+        structureDefinition="http://fhlintstone.de/test/pkg0024/test-logical-model"
+        targetNamespace="de.fhlintstone.systemtest.model"
+    }
+]
+valueSetEnums=[
+    {
+        enumName=LettersValueSet
+        targetNamespace="de.fhlintstone.systemtest.valueset"
+        valueSet="http://fhlintstone.de/test/pkg0024/letters"
+    },
+    {
+        enumName=ReferencedValueSet
+        targetNamespace="de.fhlintstone.systemtest.valueset"
+        valueSet="http://fhlintstone.de/test/pkg0024/referenced-value-sets"
+    }
+]
+----
+
+[options="header",cols="1,2,8"]
+|===
+| ID  | Description
+      | Pro/Con/Undec
+| D01 | ease of use
+      | Con: less well known but very simple format; poor editor support
+| D02 | parser 
+      | Pro: supported at least by https://github.com/TheElectronWill/night-config[night-config] and https://github.com/lightbend/config[lightbend-config]
+| D03 | renderer
+      | Pro: supported at least https://github.com/TheElectronWill/night-config/wiki/Parsers-and-Writers#configwriter[night-config]
+| D04 | comments
+      | Pro: supported
+| D05 | constants
+      | Pro: https://github.com/lightbend/config/blob/main/HOCON.md#substitutions[Substitutions] are available (not shown in example above)
+| D06 | maintainability
+      | Undec: depends on actual library used
+|===
+
+==== Links
+
+* https://www.anbowell.com/blog/an-in-depth-comparison-of-json-yaml-and-toml/[An In-depth Comparison of JSON, YAML, and TOML]
