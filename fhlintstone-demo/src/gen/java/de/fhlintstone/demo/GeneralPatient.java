@@ -21,7 +21,7 @@ import org.hl7.fhir.r4.model.StringType;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-07-16T08:04:48.308959400Z"
+		date = "2025-08-20T08:31:14.533788300Z"
 )
 @ResourceDef(
 		profile = "http://fhlintstone.de/demo/StructureDefinition/GeneralPatient"
@@ -139,6 +139,7 @@ public abstract class GeneralPatient extends Patient {
 	}
 
 	/**
+	 * @param dst the destination object to which values should be copied
 	 * @see Patient#copyValues(Patient)
 	 */
 	public void copyValues(GeneralPatient dst) {
@@ -170,9 +171,10 @@ public abstract class GeneralPatient extends Patient {
 		if (!super.equalsShallow(other)) {
 			return false;
 		}
-		if (!(other instanceof GeneralPatient castOther)) {
+		if (!(other instanceof GeneralPatient)) {
 			return false;
 		}
+		var castOther = (GeneralPatient) other;
 		if (!compareValues(this.phonetic, castOther.phonetic, true)) {
 			return false;
 		}

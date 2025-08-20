@@ -25,7 +25,7 @@ import org.hl7.fhir.r4.model.Type;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-07-16T08:04:48.303958200Z"
+		date = "2025-08-20T08:31:14.522795Z"
 )
 @Block
 public class ColorExtension extends BackboneElement {
@@ -356,6 +356,7 @@ public class ColorExtension extends BackboneElement {
 	}
 
 	/**
+	 * @param dst the destination object to which values should be copied
 	 * @see BackboneElement#copyValues(BackboneElement)
 	 */
 	public void copyValues(ColorExtension dst) {
@@ -394,7 +395,7 @@ public class ColorExtension extends BackboneElement {
 		if (!super.equalsShallow(other)) {
 			return false;
 		}
-		if (!(other instanceof ColorExtension castOther)) {
+		if (!(other instanceof ColorExtension)) {
 			return false;
 		}
 		return true;

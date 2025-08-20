@@ -1054,7 +1054,12 @@ public class CodeEmitter implements ICodeEmitter {
             final var copyValuesMethod = MethodSpec.methodBuilder("copyValues")
                     .addModifiers(Modifier.PUBLIC)
                     .addParameter(classData.getClassName(), "dst")
-                    .addJavadoc("@see $1T#copyValues($1T)", classData.getSuperclassName())
+                    .addJavadoc(
+                            """
+                            @param dst the destination object to which values should be copied
+                            @see $1T#copyValues($1T)
+                            use""",
+                            classData.getSuperclassName())
                     .addStatement("super.copyValues(dst)");
             for (final var attribute : attributes) {
                 if (attribute.isRepeating()) {
@@ -1121,9 +1126,13 @@ public class CodeEmitter implements ICodeEmitter {
                     .beginControlFlow("if (!super.equalsShallow(other))")
                     .addStatement("return false")
                     .endControlFlow()
-                    .beginControlFlow("if (!(other instanceof $T castOther))", classData.getClassName())
+                    .beginControlFlow("if (!(other instanceof $T))", classData.getClassName())
                     .addStatement("return false")
                     .endControlFlow();
+
+            if (attributes.stream().anyMatch(IClassAttribute::isDerivedFromPrimitiveType)) {
+                equalsShallowMethod.addStatement("var castOther = ($T) other", classData.getClassName());
+            }
             attributes.stream()
                     .filter(IClassAttribute::isDerivedFromPrimitiveType)
                     .forEach(attribute -> equalsShallowMethod

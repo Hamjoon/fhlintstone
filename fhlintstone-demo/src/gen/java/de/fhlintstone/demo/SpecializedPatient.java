@@ -19,7 +19,7 @@ import org.hl7.fhir.r4.model.Property;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-07-16T08:04:48.314960300Z"
+		date = "2025-08-20T08:31:14.545795400Z"
 )
 @ResourceDef(
 		profile = "http://fhlintstone.de/demo/StructureDefinition/SpecializedPatient"
@@ -98,6 +98,7 @@ public class SpecializedPatient extends GeneralPatient {
 	}
 
 	/**
+	 * @param dst the destination object to which values should be copied
 	 * @see GeneralPatient#copyValues(GeneralPatient)
 	 */
 	public void copyValues(SpecializedPatient dst) {
@@ -124,7 +125,7 @@ public class SpecializedPatient extends GeneralPatient {
 		if (!super.equalsShallow(other)) {
 			return false;
 		}
-		if (!(other instanceof SpecializedPatient castOther)) {
+		if (!(other instanceof SpecializedPatient)) {
 			return false;
 		}
 		return true;
