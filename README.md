@@ -21,15 +21,30 @@ Fhlintstone is made available under the [Apache 2.0 License](LICENSES/Apache-2.0
 
 ## Installation
 
-Currently, Fhlintstone is not published to a Maven artifact repository, so you have to compile and install it to your local repository before using it:
+Fhlintstone is published to a Maven artifact repository. You can use the Maven plugin with the following Maven config:
 
 ```
-$ git clone https://codeberg.org/Fhlintstone/fhlintstone.git
-$ cd fhlintstone
-$ mvn clean install
+            <plugin>
+                <groupId>de.fhlintstone</groupId>
+                <artifactId>fhlintstone-maven-plugin</artifactId>
+                <version>0.1.0</version>
+                <configuration>
+                    <fhirVersion>R4</fhirVersion>
+                    <outputPath>src-gen/java</outputPath>
+                    <packageSources>
+                    </packageSources>                
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>generate-code</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
 ```
 
-Fhlintstone makes heavy use of automated tests on various levels, so the build process will likely take a few minutes to complete.
+or you can use the [cli tool](https://repo1.maven.org/maven2/de/fhlintstone/fhlintstone-cli/0.1.0/fhlintstone-cli-0.1.0.jar).
 
 ## Further Documentation
 
@@ -37,12 +52,14 @@ Once the installation process described above is finished, you can find the docu
 
 * as individual files in the `target` folder of the cloned repository (e.g. `./fhlintstone-doc/target/docs`) 
 * as a ZIP archive in the `target` folder of the cloned repository (e.g. `./fhlintstone-doc/target/classes`) 
+* as download from [maven central](https://repo1.maven.org/maven2/de/fhlintstone/fhlintstone-doc/0.1.0/fhlintstone-doc-0.1.0.zip)
 
 You can also extract the documentation from the local repository using the following command:
 
 ```
 $ mvn dependency:copy -Dartifact=de.fhlintstone:fhlintstone-doc:<VERSION>:zip -DoutputDirectory=.
 ```
+
 
 This will provide the documentation as a ZIP archive in the current directory.
 
