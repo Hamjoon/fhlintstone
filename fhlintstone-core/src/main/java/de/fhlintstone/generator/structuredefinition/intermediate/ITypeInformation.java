@@ -46,6 +46,14 @@ public interface ITypeInformation {
     URI getResourceURI();
 
     /**
+     * Returns the URI identifying the resource that contains the type, including the resource version, if present.
+     * For nested types, this method returns the URI of the top-level type.
+     *
+     * @return the URI identifying the resource including the version suffix
+     */
+    Optional<String> getVersionedResourceUrl();
+
+    /**
      * Returns the FHIR resource containing the type For nested types, this method
      * returns the resource of the top-level type.
      *

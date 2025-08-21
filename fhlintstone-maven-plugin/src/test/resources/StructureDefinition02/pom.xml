@@ -35,6 +35,7 @@
 							<targetNamespace>boo.far</targetNamespace>
 							<className>TheFirstClass</className>
 							<instantiation>default</instantiation>
+							<useVersion>false</useVersion>
 							<nestedClasses>
 								<nestedClass>
 									<elementId>test-model.FieldFive</elementId>

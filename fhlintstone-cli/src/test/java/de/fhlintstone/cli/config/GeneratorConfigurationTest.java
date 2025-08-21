@@ -91,6 +91,7 @@ class GeneratorConfigurationTest {
         final String className = "MyTestClass";
         final String namespaceName = "foo.bar.baz";
         final String uri = "http://fhlintstone.de/myTestUri";
+        final boolean useVersion = true;
         final var structureDefinitionUri = new URI(uri);
 
         final var configIn = new GeneratorConfiguration();
@@ -99,6 +100,7 @@ class GeneratorConfigurationTest {
         structureDefinitionsClassIn.setClassName(className);
         structureDefinitionsClassIn.setTargetNamespace(namespaceName);
         structureDefinitionsClassIn.setInstantiation(instantiation);
+        structureDefinitionsClassIn.useVersion(useVersion);
         configIn.setStructureDefinitionClasses(List.of(structureDefinitionsClassIn));
 
         final var configOut = configIn.toProcessorConfiguration();
@@ -112,6 +114,7 @@ class GeneratorConfigurationTest {
         assertEquals(
                 namespaceName, structureDefinitionClassOut.getTargetNamespace().get());
         assertEquals(instantiation, structureDefinitionClassOut.getInstantiation());
+        assertEquals(useVersion, structureDefinitionClassOut.useVersion());
     }
 
     @ParameterizedTest

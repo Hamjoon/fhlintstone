@@ -210,6 +210,7 @@
 								http://fhlintstone.de/demo/StructureDefinition/GeneralPatient</structureDefinition>
 							<className>GeneralPatient</className>
 							<instantiation>abstract</instantiation>
+							<useVersion>true</useVersion>
 							<!-- TODO #127 disabled until main issue is fixed -->
 							<!--
 							<nestedClasses>

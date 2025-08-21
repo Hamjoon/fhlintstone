@@ -26,12 +26,14 @@ import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Singular;
+import lombok.experimental.Accessors;
 
 /**
  * This class describes the configuration used to generate an {@link Class} for
  * a FHIR <a href=
  * "https://hl7.org/fhir/structuredefinition.html">StructureDefinition</a>.
  */
+@Getter
 @EqualsAndHashCode
 @Builder(setterPrefix = "with")
 public final class StructureDefinitionClassConfiguration {
@@ -39,32 +41,33 @@ public final class StructureDefinitionClassConfiguration {
     /**
      * The URI identifying the StructureDefinition.
      */
-    @Getter
     private final URI structureDefinition;
 
     /**
      * The target namespace to use instead of the default namespace.
      */
-    @Getter
     @Builder.Default
     private final Optional<String> targetNamespace = Optional.empty();
 
     /**
      * The name of the class to generate.
      */
-    @Getter
     private final String className;
 
     /**
      * The instantiation mode to use.
      */
-    @Getter
     private final StructureClassInstantiation instantiation;
+
+    /**
+     * Whether to use the Structure Definition's version (e.g. in the ResourceDef url)
+     */
+    @Accessors(fluent = true)
+    private final boolean useVersion;
 
     /**
      * The nested classes that will be generated within the main class.
      */
     @Singular
-    @Getter
     private final ImmutableList<NestedClassConfiguration> nestedClasses;
 }

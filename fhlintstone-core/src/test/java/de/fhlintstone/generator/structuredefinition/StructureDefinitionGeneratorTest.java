@@ -54,6 +54,8 @@ import org.hl7.fhir.r4.model.Type;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.Mockito;
@@ -117,6 +119,7 @@ class StructureDefinitionGeneratorTest {
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getVersionedResourceUrl()).thenReturn(Optional.empty());
 
         final var argument = ArgumentCaptor.forClass(ITopLevelClass.class);
         this.generator.generate(this.processConfiguration, this.typeInformation);
@@ -158,6 +161,30 @@ class StructureDefinitionGeneratorTest {
         verify(this.codeEmitter, times(1)).generate(argument.capture());
         final var classData = argument.getValue();
         assertThat(classData.getClassAnnotation()).contains(ClassAnnotation.RESOURCE);
+    }
+
+    @ParameterizedTest
+    @CsvSource({"true, http://foo.bar|1.0.0", "false, http://foo.bar"})
+    void test_MustTransferVersionedUrl(boolean useVersion, String expectedResourceUrl) throws GeneratorException {
+        mockDefaultClassHeader();
+
+        final var uri = "http://foo.bar";
+        final var versionedResourceUrl = "http://foo.bar|1.0.0";
+        final var resourceURI = URI.create(uri);
+
+        when(this.typeInformation.getResourceURI()).thenReturn(resourceURI);
+        when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getVersionedResourceUrl()).thenReturn(Optional.of(versionedResourceUrl));
+
+        when(this.classConfiguration.useVersion()).thenReturn(useVersion);
+
+        final var argument = ArgumentCaptor.forClass(ITopLevelClass.class);
+        this.generator.generate(this.processConfiguration, this.typeInformation);
+        verify(this.codeEmitter, times(1)).generate(argument.capture());
+        final var classData = argument.getValue();
+        assertThat(classData.getStructureDefinitionURL()).isEqualTo(expectedResourceUrl);
     }
 
     @Test
@@ -697,6 +724,7 @@ class StructureDefinitionGeneratorTest {
         when(nestedType.getElementId()).thenReturn(Optional.of("The.Element.Id"));
         when(nestedType.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
         when(nestedType.getFixedValues()).thenReturn(ImmutableList.of());
+        when(nestedType.getTopLevelConfiguration()).thenReturn(Optional.of(this.classConfiguration));
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());

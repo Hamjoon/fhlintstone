@@ -46,6 +46,7 @@
 							<structureDefinition>http://fhlintstone.de/test/pkg0008/test-submodel</structureDefinition>
 							<className>TheSecondClass</className>
 							<instantiation>default</instantiation>
+							<useVersion>true</useVersion>
 						</structureDefinitionClass>
 					</structureDefinitionClasses>
 				</configuration>

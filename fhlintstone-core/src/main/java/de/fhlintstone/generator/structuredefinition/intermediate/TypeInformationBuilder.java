@@ -257,6 +257,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         final var parentType = ClassName.bestGuess(nestedConfiguration.getSuperClass());
         final var newType = TypeInformation.builder()
                 .withResourceURI(uri)
+                .withVersionedResourceUrl(topLevelAccessor.getVersionedUrl())
                 .withResource(resource)
                 .withElementId(Optional.of(elementId))
                 .withGenerated(true)
@@ -439,6 +440,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 "Building type information for class {} from StructureDefinition {}", typeName.canonicalName(), uri);
         final var newType = TypeInformation.builder()
                 .withResourceURI(uri)
+                .withVersionedResourceUrl(accessor.getVersionedUrl())
                 .withResource(resource)
                 .withDefinitionName(accessor.getName().orElseThrow())
                 .withDescription(accessor.getDescription())

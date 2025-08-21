@@ -18,6 +18,7 @@
 			<targetNamespace>boo.far</targetNamespace>
 			<className>TheSecondClass</className>
 			<instantiation>default</instantiation>
+			<useVersion>false</useVersion>
 			<nestedClasses>
 				<nestedClass>
 					<elementId>test-model.FieldFive</elementId>

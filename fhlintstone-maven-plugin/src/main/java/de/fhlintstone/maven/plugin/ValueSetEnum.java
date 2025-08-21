@@ -34,17 +34,17 @@ public class ValueSetEnum {
      * The URI of the ValueSet
      */
     @Parameter(name = "valueSet", required = true)
-    private URI valueSet = null;
+    private URI valueSet;
 
     /**
      * The target namespace
      */
     @Parameter(name = "targetNamespace")
-    private String targetNamespace = null;
+    private String targetNamespace;
 
     /**
      * The enum name
      */
     @Parameter(name = "enumName", required = true)
-    private String enumName = null;
+    private String enumName;
 }

@@ -16,7 +16,7 @@ import org.hl7.fhir.r4.model.StringType;
 
 /**
  * Representation of the HL7 FHIR StructureDefinition GeneralPatient.
- * (http://fhlintstone.de/demo/StructureDefinition/GeneralPatient)
+ * (http://fhlintstone.de/demo/StructureDefinition/GeneralPatient|0.1.0)
  * Profile of the standard Patient to demonstrate some capabilities.
  */
 @Generated(
@@ -24,7 +24,7 @@ import org.hl7.fhir.r4.model.StringType;
 		date = "2025-08-20T08:31:14.533788300Z"
 )
 @ResourceDef(
-		profile = "http://fhlintstone.de/demo/StructureDefinition/GeneralPatient"
+		profile = "http://fhlintstone.de/demo/StructureDefinition/GeneralPatient|0.1.0"
 )
 public abstract class GeneralPatient extends Patient {
 	/**

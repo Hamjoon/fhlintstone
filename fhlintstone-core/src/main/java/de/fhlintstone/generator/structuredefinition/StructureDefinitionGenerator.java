@@ -115,7 +115,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
                 .withSuperclassName(superClassName)
                 .withAbstractClass(isAbstract)
                 .withDerivedFromPrimitiveType(this.frameworkTypeLocator.isDerivedFromPrimitiveType(superClassName))
-                .withStructureDefinitionURL(typeInformation.getResourceURI().toString())
+                .withStructureDefinitionURL(determineStructureDefintionUrl(typeInformation))
                 .withStructureDefinitionName(typeInformation.getDefinitionName())
                 .withDescription(typeInformation.getDescription())
                 .withClassAnnotation(typeInformation.getClassAnnotation())
@@ -184,12 +184,13 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
         final var classConfig = typeInformation.getNestedConfiguration().orElseThrow();
         final var isAbstract = classConfig.getInstantiation() == StructureClassInstantiation.ABSTRACT;
         final var superClassName = typeInformation.getParentTypeName().orElseThrow();
+
         final var classData = NestedClass.builder()
                 .withElementId(typeInformation.getElementId().orElseThrow())
                 .withClassName(className)
                 .withSuperclassName(superClassName)
                 .withAbstractClass(isAbstract)
-                .withStructureDefinitionURL(typeInformation.getResourceURI().toString())
+                .withStructureDefinitionURL(determineStructureDefintionUrl(typeInformation))
                 .withStructureDefinitionName(typeInformation.getDefinitionName())
                 .withDerivedFromPrimitiveType(this.frameworkTypeLocator.isDerivedFromPrimitiveType(superClassName))
                 .withClassAnnotation(typeInformation.getClassAnnotation())
@@ -476,5 +477,17 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
             }
         }
         return logger.exit(ruleBuilder.build());
+    }
+
+    private String determineStructureDefintionUrl(ITypeInformation typeInformation) {
+        logger.entry(typeInformation);
+        final var topLevelClassConfig =
+                typeInformation.getTopLevelConfiguration().orElseThrow();
+        if (topLevelClassConfig.useVersion()
+                && typeInformation.getVersionedResourceUrl().isPresent()) {
+            return logger.exit(typeInformation.getVersionedResourceUrl().get());
+        } else {
+            return logger.exit(typeInformation.getResourceURI().toString());
+        }
     }
 }

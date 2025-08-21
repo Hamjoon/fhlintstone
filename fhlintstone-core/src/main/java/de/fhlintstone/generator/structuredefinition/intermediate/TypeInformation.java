@@ -44,6 +44,10 @@ public final class TypeInformation implements ITypeInformation {
     private final URI resourceURI;
 
     @Getter
+    @Builder.Default
+    private final Optional<String> versionedResourceUrl = Optional.empty();
+
+    @Getter
     private final IBaseResource resource;
 
     @Getter

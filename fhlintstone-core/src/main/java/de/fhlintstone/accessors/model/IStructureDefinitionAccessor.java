@@ -65,6 +65,19 @@ public interface IStructureDefinitionAccessor extends IMetadataResourceAccessor 
     Optional<String> getUrl();
 
     /**
+     * Returns the versioned URL of the StructureDefinition, if set.
+     *
+     * @return The URL of the Structure Definition including the version suffix, if set
+     * @see org.hl7.fhir.r4.model.StructureDefinition#hasUrl()
+     * @see org.hl7.fhir.r4.model.StructureDefinition#getVersionedUrl()
+     * @see org.hl7.fhir.r4b.model.StructureDefinition#hasUrl()
+     * @see org.hl7.fhir.r4b.model.StructureDefinition#getVersionedUrl()
+     * @see org.hl7.fhir.r5.model.StructureDefinition#hasUrl()
+     * @see org.hl7.fhir.r5.model.StructureDefinition#getVersionedUrl()
+     */
+    Optional<String> getVersionedUrl();
+
+    /**
      * Returns the description of the StructureDefinition, if set.
      *
      * @return the description of the StructureDefinition, if set

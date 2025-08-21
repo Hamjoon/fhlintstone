@@ -253,27 +253,27 @@ class CodeGeneratorMojoIT extends AbstractMojoTestCase {
     @ParameterizedTest
     @CsvSource(
             value = {
-                "ValueSets01,           0, (none), (none), (none), (none)",
-                "ValueSets02,           0, (none), (none), (none), (none)",
-                "ValueSets03,           0, (none), (none), (none), (none)",
-                "StructureDefinition01, 2, http://fhlintstone.de/test/pkg0008/test-model,              (none),  TheFirstClass,                ABSTRACT",
-                "StructureDefinition01, 2, http://fhlintstone.de/test/pkg0008/test-submodel,           (none),  TheSecondClass,               DEFAULT",
-                "StructureDefinition02, 2, http://fhlintstone.de/test/pkg0008/test-model,              boo.far, TheFirstClass,                DEFAULT",
-                "StructureDefinition02, 2, http://fhlintstone.de/test/pkg0008/test-submodel,           (none),  TheSecondClass,               DEFAULT",
-                "StructureDefinition03, 2, http://fhlintstone.de/test/pkg0008/test-model,              bar.baz, ThirdClass,                   BUILDER",
-                "StructureDefinition03, 2, http://fhlintstone.de/test/pkg0008/test-submodel,           (none),  TheSecondClass,               DEFAULT",
-                "StructureDefinition04, 1, http://fhlintstone.de/test/pkg0009/test-patient,            (none),  TheFirstClass,                ABSTRACT",
-                "StructureDefinition05, 1, http://fhlintstone.de/test/pkg0009/test-patient,            boo.far, TheSecondClass,               DEFAULT",
-                "StructureDefinition06, 1, http://fhlintstone.de/test/pkg0009/test-patient,            bar.baz, ThirdClass,                   BUILDER",
-                "StructureDefinition07, 1, http://fhlintstone.de/test/pkg0010/test-patient,            (none),  TestPatient,                  DEFAULT", // default not configured
-                "StructureDefinition08, 1, http://fhlintstone.de/test/pkg0010/test-patient,            (none),  TestPatientWithBuilder,       BUILDER",
-                "StructureDefinition09, 3, http://fhlintstone.de/test/pkg0011/test-extension-single,   (none),  SingleExtension,              BUILDER",
-                "StructureDefinition09, 3, http://fhlintstone.de/test/pkg0011/test-extension-multiple, (none),  MultipleExtension,            BUILDER",
-                "StructureDefinition09, 3, http://fhlintstone.de/test/pkg0011/test-patient,            (none),  TestPatient,                  DEFAULT",
-                "StructureDefinition10, 3, http://fhlintstone.de/test/pkg0011/test-extension-single,   (none),  SingleExtension,              BUILDER",
-                "StructureDefinition10, 3, http://fhlintstone.de/test/pkg0011/test-extension-multiple, (none),  MultipleExtension,            BUILDER",
-                "StructureDefinition10, 3, http://fhlintstone.de/test/pkg0011/test-patient,            (none),  TestPatientWithBuilder,       BUILDER",
-                "StructureDefinition11, 1, http://fhlintstone.de/test/pkg0020/test-patient,            (none),  TestPatientWithNestedClasses, BUILDER",
+                "ValueSets01,           0, (none), (none), (none), (none), (none)",
+                "ValueSets02,           0, (none), (none), (none), (none), (none)",
+                "ValueSets03,           0, (none), (none), (none), (none), (none)",
+                "StructureDefinition01, 2, http://fhlintstone.de/test/pkg0008/test-model,              (none),  TheFirstClass,                ABSTRACT, false",
+                "StructureDefinition01, 2, http://fhlintstone.de/test/pkg0008/test-submodel,           (none),  TheSecondClass,               DEFAULT,  true",
+                "StructureDefinition02, 2, http://fhlintstone.de/test/pkg0008/test-model,              boo.far, TheFirstClass,                DEFAULT,  false",
+                "StructureDefinition02, 2, http://fhlintstone.de/test/pkg0008/test-submodel,           (none),  TheSecondClass,               DEFAULT,  false",
+                "StructureDefinition03, 2, http://fhlintstone.de/test/pkg0008/test-model,              bar.baz, ThirdClass,                   BUILDER,  false",
+                "StructureDefinition03, 2, http://fhlintstone.de/test/pkg0008/test-submodel,           (none),  TheSecondClass,               DEFAULT,  false",
+                "StructureDefinition04, 1, http://fhlintstone.de/test/pkg0009/test-patient,            (none),  TheFirstClass,                ABSTRACT, true",
+                "StructureDefinition05, 1, http://fhlintstone.de/test/pkg0009/test-patient,            boo.far, TheSecondClass,               DEFAULT,  false",
+                "StructureDefinition06, 1, http://fhlintstone.de/test/pkg0009/test-patient,            bar.baz, ThirdClass,                   BUILDER,  false",
+                "StructureDefinition07, 1, http://fhlintstone.de/test/pkg0010/test-patient,            (none),  TestPatient,                  DEFAULT,  false", // default not configured
+                "StructureDefinition08, 1, http://fhlintstone.de/test/pkg0010/test-patient,            (none),  TestPatientWithBuilder,       BUILDER,  false",
+                "StructureDefinition09, 3, http://fhlintstone.de/test/pkg0011/test-extension-single,   (none),  SingleExtension,              BUILDER,  false",
+                "StructureDefinition09, 3, http://fhlintstone.de/test/pkg0011/test-extension-multiple, (none),  MultipleExtension,            BUILDER,  false",
+                "StructureDefinition09, 3, http://fhlintstone.de/test/pkg0011/test-patient,            (none),  TestPatient,                  DEFAULT,  false",
+                "StructureDefinition10, 3, http://fhlintstone.de/test/pkg0011/test-extension-single,   (none),  SingleExtension,              BUILDER,  false",
+                "StructureDefinition10, 3, http://fhlintstone.de/test/pkg0011/test-extension-multiple, (none),  MultipleExtension,            BUILDER,  false",
+                "StructureDefinition10, 3, http://fhlintstone.de/test/pkg0011/test-patient,            (none),  TestPatientWithBuilder,       BUILDER,  true",
+                "StructureDefinition11, 1, http://fhlintstone.de/test/pkg0020/test-patient,            (none),  TestPatientWithNestedClasses, BUILDER,  true",
             },
             nullValues = {"(none)"})
     void test_ConvertConfiguration_StructureDefinitions(
@@ -282,7 +282,8 @@ class CodeGeneratorMojoIT extends AbstractMojoTestCase {
             String expectedStructureDefinition,
             String expectedNamespace,
             String expectedName,
-            String expectedInstantiation)
+            String expectedInstantiation,
+            Boolean expectedUseVersion)
             throws Exception {
         final File pom = new File("src/test/resources/" + folderName + "/pom.xml");
         assertThat(pom).isNotNull().exists();
@@ -300,6 +301,7 @@ class CodeGeneratorMojoIT extends AbstractMojoTestCase {
                 }
                 assertThat(sdc.getClassName()).isEqualTo(expectedName);
                 assertThat(sdc.getInstantiation()).hasToString(expectedInstantiation);
+                assertThat(sdc.useVersion()).isEqualTo(expectedUseVersion);
             });
         }
     }

@@ -34,6 +34,7 @@
 							<structureDefinition>http://fhlintstone.de/test/pkg0020/test-patient</structureDefinition>
 							<className>TestPatientWithNestedClasses</className>
 							<instantiation>builder</instantiation>
+							<useVersion>true</useVersion>
 							<nestedClasses>
 								<nestedClass>
 									<elementId>Patient.name</elementId>

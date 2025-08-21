@@ -154,6 +154,8 @@ class TypeInformationBuilderIT {
         assertThat(typeInformation.getParentTypeName()).get().isEqualTo(ClassName.get(Element.class));
         assertThat(typeInformation.getResourceURI())
                 .isEqualTo(URI.create("http://fhlintstone.de/test/pkg0008/test-model"));
+        assertThat(typeInformation.getVersionedResourceUrl())
+                .isEqualTo(Optional.of("http://fhlintstone.de/test/pkg0008/test-model|0.1.0"));
         assertThat(typeInformation.getTypeName()).isEqualTo(ClassName.get("name.space", "TestModel"));
         assertThat(typeInformation.isGenerated()).isTrue();
     }
@@ -166,6 +168,8 @@ class TypeInformationBuilderIT {
         assertThat(typeInformation.getParentTypeName()).get().isEqualTo(ClassName.get(Patient.class));
         assertThat(typeInformation.getResourceURI())
                 .isEqualTo(URI.create("http://fhlintstone.de/test/pkg0009/test-patient"));
+        assertThat(typeInformation.getVersionedResourceUrl())
+                .isEqualTo(Optional.of("http://fhlintstone.de/test/pkg0009/test-patient|0.1.0"));
         assertThat(typeInformation.getTypeName()).isEqualTo(ClassName.get("name.space", "TestPatient"));
         assertThat(typeInformation.isGenerated()).isTrue();
     }
@@ -1113,6 +1117,8 @@ class TypeInformationBuilderIT {
                 .singleElement()
                 .satisfies(nestedNameType -> {
                     assertThat(nestedNameType.getResourceURI()).isEqualTo(topLevelType.getResourceURI());
+                    assertThat(nestedNameType.getVersionedResourceUrl())
+                            .isEqualTo(topLevelType.getVersionedResourceUrl());
                     assertThat(nestedNameType.getResource()).isEqualTo(topLevelType.getResource());
                     assertThat(nestedNameType.isGenerated()).isTrue();
                     assertThat(nestedNameType.getDefinitionName()).isEqualTo("HumanName");
@@ -1152,6 +1158,8 @@ class TypeInformationBuilderIT {
                 .singleElement()
                 .satisfies(nestedContactType -> {
                     assertThat(nestedContactType.getResourceURI()).isEqualTo(topLevelType.getResourceURI());
+                    assertThat(nestedContactType.getVersionedResourceUrl())
+                            .isEqualTo(topLevelType.getVersionedResourceUrl());
                     assertThat(nestedContactType.getResource()).isEqualTo(topLevelType.getResource());
                     assertThat(nestedContactType.isGenerated()).isTrue();
                     assertThat(nestedContactType.getDefinitionName()).isEqualTo("BackboneElement");
@@ -1198,6 +1206,8 @@ class TypeInformationBuilderIT {
                 .singleElement()
                 .satisfies(nestedNameType -> {
                     assertThat(nestedNameType.getResourceURI()).isEqualTo(topLevelType.getResourceURI());
+                    assertThat(nestedNameType.getVersionedResourceUrl())
+                            .isEqualTo(topLevelType.getVersionedResourceUrl());
                     assertThat(nestedNameType.getResource()).isEqualTo(topLevelType.getResource());
                     assertThat(nestedNameType.isGenerated()).isTrue();
                     assertThat(nestedNameType.getDefinitionName()).isEqualTo("string");

@@ -68,6 +68,15 @@ public final class StructureDefinitionAccessorR5 extends CanonicalResourceAccess
     }
 
     @Override
+    public Optional<String> getVersionedUrl() {
+        if (this.structureDefinition.hasUrl()) {
+            return Optional.of(this.structureDefinition.getVersionedUrl());
+        } else {
+            return Optional.empty();
+        }
+    }
+
+    @Override
     public Optional<String> getDescription() {
         if (this.structureDefinition.hasDescription()) {
             return Optional.of(this.structureDefinition.getDescription());

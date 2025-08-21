@@ -117,7 +117,8 @@ public class GeneratorConfiguration {
                     .withStructureDefinition(structureDefinitionClass.getStructureDefinition())
                     .withTargetNamespace(Optional.ofNullable(structureDefinitionClass.getTargetNamespace()))
                     .withClassName(structureDefinitionClass.getClassName())
-                    .withInstantiation(structureDefinitionClass.getInstantiation());
+                    .withInstantiation(structureDefinitionClass.getInstantiation())
+                    .withUseVersion(structureDefinitionClass.useVersion());
             for (final var nestedClass : structureDefinitionClass.getNestedClasses()) {
                 structureDefinitionClassBuilder.withNestedClass(NestedClassConfiguration.builder()
                         .withElementId(nestedClass.getElementId())

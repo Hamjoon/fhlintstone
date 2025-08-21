@@ -58,7 +58,6 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.EnumSource.Mode;
 import org.mockito.Mock;
@@ -190,7 +189,7 @@ class TypeInformationBuilderTest {
         final var node = mockDependencyNode(uri, resource);
         final var frameworkType = mock(TypeName.class, "framework type of StructureDefinition");
         when(node.getFrameworkType()).thenReturn(Optional.of(frameworkType));
-        mockAccessorWithSnapshot(resource, "DefinitionName", uri);
+        mockAccessorWithSnapshot(resource, "DefinitionName", "http://foo.bar|1.0.0", uri);
         final var result = this.builder.buildTypeInformation(this.configuration, node);
         assertThat(result).isPresent();
         final var typeInformation1 = result.get();
@@ -247,12 +246,14 @@ class TypeInformationBuilderTest {
         final var baseResource = mockBaseResource(baseUri);
         final var baseNode = mockDependencyNode(baseUri, baseResource);
         mockFrameworkType(baseNode);
-        final var baseAccessor = mockAccessorWithSnapshot(baseResource, "BaseDefinitionName", baseUri);
+        final var baseAccessor =
+                mockAccessorWithSnapshot(baseResource, "BaseDefinitionName", "https://foo.bar|1.0.0", baseUri);
 
         final var extensionUri = mock(URI.class);
         final var extensionResource = mockBaseResource(extensionUri);
         final var extensionNode = mockDependencyNode(extensionUri, extensionResource);
-        final var extensionAccessor = mockAccessorWithSnapshot(extensionResource, "DefinitionName", baseUri);
+        final var extensionAccessor =
+                mockAccessorWithSnapshot(extensionResource, "DefinitionName", "https://foo.bar|1.0.0", baseUri);
         final var extensionClassName = mockClassConfiguration(extensionUri);
 
         final var backboneElementType = mock(TypeName.class);
@@ -271,6 +272,7 @@ class TypeInformationBuilderTest {
         assertThat(result).isPresent();
         final var typeInformation = result.get();
         assertThat(typeInformation.getResourceURI()).isEqualTo(extensionUri);
+        assertThat(typeInformation.getVersionedResourceUrl()).isEqualTo(Optional.of("https://foo.bar|1.0.0"));
         assertThat(typeInformation.getResource()).isEqualTo(extensionResource);
         assertThat(typeInformation.isGenerated()).isTrue();
         assertThat(typeInformation.getTypeName()).isEqualTo(extensionClassName);
@@ -278,30 +280,21 @@ class TypeInformationBuilderTest {
         assertThat(typeInformation.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
     }
 
-    @ParameterizedTest
-    @CsvSource(
-            value = {
-                "default.package, null, TheClass, default.package, TheClass",
-                "default.package, other.package, TheClass, other.package, TheClass",
-            },
-            nullValues = {"null"})
-    void test_BuildTypeInformation_ForStructure_IssueGeneratedType(
-            String defaultNamespace,
-            String classNamespace,
-            String configuredClassName,
-            String expectedPackageName,
-            String expectedClassName)
+    @Test
+    void test_BuildTypeInformation_ForStructure_IssueGeneratedType()
             throws GeneratorException, AmbiguousResourceURIException, MalformedURLException, URISyntaxException {
         final var baseUri = URI.create("Element");
         final var baseResource = mockBaseResource(baseUri);
         final var baseNode = mockDependencyNode(baseUri, baseResource);
         mockFrameworkType(baseNode);
-        final var baseAccessor = mockAccessorWithSnapshot(baseResource, "BaseDefinitionName", baseUri);
+        final var baseAccessor =
+                mockAccessorWithSnapshot(baseResource, "BaseDefinitionName", "https://foo.bar|1.0.0", baseUri);
 
         final var structureUri = mock(URI.class);
         final var structureResource = mockBaseResource(structureUri);
         final var structureNode = mockDependencyNode(structureUri, structureResource);
-        final var structureAccessor = mockAccessorWithSnapshot(structureResource, "DefinitionName", baseUri);
+        final var structureAccessor =
+                mockAccessorWithSnapshot(structureResource, "DefinitionName", "https://foo.bar|1.0.0", baseUri);
         final var structureClassName = mockClassConfiguration(structureUri);
 
         mockElementTree(baseAccessor, structureAccessor);
@@ -317,6 +310,7 @@ class TypeInformationBuilderTest {
         assertThat(result).isPresent();
         final var typeInformation = result.get();
         assertThat(typeInformation.getResourceURI()).isEqualTo(structureUri);
+        assertThat(typeInformation.getVersionedResourceUrl()).isEqualTo(Optional.of("https://foo.bar|1.0.0"));
         assertThat(typeInformation.getResource()).isEqualTo(structureResource);
         assertThat(typeInformation.isGenerated()).isTrue();
         assertThat(typeInformation.getTypeName()).isEqualTo(structureClassName);
@@ -373,10 +367,12 @@ class TypeInformationBuilderTest {
     }
 
     private IStructureDefinitionAccessor mockAccessorWithSnapshot(
-            final IBaseResource resource, String structureName, URI baseResourceURI) throws URISyntaxException {
+            final IBaseResource resource, String structureName, String versionedUrl, URI baseResourceURI)
+            throws URISyntaxException {
         final var accessor = mockAccessorWithSnapshot(resource, structureName);
         final var baseDefinition = baseResourceURI.toString();
         when(accessor.getBaseDefinition()).thenReturn(Optional.of(baseDefinition));
+        when(accessor.getVersionedUrl()).thenReturn(Optional.of(versionedUrl));
         when(this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(baseDefinition))
                 .thenReturn(baseResourceURI);
         return accessor;

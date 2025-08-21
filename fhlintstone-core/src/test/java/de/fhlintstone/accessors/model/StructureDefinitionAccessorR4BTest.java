@@ -96,6 +96,25 @@ class StructureDefinitionAccessorR4BTest {
     }
 
     @Test
+    void test_GetVersionedUrl_WithoutValue() {
+        final var wrapped = mock(StructureDefinition.class);
+        when(wrapped.hasUrl()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new StructureDefinitionAccessorR4B(cache, wrapped);
+        assertThat(accessor.getVersionedUrl()).isEmpty();
+    }
+
+    @Test
+    void test_GetVersionedUrl_WithValue() {
+        final var wrapped = mock(StructureDefinition.class);
+        when(wrapped.hasUrl()).thenReturn(true);
+        when(wrapped.getVersionedUrl()).thenReturn("Lorem ipsum|1.0.0");
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new StructureDefinitionAccessorR4B(cache, wrapped);
+        assertThat(accessor.getVersionedUrl()).contains("Lorem ipsum|1.0.0");
+    }
+
+    @Test
     void test_GetDescription_WithoutValue() {
         final var wrapped = mock(StructureDefinition.class);
         when(wrapped.hasDescription()).thenReturn(false);

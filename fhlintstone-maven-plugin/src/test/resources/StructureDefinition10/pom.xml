@@ -44,6 +44,7 @@
 							<structureDefinition>http://fhlintstone.de/test/pkg0011/test-patient</structureDefinition>
 							<className>TestPatientWithBuilder</className>
 							<instantiation>builder</instantiation>
+							<useVersion>true</useVersion>
 						</structureDefinitionClass>
 					</structureDefinitionClasses>
 				</configuration>

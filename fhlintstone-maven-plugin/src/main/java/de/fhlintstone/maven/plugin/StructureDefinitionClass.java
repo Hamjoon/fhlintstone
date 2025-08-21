@@ -23,6 +23,7 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.Data;
+import lombok.experimental.Accessors;
 import org.apache.maven.plugins.annotations.Parameter;
 
 /**
@@ -36,25 +37,32 @@ public class StructureDefinitionClass {
      * The URI of the StructureDefinition
      */
     @Parameter(name = "structureDefinition", required = true)
-    private URI structureDefinition = null;
+    private URI structureDefinition;
 
     /**
      * The target namespace
      */
     @Parameter(name = "targetNamespace")
-    private String targetNamespace = null;
+    private String targetNamespace;
 
     /**
      * The class name
      */
-    @Parameter(name = "enumName", required = true)
-    private String className = null;
+    @Parameter(name = "className", required = true)
+    private String className;
 
     /**
      * The instantiation mode
      */
     @Parameter(name = "instantiation")
     private String instantiation;
+
+    /**
+     * Whether to use the Structure Definition's version (e.g. in the ResourceDef url)
+     */
+    @Parameter(name = "useVersion")
+    @Accessors(fluent = true)
+    private boolean useVersion;
 
     /**
      * The list of nested classes to generate.

@@ -137,7 +137,8 @@ public class CodeGeneratorMojo extends AbstractMojo {
                     .withStructureDefinition(structureDefinitionClass.getStructureDefinition())
                     .withTargetNamespace(Optional.ofNullable(structureDefinitionClass.getTargetNamespace()))
                     .withClassName(structureDefinitionClass.getClassName())
-                    .withInstantiation(convertInstantiationMode(structureDefinitionClass.getInstantiation()));
+                    .withInstantiation(convertInstantiationMode(structureDefinitionClass.getInstantiation()))
+                    .withUseVersion(structureDefinitionClass.useVersion());
             for (final var nestedClass : structureDefinitionClass.getNestedClasses()) {
                 classBuilder.withNestedClass(NestedClassConfiguration.builder()
                         .withElementId(nestedClass.getElementId())
