@@ -41,6 +41,7 @@ You should familiarize yourself with the following annotations that are currentl
 ** https://projectlombok.org/features/log[`@Xslf4j`]
 * experimental features
 ** https://projectlombok.org/features/experimental/SuperBuilder[`@SuperBuilder`]
+** https://projectlombok.org/features/experimental/Accessors[`@Accessors(fluent=true)`]
 
 Please be cautious when using new experimental features - always check the support status and possible stabilization issues in the Lombok documentation.
 

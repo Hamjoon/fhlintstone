@@ -157,6 +157,11 @@ To generate a Java class type for a <<g-structuredefinition>>, an entry with the
 |yes
 |abstract, default, builder
 
+|`useVersion`
+|Whether to consider the Structure Definition's version when generating a resource (e.g. in the resource's url)
+|no
+|true, false (default: false)
+
 |===
 
 Additionally, you can specify a mapping of nested classes for each StructureDefinition. 
