@@ -12,6 +12,18 @@ Description: "Extended Address with structured line information"
   * extension contains $iso21090-ADXP-streetName  named streetName  0..1 and
                        $iso21090-ADXP-houseNumber named houseNumber 0..1 
 
+Profile: FixedIdentifier
+Parent: Identifier
+Title: "Fixed Identifier"
+Description: "Identifier with fixed type"
+* type = $identifier-type#MR (exactly)
+
+Profile: PatternIdentifier
+Parent: Identifier
+Title: "Pattern Identifier"
+Description: "Identifier with patterned type"
+* type = $identifier-type#MR
+
 Profile: PatientGeneral
 Parent: Patient
 Title: "General Patient"

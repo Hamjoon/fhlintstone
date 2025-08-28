@@ -75,6 +75,7 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mockito;
 import org.mockito.MockitoSession;
 import org.mockito.quality.Strictness;
@@ -933,7 +934,7 @@ class TypeInformationBuilderIT {
     }
 
     @Test
-    void test_FixedPatternValues_CodeableConcept() throws AmbiguousResourceURIException, GeneratorException {
+    void test_FixedPatternValues_CodeableConcept_Patient() throws AmbiguousResourceURIException, GeneratorException {
         final var typeInformation = buildTypeInformationFor("pkg0023", "test-patient");
         final var fixedValues = typeInformation.getFixedValues();
         final var codeableConceptValue = assertThat(fixedValues)
@@ -1082,6 +1083,64 @@ class TypeInformationBuilderIT {
                         assertThat(stringifiedValue.isLiteral()).isFalse();
                     });
                     assertThat(fixedValue.getComponentValues()).isEmpty();
+                });
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"fixed-identifier", "pattern-identifier"})
+    void test_FixedPatternValues_CodeableConcept_Identifier(String typeName)
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var typeInformation = buildTypeInformationFor("pkg0023", typeName);
+        final var fixedValues = typeInformation.getFixedValues();
+        final var codeableConceptValue = assertThat(fixedValues)
+                .filteredOn(v -> v.getElementId().equals("Identifier.type"))
+                .singleElement()
+                .actual();
+        assertThat(codeableConceptValue.getLocalName()).isEqualTo("type");
+        assertThat(codeableConceptValue.isComplex()).isTrue();
+        assertThat(codeableConceptValue.getType()).isEqualTo(ClassName.get(CodeableConcept.class));
+        assertThat(codeableConceptValue.getValue()).isEmpty();
+
+        final var codingValue = assertThat(codeableConceptValue.getComponentValues())
+                .filteredOn(v -> v.getElementId().equals("Identifier.type.coding"))
+                .singleElement()
+                .actual();
+        assertThat(codingValue.getLocalName()).isEqualTo("coding");
+        assertThat(codingValue.isComplex()).isTrue();
+        assertThat(codingValue.getType()).isEqualTo(ClassName.get(Coding.class));
+        assertThat(codingValue.getValue()).isEmpty();
+        final var codingComponents =
+                assertThat(codingValue.getComponentValues()).hasSize(2).actual();
+
+        assertThat(codingComponents)
+                .filteredOn(v -> v.getElementId().equals("Identifier.type.coding.code"))
+                .singleElement()
+                .satisfies(component -> {
+                    assertThat(component.getLocalName()).isEqualTo("code");
+                    assertThat(component.isComplex()).isFalse();
+                    assertThat(component.getType()).isEqualTo(ClassName.get(CodeType.class));
+                    assertThat(component.getValue()).hasValueSatisfying(stringifiedValue -> {
+                        assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.CODE);
+                        assertThat(stringifiedValue.getValue()).isEqualTo("MR");
+                        assertThat(stringifiedValue.isLiteral()).isFalse();
+                    });
+                    assertThat(component.getComponentValues()).isEmpty();
+                });
+
+        assertThat(codingComponents)
+                .filteredOn(v -> v.getElementId().equals("Identifier.type.coding.system"))
+                .singleElement()
+                .satisfies(component -> {
+                    assertThat(component.getLocalName()).isEqualTo("system");
+                    assertThat(component.isComplex()).isFalse();
+                    assertThat(component.getType()).isEqualTo(ClassName.get(UriType.class));
+                    assertThat(component.getValue()).hasValueSatisfying(stringifiedValue -> {
+                        assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.URI);
+                        assertThat(stringifiedValue.getValue())
+                                .isEqualTo("http://terminology.hl7.org/CodeSystem/v2-0203");
+                        assertThat(stringifiedValue.isLiteral()).isFalse();
+                    });
+                    assertThat(component.getComponentValues()).isEmpty();
                 });
     }
 
@@ -1379,7 +1438,11 @@ class TypeInformationBuilderIT {
                         "http://fhlintstone.de/test/pkg0023/test-patient",
                         "TestPatient",
                         "http://fhlintstone.de/test/pkg0023/test-extension-patient",
-                        "TestExtensionPatient");
+                        "TestExtensionPatient",
+                        "http://fhlintstone.de/test/pkg0023/fixed-identifier",
+                        "FixedIdentifier",
+                        "http://fhlintstone.de/test/pkg0023/pattern-identifier",
+                        "PatternIdentifier");
                 if (relativeType.equals("test-patient")) {
                     classConfigurator = Optional.of(classConfigBuilder -> {
                         classConfigBuilder.withNestedClass(NestedClassConfiguration.builder()

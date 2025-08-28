@@ -31,6 +31,7 @@ import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.IMappedType;
 import de.fhlintstone.accessors.implementations.MappedType;
 import de.fhlintstone.accessors.implementations.TypeLocatorException;
+import de.fhlintstone.accessors.model.IBaseAccessor;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
 import de.fhlintstone.accessors.model.IPrimitiveTypeAccessor;
 import de.fhlintstone.accessors.model.IPropertyAccessor;
@@ -1082,47 +1083,87 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 }
             } else {
                 // we have to examine the properties of the value and transfer them individually
-                final var properties = nodeFixedOrPattern.get().children().stream()
-                        .filter(IPropertyAccessor::hasValues)
-                        .toList();
-                if (!properties.isEmpty()) {
-                    final var mappedType = getTypeForFixedValue(snapshotElement, topLevelTypeURI);
-                    if (mappedType.isPresent()) {
-                        final var nodeValue = TypeFixedValue.builder()
-                                .withElementId(snapshotElement.getId().orElseThrow())
-                                .withElementPath(snapshotElement.getPath().orElseThrow())
-                                .withLocalName(node.getLocalName())
-                                .withType(mappedType.get().getType().orElseThrow())
-                                .build();
-                        for (final var property : properties) {
-                            if (property.getValues().size() > 1) {
-                                logger.warn(
-                                        "Multiple values of property {} found - only first value will be used for code generation",
-                                        property.getName());
-                            }
-                            final var propertyValue = property.getValues().get(0);
-                            if (propertyValue instanceof final IPrimitiveTypeAccessor primitiveValue) {
-                                final var stringifiedValue = primitiveValue.getStringifiedValue();
-                                nodeValue.addComponentValue(TypeFixedValue.builder()
-                                        .withElementId(snapshotElement.getId().orElseThrow() + "." + property.getName())
-                                        .withElementPath(
-                                                snapshotElement.getPath().orElseThrow() + "." + property.getName())
-                                        .withLocalName(property.getName())
-                                        .withType(this.frameworkTypeLocator.getPrimitiveType(
-                                                stringifiedValue.orElseThrow().getDatatype()))
-                                        .withValue(stringifiedValue)
-                                        .build());
-                            } else {
-                                logger.warn(
-                                        "Property {} has non-primitive value of type {} and will be ignored",
-                                        property.getName(),
-                                        propertyValue.getClass().getCanonicalName());
-                            }
+                final var mappedType = getTypeForFixedValue(snapshotElement, topLevelTypeURI);
+                if (mappedType.isPresent()) {
+                    return logger.exit(generateFixedValueForProperties(
+                            nodeFixedOrPattern.get(),
+                            mappedType.get().getType().orElseThrow(),
+                            snapshotElement.getId().orElseThrow(),
+                            snapshotElement.getPath().orElseThrow(),
+                            node.getLocalName()));
+                }
+            }
+        }
+        return logger.exit(Optional.empty());
+    }
+
+    /**
+     * Generates the value entry for a (simple or complex) property container.
+     */
+    private Optional<ITypeFixedValue> generateFixedValueForProperties(
+            final IBaseAccessor propertyContainer, TypeName type, String id, String path, String localName) {
+        logger.entry(propertyContainer);
+        final var properties = propertyContainer.children().stream()
+                .filter(IPropertyAccessor::hasValues)
+                .toList();
+        if (!properties.isEmpty()) {
+            final var nodeValue = TypeFixedValue.builder()
+                    .withElementId(id)
+                    .withElementPath(path)
+                    .withLocalName(localName)
+                    .withType(type)
+                    .build();
+            for (final var property : properties) {
+                if (property.getValues().size() > 1) {
+                    logger.warn(
+                            "Multiple values of property {} found - only first value will be used for code generation",
+                            property.getName());
+                }
+                final var propertyId = id + "." + property.getName();
+                final var propertyPath = path + "." + property.getName();
+                final var propertyValue = property.getValues().get(0);
+                if (propertyValue instanceof final IPrimitiveTypeAccessor primitiveValue) {
+                    // we can use the primitive type to generate the value directly
+                    final var stringifiedValue = primitiveValue.getStringifiedValue();
+                    nodeValue.addComponentValue(TypeFixedValue.builder()
+                            .withElementId(propertyId)
+                            .withElementPath(propertyPath)
+                            .withLocalName(property.getName())
+                            .withType(this.frameworkTypeLocator.getPrimitiveType(
+                                    stringifiedValue.orElseThrow().getDatatype()))
+                            .withValue(stringifiedValue)
+                            .build());
+                } else {
+                    // we have to examine the sub-properties
+                    Optional<TypeName> propertyType = Optional.empty();
+                    try {
+                        final var propertyTypeReference =
+                                this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(
+                                        property.getTypeCode());
+                        propertyType = this.frameworkTypeLocator.determineType(propertyTypeReference);
+                    } catch (final URISyntaxException e) {
+                        logger.debug("Error resolving type code {}", property.getTypeCode(), e);
+                    }
+                    if (propertyType.isPresent()) {
+                        final var subPropertyValue = generateFixedValueForProperties(
+                                propertyValue, propertyType.get(), propertyId, propertyPath, property.getName());
+                        if (subPropertyValue.isPresent()) {
+                            nodeValue.addComponentValue(subPropertyValue.get());
+                        } else {
+                            logger.warn(
+                                    "Property {} has non-primitive value of type {} and did not provide any sub-properties and will be ignored",
+                                    property.getName(),
+                                    propertyValue.getClass().getCanonicalName());
                         }
-                        return logger.exit(Optional.of(nodeValue));
+                    } else {
+                        logger.warn(
+                                "Type of property {} ({}) cannot be resolved to a framework type and will be ignored",
+                                property.getName(),
+                                property.getTypeCode());
                     }
                 }
             }
+            return logger.exit(Optional.of(nodeValue));
         }
         return logger.exit(Optional.empty());
     }

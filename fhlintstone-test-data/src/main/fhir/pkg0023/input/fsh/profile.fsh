@@ -1,3 +1,19 @@
+Profile: FixedIdentifier
+Id: fixed-identifier
+Parent: Identifier
+Title: "Fixed Identifier"
+Description: "Identifier with fixed type"
+* ^url = "http://fhlintstone.de/test/pkg0023/fixed-identifier"
+* type = $identifier-type#MR (exactly)
+
+Profile: PatternIdentifier
+Id: pattern-identifier
+Parent: Identifier
+Title: "Pattern Identifier"
+Description: "Identifier with patterned type"
+* ^url = "http://fhlintstone.de/test/pkg0023/pattern-identifier"
+* type = $identifier-type#MR
+
 Profile: TestPatient
 Id: test-patient
 Parent: Patient

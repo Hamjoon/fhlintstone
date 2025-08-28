@@ -284,6 +284,16 @@
 							</nestedClasses>
 						</structureDefinitionClass>
 						<structureDefinitionClass>
+							<structureDefinition>http://fhlintstone.de/test/pkg0024/StructureDefinition/FixedIdentifier</structureDefinition>
+							<targetNamespace>de.fhlintstone.systemtest.profile</targetNamespace>
+							<className>FixedIdentifier</className>
+						</structureDefinitionClass>
+						<structureDefinitionClass>
+							<structureDefinition>http://fhlintstone.de/test/pkg0024/StructureDefinition/PatternIdentifier</structureDefinition>
+							<targetNamespace>de.fhlintstone.systemtest.profile</targetNamespace>
+							<className>PatternIdentifier</className>
+						</structureDefinitionClass>
+						<structureDefinitionClass>
 							<structureDefinition>http://fhlintstone.de/test/pkg0024/StructureDefinition/PatientGeneral</structureDefinition>
 							<targetNamespace>de.fhlintstone.systemtest.profile</targetNamespace>							
 							<className>PatientGeneral</className>

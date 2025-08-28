@@ -1,5 +1,21 @@
 [
   {
+    "outputFile": "StructureDefinition-fixed-identifier.json",
+    "fshName": "FixedIdentifier",
+    "fshType": "Profile",
+    "fshFile": "profile.fsh",
+    "startLine": 1,
+    "endLine": 7
+  },
+  {
+    "outputFile": "StructureDefinition-pattern-identifier.json",
+    "fshName": "PatternIdentifier",
+    "fshType": "Profile",
+    "fshFile": "profile.fsh",
+    "startLine": 9,
+    "endLine": 15
+  },
+  {
     "outputFile": "StructureDefinition-test-extension-patient.json",
     "fshName": "PatientExtension",
     "fshType": "Extension",
@@ -12,7 +28,7 @@
     "fshName": "TestPatient",
     "fshType": "Profile",
     "fshFile": "profile.fsh",
-    "startLine": 1,
-    "endLine": 38
+    "startLine": 17,
+    "endLine": 54
   }
 ]

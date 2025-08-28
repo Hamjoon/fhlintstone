@@ -4,7 +4,8 @@
 # Maven build process because of the dependency to additional software (sushi) 
 # that would have to be installed on each build host.
 
-SOURCE_FILES = input/fsh/codesystem.fsh \
+SOURCE_FILES = input/fsh/aliases.fsh \
+               input/fsh/codesystem.fsh \
                input/fsh/extension.fsh \
                input/fsh/model.fsh \
                input/fsh/profile.fsh \
