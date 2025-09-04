@@ -23,13 +23,13 @@ import ca.uhn.fhir.context.FhirVersionEnum;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.model.IValueSetAccessor;
+import de.fhlintstone.fhir.dependencies.IDependencyGraph;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.process.config.ProcessConfiguration;
-import de.fhlintstone.process.config.ValueSetEnumConfiguration;
 import java.net.URI;
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -78,29 +78,59 @@ public class ValueSetGenerator implements IValueSetGenerator {
     }
 
     @Override
-    public void generate(ProcessConfiguration globalConfiguration, ValueSetEnumConfiguration vsConfiguration)
-            throws GeneratorException {
-        logger.entry(vsConfiguration);
-        final var qualifiedName = this.generatedTypeNameRegistry.getEnumName(vsConfiguration.getValueSet());
+    public boolean generate(ProcessConfiguration globalConfiguration, IDependencyGraph dependencyGraph) {
+        logger.entry(globalConfiguration);
+        var result = true;
+        final var valueSetEnumConfigurations = globalConfiguration.getValueSetEnums();
+        if (valueSetEnumConfigurations.isEmpty()) {
+            logger.info("No ValueSet / enum generation rules configured.");
+        } else {
+            // The ValueSet enums do not (currently) have any dependencies, so we can simply iterate over the configured
+            // values in any order.
+            for (final var valueSetEnumConfiguration : valueSetEnumConfigurations) {
+                try {
+                    generate(
+                            valueSetEnumConfiguration.getValueSet(),
+                            globalConfiguration.getFhirVersion(),
+                            globalConfiguration.getOutputPath());
+                } catch (final GeneratorException e) {
+                    logger.error(
+                            "Unable to generate an enum to represent the value set {}",
+                            valueSetEnumConfiguration.getValueSet(),
+                            e);
+                    result = false;
+                }
+            }
+        }
+        return logger.exit(result);
+    }
+
+    /**
+     * Generates the code for a single ValueSet
+     * @param valueSetURI the canonical URL of the valueSet
+     * @param fhirVersion the FHIR version to use
+     * @param outputPath the path to write the generated source to
+     * @throws GeneratorException
+     */
+    private void generate(URI valueSetURI, FhirVersionEnum fhirVersion, String outputPath) throws GeneratorException {
+        logger.entry(valueSetURI);
+        final var qualifiedName = this.generatedTypeNameRegistry.getEnumName(valueSetURI);
         if (qualifiedName.isPresent()) {
-            final var accessor =
-                    createValueSetAccessor(globalConfiguration.getFhirVersion(), vsConfiguration.getValueSet());
+            final var accessor = createValueSetAccessor(fhirVersion, valueSetURI);
             logger.info(
-                    "Generating enum {} for ValueSet {}",
-                    qualifiedName.get().canonicalName(),
-                    vsConfiguration.getValueSet());
+                    "Generating enum {} for ValueSet {}", qualifiedName.get().canonicalName(), valueSetURI);
             final var enumData = EnumData.builder()
                     .withClassName(qualifiedName.get())
                     .withValueSetName(accessor.getName().orElseThrow())
                     .withValueSetURL(accessor.getUrl().orElseThrow())
                     .withDescription(accessor.getDescription())
                     .withCodingType(this.frameworkTypeLocator.getCodingType())
-                    .withOutputPath(globalConfiguration.getOutputPath())
+                    .withOutputPath(outputPath)
                     .withEnumConstants(this.constantGenerator.generateEnumConstants(accessor))
                     .build();
             this.codeEmitter.generate(enumData);
         } else {
-            logger.info("No configuration to generate an enum for ValueSet {}", vsConfiguration.getValueSet());
+            logger.info("No configuration to generate an enum for ValueSet {}", valueSetURI);
         }
         logger.exit();
     }
@@ -109,8 +139,8 @@ public class ValueSetGenerator implements IValueSetGenerator {
      * Creates the wrapper that provides release-independent access to the ValueSet
      * information.
      *
-     * @param fhirVersion
-     * @param valueSetURI
+     * @param valueSetURI the canonical URL of the valueSet
+     * @param fhirVersion the FHIR version to use
      * @return
      * @throws GeneratorException
      */

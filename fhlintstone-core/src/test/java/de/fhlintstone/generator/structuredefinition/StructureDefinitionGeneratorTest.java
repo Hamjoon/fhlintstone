@@ -35,6 +35,8 @@ import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.IMappedType;
 import de.fhlintstone.accessors.model.StringifiedValue;
 import de.fhlintstone.fhir.ClassAnnotation;
+import de.fhlintstone.fhir.dependencies.IDependencyGraph;
+import de.fhlintstone.fhir.dependencies.IDependencyNode;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.structuredefinition.code.AccessorGenerationMode;
 import de.fhlintstone.generator.structuredefinition.code.ICodeEmitter;
@@ -42,6 +44,8 @@ import de.fhlintstone.generator.structuredefinition.code.ITopLevelClass;
 import de.fhlintstone.generator.structuredefinition.intermediate.ITypeAttribute;
 import de.fhlintstone.generator.structuredefinition.intermediate.ITypeFixedValue;
 import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformation;
+import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformationBuilder;
+import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.process.config.NestedClassConfiguration;
 import de.fhlintstone.process.config.ProcessConfiguration;
 import de.fhlintstone.process.config.StructureClassInstantiation;
@@ -74,6 +78,15 @@ class StructureDefinitionGeneratorTest {
     StructureDefinitionClassConfiguration classConfiguration;
 
     @Mock
+    IDependencyGraph dependencyGraph;
+
+    @Mock
+    IDependencyNode dependencyNode;
+
+    @Mock
+    ITypeInformationBuilder typeInformationBuilder;
+
+    @Mock
     ITypeInformation typeInformation;
 
     @Mock
@@ -84,13 +97,18 @@ class StructureDefinitionGeneratorTest {
     private StructureDefinitionGenerator generator;
 
     @BeforeEach
-    void setup() {
+    void setup() throws GeneratorException {
         this.mockito = Mockito.mockitoSession()
                 .initMocks(this)
                 .strictness(Strictness.LENIENT)
                 .startMocking();
         when(this.typeInformation.getTopLevelConfiguration()).thenReturn(Optional.of(this.classConfiguration));
-        this.generator = new StructureDefinitionGenerator(this.frameworkTypeLocator, this.codeEmitter);
+        when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of(this.dependencyNode));
+        when(this.dependencyNode.getResourceType()).thenReturn(Optional.of(FhirResourceType.STRUCTURE_DEFINITION));
+        when(this.typeInformationBuilder.buildTypeInformation(this.processConfiguration, this.dependencyNode))
+                .thenReturn(Optional.of(this.typeInformation));
+        this.generator = new StructureDefinitionGenerator(
+                this.frameworkTypeLocator, this.typeInformationBuilder, this.codeEmitter);
     }
 
     @AfterEach
@@ -116,13 +134,15 @@ class StructureDefinitionGeneratorTest {
         final var parentClassName = mock(ClassName.class);
         when(this.typeInformation.getParentTypeName()).thenReturn(Optional.of(parentClassName));
 
+        when(this.typeInformation.isGenerated()).thenReturn(true);
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getVersionedResourceUrl()).thenReturn(Optional.empty());
 
         final var argument = ArgumentCaptor.forClass(ITopLevelClass.class);
-        this.generator.generate(this.processConfiguration, this.typeInformation);
+        final var result = this.generator.generate(this.processConfiguration, this.dependencyGraph);
+        assertThat(result).as("fail/pass result of generator call").isTrue();
         verify(this.codeEmitter, times(1)).generate(argument.capture());
         final var classData = argument.getValue();
         assertThat(classData.getOutputPath()).isEqualTo(outputPath);
@@ -142,7 +162,8 @@ class StructureDefinitionGeneratorTest {
         when(this.classConfiguration.getInstantiation()).thenReturn(StructureClassInstantiation.ABSTRACT);
 
         final var argument = ArgumentCaptor.forClass(ITopLevelClass.class);
-        this.generator.generate(this.processConfiguration, this.typeInformation);
+        final var result = this.generator.generate(this.processConfiguration, this.dependencyGraph);
+        assertThat(result).as("fail/pass result of generator call").isTrue();
         verify(this.codeEmitter, times(1)).generate(argument.capture());
         final var classData = argument.getValue();
         assertThat(classData.isAbstractClass()).isTrue();
@@ -157,7 +178,8 @@ class StructureDefinitionGeneratorTest {
         when(this.typeInformation.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.RESOURCE));
 
         final var argument = ArgumentCaptor.forClass(ITopLevelClass.class);
-        this.generator.generate(this.processConfiguration, this.typeInformation);
+        final var result = this.generator.generate(this.processConfiguration, this.dependencyGraph);
+        assertThat(result).as("fail/pass result of generator call").isTrue();
         verify(this.codeEmitter, times(1)).generate(argument.capture());
         final var classData = argument.getValue();
         assertThat(classData.getClassAnnotation()).contains(ClassAnnotation.RESOURCE);
@@ -181,7 +203,8 @@ class StructureDefinitionGeneratorTest {
         when(this.classConfiguration.useVersion()).thenReturn(useVersion);
 
         final var argument = ArgumentCaptor.forClass(ITopLevelClass.class);
-        this.generator.generate(this.processConfiguration, this.typeInformation);
+        final var result = this.generator.generate(this.processConfiguration, this.dependencyGraph);
+        assertThat(result).as("fail/pass result of generator call").isTrue();
         verify(this.codeEmitter, times(1)).generate(argument.capture());
         final var classData = argument.getValue();
         assertThat(classData.getStructureDefinitionURL()).isEqualTo(expectedResourceUrl);
@@ -204,7 +227,8 @@ class StructureDefinitionGeneratorTest {
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
         final var argument = ArgumentCaptor.forClass(ITopLevelClass.class);
-        this.generator.generate(this.processConfiguration, this.typeInformation);
+        final var result = this.generator.generate(this.processConfiguration, this.dependencyGraph);
+        assertThat(result).as("fail/pass result of generator call").isTrue();
         verify(this.codeEmitter, times(1)).generate(argument.capture());
         final var classData = argument.getValue();
 
@@ -238,7 +262,8 @@ class StructureDefinitionGeneratorTest {
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
 
         final var argument = ArgumentCaptor.forClass(ITopLevelClass.class);
-        this.generator.generate(this.processConfiguration, this.typeInformation);
+        final var result = this.generator.generate(this.processConfiguration, this.dependencyGraph);
+        assertThat(result).as("fail/pass result of generator call").isTrue();
         verify(this.codeEmitter, times(1)).generate(argument.capture());
         final var classData = argument.getValue();
 
@@ -320,7 +345,8 @@ class StructureDefinitionGeneratorTest {
         when(typeAttribute.getAttributeType()).thenReturn(attributeType);
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
 
-        when(frameworkTypeLocator.isDerivedFromPrimitiveType(attributeType)).thenReturn(true);
+        when(this.frameworkTypeLocator.isDerivedFromPrimitiveType(attributeType))
+                .thenReturn(true);
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
@@ -754,6 +780,7 @@ class StructureDefinitionGeneratorTest {
 
     private void mockDefaultClassHeader() {
         when(this.processConfiguration.getOutputPath()).thenReturn("the/path");
+        when(this.typeInformation.isGenerated()).thenReturn(true);
         when(this.typeInformation.getResourceURI()).thenReturn(URI.create("http://foo.bar"));
         when(this.typeInformation.getDefinitionName()).thenReturn("TheDefinition");
         when(this.typeInformation.getTypeName()).thenReturn(mock(ClassName.class));
@@ -762,7 +789,8 @@ class StructureDefinitionGeneratorTest {
 
     private ITopLevelClass executeGenerator() throws GeneratorException {
         final var argument = ArgumentCaptor.forClass(ITopLevelClass.class);
-        this.generator.generate(this.processConfiguration, this.typeInformation);
+        final var result = this.generator.generate(this.processConfiguration, this.dependencyGraph);
+        assertThat(result).as("fail/pass result of generator call").isTrue();
         verify(this.codeEmitter, times(1)).generate(argument.capture());
         return argument.getValue();
     }

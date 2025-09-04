@@ -28,6 +28,7 @@ import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.IMappedType;
+import de.fhlintstone.fhir.dependencies.IDependencyGraph;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.structuredefinition.code.AccessorGenerationMode;
 import de.fhlintstone.generator.structuredefinition.code.ClassAttribute;
@@ -42,6 +43,8 @@ import de.fhlintstone.generator.structuredefinition.code.TopLevelClass;
 import de.fhlintstone.generator.structuredefinition.intermediate.ITypeAttribute;
 import de.fhlintstone.generator.structuredefinition.intermediate.ITypeFixedValue;
 import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformation;
+import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformationBuilder;
+import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.process.config.ProcessConfiguration;
 import de.fhlintstone.process.config.StructureClassInstantiation;
 import java.util.ArrayList;
@@ -60,23 +63,65 @@ import lombok.extern.slf4j.XSlf4j;
 public class StructureDefinitionGenerator implements IStructureDefinitionGenerator {
 
     private final IFrameworkTypeLocator frameworkTypeLocator;
+    private final ITypeInformationBuilder typeInformationBuilder;
     private final ICodeEmitter codeEmitter;
 
     /**
      * Constructor for dependency injection.
      *
      * @param frameworkTypeLocator            {@link IFrameworkTypeLocator} to use
+     * @param typeInformationBuilder the {@link ITypeInformationBuilder} to use
      * @param codeEmitter                     the {@link ICodeEmitter} to use
      */
     @Inject
-    public StructureDefinitionGenerator(IFrameworkTypeLocator frameworkTypeLocator, ICodeEmitter codeEmitter) {
+    public StructureDefinitionGenerator(
+            IFrameworkTypeLocator frameworkTypeLocator,
+            ITypeInformationBuilder typeInformationBuilder,
+            ICodeEmitter codeEmitter) {
         super();
         this.frameworkTypeLocator = frameworkTypeLocator;
+        this.typeInformationBuilder = typeInformationBuilder;
         this.codeEmitter = codeEmitter;
     }
 
     @Override
-    public void generate(ProcessConfiguration configuration, ITypeInformation typeInformation)
+    public boolean generate(ProcessConfiguration globalConfiguration, IDependencyGraph dependencyGraph) {
+        logger.entry();
+        var result = true;
+        final var structureDefinitionNodes = dependencyGraph.getOrderedNodeList().stream()
+                .filter(n -> n.getResourceType().isPresent()
+                        && n.getResourceType().get().equals(FhirResourceType.STRUCTURE_DEFINITION))
+                .toList();
+        for (final var node : structureDefinitionNodes) {
+            Optional<ITypeInformation> typeInformation = Optional.empty();
+            try {
+                typeInformation = this.typeInformationBuilder.buildTypeInformation(globalConfiguration, node);
+            } catch (final GeneratorException e) {
+                logger.error("Unable to generate StructureDefinition type information", e);
+                result = false;
+            }
+            if (typeInformation.isPresent() && typeInformation.get().isGenerated()) {
+                try {
+                    generate(globalConfiguration, typeInformation.get());
+                } catch (final GeneratorException e) {
+                    logger.error(
+                            "Unable to generate StructureDefinition class {}",
+                            typeInformation.get().getTypeName(),
+                            e);
+                    result = false;
+                }
+            }
+        }
+        return logger.exit(result);
+    }
+
+    /**
+     *
+     * @param configuration
+     * @param typeInformation
+     * @throws GeneratorException
+     */
+    private void generate(ProcessConfiguration configuration, ITypeInformation typeInformation)
             throws GeneratorException {
         logger.entry(typeInformation);
 

@@ -29,11 +29,8 @@ import de.fhlintstone.fhir.dependencies.IDependencyNode;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import de.fhlintstone.generator.structuredefinition.IStructureDefinitionGenerator;
-import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformation;
-import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformationBuilder;
 import de.fhlintstone.generator.valueset.IValueSetGenerator;
 import de.fhlintstone.packages.AmbiguousResourceURIException;
-import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.packages.PackageFileException;
 import de.fhlintstone.process.config.ProcessConfiguration;
@@ -60,7 +57,6 @@ public class Processor implements IProcessor {
     private final IDependencyGraphBuilder dependencyGraphBuilder;
     private final IGeneratedTypeNameRegistry generatedTypeNameRegistry;
     private final IValueSetGenerator valueSetGenerator;
-    private final ITypeInformationBuilder typeInformationBuilder;
     private final IStructureDefinitionGenerator structureDefinitionGenerator;
 
     /**
@@ -73,8 +69,6 @@ public class Processor implements IProcessor {
      * @param generatedTypeNameRegistry    the {@link IGeneratedTypeNameRegistry} to
      *                                     use
      * @param valueSetGenerator            the {@link IValueSetGenerator} to use
-     * @param typeInformationBuilder       the {@link ITypeInformationBuilder} to
-     *                                     use
      * @param structureDefinitionGenerator the {@link IStructureDefinitionGenerator}
      *                                     to use
      */
@@ -85,14 +79,12 @@ public class Processor implements IProcessor {
             IDependencyGraphBuilder dependencyGraphBuilder,
             IGeneratedTypeNameRegistry generatedTypeNameRegistry,
             IValueSetGenerator valueSetGenerator,
-            ITypeInformationBuilder typeInformationBuilder,
             IStructureDefinitionGenerator structureDefinitionGenerator) {
         this.contextProvider = contextProvider;
         this.packageRegistry = packageRegistry;
         this.dependencyGraphBuilder = dependencyGraphBuilder;
         this.generatedTypeNameRegistry = generatedTypeNameRegistry;
         this.valueSetGenerator = valueSetGenerator;
-        this.typeInformationBuilder = typeInformationBuilder;
         this.structureDefinitionGenerator = structureDefinitionGenerator;
     }
 
@@ -103,8 +95,12 @@ public class Processor implements IProcessor {
         registerPackages(configuration);
         generateTypeNames(configuration);
         final var dependencyGraph = checkDependencies(configuration);
-        generateEnums(configuration);
-        generateClasses(configuration, dependencyGraph);
+        var generatorSuccess = true;
+        generatorSuccess &= this.valueSetGenerator.generate(configuration, dependencyGraph);
+        generatorSuccess &= this.structureDefinitionGenerator.generate(configuration, dependencyGraph);
+        if (!generatorSuccess) {
+            throw logger.throwing(new ProcessException("Error generating code, check logs for more information."));
+        }
         logger.exit();
     }
 
@@ -304,75 +300,6 @@ public class Processor implements IProcessor {
         } catch (final DependencyException e) {
             throw logger.throwing(new ProcessException(
                     String.format("Unable to add Resource %s to the dependency graph builder", resourceURI), e));
-        }
-        logger.exit();
-    }
-
-    /**
-     * Generates the Enums for ValueSets as configured. For the Enums, the order of
-     * generation is irrelevant.
-     *
-     * @param configuration
-     * @throws ProcessException
-     */
-    private void generateEnums(ProcessConfiguration configuration) throws ProcessException {
-        logger.entry(configuration);
-        final var valueSetEnumConfigurations = configuration.getValueSetEnums();
-        if (valueSetEnumConfigurations.isEmpty()) {
-            logger.info("No ValueSet / enum generation rules configured.");
-        } else {
-            for (final var valueSetEnumConfiguration : valueSetEnumConfigurations) {
-                try {
-                    this.valueSetGenerator.generate(configuration, valueSetEnumConfiguration);
-                } catch (final GeneratorException e) {
-                    throw logger.throwing(new ProcessException(
-                            String.format(
-                                    "Unable to generate an enum to represent the value set %s",
-                                    valueSetEnumConfiguration.getValueSet()),
-                            e));
-                }
-            }
-        }
-        logger.exit();
-    }
-
-    /**
-     * Generates the classes for the StructureDefinitions as configured. The order
-     * of generation is irrelevant, as long as the type information is built
-     * according to the dependency graph.
-     *
-     * @param configuration
-     * @param dependencyGraph
-     * @param enumNames
-     * @throws ProcessException
-     * @throws GeneratorException
-     */
-    private void generateClasses(ProcessConfiguration configuration, IDependencyGraph dependencyGraph)
-            throws ProcessException {
-        logger.entry();
-        final var structureDefinitionNodes = dependencyGraph.getOrderedNodeList().stream()
-                .filter(n -> n.getResourceType().isPresent()
-                        && n.getResourceType().get().equals(FhirResourceType.STRUCTURE_DEFINITION))
-                .toList();
-        for (final var node : structureDefinitionNodes) {
-            Optional<ITypeInformation> typeInformation = Optional.empty();
-            try {
-                typeInformation = this.typeInformationBuilder.buildTypeInformation(configuration, node);
-            } catch (final GeneratorException e) {
-                throw logger.throwing(
-                        new ProcessException("Unable to generate StructureDefinition type information", e));
-            }
-            if (typeInformation.isPresent() && typeInformation.get().isGenerated()) {
-                try {
-                    this.structureDefinitionGenerator.generate(configuration, typeInformation.get());
-                } catch (final GeneratorException e) {
-                    throw logger.throwing(new ProcessException(
-                            String.format(
-                                    "Unable to generate StructureDefinition class %s",
-                                    typeInformation.get().getTypeName()),
-                            e));
-                }
-            }
         }
         logger.exit();
     }

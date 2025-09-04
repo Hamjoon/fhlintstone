@@ -21,7 +21,6 @@ package de.fhlintstone.generator.valueset;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -33,6 +32,7 @@ import com.palantir.javapoet.ClassName;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.model.IValueSetAccessor;
+import de.fhlintstone.fhir.dependencies.IDependencyGraph;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import de.fhlintstone.packages.AmbiguousResourceURIException;
@@ -75,6 +75,9 @@ class ValueSetGeneratorTest {
 
     @Mock
     ICodeEmitter codeEmitter;
+
+    @Mock
+    IDependencyGraph dependencyGraph;
 
     MockitoSession mockito;
 
@@ -133,7 +136,8 @@ class ValueSetGeneratorTest {
         final var enumConstants = ImmutableList.of(enumConstant);
         when(this.constantGenerator.generateEnumConstants(valueSetAccessor)).thenReturn(enumConstants);
 
-        this.generator.generate(globalConfig, valueSetConfig);
+        final var result = this.generator.generate(globalConfig, this.dependencyGraph);
+        assertThat(result).as("fail/pass result of generator call").isTrue();
 
         final ArgumentCaptor<EnumData> enumDataCaptor = ArgumentCaptor.forClass(EnumData.class);
         verify(this.codeEmitter).generate(enumDataCaptor.capture());
@@ -151,7 +155,7 @@ class ValueSetGeneratorTest {
     }
 
     @Test
-    void test_Generate_MustThrowException_ForUnavailableResource()
+    void test_Generate_MustReportError_ForUnavailableResource()
             throws URISyntaxException, AmbiguousResourceURIException {
 
         final var valueSetURI = new URI("http://the.value.set");
@@ -169,11 +173,12 @@ class ValueSetGeneratorTest {
         final var enumName = mock(ClassName.class);
         when(this.generatedTypeNameRegistry.getEnumName(valueSetURI)).thenReturn(Optional.of(enumName));
 
-        assertThrows(GeneratorException.class, () -> this.generator.generate(globalConfig, valueSetConfig));
+        final var result = this.generator.generate(globalConfig, this.dependencyGraph);
+        assertThat(result).as("fail/pass result of generator call").isFalse();
     }
 
     @Test
-    void test_Generate_MustThrowException_ForFhirVersionMismatch()
+    void test_Generate_MustReportError_ForFhirVersionMismatch()
             throws URISyntaxException, AmbiguousResourceURIException {
 
         final var valueSetURI = new URI("http://the.value.set");
@@ -194,12 +199,12 @@ class ValueSetGeneratorTest {
         final var enumName = mock(ClassName.class);
         when(this.generatedTypeNameRegistry.getEnumName(valueSetURI)).thenReturn(Optional.of(enumName));
 
-        assertThrows(GeneratorException.class, () -> this.generator.generate(globalConfig, valueSetConfig));
+        final var result = this.generator.generate(globalConfig, this.dependencyGraph);
+        assertThat(result).as("fail/pass result of generator call").isFalse();
     }
 
     @Test
-    void test_Generate_MustThrowException_ForAmbiguousResource()
-            throws URISyntaxException, AmbiguousResourceURIException {
+    void test_Generate_MustReportError_ForAmbiguousResource() throws URISyntaxException, AmbiguousResourceURIException {
 
         final var valueSetURI = new URI("http://the.value.set");
 
@@ -217,6 +222,7 @@ class ValueSetGeneratorTest {
         final var enumName = mock(ClassName.class);
         when(this.generatedTypeNameRegistry.getEnumName(valueSetURI)).thenReturn(Optional.of(enumName));
 
-        assertThrows(GeneratorException.class, () -> this.generator.generate(globalConfig, valueSetConfig));
+        final var result = this.generator.generate(globalConfig, this.dependencyGraph);
+        assertThat(result).as("fail/pass result of generator call").isFalse();
     }
 }

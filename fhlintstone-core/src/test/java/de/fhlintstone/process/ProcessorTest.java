@@ -38,7 +38,6 @@ import de.fhlintstone.fhir.dependencies.IDependencyNode;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import de.fhlintstone.generator.structuredefinition.IStructureDefinitionGenerator;
-import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformationBuilder;
 import de.fhlintstone.generator.valueset.IValueSetGenerator;
 import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.IPackageRegistry;
@@ -85,9 +84,6 @@ class ProcessorTest {
     IDependencyNode dependencyNode;
 
     @Mock
-    ITypeInformationBuilder typeInformationBuilder;
-
-    @Mock
     IStructureDefinitionGenerator structureDefinitionGenerator;
 
     MockitoSession mockito;
@@ -106,7 +102,6 @@ class ProcessorTest {
                 this.dependencyGraphBuilder,
                 this.generatedTypeNameRegistry,
                 this.valueSetGenerator,
-                this.typeInformationBuilder,
                 this.structureDefinitionGenerator);
     }
 
@@ -135,6 +130,11 @@ class ProcessorTest {
         when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of(this.dependencyNode));
         when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of(this.dependencyNode));
         when(this.dependencyGraph.getDependentOrigins(any())).thenReturn(ImmutableSet.of());
+
+        when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+        when(this.structureDefinitionGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
         this.processor.execute(configuration);
         verify(this.packageRegistry).clear();
     }
@@ -158,6 +158,11 @@ class ProcessorTest {
         when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of(this.dependencyNode));
         when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of(this.dependencyNode));
         when(this.dependencyGraph.getDependentOrigins(any())).thenReturn(ImmutableSet.of());
+
+        when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+        when(this.structureDefinitionGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
         this.processor.execute(configuration);
         verify(this.contextProvider).setFhirVersion(theVersion);
     }
@@ -177,6 +182,12 @@ class ProcessorTest {
         when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of());
         when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
+
+        when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+        when(this.structureDefinitionGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+
         assertThatExceptionOfType(UnsupportedFHIRVersionException.class)
                 .isThrownBy(() -> this.processor.execute(configuration));
     }
@@ -193,6 +204,12 @@ class ProcessorTest {
         when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of());
         when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
+
+        when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+        when(this.structureDefinitionGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+
         assertThrows(ProcessException.class, () -> this.processor.execute(configuration));
     }
 
@@ -204,6 +221,12 @@ class ProcessorTest {
         when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of());
         when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
+
+        when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+        when(this.structureDefinitionGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+
         assertThrows(ProcessException.class, () -> this.processor.execute(configuration));
     }
 
@@ -223,6 +246,12 @@ class ProcessorTest {
         when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of());
         when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of());
         when(this.dependencyGraph.getDependentOrigins(any())).thenReturn(ImmutableSet.of());
+
+        when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+        when(this.structureDefinitionGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+
         this.processor.execute(configuration);
         verify(this.packageRegistry).register(sourceFile);
     }
@@ -238,6 +267,12 @@ class ProcessorTest {
         when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of());
         when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
+
+        when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+        when(this.structureDefinitionGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+
         assertThrows(ProcessException.class, () -> this.processor.execute(configuration));
     }
 
@@ -254,6 +289,12 @@ class ProcessorTest {
         when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.register(sourceFile)).thenThrow(PackageFileException.class);
+
+        when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+        when(this.structureDefinitionGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+
         assertThrows(ProcessException.class, () -> this.processor.execute(configuration));
     }
 
@@ -303,6 +344,12 @@ class ProcessorTest {
         when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of());
         when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of());
         when(this.dependencyGraph.getDependentOrigins(any())).thenReturn(ImmutableSet.of());
+
+        when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+        when(this.structureDefinitionGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+
         this.processor.execute(configuration);
         verify(this.dependencyGraphBuilder).addResource(valueSet);
         verify(this.dependencyGraphBuilder).build();
@@ -333,6 +380,12 @@ class ProcessorTest {
         when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of());
         when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of());
         when(this.dependencyGraph.getDependentOrigins(any())).thenReturn(ImmutableSet.of());
+
+        when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+        when(this.structureDefinitionGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+
         this.processor.execute(configuration);
         verify(this.dependencyGraphBuilder).addResource(structureDefinition);
         verify(this.dependencyGraphBuilder).build();
@@ -356,6 +409,12 @@ class ProcessorTest {
         when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
         when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
+
+        when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+        when(this.structureDefinitionGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+
         assertThrows(ProcessException.class, () -> this.processor.execute(configuration));
     }
 
@@ -377,6 +436,12 @@ class ProcessorTest {
         when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
         when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
+
+        when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+        when(this.structureDefinitionGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+
         assertThrows(ProcessException.class, () -> this.processor.execute(configuration));
     }
 
@@ -403,6 +468,11 @@ class ProcessorTest {
 
         doThrow(DependencyException.class).when(this.dependencyGraphBuilder).addResource(valueSet);
 
+        when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+        when(this.structureDefinitionGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+
         assertThrows(ProcessException.class, () -> this.processor.execute(configuration));
     }
 
@@ -421,6 +491,11 @@ class ProcessorTest {
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
 
         doThrow(DependencyException.class).when(this.dependencyGraphBuilder).build();
+
+        when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+        when(this.structureDefinitionGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
 
         assertThrows(ProcessException.class, () -> this.processor.execute(configuration));
     }
@@ -450,9 +525,13 @@ class ProcessorTest {
         when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of(this.dependencyNode));
         when(this.dependencyGraph.getDependentOrigins(any())).thenReturn(ImmutableSet.of());
 
+        when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+        when(this.structureDefinitionGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
         this.processor.execute(configuration);
 
-        verify(this.valueSetGenerator).generate(configuration, valueSetConfig);
+        verify(this.valueSetGenerator).generate(configuration, this.dependencyGraph);
     }
 
     @Test
@@ -479,7 +558,78 @@ class ProcessorTest {
         when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of(this.dependencyNode));
         when(this.dependencyGraph.getDependentOrigins(any())).thenReturn(ImmutableSet.of());
 
-        doThrow(GeneratorException.class).when(this.valueSetGenerator).generate(configuration, valueSetConfig);
+        when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(false);
+        when(this.structureDefinitionGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+
+        assertThrows(ProcessException.class, () -> this.processor.execute(configuration));
+    }
+
+    @Test
+    void test_Execute_MustCallStructureDefinitionGenerator()
+            throws ProcessException, AmbiguousResourceURIException, DependencyException {
+        final var sourceFile = mock(File.class);
+        final var sourcePkg1 = mock(PackageSourceConfiguration.class);
+        when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
+        final var sourcePkg = sourcePkg1;
+
+        final var structureDefinitionURI = mock(URI.class);
+        final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
+        when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        final var structureDefinition = mock(IBaseResource.class);
+        when(this.packageRegistry.getUniqueResource(structureDefinitionURI))
+                .thenReturn(Optional.of(structureDefinition));
+
+        final var configuration = mock(ProcessConfiguration.class);
+        when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
+        when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
+        when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of());
+        when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(structureDefinitionConfig));
+        when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
+        when(this.dependencyGraphBuilder.build()).thenReturn(this.dependencyGraph);
+        when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of(this.dependencyNode));
+        when(this.dependencyGraph.getOrderedNodeList()).thenReturn(ImmutableList.of(this.dependencyNode));
+        when(this.dependencyGraph.getDependentOrigins(any())).thenReturn(ImmutableSet.of());
+
+        when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+        when(this.structureDefinitionGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+        this.processor.execute(configuration);
+
+        verify(this.structureDefinitionGenerator).generate(configuration, this.dependencyGraph);
+    }
+
+    @Test
+    void test_Execute_MustThrowException_OnStructureDefinitionGeneratorError()
+            throws AmbiguousResourceURIException, DependencyException {
+        final var sourceFile = mock(File.class);
+        final var sourcePkg1 = mock(PackageSourceConfiguration.class);
+        when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
+        final var sourcePkg = sourcePkg1;
+
+        final var structureDefinitionURI = mock(URI.class);
+        final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
+        when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        final var structureDefinition = mock(IBaseResource.class);
+        when(this.packageRegistry.getUniqueResource(structureDefinitionURI))
+                .thenReturn(Optional.of(structureDefinition));
+
+        final var configuration = mock(ProcessConfiguration.class);
+        when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
+        when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
+        when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of());
+        when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(structureDefinitionConfig));
+        when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
+        when(this.dependencyGraphBuilder.build()).thenReturn(this.dependencyGraph);
+        when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of(this.dependencyNode));
+        when(this.dependencyGraph.getDependentOrigins(any())).thenReturn(ImmutableSet.of());
+
+        when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(true);
+        when(this.structureDefinitionGenerator.generate(configuration, this.dependencyGraph))
+                .thenReturn(false);
 
         assertThrows(ProcessException.class, () -> this.processor.execute(configuration));
     }

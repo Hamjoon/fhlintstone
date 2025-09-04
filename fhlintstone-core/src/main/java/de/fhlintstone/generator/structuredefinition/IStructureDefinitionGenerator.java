@@ -19,8 +19,7 @@
  */
 package de.fhlintstone.generator.structuredefinition;
 
-import de.fhlintstone.generator.GeneratorException;
-import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformation;
+import de.fhlintstone.fhir.dependencies.IDependencyGraph;
 import de.fhlintstone.process.config.ProcessConfiguration;
 
 /**
@@ -30,11 +29,11 @@ import de.fhlintstone.process.config.ProcessConfiguration;
 public interface IStructureDefinitionGenerator {
 
     /**
-     * Generates the source code to represent a StructureDefinition.
+     * Generates the source code to represent the StructureDefinitions configured from the dependency graph.
      *
-     * @param globalConfiguration the overall configuration
-     * @param typeInformation     collected information about the type to generate
-     * @throws GeneratorException in case of errors
+     * @param globalConfiguration       the overall configuration
+     * @param dependencyGraph           the dependency graph of the objects that might be affected by the generation
+     * @return <code>true</code> if the generation succeeded, <code>false</code> in case of errors (which have already been logged at this point)
      */
-    void generate(ProcessConfiguration globalConfiguration, ITypeInformation typeInformation) throws GeneratorException;
+    boolean generate(ProcessConfiguration globalConfiguration, IDependencyGraph dependencyGraph);
 }
