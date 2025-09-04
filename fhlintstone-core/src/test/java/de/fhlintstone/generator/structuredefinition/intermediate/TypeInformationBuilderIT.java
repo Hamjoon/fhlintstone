@@ -24,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ca.uhn.fhir.context.FhirVersionEnum;
 import ca.uhn.fhir.model.api.annotation.Child;
 import com.palantir.javapoet.ClassName;
+import com.palantir.javapoet.ParameterizedTypeName;
 import de.fhlintstone.accessors.AccessorProvider;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
@@ -63,6 +64,8 @@ import org.hl7.fhir.r4.model.CodeType;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.Element;
+import org.hl7.fhir.r4.model.Enumeration;
+import org.hl7.fhir.r4.model.Enumerations.AdministrativeGender;
 import org.hl7.fhir.r4.model.HumanName;
 import org.hl7.fhir.r4.model.IntegerType;
 import org.hl7.fhir.r4.model.Patient;
@@ -117,6 +120,7 @@ class TypeInformationBuilderIT {
         registerFile("test-data-pkg0021.tgz");
         registerFile("test-data-pkg0022.tgz");
         registerFile("test-data-pkg0023.tgz");
+        registerFile("test-data-pkg0025.tgz");
     }
 
     private static void registerFile(String fileName) throws PackageFileException {
@@ -1320,6 +1324,57 @@ class TypeInformationBuilderIT {
                 });
     }
 
+    @Test
+    void test_NestedTypeGeneration_WithExtendedEnumeration() throws AmbiguousResourceURIException, GeneratorException {
+        final var topLevelType = buildTypeInformationFor("pkg0025", "test-patient");
+        final var nestedTypes = topLevelType.getNestedTypes();
+        assertThat(nestedTypes).size().as("number of generated nested types").isEqualTo(1);
+        assertThat(nestedTypes)
+                .filteredOn(t -> t.getElementId().orElse("").equals("Patient.gender"))
+                .as("generated nested type for Patient.gender")
+                .singleElement()
+                .satisfies(nestedNameType -> {
+                    assertThat(nestedNameType.getResourceURI()).isEqualTo(topLevelType.getResourceURI());
+                    assertThat(nestedNameType.getVersionedResourceUrl())
+                            .isEqualTo(topLevelType.getVersionedResourceUrl());
+                    assertThat(nestedNameType.getResource()).isEqualTo(topLevelType.getResource());
+                    assertThat(nestedNameType.isGenerated()).isTrue();
+                    assertThat(nestedNameType.getDefinitionName()).isEqualTo("code");
+                    assertThat(nestedNameType.getDescription()).isEmpty();
+                    assertThat(nestedNameType.getTypeName())
+                            .isEqualTo(ClassName.get("name.space", "TestPatient", "ExtendedGender"));
+                    assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
+                    assertThat(nestedNameType.getTopLevelConfiguration()).isPresent();
+                    assertThat(nestedNameType.getNestedConfiguration()).isPresent();
+                    assertThat(nestedNameType.getParentTypeName())
+                            .contains(ParameterizedTypeName.get(Enumeration.class, AdministrativeGender.class));
+                    assertThat(nestedNameType.getAttributes())
+                            .as("attributes of nested type generated for Patient.gender")
+                            .hasSize(1);
+                    assertThat(nestedNameType.getAttributes())
+                            .filteredOn(a -> a.getElementId().equals("Patient.gender.extension:genderExt"))
+                            .singleElement()
+                            .satisfies(attribute -> {
+                                assertThat(attribute.getJavaName()).isEqualTo("genderExt");
+                                assertThat(attribute.getFhirName()).isEqualTo("genderExt");
+                                assertThat(attribute.getElement()).isNotNull();
+                                assertThat(attribute.getMin()).isZero();
+                                assertThat(attribute.getMax()).isOne();
+                                assertThat(attribute.getAttributeType()).isEqualTo(ClassName.get(StringType.class));
+                                assertThat(attribute.getModelTypes())
+                                        .singleElement(); // no further checks at the moment
+                                assertThat(attribute.isExtension()).isTrue();
+                                assertThat(attribute.isModifier()).isFalse();
+                                assertThat(attribute.getExtensionUrl())
+                                        .contains(
+                                                "http://fhlintstone.de/test/pkg0025/StructureDefinition/ExtensionGenderString");
+                            });
+                    assertThat(nestedNameType.getNestedTypes())
+                            .as("nested types of nested type generated for Patient.gender")
+                            .isEmpty();
+                });
+    }
+
     // ======================================================================================================
     // ==
     // == auxiliary stuff
@@ -1449,6 +1504,20 @@ class TypeInformationBuilderIT {
                                 .withElementId("Patient.address")
                                 .withClassName("ExtendedAddress")
                                 .withSuperClass("org.hl7.fhir.r4.model.Address")
+                                .withInstantiation(StructureClassInstantiation.DEFAULT)
+                                .build());
+                    });
+                }
+                break;
+            case "pkg0025":
+                uriToClassNameMap = Map.of("http://fhlintstone.de/test/pkg0025/test-patient", "TestPatient");
+                if (relativeType.equals("test-patient")) {
+                    classConfigurator = Optional.of(classConfigBuilder -> {
+                        classConfigBuilder.withNestedClass(NestedClassConfiguration.builder()
+                                .withElementId("Patient.gender")
+                                .withClassName("ExtendedGender")
+                                .withSuperClass(
+                                        "org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.Enumerations.AdministrativeGender>")
                                 .withInstantiation(StructureClassInstantiation.DEFAULT)
                                 .build());
                     });

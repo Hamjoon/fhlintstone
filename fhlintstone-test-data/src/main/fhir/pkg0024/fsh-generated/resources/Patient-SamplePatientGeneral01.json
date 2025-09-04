@@ -90,5 +90,6 @@
     "type": "Organization",
     "display": "Some Organization"
   },
-  "active": true
+  "active": true,
+  "gender": "male"
 }

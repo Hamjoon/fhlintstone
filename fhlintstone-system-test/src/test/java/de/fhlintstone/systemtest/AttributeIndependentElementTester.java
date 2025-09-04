@@ -59,7 +59,8 @@ public class AttributeIndependentElementTester<T1 extends Element> {
     private final String fhirType;
 
     /**
-     * Whether the type is derived from a primitive type (that does not have an id attribute)
+     * Whether the type is derived from a primitive type (that does not have an id attribute
+     * or that ignores any id in comparisons).
      */
     @Getter
     @Builder.Default
@@ -231,13 +232,15 @@ public class AttributeIndependentElementTester<T1 extends Element> {
      * correctly recognizes differing types.
      */
     void testEqualsDeepWithDifferingType() {
-        final var element = this.elementSupplier.get();
-        element.setId("id1");
-        final var otherElement = new StringType();
-        otherElement.setId("id1");
-        assertThat(element.equalsDeep(otherElement))
-                .as("result of equalsDeep with differing types")
-                .isFalse();
+        if (!isPrimitive()) {
+            final var element = this.elementSupplier.get();
+            element.setId("id1");
+            final var otherElement = new StringType();
+            otherElement.setId("id1");
+            assertThat(element.equalsDeep(otherElement))
+                    .as("result of equalsDeep with differing types")
+                    .isFalse();
+        }
     }
 
     /**
@@ -263,12 +266,14 @@ public class AttributeIndependentElementTester<T1 extends Element> {
      * correctly recognizes differing types.
      */
     void testEqualsShallowWithDifferingType() {
-        final var element = this.elementSupplier.get();
-        element.setId("id1");
-        final var otherElement = new StringType();
-        otherElement.setId("id1");
-        assertThat(element.equalsShallow(otherElement))
-                .as("result of equalsShallow with differing types")
-                .isFalse();
+        if (!isPrimitive()) {
+            final var element = this.elementSupplier.get();
+            element.setId("id1");
+            final var otherElement = new StringType();
+            otherElement.setId("id1");
+            assertThat(element.equalsShallow(otherElement))
+                    .as("result of equalsShallow with differing types")
+                    .isFalse();
+        }
     }
 }

@@ -25,6 +25,7 @@ import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.palantir.javapoet.ClassName;
+import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
@@ -60,6 +61,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -255,7 +257,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         final var nestedTypeName = this.generatedTypeNameRegistry
                 .getNestedClassName(uri, elementId)
                 .orElseThrow();
-        final var parentType = ClassName.bestGuess(nestedConfiguration.getSuperClass());
         final var newType = TypeInformation.builder()
                 .withResourceURI(uri)
                 .withVersionedResourceUrl(topLevelAccessor.getVersionedUrl())
@@ -267,10 +268,43 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withClassAnnotation(classAnnotation)
                 .withTopLevelConfiguration(Optional.of(topLevelConfiguration))
                 .withNestedConfiguration(Optional.of(nestedConfiguration))
-                .withParentTypeName(Optional.of(parentType))
+                .withParentTypeName(determineNestedTypeSuperclass(nestedConfiguration))
                 .build();
         generateStructureAttributes(newType, elementNode);
         return logger.exit(newType);
+    }
+
+    /**
+     * Determine the name of the superclass of the nested type. This might be a parameterized type like
+     * org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.Enumerations.AdministrativeGender>, and since
+     * the JavaPoet type system can't bestGuess it's way out of this, we have to handle this ourselves.
+     * @param nestedConfiguration the nested class configuration to evaluate
+     * @return the type name to use as the parent type
+     */
+    private Optional<TypeName> determineNestedTypeSuperclass(NestedClassConfiguration nestedConfiguration) {
+        logger.entry(nestedConfiguration);
+        Optional<TypeName> result = Optional.empty();
+        final var pattern = Pattern.compile("^([\\w\\.]+)(?:<([\\w\\.]+)>)?$");
+        final var matcher = pattern.matcher(nestedConfiguration.getSuperClass());
+        if (matcher.find()) {
+            // group 2 is the non-capturing group... whatever *sigh*
+            final var baseName = matcher.group(1);
+            final var paramName = matcher.group(2);
+            if (Strings.isNullOrEmpty(paramName)) {
+                final var className = matcher.group(1);
+                logger.debug("Parent type is not parameterized, class name is {}", className);
+                final var parentType = ClassName.bestGuess(className);
+                result = Optional.of(parentType);
+            } else {
+                logger.debug(
+                        "Parent type is parameterized, base class name is {}, parameter is {}", baseName, paramName);
+                final var baseType = ClassName.bestGuess(baseName);
+                final var paramType = ClassName.bestGuess(paramName);
+                final var parameterizedType = ParameterizedTypeName.get(baseType, paramType);
+                result = Optional.of(parameterizedType);
+            }
+        }
+        return logger.exit(result);
     }
 
     /**

@@ -306,6 +306,11 @@
 								</nestedClass>
 								-->
 								<nestedClass>
+									<elementId>Patient.gender</elementId>
+									<superClass>org.hl7.fhir.r4.model.Enumeration&lt;org.hl7.fhir.r4.model.Enumerations.AdministrativeGender&gt;</superClass>
+									<className>ExtendedGender</className>
+								</nestedClass>
+								<nestedClass>
 									<elementId>Patient.contact</elementId>
 									<superClass>org.hl7.fhir.r4.model.Patient.ContactComponent</superClass>
 									<className>ExtendedContact</className>

@@ -1,0 +1,18 @@
+[
+  {
+    "outputFile": "StructureDefinition-ExtensionGenderString.json",
+    "fshName": "ExtensionGenderString",
+    "fshType": "Extension",
+    "fshFile": "extensions.fsh",
+    "startLine": 1,
+    "endLine": 6
+  },
+  {
+    "outputFile": "StructureDefinition-test-patient.json",
+    "fshName": "TestPatient",
+    "fshType": "Profile",
+    "fshFile": "profile.fsh",
+    "startLine": 1,
+    "endLine": 9
+  }
+]

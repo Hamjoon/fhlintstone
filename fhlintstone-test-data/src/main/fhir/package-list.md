@@ -26,6 +26,7 @@
 | pkg0022 | FSH/sushi | contains a Patient Profile with nested extensions (complex extensions that in turn contain extensions) |
 | pkg0023 | FSH/sushi | contains a Patient Profile with fixed and pattern values |
 | pkg0024 | FSH/sushi | contains a comprehensive profile used for the system integration test |
+| pkg0025 | FSH/sushi | contains a Patient Profile with an extended enum-based element (gender) |
 
 When using FSH/sushi, the generated package files are currently checked into the Git repository because the tooling is (not) yet integrated into the Maven build process.
 

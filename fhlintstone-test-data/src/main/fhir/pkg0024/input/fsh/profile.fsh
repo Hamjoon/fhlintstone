@@ -34,6 +34,8 @@ Description: "General Patient (first level of derivation)"
                      ExtensionPatientBoolean named booleanExt  1..1
 // TODO #161 disabled until top-level classes for anonymous nested types are supported
 // * name.extension contains ExtensionHumanNameString named stringExt   0..1
+* gender
+  * extension contains ExtensionGenderString named genderExt 0..1
 * contact.extension contains ExtensionContactInteger named integerExt  0..1
 * managingOrganization.extension contains ExtensionManagingOrganization named integerExt 0..1
 
@@ -70,6 +72,9 @@ Description: "Sample of PatientGeneral"
   * text = "John Doe"
   * family = "Doe"
   * given = "John"
+* gender = #male
+// TODO #178 re-enable this once the test case can handle the extension here
+// * extension[genderExt].valueString = "GenderExtString"
 // TODO #161 disabled until top-level classes for anonymous nested types are supported
 //  * extension[stringExt].valueString = "String on Name"
 * contact[+]
