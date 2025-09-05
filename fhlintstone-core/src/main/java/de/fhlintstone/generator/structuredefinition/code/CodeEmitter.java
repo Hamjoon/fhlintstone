@@ -1058,7 +1058,7 @@ public class CodeEmitter implements ICodeEmitter {
                             """
                             @param dst the destination object to which values should be copied
                             @see $1T#copyValues($1T)
-                            use""",
+                            """,
                             classData.getSuperclassName())
                     .addStatement("super.copyValues(dst)");
             for (final var attribute : attributes) {
