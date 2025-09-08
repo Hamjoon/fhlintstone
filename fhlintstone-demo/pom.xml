@@ -211,8 +211,6 @@
 							<className>GeneralPatient</className>
 							<instantiation>abstract</instantiation>
 							<useVersion>true</useVersion>
-							<!-- TODO #127 disabled until main issue is fixed -->
-							<!--
 							<nestedClasses>
 								<nestedClass>
 									<elementId>Patient.communication:preferred</elementId>
@@ -221,15 +219,12 @@
 									<className>PreferredCommunicationComponent</className>
 								</nestedClass>
 							</nestedClasses>
-							-->
 						</structureDefinitionClass>
 						<structureDefinitionClass>
 							<structureDefinition>
 								http://fhlintstone.de/demo/StructureDefinition/SpecializedPatient</structureDefinition>
 							<className>SpecializedPatient</className>
 							<instantiation>builder</instantiation>
-							<!-- TODO #127 disabled until main issue is fixed -->
-							<!--
 							<nestedClasses>
 								<nestedClass>
 									<elementId>Patient.link:duplicate</elementId>
@@ -238,7 +233,6 @@
 									<className>DuplicateLinkComponent</className>
 								</nestedClass>
 							</nestedClasses>
-							-->
 						</structureDefinitionClass>
 					</structureDefinitionClasses>
 				</configuration>

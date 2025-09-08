@@ -1,5 +1,6 @@
 package de.fhlintstone.demo;
 
+import ca.uhn.fhir.model.api.annotation.Block;
 import ca.uhn.fhir.model.api.annotation.Child;
 import ca.uhn.fhir.model.api.annotation.Description;
 import ca.uhn.fhir.model.api.annotation.Extension;
@@ -21,7 +22,7 @@ import org.hl7.fhir.r4.model.StringType;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-08-20T08:31:14.533788300Z"
+		date = "2025-09-05T07:48:58.297048300Z"
 )
 @ResourceDef(
 		profile = "http://fhlintstone.de/demo/StructureDefinition/GeneralPatient|0.1.0"
@@ -277,5 +278,20 @@ public abstract class GeneralPatient extends Patient {
 	@Override
 	public String fhirType() {
 		return "GeneralPatient";
+	}
+
+	/**
+	 * Representation of the element Patient.communication:preferred.
+	 */
+	@Block
+	public static class PreferredCommunicationComponent extends Patient.PatientCommunicationComponent {
+		/**
+		 * @see Patient.PatientCommunicationComponent#copy()
+		 */
+		public PreferredCommunicationComponent copy() {
+			var dst = new PreferredCommunicationComponent();
+			copyValues(dst);
+			return dst;
+		}
 	}
 }

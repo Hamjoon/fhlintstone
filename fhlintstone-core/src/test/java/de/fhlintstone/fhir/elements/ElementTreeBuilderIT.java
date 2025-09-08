@@ -68,6 +68,7 @@ class ElementTreeBuilderIT {
         registerFile("test-data-pkg0011.tgz");
         registerFile("test-data-pkg0013.tgz");
         registerFile("test-data-pkg0020.tgz");
+        registerFile("test-data-pkg0026.tgz");
     }
 
     private static void registerFile(String fileName) throws PackageFileException {
@@ -492,6 +493,117 @@ class ElementTreeBuilderIT {
                         assertThat(pseudonymNameNode.getBaseRelationship()).isEqualTo(ElementBaseRelationship.ADDED);
                     });
         });
+    }
+
+    @Test
+    void test_WithSliceOnAnonymousTypeElementsChanged() throws AmbiguousResourceURIException, URISyntaxException {
+        final var baseStructure = getAccessor("http://hl7.org/fhir/StructureDefinition/Coverage");
+        final var derivedStructure = getAccessor("http://fhlintstone.de/test/pkg0026/test-coverage");
+        final var tree = this.treeBuilder.buildElementTree(derivedStructure, baseStructure);
+        assertThat(tree.getStructureDefinition()).isSameAs(derivedStructure);
+
+        // Coverage.costToBeneficiary is changed and has a slice
+        assertThat(tree.getNode("Coverage.costToBeneficiary")).hasValueSatisfying(costToBeneficiaryNode -> {
+            assertThat(costToBeneficiaryNode.getBaseRelationship()).isEqualTo(ElementBaseRelationship.CHANGED);
+            assertThat(costToBeneficiaryNode.getDifferentialElement()).isPresent();
+            assertThat(costToBeneficiaryNode.getSlices()).hasSize(1);
+
+            assertThat(costToBeneficiaryNode.getSlices())
+                    .filteredOn(slice -> slice.getSliceName().orElseThrow().equals("testSlice"))
+                    .singleElement()
+                    .satisfies(testSliceNode -> {
+                        assertThat(testSliceNode.getId()).isEqualTo("Coverage.costToBeneficiary:testSlice");
+                        assertThat(testSliceNode.getLocalName()).isEqualTo("costToBeneficiary");
+                        assertThat(testSliceNode.getBaseRelationship()).isEqualTo(ElementBaseRelationship.ADDED);
+
+                        assertThat(testSliceNode.getChildren())
+                                .filteredOn(child -> child.getId().equals("Coverage.costToBeneficiary:testSlice.type"))
+                                .singleElement()
+                                .satisfies(child -> {
+                                    assertThat(child.getBaseRelationship()).isEqualTo(ElementBaseRelationship.CHANGED);
+                                });
+                    });
+        });
+
+        // Coverage.costToBeneficiary:testSlice.exception is changed and has a slice
+        assertThat(tree.getNode("Coverage.costToBeneficiary:testSlice.exception"))
+                .hasValueSatisfying(exceptionNode -> {
+                    assertThat(exceptionNode.getBaseRelationship()).isEqualTo(ElementBaseRelationship.CHANGED);
+                    assertThat(exceptionNode.getDifferentialElement()).isPresent();
+                    assertThat(exceptionNode.getSlices()).hasSize(1);
+
+                    assertThat(exceptionNode.getSlices())
+                            .filteredOn(
+                                    slice -> slice.getSliceName().orElseThrow().equals("nestedSlice"))
+                            .singleElement()
+                            .satisfies(nestedSliceNode -> {
+                                assertThat(nestedSliceNode.getId())
+                                        .isEqualTo("Coverage.costToBeneficiary:testSlice.exception:nestedSlice");
+                                assertThat(nestedSliceNode.getLocalName()).isEqualTo("exception");
+                                assertThat(nestedSliceNode.getBaseRelationship())
+                                        .isEqualTo(ElementBaseRelationship.ADDED);
+
+                                assertThat(nestedSliceNode.getChildren())
+                                        .filteredOn(
+                                                child -> child.getId()
+                                                        .equals(
+                                                                "Coverage.costToBeneficiary:testSlice.exception:nestedSlice.period"))
+                                        .singleElement()
+                                        .satisfies(child -> {
+                                            assertThat(child.getBaseRelationship())
+                                                    .isEqualTo(ElementBaseRelationship.CHANGED);
+                                        });
+                            });
+                });
+    }
+
+    @Test
+    void test_WithSliceOnAnonymousTypeExtensionsCorrect() throws AmbiguousResourceURIException, URISyntaxException {
+        final var baseStructure = getAccessor("http://hl7.org/fhir/StructureDefinition/Coverage");
+        final var derivedStructure = getAccessor("http://fhlintstone.de/test/pkg0026/test-coverage");
+        final var tree = this.treeBuilder.buildElementTree(derivedStructure, baseStructure);
+        assertThat(tree.getStructureDefinition()).isSameAs(derivedStructure);
+
+        assertThat(tree.getNode("Coverage.costToBeneficiary:testSlice.extension"))
+                .hasValueSatisfying(extensionNode -> {
+                    assertThat(extensionNode.getBaseRelationship()).isEqualTo(ElementBaseRelationship.CHANGED);
+                    assertThat(extensionNode.getDifferentialElement()).isPresent();
+                    assertThat(extensionNode.getChildren()).isEmpty();
+                    assertThat(extensionNode.getSlices()).hasSize(1);
+
+                    assertThat(extensionNode.getSlices())
+                            .filteredOn(
+                                    slice -> slice.getSliceName().orElseThrow().equals("fooExt"))
+                            .singleElement()
+                            .satisfies(fooExtensionNode -> {
+                                assertThat(fooExtensionNode.getId())
+                                        .isEqualTo("Coverage.costToBeneficiary:testSlice.extension:fooExt");
+                                assertThat(fooExtensionNode.getLocalName()).isEqualTo("extension");
+                                assertThat(fooExtensionNode.getBaseRelationship())
+                                        .isEqualTo(ElementBaseRelationship.ADDED);
+                            });
+                });
+
+        assertThat(tree.getNode("Coverage.costToBeneficiary:testSlice.exception:nestedSlice.extension"))
+                .hasValueSatisfying(extensionNode -> {
+                    assertThat(extensionNode.getBaseRelationship()).isEqualTo(ElementBaseRelationship.CHANGED);
+                    assertThat(extensionNode.getDifferentialElement()).isPresent();
+                    assertThat(extensionNode.getChildren()).isEmpty();
+                    assertThat(extensionNode.getSlices()).hasSize(1);
+
+                    assertThat(extensionNode.getSlices())
+                            .filteredOn(
+                                    slice -> slice.getSliceName().orElseThrow().equals("barExt"))
+                            .singleElement()
+                            .satisfies(fooExtensionNode -> {
+                                assertThat(fooExtensionNode.getId())
+                                        .isEqualTo(
+                                                "Coverage.costToBeneficiary:testSlice.exception:nestedSlice.extension:barExt");
+                                assertThat(fooExtensionNode.getLocalName()).isEqualTo("extension");
+                                assertThat(fooExtensionNode.getBaseRelationship())
+                                        .isEqualTo(ElementBaseRelationship.ADDED);
+                            });
+                });
     }
 
     private IStructureDefinitionAccessor getAccessor(String uri)

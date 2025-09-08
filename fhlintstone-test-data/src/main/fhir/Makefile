@@ -6,7 +6,7 @@
 
 PACKAGES = pkg0003 pkg0008 pkg0009 pkg0010 pkg0011 pkg0012 pkg0013 pkg0014 pkg0015 \
            pkg0016 pkg0017 pkg0018 pkg0019 pkg0020 pkg0021 pkg0022 pkg0023 pkg0024 \
-		   pkg0025
+		   pkg0025 pkg0026
 
 .PHONY: packages $(PACKAGES)
 packages: $(PACKAGES)

@@ -1,0 +1,26 @@
+[
+  {
+    "outputFile": "StructureDefinition-bar-extension.json",
+    "fshName": "BarExtension",
+    "fshType": "Extension",
+    "fshFile": "extensions.fsh",
+    "startLine": 10,
+    "endLine": 17
+  },
+  {
+    "outputFile": "StructureDefinition-foo-extension.json",
+    "fshName": "FooExtension",
+    "fshType": "Extension",
+    "fshFile": "extensions.fsh",
+    "startLine": 1,
+    "endLine": 8
+  },
+  {
+    "outputFile": "StructureDefinition-test-coverage.json",
+    "fshName": "TestCoverage",
+    "fshType": "Profile",
+    "fshFile": "profile.fsh",
+    "startLine": 1,
+    "endLine": 25
+  }
+]

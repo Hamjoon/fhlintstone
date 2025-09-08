@@ -1,5 +1,6 @@
 package de.fhlintstone.demo;
 
+import ca.uhn.fhir.model.api.annotation.Block;
 import ca.uhn.fhir.model.api.annotation.Child;
 import ca.uhn.fhir.model.api.annotation.Description;
 import ca.uhn.fhir.model.api.annotation.Extension;
@@ -10,6 +11,7 @@ import java.util.List;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4.model.Base;
 import org.hl7.fhir.r4.model.Configuration;
+import org.hl7.fhir.r4.model.Patient;
 import org.hl7.fhir.r4.model.Property;
 
 /**
@@ -19,7 +21,7 @@ import org.hl7.fhir.r4.model.Property;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-08-20T08:31:14.545795400Z"
+		date = "2025-09-05T07:49:05.270091100Z"
 )
 @ResourceDef(
 		profile = "http://fhlintstone.de/demo/StructureDefinition/SpecializedPatient"
@@ -227,5 +229,20 @@ public class SpecializedPatient extends GeneralPatient {
 	@Override
 	public String fhirType() {
 		return "SpecializedPatient";
+	}
+
+	/**
+	 * Representation of the element Patient.link:duplicate.
+	 */
+	@Block
+	public static class DuplicateLinkComponent extends Patient.PatientLinkComponent {
+		/**
+		 * @see Patient.PatientLinkComponent#copy()
+		 */
+		public DuplicateLinkComponent copy() {
+			var dst = new DuplicateLinkComponent();
+			copyValues(dst);
+			return dst;
+		}
 	}
 }

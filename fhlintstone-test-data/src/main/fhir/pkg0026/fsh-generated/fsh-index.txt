@@ -1,0 +1,4 @@
+Output File                             Name          Type       FSH File        Lines
+StructureDefinition-bar-extension.json  BarExtension  Extension  extensions.fsh  10 - 17
+StructureDefinition-foo-extension.json  FooExtension  Extension  extensions.fsh  1 - 8
+StructureDefinition-test-coverage.json  TestCoverage  Profile    profile.fsh     1 - 25

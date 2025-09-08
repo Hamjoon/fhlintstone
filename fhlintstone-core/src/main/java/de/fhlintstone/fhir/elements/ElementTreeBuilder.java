@@ -306,12 +306,28 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
         final ElementBaseRelationship baseRelationship;
 
         if (!parentTypeStructures.isEmpty()) {
+            final var parentTypesElementIndex = new ArrayList<String>();
+            // for slices on anonymous local types, we need to check against the element lookup tables
+            if (parent.getSliceName().isPresent() && isAnonymousLocalType(parentTypeStructures)) {
+                final var sliceReplacePattern = Pattern.compile(":\\w*(?=\\.)");
+                final var elementIdWithoutSliceNames =
+                        sliceReplacePattern.matcher(elementId).replaceAll("");
+
+                if (!elementLookupTables.hasBaseElement(elementIdWithoutSliceNames)) {
+                    baseRelationship = ElementBaseRelationship.ADDED;
+                } else if (elementLookupTables.hasDifferentialElement(elementId)) {
+                    baseRelationship = ElementBaseRelationship.CHANGED;
+                } else {
+                    baseRelationship = ElementBaseRelationship.UNCHANGED;
+                }
+                return logger.exit(baseRelationship);
+            }
+
             // The following pattern removes the leading element of the ID, i.e. it turns
             // HumanName.id into .id. This is necessary because when complex types are used,
             // the type name (HumanName) is replaced with the attribute name in the using
             // structure.
             final var idShorteningPattern = Pattern.compile("^\\w+(\\..*)$");
-            final var parentTypesElementIndex = new ArrayList<String>();
             for (final var structure : parentTypeStructures) {
                 final var parentSnapshotElements =
                         structure.getSnapshot().orElseThrow().getElement();
@@ -512,6 +528,18 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
             currentId = currentId.substring(0, Math.min(dotPosition, colonPosition));
         }
         return logger.exit(currentId);
+    }
+
+    private boolean isAnonymousLocalType(List<IStructureDefinitionAccessor> typeStructures) {
+        // Getting the Java class name for the HAPI BackboneElement type
+        // Comparing it to the BackboneElement type of the type structures, assuming that they are named the same
+        final var backboneTypePath =
+                this.frameworkTypeLocator.getBackboneElementType().toString().split("\\.");
+        final var backboneTypeName = backboneTypePath[backboneTypePath.length - 1];
+        // A structure definition is an anonymous local type, if it has only one type and this type is a BackboneElement
+        return typeStructures.size() == 1
+                && typeStructures.getFirst().getType().isPresent()
+                && typeStructures.getFirst().getType().get().equals(backboneTypeName);
     }
 
     /**
