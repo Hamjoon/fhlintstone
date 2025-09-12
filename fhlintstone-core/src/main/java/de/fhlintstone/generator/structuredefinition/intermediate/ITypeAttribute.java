@@ -46,14 +46,6 @@ import java.util.Optional;
 public interface ITypeAttribute {
 
     /**
-     * Returns the name of the Java attribute. Note that this may be used as a a
-     * prefix if more than one type is possible.
-     *
-     * @return the name of the Java attribute.
-     */
-    String getJavaName();
-
-    /**
      * Returns the local name (the path element) of the FHIR element, e.g. lastUpdated for Patient.meta.lastUpdated. This can be
      * used to supply {@link Child#name()}.
      *

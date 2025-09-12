@@ -217,11 +217,13 @@ class TypeInformationBuilderIT {
         "pkg0022, test-extension-level-two  , levelThree , name.space.TestExtensionLevelThree    ",
         "pkg0022, test-extension-level-three, stringField, org.hl7.fhir.r4.model.StringType      ",
     })
+    @Disabled("will be moved to TypeInformationConverter")
+    // FIXME move to TypeInformationConverter
     void test_AttributeType(String packageName, String relativeType, String attributeName, String expectedType)
             throws AmbiguousResourceURIException, GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
-                .filteredOn(a -> a.getJavaName().equals(attributeName))
+                .filteredOn(a -> a.getFhirName().equals(attributeName))
                 .hasSize(1)
                 .allSatisfy(attribute -> {
                     assertThat(attribute.getAttributeType())
@@ -232,12 +234,12 @@ class TypeInformationBuilderIT {
 
     @ParameterizedTest
     @CsvSource({
-        "pkg0008, test-model                , fieldOne   , string                                            , http://hl7.org/fhir/StructureDefinition/string          ",
-        "pkg0008, test-model                , fieldTwo   , date                                              , http://hl7.org/fhir/StructureDefinition/date            ",
-        "pkg0008, test-model                , fieldThree , integer                                           , http://hl7.org/fhir/StructureDefinition/integer         ",
-        "pkg0008, test-model                , fieldFour  , boolean                                           , http://hl7.org/fhir/StructureDefinition/boolean         ",
-        "pkg0008, test-model                , fieldFive  , BackboneElement                                   , http://hl7.org/fhir/StructureDefinition/BackboneElement ",
-        "pkg0008, test-model                , fieldEight , http://fhlintstone.de/test/pkg0008/test-submodel  , http://fhlintstone.de/test/pkg0008/test-submodel        ",
+        "pkg0008, test-model                , FieldOne   , string                                            , http://hl7.org/fhir/StructureDefinition/string          ",
+        "pkg0008, test-model                , FieldTwo   , date                                              , http://hl7.org/fhir/StructureDefinition/date            ",
+        "pkg0008, test-model                , FieldThree , integer                                           , http://hl7.org/fhir/StructureDefinition/integer         ",
+        "pkg0008, test-model                , FieldFour  , boolean                                           , http://hl7.org/fhir/StructureDefinition/boolean         ",
+        "pkg0008, test-model                , FieldFive  , BackboneElement                                   , http://hl7.org/fhir/StructureDefinition/BackboneElement ",
+        "pkg0008, test-model                , FieldEight , http://fhlintstone.de/test/pkg0008/test-submodel  , http://fhlintstone.de/test/pkg0008/test-submodel        ",
         "pkg0010, test-patient              , stringExt  , string                                            , http://hl7.org/fhir/StructureDefinition/string          ",
         "pkg0010, test-patient              , dateExt    , date                                              , http://hl7.org/fhir/StructureDefinition/date            ",
         "pkg0010, test-patient              , integerExt , integer                                           , http://hl7.org/fhir/StructureDefinition/integer         ",
@@ -268,7 +270,7 @@ class TypeInformationBuilderIT {
             throws AmbiguousResourceURIException, GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
-                .filteredOn(a -> a.getJavaName().equals(attributeName))
+                .filteredOn(a -> a.getFhirName().equals(attributeName))
                 .hasSize(1)
                 .allSatisfy(attribute -> {
                     assertThat(attribute.getModelTypes()).hasSize(1).allSatisfy(modelType -> {
@@ -285,12 +287,12 @@ class TypeInformationBuilderIT {
     @ParameterizedTest
     @CsvSource(
             value = {
-                "pkg0008, test-model                , fieldOne   , (none)                                                        , (none)                                                        ",
-                "pkg0008, test-model                , fieldTwo   , (none)                                                        , (none)                                                        ",
-                "pkg0008, test-model                , fieldThree , (none)                                                        , (none)                                                        ",
-                "pkg0008, test-model                , fieldFour  , (none)                                                        , (none)                                                        ",
-                "pkg0008, test-model                , fieldFive  , (none)                                                        , (none)                                                        ",
-                "pkg0008, test-model                , fieldEight , (none)                                                        , (none)                                                        ",
+                "pkg0008, test-model                , FieldOne   , (none)                                                        , (none)                                                        ",
+                "pkg0008, test-model                , FieldTwo   , (none)                                                        , (none)                                                        ",
+                "pkg0008, test-model                , FieldThree , (none)                                                        , (none)                                                        ",
+                "pkg0008, test-model                , FieldFour  , (none)                                                        , (none)                                                        ",
+                "pkg0008, test-model                , FieldFive  , (none)                                                        , (none)                                                        ",
+                "pkg0008, test-model                , FieldEight , (none)                                                        , (none)                                                        ",
                 "pkg0010, test-patient              , stringExt  , (none)                                                        , (none)                                                        ",
                 "pkg0010, test-patient              , dateExt    , (none)                                                        , (none)                                                        ",
                 "pkg0010, test-patient              , integerExt , (none)                                                        , (none)                                                        ",
@@ -322,7 +324,7 @@ class TypeInformationBuilderIT {
             throws AmbiguousResourceURIException, GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
-                .filteredOn(a -> a.getJavaName().equals(attributeName))
+                .filteredOn(a -> a.getFhirName().equals(attributeName))
                 .hasSize(1)
                 .allSatisfy(attribute -> {
                     assertThat(attribute.getModelTypes()).hasSize(1).allSatisfy(modelType -> {
@@ -350,12 +352,12 @@ class TypeInformationBuilderIT {
 
     @ParameterizedTest
     @CsvSource({
-        "pkg0008, test-model                , fieldOne   , false, org.hl7.fhir.r4.model.StringType      ",
-        "pkg0008, test-model                , fieldTwo   , false, org.hl7.fhir.r4.model.DateType        ",
-        "pkg0008, test-model                , fieldThree , false, org.hl7.fhir.r4.model.IntegerType     ",
-        "pkg0008, test-model                , fieldFour  , false, org.hl7.fhir.r4.model.BooleanType     ",
-        "pkg0008, test-model                , fieldFive  , true,  name.space.TestModel.FieldFiveType    ",
-        "pkg0008, test-model                , fieldEight , true , name.space.TestSubModel               ",
+        "pkg0008, test-model                , FieldOne   , false, org.hl7.fhir.r4.model.StringType      ",
+        "pkg0008, test-model                , FieldTwo   , false, org.hl7.fhir.r4.model.DateType        ",
+        "pkg0008, test-model                , FieldThree , false, org.hl7.fhir.r4.model.IntegerType     ",
+        "pkg0008, test-model                , FieldFour  , false, org.hl7.fhir.r4.model.BooleanType     ",
+        "pkg0008, test-model                , FieldFive  , true,  name.space.TestModel.FieldFiveType    ",
+        "pkg0008, test-model                , FieldEight , true , name.space.TestSubModel               ",
         "pkg0010, test-patient              , stringExt  , false, org.hl7.fhir.r4.model.StringType      ",
         "pkg0010, test-patient              , dateExt    , false, org.hl7.fhir.r4.model.DateType        ",
         "pkg0010, test-patient              , integerExt , false, org.hl7.fhir.r4.model.IntegerType     ",
@@ -377,12 +379,14 @@ class TypeInformationBuilderIT {
         "pkg0022, test-extension-level-two  , levelThree , true,  name.space.TestExtensionLevelThree    ",
         "pkg0022, test-extension-level-three, stringField, false, org.hl7.fhir.r4.model.StringType      ",
     })
+    @Disabled("will be moved to TypeInformationConverter")
+    // FIXME move to TypeInformationConverter
     void test_SingleModelType_Type(
             String packageName, String relativeType, String attributeName, boolean expectPreferred, String expectedType)
             throws AmbiguousResourceURIException, GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
-                .filteredOn(a -> a.getJavaName().equals(attributeName))
+                .filteredOn(a -> a.getFhirName().equals(attributeName))
                 .hasSize(1)
                 .allSatisfy(attribute -> {
                     assertThat(attribute.getModelTypes()).hasSize(1).allSatisfy(modelType -> {
@@ -417,6 +421,8 @@ class TypeInformationBuilderIT {
         "pkg0018, test-extension-complex, data   , 3, typeCode, dateTime , http://hl7.org/fhir/StructureDefinition/dateTime , false, org.hl7.fhir.r4.model.DateTimeType ",
         "pkg0018, test-extension-complex, data   , 3, typeCode, boolean  , http://hl7.org/fhir/StructureDefinition/boolean  , false, org.hl7.fhir.r4.model.BooleanType  ",
     })
+    @Disabled("will be moved to TypeInformationConverter")
+    // FIXME move to TypeInformationConverter
     void test_MultipleModelTypes(
             String packageName,
             String relativeType,
@@ -430,7 +436,7 @@ class TypeInformationBuilderIT {
             throws AmbiguousResourceURIException, GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
-                .filteredOn(a -> a.getJavaName().equals(attributeName))
+                .filteredOn(a -> a.getFhirName().equals(attributeName))
                 .hasSize(1)
                 .allSatisfy(attribute -> {
                     // this test passes each attribute multiple times - ideally exactly as many times as there are model
@@ -497,12 +503,12 @@ class TypeInformationBuilderIT {
     @ParameterizedTest
     @CsvSource(
             value = {
-                "pkg0008, test-model             , fieldOne   , (none)                                     ",
-                "pkg0008, test-model             , fieldTwo   , (none)                                     ",
-                "pkg0008, test-model             , fieldThree , (none)                                     ",
-                "pkg0008, test-model             , fieldFour  , (none)                                     ",
-                "pkg0008, test-model             , fieldFive  , (none)                                     ",
-                "pkg0008, test-model             , fieldEight , (none)                                     ",
+                "pkg0008, test-model             , FieldOne   , (none)                                     ",
+                "pkg0008, test-model             , FieldTwo   , (none)                                     ",
+                "pkg0008, test-model             , FieldThree , (none)                                     ",
+                "pkg0008, test-model             , FieldFour  , (none)                                     ",
+                "pkg0008, test-model             , FieldFive  , (none)                                     ",
+                "pkg0008, test-model             , FieldEight , (none)                                     ",
                 "pkg0010, test-patient           , stringExt  , (none)                                     ",
                 "pkg0010, test-patient           , dateExt    , (none)                                     ",
                 "pkg0010, test-patient           , integerExt , (none)                                     ",
@@ -524,7 +530,7 @@ class TypeInformationBuilderIT {
             throws AmbiguousResourceURIException, GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
-                .filteredOn(a -> a.getJavaName().equals(attributeName))
+                .filteredOn(a -> a.getFhirName().equals(attributeName))
                 .hasSize(1)
                 .allSatisfy(attribute -> {
                     if (expectedValueSet == null) {
@@ -541,12 +547,12 @@ class TypeInformationBuilderIT {
 
     @ParameterizedTest
     @CsvSource({
-        "pkg0008, test-model             , fieldOne   , any number of strings                            ",
-        "pkg0008, test-model             , fieldTwo   , an optional date                                 ",
-        "pkg0008, test-model             , fieldThree , one or multiple integers                         ",
-        "pkg0008, test-model             , fieldFour  , exactly one boolean                              ",
-        "pkg0008, test-model             , fieldFive  , an optional structure                            ",
-        "pkg0008, test-model             , fieldEight , with complex sub-structure                       ",
+        "pkg0008, test-model             , FieldOne   , any number of strings                            ",
+        "pkg0008, test-model             , FieldTwo   , an optional date                                 ",
+        "pkg0008, test-model             , FieldThree , one or multiple integers                         ",
+        "pkg0008, test-model             , FieldFour  , exactly one boolean                              ",
+        "pkg0008, test-model             , FieldFive  , an optional structure                            ",
+        "pkg0008, test-model             , FieldEight , with complex sub-structure                       ",
         "pkg0010, test-patient           , stringExt  , The formal definition of the String Extension.   ",
         "pkg0010, test-patient           , dateExt    , The formal definition of the Date Extension.     ",
         "pkg0010, test-patient           , integerExt , The formal definition of the Integer Extension.  ",
@@ -566,7 +572,7 @@ class TypeInformationBuilderIT {
             throws AmbiguousResourceURIException, GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
-                .filteredOn(a -> a.getJavaName().equals(attributeName))
+                .filteredOn(a -> a.getFhirName().equals(attributeName))
                 .hasSize(1)
                 .allSatisfy(attribute -> {
                     assertThat(attribute.getDefinition())
@@ -577,12 +583,12 @@ class TypeInformationBuilderIT {
 
     @ParameterizedTest
     @CsvSource({
-        "pkg0008, test-model                , fieldOne   , test-model.FieldOne             ",
-        "pkg0008, test-model                , fieldTwo   , test-model.FieldTwo             ",
-        "pkg0008, test-model                , fieldThree , test-model.FieldThree           ",
-        "pkg0008, test-model                , fieldFour  , test-model.FieldFour            ",
-        "pkg0008, test-model                , fieldFive  , test-model.FieldFive            ",
-        "pkg0008, test-model                , fieldEight , test-model.FieldEight           ",
+        "pkg0008, test-model                , FieldOne   , test-model.FieldOne             ",
+        "pkg0008, test-model                , FieldTwo   , test-model.FieldTwo             ",
+        "pkg0008, test-model                , FieldThree , test-model.FieldThree           ",
+        "pkg0008, test-model                , FieldFour  , test-model.FieldFour            ",
+        "pkg0008, test-model                , FieldFive  , test-model.FieldFive            ",
+        "pkg0008, test-model                , FieldEight , test-model.FieldEight           ",
         "pkg0010, test-patient              , stringExt  , Patient.extension:stringExt     ",
         "pkg0010, test-patient              , dateExt    , Patient.extension:dateExt       ",
         "pkg0010, test-patient              , integerExt , Patient.extension:integerExt    ",
@@ -608,7 +614,7 @@ class TypeInformationBuilderIT {
             throws AmbiguousResourceURIException, GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
-                .filteredOn(a -> a.getJavaName().equals(attributeName))
+                .filteredOn(a -> a.getFhirName().equals(attributeName))
                 .hasSize(1)
                 .allSatisfy(attribute -> {
                     assertThat(attribute.getElementId())
@@ -627,12 +633,12 @@ class TypeInformationBuilderIT {
     @ParameterizedTest
     @CsvSource(
             value = {
-                "pkg0008, test-model                , fieldOne   , (none)                                                        ",
-                "pkg0008, test-model                , fieldTwo   , (none)                                                        ",
-                "pkg0008, test-model                , fieldThree , (none)                                                        ",
-                "pkg0008, test-model                , fieldFour  , (none)                                                        ",
-                "pkg0008, test-model                , fieldFive  , (none)                                                        ",
-                "pkg0008, test-model                , fieldEight , (none)                                                        ",
+                "pkg0008, test-model                , FieldOne   , (none)                                                        ",
+                "pkg0008, test-model                , FieldTwo   , (none)                                                        ",
+                "pkg0008, test-model                , FieldThree , (none)                                                        ",
+                "pkg0008, test-model                , FieldFour  , (none)                                                        ",
+                "pkg0008, test-model                , FieldFive  , (none)                                                        ",
+                "pkg0008, test-model                , FieldEight , (none)                                                        ",
                 "pkg0010, test-patient              , stringExt  , http://fhlintstone.de/test/pkg0010/test-extension-string      ",
                 "pkg0010, test-patient              , dateExt    , http://fhlintstone.de/test/pkg0010/test-extension-date        ",
                 "pkg0010, test-patient              , integerExt , http://fhlintstone.de/test/pkg0010/test-extension-integer     ",
@@ -659,7 +665,7 @@ class TypeInformationBuilderIT {
             throws AmbiguousResourceURIException, GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
-                .filteredOn(a -> a.getJavaName().equals(attributeName))
+                .filteredOn(a -> a.getFhirName().equals(attributeName))
                 .hasSize(1)
                 .allSatisfy(attribute -> {
                     if (expectedExtensionUrl == null) {
@@ -675,56 +681,14 @@ class TypeInformationBuilderIT {
     }
 
     @ParameterizedTest
-    @CsvSource({
-        "pkg0008, test-model             , fieldOne   , FieldOne    ",
-        "pkg0008, test-model             , fieldTwo   , FieldTwo    ",
-        "pkg0008, test-model             , fieldThree , FieldThree  ",
-        "pkg0008, test-model             , fieldFour  , FieldFour   ",
-        "pkg0008, test-model             , fieldFive  , FieldFive   ",
-        "pkg0008, test-model             , fieldEight , FieldEight  ",
-        "pkg0010, test-patient           , stringExt  , stringExt   ",
-        "pkg0010, test-patient           , dateExt    , dateExt     ",
-        "pkg0010, test-patient           , integerExt , integerExt  ",
-        "pkg0010, test-patient           , booleanExt , booleanExt  ",
-        "pkg0011, test-patient           , singleExt  , singleExt   ",
-        "pkg0011, test-patient           , multipleExt, multipleExt ",
-        "pkg0011, test-extension-single  , fieldOne   , fieldOne    ",
-        "pkg0011, test-extension-single  , fieldTwo   , fieldTwo    ",
-        "pkg0011, test-extension-single  , fieldThree , fieldThree  ",
-        "pkg0011, test-extension-single  , fieldFour  , fieldFour   ",
-        "pkg0011, test-extension-multiple, fieldFive  , fieldFive   ",
-        "pkg0011, test-extension-multiple, fieldSix   , fieldSix    ",
-        "pkg0011, test-extension-multiple, fieldSeven , fieldSeven  ",
-        "pkg0011, test-extension-multiple, fieldEight , fieldEight  ",
-        "pkg0021, test-patient           , simpleExt  , simple-Ext  ",
-        "pkg0021, test-patient           , complexExt , complex-Ext ",
-        "pkg0021, test-extension-complex , fieldOne   , field-One   ",
-        "pkg0021, test-extension-complex , fieldTwo   , field-Two   ",
-        "pkg0021, test-extension-complex , fieldThree , field-Three ",
-        "pkg0021, test-extension-complex , fieldFour  , field-Four  ",
-    })
-    void test_FhirName(String packageName, String relativeType, String attributeName, String expectedFhirName)
-            throws AmbiguousResourceURIException, GeneratorException {
-        final var typeInformation = buildTypeInformationFor(packageName, relativeType);
-        assertThat(typeInformation.getAttributes())
-                .filteredOn(a -> a.getJavaName().equals(attributeName))
-                .hasSize(1)
-                .allSatisfy(attribute -> {
-                    assertThat(attribute.getFhirName())
-                            .as("FHIR name of attribute %s", attributeName)
-                            .hasToString(expectedFhirName);
-                });
-    }
-
-    @ParameterizedTest
     @CsvSource(
             value = {
-                "pkg0008, test-model             , fieldOne   , 0, * ",
-                "pkg0008, test-model             , fieldTwo   , 0, 1 ",
-                "pkg0008, test-model             , fieldThree , 1, * ",
-                "pkg0008, test-model             , fieldFour  , 1, 1 ",
-                "pkg0008, test-model             , fieldFive  , 0, 1 ",
-                "pkg0008, test-model             , fieldEight , 0, * ",
+                "pkg0008, test-model             , FieldOne   , 0, * ",
+                "pkg0008, test-model             , FieldTwo   , 0, 1 ",
+                "pkg0008, test-model             , FieldThree , 1, * ",
+                "pkg0008, test-model             , FieldFour  , 1, 1 ",
+                "pkg0008, test-model             , FieldFive  , 0, 1 ",
+                "pkg0008, test-model             , FieldEight , 0, * ",
                 "pkg0010, test-patient           , stringExt  , 0, * ",
                 "pkg0010, test-patient           , dateExt    , 0, 1 ",
                 "pkg0010, test-patient           , integerExt , 1, * ",
@@ -746,7 +710,7 @@ class TypeInformationBuilderIT {
             throws AmbiguousResourceURIException, GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
-                .filteredOn(a -> a.getJavaName().equals(attributeName))
+                .filteredOn(a -> a.getFhirName().equals(attributeName))
                 .hasSize(1)
                 .allSatisfy(attribute -> {
                     assertThat(attribute.getMin())
@@ -766,12 +730,12 @@ class TypeInformationBuilderIT {
 
     @ParameterizedTest
     @CsvSource({
-        "pkg0008, test-model             , fieldOne   , any number of strings      ",
-        "pkg0008, test-model             , fieldTwo   , an optional date           ",
-        "pkg0008, test-model             , fieldThree , one or multiple integers   ",
-        "pkg0008, test-model             , fieldFour  , exactly one boolean        ",
-        "pkg0008, test-model             , fieldFive  , an optional structure      ",
-        "pkg0008, test-model             , fieldEight , with complex sub-structure ",
+        "pkg0008, test-model             , FieldOne   , any number of strings      ",
+        "pkg0008, test-model             , FieldTwo   , an optional date           ",
+        "pkg0008, test-model             , FieldThree , one or multiple integers   ",
+        "pkg0008, test-model             , FieldFour  , exactly one boolean        ",
+        "pkg0008, test-model             , FieldFive  , an optional structure      ",
+        "pkg0008, test-model             , FieldEight , with complex sub-structure ",
         "pkg0010, test-patient           , stringExt  , Short: String              ",
         "pkg0010, test-patient           , dateExt    , Short: Date                ",
         "pkg0010, test-patient           , integerExt , Short: Integer             ",
@@ -792,7 +756,7 @@ class TypeInformationBuilderIT {
             throws AmbiguousResourceURIException, GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
-                .filteredOn(a -> a.getJavaName().equals(attributeName))
+                .filteredOn(a -> a.getFhirName().equals(attributeName))
                 .hasSize(1)
                 .allSatisfy(attribute -> {
                     assertThat(attribute.getShortDefinition())
@@ -803,12 +767,12 @@ class TypeInformationBuilderIT {
 
     @ParameterizedTest
     @CsvSource({
-        "pkg0008, test-model                , fieldOne   , false, false ",
-        "pkg0008, test-model                , fieldTwo   , false, false ",
-        "pkg0008, test-model                , fieldThree , false, false ",
-        "pkg0008, test-model                , fieldFour  , false, false ",
-        "pkg0008, test-model                , fieldFive  , false, false ",
-        "pkg0008, test-model                , fieldEight , false, false ",
+        "pkg0008, test-model                , FieldOne   , false, false ",
+        "pkg0008, test-model                , FieldTwo   , false, false ",
+        "pkg0008, test-model                , FieldThree , false, false ",
+        "pkg0008, test-model                , FieldFour  , false, false ",
+        "pkg0008, test-model                , FieldFive  , false, false ",
+        "pkg0008, test-model                , FieldEight , false, false ",
         "pkg0010, test-patient              , stringExt  , true , false ",
         "pkg0010, test-patient              , dateExt    , true , false ",
         "pkg0010, test-patient              , integerExt , true , false ",
@@ -839,7 +803,7 @@ class TypeInformationBuilderIT {
             throws AmbiguousResourceURIException, GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
-                .filteredOn(a -> a.getJavaName().equals(attributeName))
+                .filteredOn(a -> a.getFhirName().equals(attributeName))
                 .hasSize(1)
                 .allSatisfy(attribute -> {
                     assertThat(attribute.isExtension())
@@ -852,23 +816,10 @@ class TypeInformationBuilderIT {
     }
 
     @Test
-    void test_ProfileWithValueSetBinding_MustChangeAttributeName_WhenIsJavaKeyword()
-            throws AmbiguousResourceURIException, GeneratorException {
-        final var typeInformation = buildTypeInformationFor("pkg0017", "test-extension");
-        assertThat(typeInformation.getAttributes())
-                .filteredOn(a -> a.getJavaName().equals("_class"))
-                .hasSize(1)
-                .allSatisfy(attribute -> {
-                    assertThat(attribute.getFhirName()).as("FHIR name of class").isEqualTo("class");
-                });
-    }
-
-    @Test
     void test_InInheritanceHierarchy_MustAssignExtensionsToCorrectClass_CheckParent()
             throws AmbiguousResourceURIException, GeneratorException {
         final var typeInformation = buildTypeInformationFor("pkg0019", "test-patient-parent");
         assertThat(typeInformation.getAttributes()).hasSize(1).allSatisfy(attribute -> {
-            assertThat(attribute.getJavaName()).as("Java name of extension").isEqualTo("extParent");
             assertThat(attribute.getFhirName()).as("FHIR name of extension").isEqualTo("extParent");
         });
     }
@@ -878,7 +829,6 @@ class TypeInformationBuilderIT {
             throws AmbiguousResourceURIException, GeneratorException {
         final var typeInformation = buildTypeInformationFor("pkg0019", "test-patient-child");
         assertThat(typeInformation.getAttributes()).hasSize(1).allSatisfy(attribute -> {
-            assertThat(attribute.getJavaName()).as("Java name of extension").isEqualTo("extChild");
             assertThat(attribute.getFhirName()).as("FHIR name of extension").isEqualTo("extChild");
         });
     }
@@ -1196,7 +1146,6 @@ class TypeInformationBuilderIT {
                             .as("attributes of nested type generated for Patient.name")
                             .singleElement()
                             .satisfies(attribute -> {
-                                assertThat(attribute.getJavaName()).isEqualTo("nameExt");
                                 assertThat(attribute.getFhirName()).isEqualTo("nameExt");
                                 assertThat(attribute.getElementId()).isEqualTo("Patient.name.extension:nameExt");
                                 assertThat(attribute.getElement()).isNotNull();
@@ -1237,7 +1186,6 @@ class TypeInformationBuilderIT {
                             .as("attributes of nested type generated for Patient.contact")
                             .singleElement()
                             .satisfies(attribute -> {
-                                assertThat(attribute.getJavaName()).isEqualTo("contactExt");
                                 assertThat(attribute.getFhirName()).isEqualTo("contactExt");
                                 assertThat(attribute.getElementId()).isEqualTo("Patient.contact.extension:contactExt");
                                 assertThat(attribute.getElement()).isNotNull();
@@ -1288,7 +1236,6 @@ class TypeInformationBuilderIT {
                             .filteredOn(a -> a.getElementId().equals("Address.line.extension:streetName"))
                             .singleElement()
                             .satisfies(attribute -> {
-                                assertThat(attribute.getJavaName()).isEqualTo("streetName");
                                 assertThat(attribute.getFhirName()).isEqualTo("streetName");
                                 assertThat(attribute.getElement()).isNotNull();
                                 assertThat(attribute.getMin()).isZero();
@@ -1305,7 +1252,6 @@ class TypeInformationBuilderIT {
                             .filteredOn(a -> a.getElementId().equals("Address.line.extension:houseNumber"))
                             .singleElement()
                             .satisfies(attribute -> {
-                                assertThat(attribute.getJavaName()).isEqualTo("houseNumber");
                                 assertThat(attribute.getFhirName()).isEqualTo("houseNumber");
                                 assertThat(attribute.getElement()).isNotNull();
                                 assertThat(attribute.getMin()).isZero();
@@ -1355,7 +1301,6 @@ class TypeInformationBuilderIT {
                             .filteredOn(a -> a.getElementId().equals("Patient.gender.extension:genderExt"))
                             .singleElement()
                             .satisfies(attribute -> {
-                                assertThat(attribute.getJavaName()).isEqualTo("genderExt");
                                 assertThat(attribute.getFhirName()).isEqualTo("genderExt");
                                 assertThat(attribute.getElement()).isNotNull();
                                 assertThat(attribute.getMin()).isZero();

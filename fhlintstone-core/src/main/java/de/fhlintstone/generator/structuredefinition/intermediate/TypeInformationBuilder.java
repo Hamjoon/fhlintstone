@@ -53,7 +53,6 @@ import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.process.config.NestedClassConfiguration;
 import de.fhlintstone.process.config.ProcessConfiguration;
 import de.fhlintstone.process.config.StructureDefinitionClassConfiguration;
-import de.fhlintstone.utilities.StringUtilities;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
@@ -65,7 +64,6 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Named;
-import javax.lang.model.SourceVersion;
 import lombok.extern.slf4j.XSlf4j;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 
@@ -620,7 +618,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 final var attributeType = getAttributeType(slice.getId(), modelTypes);
                 logger.debug("Generating attribute for inline extension element {}", slice.getId());
                 information.addAttribute(TypeAttribute.builder()
-                        .withJavaName(mapFhirNameToAttributeName(fhirName))
                         .withFhirName(fhirName)
                         .withElementId(slice.getId())
                         .withElement(element)
@@ -651,7 +648,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         .findFirst();
                 logger.debug("Generating attribute for nested extension element {}", slice.getId());
                 information.addAttribute(TypeAttribute.builder()
-                        .withJavaName(mapFhirNameToAttributeName(fhirName))
                         .withFhirName(fhirName)
                         .withElementId(slice.getId())
                         .withElement(element)
@@ -690,7 +686,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 logger.debug("Generating attribute for added element {}", node.getId());
 
                 information.addAttribute(TypeAttribute.builder()
-                        .withJavaName(mapFhirNameToAttributeName(fhirName))
                         .withFhirName(fhirName)
                         .withElementId(node.getId())
                         .withElement(element)
@@ -753,7 +748,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         final var attributeType = getAttributeType(extensionNode.getId(), modelTypes);
         final var valueSet = getBindingValueSet(element);
         information.addAttribute(TypeAttribute.builder()
-                .withJavaName(mapFhirNameToAttributeName(fhirName))
                 .withFhirName(fhirName)
                 .withElement(element)
                 .withElementId(extensionNode.getId())
@@ -805,27 +799,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             throw logger.throwing(new GeneratorException(
                     String.format("max cardinality of element %s is not * or a valid number", element.getId()), e));
         }
-    }
-
-    /**
-     * Determines the attribute name from the FHIR element name.
-     *
-     * @throws GeneratorException
-     */
-    private String mapFhirNameToAttributeName(String localName) throws GeneratorException {
-        logger.entry(localName);
-        var newName = StringUtilities.toFirstLower(localName);
-        // turn some-thing into someThing
-        newName = StringUtilities.separatorToCamelCase(newName, "-");
-        // deal with attribute names like "class"...
-        if (SourceVersion.isKeyword(newName)) {
-            newName = "_" + newName;
-        }
-        if (!SourceVersion.isIdentifier(newName)) {
-            throw logger.throwing(new GeneratorException(
-                    String.format("Unable to determine valid identifier for FHIR attribute %s", localName)));
-        }
-        return logger.exit(newName);
     }
 
     /**

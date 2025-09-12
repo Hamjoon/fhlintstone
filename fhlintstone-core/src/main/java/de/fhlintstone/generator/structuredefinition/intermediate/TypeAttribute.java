@@ -37,9 +37,6 @@ import lombok.Singular;
 public final class TypeAttribute implements ITypeAttribute {
 
     @Getter
-    private final String javaName;
-
-    @Getter
     private final String fhirName;
 
     @Getter
@@ -85,7 +82,6 @@ public final class TypeAttribute implements ITypeAttribute {
 
     @Override
     public String toString() {
-        return "TypeAttribute [javaName=" + this.javaName + ", fhirName=" + this.fhirName + ", definition="
-                + this.definition + "]";
+        return "TypeAttribute [fhirName=" + this.fhirName + ", definition=" + this.definition + "]";
     }
 }

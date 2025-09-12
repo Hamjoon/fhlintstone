@@ -170,7 +170,6 @@ class TypeInformationConverterTest {
         final var attributeType = mock(TypeName.class);
         final var modelType = mock(IMappedType.class);
         final var typeAttribute = mock(ITypeAttribute.class);
-        when(typeAttribute.getJavaName()).thenReturn("attribName");
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getAttributeType()).thenReturn(attributeType);
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
@@ -184,7 +183,7 @@ class TypeInformationConverterTest {
         final var classData = this.converter.buildGeneratorModel(this.processConfiguration, this.typeInformation);
 
         assertThat(classData.getAttributes())
-                .filteredOn(at -> at.getName().equals("attribName"))
+                .filteredOn(at -> at.getName().equals("fhirName"))
                 .hasSize(1)
                 .allSatisfy(classAttribute -> {
                     assertThat(classAttribute.getAttributeType()).isEqualTo(attributeType);
@@ -196,12 +195,43 @@ class TypeInformationConverterTest {
                 });
     }
 
+    @ParameterizedTest
+    @CsvSource({
+        "defaultCase, defaultCase",
+        "contains Whitespace, containsWhitespace",
+        "forbidden:Character, forbiddenCharacter",
+        "nonÄSCÍÌCharacter, nonSCCharacter",
+        "FirstUpper, firstUpper",
+        "name-with-dashes, nameWithDashes",
+        "class, _class"
+    })
+    void test_MustCreateAttribute_ConvertingAttributeName(String fhirName, String attributeName)
+            throws GeneratorException {
+        final var attributeType = mock(TypeName.class);
+        final var modelType = mock(IMappedType.class);
+        final var typeAttribute = mock(ITypeAttribute.class);
+        when(typeAttribute.getFhirName()).thenReturn(fhirName);
+        when(typeAttribute.getAttributeType()).thenReturn(attributeType);
+        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
+        when(typeAttribute.getMax()).thenReturn(1);
+
+        mockDefaultClassHeader();
+        when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
+
+        final var classData = this.converter.buildGeneratorModel(this.processConfiguration, this.typeInformation);
+
+        assertThat(classData.getAttributes()).hasSize(1).allSatisfy(classAttribute -> {
+            assertThat(classAttribute.getName()).isEqualTo(attributeName);
+        });
+    }
+
     @Test
     void test_MustCreateAttribute_Repeating() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
         final var modelType = mock(IMappedType.class);
         final var typeAttribute = mock(ITypeAttribute.class);
-        when(typeAttribute.getJavaName()).thenReturn("attribName");
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getAttributeType()).thenReturn(attributeType);
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
@@ -218,7 +248,7 @@ class TypeInformationConverterTest {
         final var arrayListType = ParameterizedTypeName.get(ClassName.get(ArrayList.class), attributeType);
 
         assertThat(classData.getAttributes())
-                .filteredOn(at -> at.getName().equals("attribName"))
+                .filteredOn(at -> at.getName().equals("fhirName"))
                 .hasSize(1)
                 .allSatisfy(classAttribute -> {
                     assertThat(classAttribute.getAttributeType()).isEqualTo(attributeType);
@@ -235,7 +265,6 @@ class TypeInformationConverterTest {
         final var attributeType = mock(TypeName.class);
         final var modelType = mock(IMappedType.class);
         final var typeAttribute = mock(ITypeAttribute.class);
-        when(typeAttribute.getJavaName()).thenReturn("attribName");
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getAttributeType()).thenReturn(attributeType);
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
@@ -249,7 +278,7 @@ class TypeInformationConverterTest {
 
         final var classData = this.converter.buildGeneratorModel(this.processConfiguration, this.typeInformation);
         assertThat(classData.getAttributes())
-                .filteredOn(a -> a.getName().equals("attribName"))
+                .filteredOn(a -> a.getName().equals("fhirName"))
                 .hasSize(1)
                 .allSatisfy(classAttribute -> {
                     assertThat(classAttribute.getDescription()).hasValueSatisfying(s -> s.contains("defText"));
@@ -262,7 +291,6 @@ class TypeInformationConverterTest {
         final var attributeType = mock(TypeName.class);
         final var modelType = mock(IMappedType.class);
         final var typeAttribute = mock(ITypeAttribute.class);
-        when(typeAttribute.getJavaName()).thenReturn("attribName");
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getAttributeType()).thenReturn(attributeType);
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
@@ -275,7 +303,7 @@ class TypeInformationConverterTest {
 
         final var classData = this.converter.buildGeneratorModel(this.processConfiguration, this.typeInformation);
         assertThat(classData.getAttributes())
-                .filteredOn(a -> a.getName().equals("attribName"))
+                .filteredOn(a -> a.getName().equals("fhirName"))
                 .hasSize(1)
                 .allSatisfy(classAttribute -> {
                     assertThat(classAttribute.getDefinition()).contains("defText");
@@ -287,7 +315,6 @@ class TypeInformationConverterTest {
         final var attributeType = mock(TypeName.class);
         final var modelType = mock(IMappedType.class);
         final var typeAttribute = mock(ITypeAttribute.class);
-        when(typeAttribute.getJavaName()).thenReturn("attribName");
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getAttributeType()).thenReturn(attributeType);
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
@@ -302,7 +329,7 @@ class TypeInformationConverterTest {
 
         final var classData = this.converter.buildGeneratorModel(this.processConfiguration, this.typeInformation);
         assertThat(classData.getAttributes())
-                .filteredOn(a -> a.getName().equals("attribName"))
+                .filteredOn(a -> a.getName().equals("fhirName"))
                 .hasSize(1)
                 .allSatisfy(classAttribute -> {
                     assertThat(classAttribute.isDerivedFromPrimitiveType()).isTrue();
@@ -314,7 +341,6 @@ class TypeInformationConverterTest {
         final var attributeType = mock(TypeName.class);
         final var modelType = mock(IMappedType.class);
         final var typeAttribute = mock(ITypeAttribute.class);
-        when(typeAttribute.getJavaName()).thenReturn("attribName");
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getElementId()).thenReturn("elementId");
         when(typeAttribute.getAttributeType()).thenReturn(attributeType);
@@ -327,7 +353,7 @@ class TypeInformationConverterTest {
 
         final var classData = this.converter.buildGeneratorModel(this.processConfiguration, this.typeInformation);
         assertThat(classData.getAttributes())
-                .filteredOn(a -> a.getName().equals("attribName"))
+                .filteredOn(a -> a.getName().equals("fhirName"))
                 .hasSize(1)
                 .allSatisfy(classAttribute -> {
                     assertThat(classAttribute.getFhirName()).isEqualTo("fhirName");
@@ -340,7 +366,6 @@ class TypeInformationConverterTest {
         final var attributeType = mock(TypeName.class);
         final var modelType = mock(IMappedType.class);
         final var typeAttribute = mock(ITypeAttribute.class);
-        when(typeAttribute.getJavaName()).thenReturn("attribName");
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getElementId()).thenReturn("elementId");
         when(typeAttribute.getAttributeType()).thenReturn(attributeType);
@@ -355,7 +380,7 @@ class TypeInformationConverterTest {
 
         final var classData = this.converter.buildGeneratorModel(this.processConfiguration, this.typeInformation);
         assertThat(classData.getAttributes())
-                .filteredOn(a -> a.getName().equals("attribName"))
+                .filteredOn(a -> a.getName().equals("fhirName"))
                 .hasSize(1)
                 .allSatisfy(classAttribute -> {
                     assertThat(classAttribute.getMin()).isEqualTo(1);
@@ -368,7 +393,6 @@ class TypeInformationConverterTest {
         final var attributeType = mock(TypeName.class);
         final var modelType = mock(IMappedType.class);
         final var typeAttribute = mock(ITypeAttribute.class);
-        when(typeAttribute.getJavaName()).thenReturn("attribName");
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getAttributeType()).thenReturn(attributeType);
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
@@ -382,7 +406,7 @@ class TypeInformationConverterTest {
 
         final var classData = this.converter.buildGeneratorModel(this.processConfiguration, this.typeInformation);
         assertThat(classData.getAttributes())
-                .filteredOn(classAttribute -> classAttribute.getName().equals("attribName"))
+                .filteredOn(classAttribute -> classAttribute.getName().equals("fhirName"))
                 .hasSize(1)
                 .allSatisfy(classAttribute -> {
                     assertThat(classAttribute.getAnnotations())
@@ -409,7 +433,6 @@ class TypeInformationConverterTest {
         when(mappedModelType2.getType()).thenReturn(Optional.of(modelType2));
         when(mappedModelType3.getType()).thenReturn(Optional.of(modelType3));
         final var typeAttribute = mock(ITypeAttribute.class);
-        when(typeAttribute.getJavaName()).thenReturn("attribName");
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getAttributeType()).thenReturn(attributeType);
         when(typeAttribute.getModelTypes())
@@ -423,7 +446,7 @@ class TypeInformationConverterTest {
 
         final var classData = this.converter.buildGeneratorModel(this.processConfiguration, this.typeInformation);
         assertThat(classData.getAttributes())
-                .filteredOn(at -> at.getName().equals("attribName"))
+                .filteredOn(at -> at.getName().equals("fhirName"))
                 .hasSize(1)
                 .allSatisfy(classAttribute -> {
                     assertThat(classAttribute.getAttributeType()).isEqualTo(attributeType);
@@ -451,7 +474,6 @@ class TypeInformationConverterTest {
         final var attributeType = mock(TypeName.class);
         final var modelType = mock(IMappedType.class);
         final var typeAttribute = mock(ITypeAttribute.class);
-        when(typeAttribute.getJavaName()).thenReturn("attribName");
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getAttributeType()).thenReturn(attributeType);
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
@@ -464,7 +486,7 @@ class TypeInformationConverterTest {
 
         final var classData = this.converter.buildGeneratorModel(this.processConfiguration, this.typeInformation);
         assertThat(classData.getAttributes())
-                .filteredOn(at -> at.getName().equals("attribName"))
+                .filteredOn(at -> at.getName().equals("fhirName"))
                 .hasSize(1)
                 .allSatisfy(classAttribute -> {
                     assertThat(classAttribute.isRepeating()).isTrue();
@@ -476,7 +498,6 @@ class TypeInformationConverterTest {
         final var attributeType = mock(TypeName.class);
         final var modelType = mock(IMappedType.class);
         final var typeAttribute = mock(ITypeAttribute.class);
-        when(typeAttribute.getJavaName()).thenReturn("attribName");
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getAttributeType()).thenReturn(attributeType);
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
@@ -489,7 +510,7 @@ class TypeInformationConverterTest {
 
         final var classData = this.converter.buildGeneratorModel(this.processConfiguration, this.typeInformation);
         assertThat(classData.getAttributes())
-                .filteredOn(at -> at.getName().equals("attribName"))
+                .filteredOn(at -> at.getName().equals("fhirName"))
                 .hasSize(1)
                 .allSatisfy(classAttribute -> {
                     assertThat(classAttribute.getAttributeType()).isEqualTo(attributeType);
@@ -503,7 +524,6 @@ class TypeInformationConverterTest {
         final var modelType = mock(IMappedType.class);
         when(modelType.getTypeCode()).thenReturn(Optional.of("TheTypeCode"));
         final var typeAttribute = mock(ITypeAttribute.class);
-        when(typeAttribute.getJavaName()).thenReturn("attribName");
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getAttributeType()).thenReturn(attributeType);
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
@@ -516,7 +536,7 @@ class TypeInformationConverterTest {
 
         final var classData = this.converter.buildGeneratorModel(this.processConfiguration, this.typeInformation);
         assertThat(classData.getAttributes())
-                .filteredOn(at -> at.getName().equals("attribName"))
+                .filteredOn(at -> at.getName().equals("fhirName"))
                 .hasSize(1)
                 .allSatisfy(classAttribute -> {
                     assertThat(classAttribute.getPropertyTypes()).containsOnly("TheTypeCode");
@@ -531,7 +551,6 @@ class TypeInformationConverterTest {
         final var modelType2 = mock(IMappedType.class);
         when(modelType2.getTypeCode()).thenReturn(Optional.of("TheSecondTypeCode"));
         final var typeAttribute = mock(ITypeAttribute.class);
-        when(typeAttribute.getJavaName()).thenReturn("attribName");
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getAttributeType()).thenReturn(attributeType);
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType1, modelType2));
@@ -544,7 +563,7 @@ class TypeInformationConverterTest {
 
         final var classData = this.converter.buildGeneratorModel(this.processConfiguration, this.typeInformation);
         assertThat(classData.getAttributes())
-                .filteredOn(at -> at.getName().equals("attribName"))
+                .filteredOn(at -> at.getName().equals("fhirName"))
                 .hasSize(1)
                 .allSatisfy(classAttribute -> {
                     assertThat(classAttribute.getPropertyTypes()).containsOnly("TheFirstTypeCode", "TheSecondTypeCode");
@@ -677,7 +696,6 @@ class TypeInformationConverterTest {
         final var attributeType = mock(TypeName.class);
         final var modelType = mock(IMappedType.class);
         final var typeAttribute = mock(ITypeAttribute.class);
-        when(typeAttribute.getJavaName()).thenReturn("attribName");
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getAttributeType()).thenReturn(attributeType);
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
@@ -712,7 +730,7 @@ class TypeInformationConverterTest {
             assertThat(nestedClass.isAbstractClass()).isFalse();
             assertThat(nestedClass.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
             assertThat(nestedClass.getAttributes())
-                    .filteredOn(at -> at.getName().equals("attribName"))
+                    .filteredOn(at -> at.getName().equals("fhirName"))
                     .hasSize(1)
                     .allSatisfy(classAttribute -> {
                         assertThat(classAttribute.getAttributeType()).isEqualTo(attributeType);

@@ -41,12 +41,15 @@ import de.fhlintstone.generator.structuredefinition.code.NestedClass;
 import de.fhlintstone.generator.structuredefinition.code.TopLevelClass;
 import de.fhlintstone.process.config.ProcessConfiguration;
 import de.fhlintstone.process.config.StructureClassInstantiation;
+import de.fhlintstone.utilities.StringUtilities;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import javax.inject.Inject;
 import javax.inject.Named;
+import javax.lang.model.SourceVersion;
 import lombok.extern.slf4j.XSlf4j;
 
 /**
@@ -116,16 +119,17 @@ public class TypeInformationConverter implements ITypeInformationConverter {
 
     /**
      * Adds the attributes to the class data.
+     * @throws GeneratorException
      */
-    private void createAttributes(ClassData classData, ITypeInformation typeInformation) {
+    private void createAttributes(ClassData classData, ITypeInformation typeInformation) throws GeneratorException {
         logger.entry(classData);
         for (final var sourceAttribute : typeInformation.getAttributes()) {
-            logger.debug("Transferring attribute {}", sourceAttribute.getJavaName());
+            logger.debug("Transferring attribute {}", sourceAttribute.getFhirName());
             final var description = getAttributeDescription(sourceAttribute);
             final var annotations = getAttributeAnnotations(sourceAttribute);
             final var primitiveType = getAttributePrimitiveType(sourceAttribute);
             final var classAttribute = ClassAttribute.builder()
-                    .withName(sourceAttribute.getJavaName())
+                    .withName(mapFhirNameToAttributeName(sourceAttribute.getFhirName()))
                     .withFhirName(sourceAttribute.getFhirName())
                     .withElementId(sourceAttribute.getElementId())
                     .withAttributeType(sourceAttribute.getAttributeType())
@@ -154,8 +158,10 @@ public class TypeInformationConverter implements ITypeInformationConverter {
 
     /**
      * Adds the nested types to the class data.
+     * @throws GeneratorException
      */
-    private void createNestedTypes(TopLevelClass topLevelClass, ITypeInformation typeInformation) {
+    private void createNestedTypes(TopLevelClass topLevelClass, ITypeInformation typeInformation)
+            throws GeneratorException {
         logger.entry(topLevelClass);
         for (final var nestedType : typeInformation.getNestedTypes()) {
             logger.debug("Transferring nested type {}", nestedType.getTypeName());
@@ -480,5 +486,73 @@ public class TypeInformationConverter implements ITypeInformationConverter {
         } else {
             return logger.exit(typeInformation.getResourceURI().toString());
         }
+    }
+
+    /**
+     * Determines the attribute name from the FHIR element name.
+     *
+     * @throws GeneratorException
+     */
+    private String mapFhirNameToAttributeName(String localName) throws GeneratorException {
+        logger.entry(localName);
+        var newName = localName;
+
+        // The element name is part of the path. The rules quoted below are taken from
+        // https://hl7.org/fhir/R4/elementdefinition.html#path
+
+        // "Element names (the parts of a path delineated by the '.' character) SHALL NOT contain
+        // whitespace (i.e. Unicode characters marked as whitespace)"
+        final var whitespacePattern = Pattern.compile("\\s");
+        final var whitespaceMatcher = whitespacePattern.matcher(newName);
+        if (whitespaceMatcher.find()) {
+            logger.warn(
+                    "The FHIR name '{}' contains whitespace characters that have to be dropped for the attribute name.",
+                    localName);
+            newName = whitespaceMatcher.replaceAll("");
+        }
+
+        // "Element names SHALL NOT contain the characters ,:;'"/|?!@#$%^&*()[]{}"
+        final var prohibitedCharacterPattern = Pattern.compile("[,:;'\\\"/|?!@#$%^&*()\\[\\]\\{\\}]");
+        final var prohibitedCharacterMatcher = prohibitedCharacterPattern.matcher(newName);
+        if (prohibitedCharacterMatcher.find()) {
+            logger.warn(
+                    "The FHIR name '{}' contains prohibited characters that have to be dropped for the attribute name.",
+                    localName);
+            newName = prohibitedCharacterMatcher.replaceAll("");
+        }
+
+        // "Element names SHOULD not contain non-ASCII characters"
+        final var nonASCIIPattern = Pattern.compile("[^\\p{ASCII}]");
+        final var nonASCIIMatcher = nonASCIIPattern.matcher(newName);
+        if (nonASCIIMatcher.find()) {
+            logger.warn(
+                    "The FHIR name '{}' contains non-ASCII characters that have to be dropped for the attribute name.",
+                    localName);
+            newName = nonASCIIMatcher.replaceAll("");
+        }
+
+        // "Element names SHALL NOT exceed 64 characters in length"
+        // This is actually not a limitation that concerns us, so in order to avoid unnecessary noise, we
+        // ignore this
+
+        // "By convention, each path starts with an uppercase letter (type) but all the element names that
+        // follow this are lowercase (not type names)."
+        // --> We simly convert all first characters to lower case without reporting.
+        newName = StringUtilities.toFirstLower(newName);
+
+        // The remaining rules are not defined by the FHIR standard, but rather a result of the Java restrictions.
+
+        // turn some-thing into someThing
+        newName = StringUtilities.separatorToCamelCase(newName, "-");
+
+        // deal with attribute names like "class"...
+        if (SourceVersion.isKeyword(newName)) {
+            newName = "_" + newName;
+        }
+        if (!SourceVersion.isIdentifier(newName)) {
+            throw logger.throwing(new GeneratorException(
+                    String.format("Unable to determine valid identifier for FHIR attribute '%s'", localName)));
+        }
+        return logger.exit(newName);
     }
 }
