@@ -27,6 +27,7 @@ import de.fhlintstone.accessors.AccessorProvider;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.LocatorSelector;
+import de.fhlintstone.fhir.ClassAnnotation;
 import de.fhlintstone.fhir.IResourceUtilities;
 import de.fhlintstone.fhir.IStructureDefinitionIntrospector;
 import de.fhlintstone.fhir.ResourceUtilities;
@@ -127,12 +128,30 @@ class TypeInformationConverterIT {
                 this.generatedTypeNameRegistry,
                 this.structureDefinitionIntrospector,
                 this.elementTreeBuilder);
-        this.converter = new TypeInformationConverter(frameworkTypeLocator);
+        this.converter = new TypeInformationConverter(frameworkTypeLocator, this.generatedTypeNameRegistry);
     }
 
     @AfterEach
     void tearDown() {
         this.mockito.finishMocking();
+    }
+
+    @Test
+    void test_CustomLogicalModel_MustTransferClassInformation()
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var topLevelClass = buildClassFor("pkg0008", "test-model");
+        assertThat(topLevelClass.getClassAnnotation()).isEmpty();
+        //        assertThat(topLevelClass.getParentTypeName()).get().isEqualTo(ClassName.get(Element.class));
+        assertThat(topLevelClass.getClassName()).isEqualTo(ClassName.get("name.space", "TestModel"));
+    }
+
+    @Test
+    void test_ProfileWithoutExtensions_MustTransferClassInformation()
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var topLevelClass = buildClassFor("pkg0009", "test-patient");
+        assertThat(topLevelClass.getClassAnnotation()).get().isEqualTo(ClassAnnotation.RESOURCE);
+        //        assertThat(topLevelClass.getParentTypeName()).get().isEqualTo(ClassName.get(Patient.class));
+        assertThat(topLevelClass.getClassName()).isEqualTo(ClassName.get("name.space", "TestPatient"));
     }
 
     @ParameterizedTest
@@ -187,13 +206,155 @@ class TypeInformationConverterIT {
 
     @Test
     void test_NestedTypeGeneration_UseTypeInParentClass() throws AmbiguousResourceURIException, GeneratorException {
-        final var topLevelType = buildClassFor("pkg0008", "test-model");
-        final var nestedTypeAttribute = assertThat(topLevelType.getAttributes())
+        final var topLevelClass = buildClassFor("pkg0008", "test-model");
+        final var nestedTypeAttribute = assertThat(topLevelClass.getAttributes())
                 .filteredOn(a -> a.getElementId().equals("test-model.FieldFive"))
                 .singleElement()
                 .actual();
         assertThat(nestedTypeAttribute.getAttributeType())
                 .isEqualTo(ClassName.bestGuess("name.space.TestModel.FieldFiveType"));
+    }
+
+    @Test
+    void test_NestedTypeGeneration_WithComplexExtensions() throws AmbiguousResourceURIException, GeneratorException {
+        final var topLevelClass = buildClassFor("pkg0020", "test-patient");
+        final var nestedTypes = topLevelClass.getNestedClasses();
+        assertThat(nestedTypes).size().as("number of generated nested types").isEqualTo(2);
+        assertThat(nestedTypes)
+                .filteredOn(t -> t.getElementId().equals("Patient.name"))
+                .as("generated nested type for Patient.name")
+                .singleElement()
+                .satisfies(nestedNameType -> {
+                    assertThat(nestedNameType.getClassName())
+                            .isEqualTo(ClassName.get("name.space", "TestPatient", "ExtendedName"));
+                    assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
+                    //
+                    // assertThat(nestedNameType.getParentTypeName()).contains(ClassName.get(HumanName.class));
+                    assertThat(nestedNameType.getAttributes())
+                            .as("attributes of nested type generated for Patient.name")
+                            .singleElement()
+                            .satisfies(attribute -> {
+                                assertThat(attribute.getFhirName()).isEqualTo("nameExt");
+                                assertThat(attribute.getElementId()).isEqualTo("Patient.name.extension:nameExt");
+                                assertThat(attribute.getMin()).isZero();
+                                assertThat(attribute.getMax()).isOne();
+                                assertThat(attribute.getModelTypes())
+                                        .singleElement(); // no further checks at the moment
+                                assertThat(attribute.isExtension()).isTrue();
+                                assertThat(attribute.getExtensionUrl())
+                                        .contains("http://fhlintstone.de/test/pkg0020/test-extension-name");
+                            });
+                });
+
+        assertThat(nestedTypes)
+                .filteredOn(t -> t.getElementId().equals("Patient.contact"))
+                .as("generated nested type for Patient.contact")
+                .singleElement()
+                .satisfies(nestedContactType -> {
+                    assertThat(nestedContactType.getClassName())
+                            .isEqualTo(ClassName.get("name.space", "TestPatient", "ExtendedContact"));
+                    assertThat(nestedContactType.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
+                    //
+                    // assertThat(nestedContactType.getParentTypeName()).contains(ClassName.get(BackboneElement.class));
+                    assertThat(nestedContactType.getAttributes())
+                            .as("attributes of nested type generated for Patient.contact")
+                            .singleElement()
+                            .satisfies(attribute -> {
+                                assertThat(attribute.getFhirName()).isEqualTo("contactExt");
+                                assertThat(attribute.getElementId()).isEqualTo("Patient.contact.extension:contactExt");
+                                assertThat(attribute.getMin()).isZero();
+                                assertThat(attribute.getMax()).isOne();
+                                assertThat(attribute.getModelTypes())
+                                        .singleElement(); // no further checks at the moment
+                                assertThat(attribute.isExtension()).isTrue();
+                                assertThat(attribute.getExtensionUrl())
+                                        .contains("http://fhlintstone.de/test/pkg0020/test-extension-contact");
+                            });
+                });
+    }
+
+    @Test
+    void test_NestedTypeGeneration_WithExtendedPrimitiveType()
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var topLevelClass = buildClassFor("pkg0020", "test-address");
+        final var nestedTypes = topLevelClass.getNestedClasses();
+        assertThat(nestedTypes).size().as("number of generated nested types").isEqualTo(1);
+        assertThat(nestedTypes)
+                .filteredOn(t -> t.getElementId().equals("Address.line"))
+                .as("generated nested type for Address.line")
+                .singleElement()
+                .satisfies(nestedNameType -> {
+                    assertThat(nestedNameType.getClassName())
+                            .isEqualTo(ClassName.get("name.space", "TestAddress", "ExtendedLine"));
+                    assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
+                    //
+                    // assertThat(nestedNameType.getParentTypeName()).contains(ClassName.get(StringType.class));
+                    assertThat(nestedNameType.getAttributes())
+                            .as("attributes of nested type generated for Address.line")
+                            .hasSize(2);
+                    assertThat(nestedNameType.getAttributes())
+                            .filteredOn(a -> a.getElementId().equals("Address.line.extension:streetName"))
+                            .singleElement()
+                            .satisfies(attribute -> {
+                                assertThat(attribute.getFhirName()).isEqualTo("streetName");
+                                assertThat(attribute.getMin()).isZero();
+                                assertThat(attribute.getMax()).isOne();
+                                assertThat(attribute.getModelTypes())
+                                        .singleElement(); // no further checks at the moment
+                                assertThat(attribute.isExtension()).isTrue();
+                                assertThat(attribute.getExtensionUrl())
+                                        .contains("http://hl7.org/fhir/StructureDefinition/iso21090-ADXP-streetName");
+                            });
+                    assertThat(nestedNameType.getAttributes())
+                            .filteredOn(a -> a.getElementId().equals("Address.line.extension:houseNumber"))
+                            .singleElement()
+                            .satisfies(attribute -> {
+                                assertThat(attribute.getFhirName()).isEqualTo("houseNumber");
+                                assertThat(attribute.getMin()).isZero();
+                                assertThat(attribute.getMax()).isOne();
+                                assertThat(attribute.getModelTypes())
+                                        .singleElement(); // no further checks at the moment
+                                assertThat(attribute.isExtension()).isTrue();
+                                assertThat(attribute.getExtensionUrl())
+                                        .contains("http://hl7.org/fhir/StructureDefinition/iso21090-ADXP-houseNumber");
+                            });
+                });
+    }
+
+    @Test
+    void test_NestedTypeGeneration_WithExtendedEnumeration() throws AmbiguousResourceURIException, GeneratorException {
+        final var topLevelClass = buildClassFor("pkg0025", "test-patient");
+        final var nestedTypes = topLevelClass.getNestedClasses();
+        assertThat(nestedTypes).size().as("number of generated nested types").isEqualTo(1);
+        assertThat(nestedTypes)
+                .filteredOn(t -> t.getElementId().equals("Patient.gender"))
+                .as("generated nested type for Patient.gender")
+                .singleElement()
+                .satisfies(nestedNameType -> {
+                    assertThat(nestedNameType.getClassName())
+                            .isEqualTo(ClassName.get("name.space", "TestPatient", "ExtendedGender"));
+                    assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
+                    //                    assertThat(nestedNameType.getParentTypeName())
+                    //                            .contains(ParameterizedTypeName.get(Enumeration.class,
+                    // AdministrativeGender.class));
+                    assertThat(nestedNameType.getAttributes())
+                            .as("attributes of nested type generated for Patient.gender")
+                            .hasSize(1);
+                    assertThat(nestedNameType.getAttributes())
+                            .filteredOn(a -> a.getElementId().equals("Patient.gender.extension:genderExt"))
+                            .singleElement()
+                            .satisfies(attribute -> {
+                                assertThat(attribute.getFhirName()).isEqualTo("genderExt");
+                                assertThat(attribute.getMin()).isZero();
+                                assertThat(attribute.getMax()).isOne();
+                                assertThat(attribute.getModelTypes())
+                                        .singleElement(); // no further checks at the moment
+                                assertThat(attribute.isExtension()).isTrue();
+                                assertThat(attribute.getExtensionUrl())
+                                        .contains(
+                                                "http://fhlintstone.de/test/pkg0025/StructureDefinition/ExtensionGenderString");
+                            });
+                });
     }
 
     // ======================================================================================================

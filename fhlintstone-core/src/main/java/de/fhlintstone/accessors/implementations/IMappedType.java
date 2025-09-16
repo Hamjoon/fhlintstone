@@ -24,52 +24,66 @@ import java.net.URI;
 import java.util.Optional;
 
 /**
- * A representation of a FHIR type that has been identified using a profile or a type code and mapped to a preferred or a framework type.
+ * A representation of a FHIR type that has been identified using a profile or a
+ * type code and mapped to a preferred or a framework type.
  */
 public interface IMappedType {
 
     /**
-     * Returns the original value of the type profile, if the type has been identified using the profile.
-     * @return the original value of the type profile, if the type has been identified using the profile
-     * @see <a href="https://hl7.org/fhir/R4/elementdefinition-definitions.html#ElementDefinition.type.profile">ElementDefinition.type.profile</a>
-     */
-    Optional<String> getProfile();
-
-    /**
-     * Returns the expanded URI of the type profile, if the type has been identified using the profile.
-     * @return the expanded URI of the type profile, if the type has been identified using the profile
-     * @see <a href="https://hl7.org/fhir/R4/elementdefinition-definitions.html#ElementDefinition.type.profile">ElementDefinition.type.profile</a>
-     */
-    Optional<URI> getProfileURI();
-
-    /**
-     * Returns the original value of the type code
+     * Returns the original value of the type code.
+     *
      * @return the original value of the type code
      * @see <a href="https://hl7.org/fhir/R4/elementdefinition-definitions.html#ElementDefinition.type.code">ElementDefinition.type.code</a>
      */
     Optional<String> getTypeCode();
 
     /**
-     * Returns the expanded URI of the type code
+     * Returns the expanded URI of the type code.
+     *
      * @return the expanded URI of the type code
      * @see <a href="https://hl7.org/fhir/R4/elementdefinition-definitions.html#ElementDefinition.type.code">ElementDefinition.type.code</a>
      */
     Optional<URI> getTypeCodeURI();
 
     /**
+     * Returns the original value of the type profile, if the type has been
+     * identified using the profile.
+     *
+     * @return the original value of the type profile, if the type has been
+     *         identified using the profile
+     * @see <a href="https://hl7.org/fhir/R4/elementdefinition-definitions.html#ElementDefinition.type.profile">ElementDefinition.type.profile</a>
+     */
+    Optional<String> getProfile();
+
+    /**
+     * Returns the expanded URI of the type profile, if the type has been identified
+     * using the profile.
+     *
+     * @return the expanded URI of the type profile, if the type has been identified
+     *         using the profile
+     * @see <a href="https://hl7.org/fhir/R4/elementdefinition-definitions.html#ElementDefinition.type.profile">ElementDefinition.type.profile</a>
+     */
+    Optional<URI> getProfileURI();
+
+    /**
      * Returns the preferred type, if the type has been selected by the supplier.
+     *
      * @return the preferred type, if the type has been selected by the supplier
      */
     Optional<TypeName> getPreferredType();
 
     /**
      * Returns the framework type, if no preferred type has been selected.
+     *
      * @return the framework type, if no preferred type has been selected
      */
     Optional<TypeName> getFrameworkType();
 
     /**
-     * Returns the effective type. This type is the preferred type, if present, or the framework type, if not.
+     * Returns the effective type.
+     *
+     * This type is the preferred type, if present, or the framework type, if not.
+     *
      * @return the effective type
      */
     Optional<TypeName> getType();

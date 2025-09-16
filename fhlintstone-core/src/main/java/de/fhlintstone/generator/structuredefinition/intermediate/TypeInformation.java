@@ -58,9 +58,6 @@ public final class TypeInformation implements ITypeInformation {
     private final boolean generated;
 
     @Getter
-    private final TypeName typeName;
-
-    @Getter
     private final String definitionName;
 
     @Getter

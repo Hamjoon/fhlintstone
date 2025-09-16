@@ -161,7 +161,6 @@ class TypeInformationBuilderIT {
                 .isEqualTo(URI.create("http://fhlintstone.de/test/pkg0008/test-model"));
         assertThat(typeInformation.getVersionedResourceUrl())
                 .isEqualTo(Optional.of("http://fhlintstone.de/test/pkg0008/test-model|0.1.0"));
-        assertThat(typeInformation.getTypeName()).isEqualTo(ClassName.get("name.space", "TestModel"));
         assertThat(typeInformation.isGenerated()).isTrue();
     }
 
@@ -175,7 +174,6 @@ class TypeInformationBuilderIT {
                 .isEqualTo(URI.create("http://fhlintstone.de/test/pkg0009/test-patient"));
         assertThat(typeInformation.getVersionedResourceUrl())
                 .isEqualTo(Optional.of("http://fhlintstone.de/test/pkg0009/test-patient|0.1.0"));
-        assertThat(typeInformation.getTypeName()).isEqualTo(ClassName.get("name.space", "TestPatient"));
         assertThat(typeInformation.isGenerated()).isTrue();
     }
 
@@ -1069,8 +1067,6 @@ class TypeInformationBuilderIT {
                     assertThat(nestedNameType.isGenerated()).isTrue();
                     assertThat(nestedNameType.getDefinitionName()).isEqualTo("HumanName");
                     assertThat(nestedNameType.getDescription()).isEmpty();
-                    assertThat(nestedNameType.getTypeName())
-                            .isEqualTo(ClassName.get("name.space", "TestPatient", "ExtendedName"));
                     assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
                     assertThat(nestedNameType.getTopLevelConfiguration()).isPresent();
                     assertThat(nestedNameType.getNestedConfiguration()).isPresent();
@@ -1108,8 +1104,6 @@ class TypeInformationBuilderIT {
                     assertThat(nestedContactType.isGenerated()).isTrue();
                     assertThat(nestedContactType.getDefinitionName()).isEqualTo("BackboneElement");
                     assertThat(nestedContactType.getDescription()).isEmpty();
-                    assertThat(nestedContactType.getTypeName())
-                            .isEqualTo(ClassName.get("name.space", "TestPatient", "ExtendedContact"));
                     assertThat(nestedContactType.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
                     assertThat(nestedContactType.getTopLevelConfiguration()).isPresent();
                     assertThat(nestedContactType.getNestedConfiguration()).isPresent();
@@ -1154,8 +1148,6 @@ class TypeInformationBuilderIT {
                     assertThat(nestedNameType.isGenerated()).isTrue();
                     assertThat(nestedNameType.getDefinitionName()).isEqualTo("string");
                     assertThat(nestedNameType.getDescription()).isEmpty();
-                    assertThat(nestedNameType.getTypeName())
-                            .isEqualTo(ClassName.get("name.space", "TestAddress", "ExtendedLine"));
                     assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
                     assertThat(nestedNameType.getTopLevelConfiguration()).isPresent();
                     assertThat(nestedNameType.getNestedConfiguration()).isPresent();
@@ -1216,8 +1208,6 @@ class TypeInformationBuilderIT {
                     assertThat(nestedNameType.isGenerated()).isTrue();
                     assertThat(nestedNameType.getDefinitionName()).isEqualTo("code");
                     assertThat(nestedNameType.getDescription()).isEmpty();
-                    assertThat(nestedNameType.getTypeName())
-                            .isEqualTo(ClassName.get("name.space", "TestPatient", "ExtendedGender"));
                     assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
                     assertThat(nestedNameType.getTopLevelConfiguration()).isPresent();
                     assertThat(nestedNameType.getNestedConfiguration()).isPresent();

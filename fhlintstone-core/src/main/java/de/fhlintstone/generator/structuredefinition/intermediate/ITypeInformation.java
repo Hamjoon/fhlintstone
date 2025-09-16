@@ -96,14 +96,6 @@ public interface ITypeInformation {
     Optional<String> getDescription();
 
     /**
-     * Determines the type name (either generated or provided by the HAPI framework)
-     * that represents the type.
-     *
-     * @return the type name
-     */
-    TypeName getTypeName();
-
-    /**
      * Determines the {@link ClassAnnotation} which either has been applied to the
      * framework type or is to be added to the generated type.
      *

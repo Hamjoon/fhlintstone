@@ -30,6 +30,7 @@ import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.IMappedType;
 import de.fhlintstone.generator.GeneratorException;
+import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import de.fhlintstone.generator.structuredefinition.code.AccessorGenerationMode;
 import de.fhlintstone.generator.structuredefinition.code.ClassAttribute;
 import de.fhlintstone.generator.structuredefinition.code.ClassAttributeAnnotation;
@@ -61,27 +62,35 @@ import lombok.extern.slf4j.XSlf4j;
 public class TypeInformationConverter implements ITypeInformationConverter {
 
     private final IFrameworkTypeLocator frameworkTypeLocator;
+    private final IGeneratedTypeNameRegistry generatedTypeNameRegistry;
 
     /**
      * Constructor for dependency injection.
      *
-     * @param frameworkTypeLocator            {@link IFrameworkTypeLocator} to use
+     * @param frameworkTypeLocator      the {@link IFrameworkTypeLocator} to use
+     * @param generatedTypeNameRegistry the {@link IGeneratedTypeNameRegistry} to
+     *                                  use
      */
     @Inject
-    public TypeInformationConverter(IFrameworkTypeLocator frameworkTypeLocator) {
+    public TypeInformationConverter(
+            IFrameworkTypeLocator frameworkTypeLocator, IGeneratedTypeNameRegistry generatedTypeNameRegistry) {
         super();
         this.frameworkTypeLocator = frameworkTypeLocator;
+        this.generatedTypeNameRegistry = generatedTypeNameRegistry;
     }
 
     @Override
     public ITopLevelClass buildGeneratorModel(ProcessConfiguration configuration, ITypeInformation typeInformation)
             throws GeneratorException {
         logger.entry(typeInformation.getResourceURI());
-        if (typeInformation.getTypeName() instanceof final ClassName className) {
+        final var typeName = this.generatedTypeNameRegistry
+                .getClassName(typeInformation.getResourceURI())
+                .orElseThrow();
+        if (typeName instanceof final ClassName className) {
             logger.info(
                     "Converting type information for StructureDefinition {} into top-level class {}",
                     typeInformation.getResourceURI(),
-                    typeInformation.getTypeName());
+                    typeName);
             final var topLevelClass = createTopLevelClass(configuration, typeInformation, className);
             createAttributes(topLevelClass, typeInformation);
             createFixedValues(topLevelClass, typeInformation);
@@ -90,7 +99,7 @@ public class TypeInformationConverter implements ITypeInformationConverter {
         } else {
             throw logger.throwing(new GeneratorException(String.format(
                     "Target type name %s for StructureDefinition %s is not a ClassName",
-                    typeInformation.getTypeName(), typeInformation.getResourceURI())));
+                    typeName, typeInformation.getResourceURI())));
         }
     }
 
@@ -165,8 +174,13 @@ public class TypeInformationConverter implements ITypeInformationConverter {
             throws GeneratorException {
         logger.entry(topLevelClass);
         for (final var nestedType : typeInformation.getNestedTypes()) {
-            logger.debug("Transferring nested type {}", nestedType.getTypeName());
-            final var nestedClass = createNestedClass(nestedType, (ClassName) nestedType.getTypeName());
+            final var nestedTypeName = this.generatedTypeNameRegistry
+                    .getNestedClassName(
+                            typeInformation.getResourceURI(),
+                            nestedType.getElementId().orElseThrow())
+                    .orElseThrow();
+            logger.debug("Transferring nested type {}", nestedTypeName);
+            final var nestedClass = createNestedClass(nestedType, nestedTypeName);
             createAttributes(nestedClass, nestedType);
             createFixedValues(nestedClass, nestedType);
             topLevelClass.addNestedClass(nestedClass);

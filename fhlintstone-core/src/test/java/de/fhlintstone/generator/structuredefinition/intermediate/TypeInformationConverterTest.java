@@ -34,6 +34,7 @@ import de.fhlintstone.accessors.implementations.IMappedType;
 import de.fhlintstone.accessors.model.StringifiedValue;
 import de.fhlintstone.fhir.ClassAnnotation;
 import de.fhlintstone.generator.GeneratorException;
+import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import de.fhlintstone.generator.structuredefinition.code.AccessorGenerationMode;
 import de.fhlintstone.process.config.NestedClassConfiguration;
 import de.fhlintstone.process.config.ProcessConfiguration;
@@ -67,6 +68,9 @@ class TypeInformationConverterTest {
     @Mock
     IFrameworkTypeLocator frameworkTypeLocator;
 
+    @Mock
+    IGeneratedTypeNameRegistry generatedTypeNameRegistry;
+
     MockitoSession mockito;
 
     private TypeInformationConverter converter;
@@ -78,7 +82,7 @@ class TypeInformationConverterTest {
                 .strictness(Strictness.LENIENT)
                 .startMocking();
         when(this.typeInformation.getTopLevelConfiguration()).thenReturn(Optional.of(this.classConfiguration));
-        this.converter = new TypeInformationConverter(this.frameworkTypeLocator);
+        this.converter = new TypeInformationConverter(this.frameworkTypeLocator, this.generatedTypeNameRegistry);
     }
 
     @AfterEach
@@ -99,7 +103,7 @@ class TypeInformationConverterTest {
         when(this.typeInformation.getDefinitionName()).thenReturn(definitionName);
 
         final var className = mock(ClassName.class);
-        when(this.typeInformation.getTypeName()).thenReturn(className);
+        when(this.generatedTypeNameRegistry.getClassName(resourceURI)).thenReturn(Optional.of(className));
 
         final var parentClassName = mock(ClassName.class);
         when(this.typeInformation.getParentTypeName()).thenReturn(Optional.of(parentClassName));
@@ -709,7 +713,8 @@ class TypeInformationConverterTest {
         when(nestedType.getNestedConfiguration()).thenReturn(Optional.of(nestedConfiguration));
         when(nestedType.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.BLOCK));
         final var nestedTypeClassName = mock(ClassName.class);
-        when(nestedType.getTypeName()).thenReturn(nestedTypeClassName);
+        when(this.generatedTypeNameRegistry.getNestedClassName(URI.create("http://foo.bar"), "The.Element.Id"))
+                .thenReturn(Optional.of(nestedTypeClassName));
         final var nestedTypeSuperclass = mock(ClassName.class);
         when(nestedType.getParentTypeName()).thenReturn(Optional.of(nestedTypeSuperclass));
         when(nestedType.getElementId()).thenReturn(Optional.of("The.Element.Id"));
@@ -744,11 +749,14 @@ class TypeInformationConverterTest {
     }
 
     private void mockDefaultClassHeader() {
+        final var resourceURI = URI.create("http://foo.bar");
+        when(this.typeInformation.getResourceURI()).thenReturn(resourceURI);
+        final var className = mock(ClassName.class);
+        when(this.generatedTypeNameRegistry.getClassName(resourceURI)).thenReturn(Optional.of(className));
         when(this.processConfiguration.getOutputPath()).thenReturn("the/path");
         when(this.typeInformation.isGenerated()).thenReturn(true);
         when(this.typeInformation.getResourceURI()).thenReturn(URI.create("http://foo.bar"));
         when(this.typeInformation.getDefinitionName()).thenReturn("TheDefinition");
-        when(this.typeInformation.getTypeName()).thenReturn(mock(ClassName.class));
         when(this.typeInformation.getParentTypeName()).thenReturn(Optional.of(mock(ClassName.class)));
     }
 }

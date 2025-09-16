@@ -77,7 +77,8 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     private final IPackageRegistry packageRegistry;
     private final IAccessorProvider accessorProvider;
     private final IFrameworkTypeLocator frameworkTypeLocator;
-    private final IGeneratedTypeNameRegistry generatedTypeNameRegistry;
+    private final IGeneratedTypeNameRegistry
+            generatedTypeNameRegistry; // FIXME should not be needed any more after refactoring
     private final IStructureDefinitionIntrospector structureDefinitionIntrospector;
     private final IElementTreeBuilder elementTreeBuilder;
 
@@ -252,9 +253,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                     typeCode, elementId, topLevelAccessor.getName().orElse("(none)")));
         }
 
-        final var nestedTypeName = this.generatedTypeNameRegistry
-                .getNestedClassName(uri, elementId)
-                .orElseThrow();
         final var newType = TypeInformation.builder()
                 .withResourceURI(uri)
                 .withVersionedResourceUrl(topLevelAccessor.getVersionedUrl())
@@ -262,7 +260,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withElementId(Optional.of(elementId))
                 .withGenerated(true)
                 .withDefinitionName(typeCode)
-                .withTypeName(nestedTypeName)
                 .withClassAnnotation(classAnnotation)
                 .withTopLevelConfiguration(Optional.of(topLevelConfiguration))
                 .withNestedConfiguration(Optional.of(nestedConfiguration))
@@ -381,7 +378,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withDefinitionName(accessor.getName().orElseThrow())
                 .withDescription(accessor.getDescription())
                 .withGenerated(false)
-                .withTypeName(frameworkType)
                 .withClassAnnotation(classAnnotation)
                 .build();
         return logger.exit(newType);
@@ -401,7 +397,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withDefinitionName(accessor.getName().orElseThrow())
                 .withDescription(accessor.getDescription())
                 .withGenerated(false)
-                .withTypeName(this.frameworkTypeLocator.getExtensionType())
                 .build();
         return logger.exit(newType);
     }
@@ -464,13 +459,9 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             TypeName parentTypeName)
             throws GeneratorException {
         logger.entry(uri);
-        final var typeName = this.generatedTypeNameRegistry
-                .getClassName(classConfiguration.getStructureDefinition())
-                .orElseThrow();
         final var classAnnotation = this.structureDefinitionIntrospector.getClassAnnotation(accessor);
         ensureSnapshotExists(uri, accessor);
-        logger.debug(
-                "Building type information for class {} from StructureDefinition {}", typeName.canonicalName(), uri);
+        logger.debug("Building type information for StructureDefinition {}", uri);
         final var newType = TypeInformation.builder()
                 .withResourceURI(uri)
                 .withVersionedResourceUrl(accessor.getVersionedUrl())
@@ -478,7 +469,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withDefinitionName(accessor.getName().orElseThrow())
                 .withDescription(accessor.getDescription())
                 .withGenerated(true)
-                .withTypeName(typeName)
                 .withTopLevelConfiguration(Optional.of(classConfiguration))
                 .withParentTypeName(Optional.of(parentTypeName))
                 .withClassAnnotation(classAnnotation)
@@ -934,7 +924,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     private void generateFixedValuesForType(
             TypeInformation newType, IElementTreeNode rootNode, Map<String, TypeInformation> targetTypes) {
         logger.entry(newType, rootNode);
-        logger.info("Generating fixed values for type {}", newType.getTypeName());
+        logger.info("Generating fixed values for element", rootNode.getId());
         for (final var childNode : rootNode.getChildren()) {
             generateFixedValuesForNode(childNode, targetTypes).forEach(newType::addFixedValue);
         }
@@ -942,9 +932,8 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             // TODO #147 - include slices of regular elements in fixed/pattern value generation
             // TODO #148 - include extensions in fixed/pattern value generation
             logger.warn(
-                    "Root element {} of type {} has slices - don't know how to handle these, ignoring them for now",
-                    rootNode.getId(),
-                    newType.getTypeName());
+                    "Root element {} has slices - don't know how to handle these, ignoring them for now",
+                    rootNode.getId());
         }
         logger.exit();
     }

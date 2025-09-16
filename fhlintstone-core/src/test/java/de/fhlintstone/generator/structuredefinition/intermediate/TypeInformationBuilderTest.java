@@ -196,7 +196,6 @@ class TypeInformationBuilderTest {
         assertThat(typeInformation1.getResourceURI()).isEqualTo(uri);
         assertThat(typeInformation1.getResource()).isEqualTo(resource);
         assertThat(typeInformation1.isGenerated()).isFalse();
-        assertThat(typeInformation1.getTypeName()).isEqualTo(frameworkType);
     }
 
     @Test
@@ -235,7 +234,6 @@ class TypeInformationBuilderTest {
         assertThat(typeInformation.getResource()).isEqualTo(extensionResource);
         assertThat(typeInformation.isGenerated()).isFalse();
         assertThat(typeInformation.getClassAnnotation()).isNotPresent();
-        assertThat(typeInformation.getTypeName()).isEqualTo(extensionType);
     }
 
     @Test
@@ -275,7 +273,6 @@ class TypeInformationBuilderTest {
         assertThat(typeInformation.getVersionedResourceUrl()).isEqualTo(Optional.of("https://foo.bar|1.0.0"));
         assertThat(typeInformation.getResource()).isEqualTo(extensionResource);
         assertThat(typeInformation.isGenerated()).isTrue();
-        assertThat(typeInformation.getTypeName()).isEqualTo(extensionClassName);
         assertThat(typeInformation.getParentTypeName()).contains(backboneElementType);
         assertThat(typeInformation.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
     }
@@ -313,7 +310,6 @@ class TypeInformationBuilderTest {
         assertThat(typeInformation.getVersionedResourceUrl()).isEqualTo(Optional.of("https://foo.bar|1.0.0"));
         assertThat(typeInformation.getResource()).isEqualTo(structureResource);
         assertThat(typeInformation.isGenerated()).isTrue();
-        assertThat(typeInformation.getTypeName()).isEqualTo(structureClassName);
         assertThat(typeInformation.getClassAnnotation().orElseThrow()).isEqualTo(ClassAnnotation.RESOURCE);
     }
 
