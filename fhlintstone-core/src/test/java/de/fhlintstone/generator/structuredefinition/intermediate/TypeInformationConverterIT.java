@@ -1,0 +1,395 @@
+/*
+ *
+ * Fhlintstone FHIR implementation generator
+ *
+ * Copyright (C) 2025 Fhlintstone authors and contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ */
+package de.fhlintstone.generator.structuredefinition.intermediate;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import ca.uhn.fhir.context.FhirVersionEnum;
+import com.palantir.javapoet.ClassName;
+import de.fhlintstone.accessors.AccessorProvider;
+import de.fhlintstone.accessors.IAccessorProvider;
+import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
+import de.fhlintstone.accessors.implementations.LocatorSelector;
+import de.fhlintstone.fhir.IResourceUtilities;
+import de.fhlintstone.fhir.IStructureDefinitionIntrospector;
+import de.fhlintstone.fhir.ResourceUtilities;
+import de.fhlintstone.fhir.StructureDefinitionIntrospector;
+import de.fhlintstone.fhir.dependencies.DependencyNode;
+import de.fhlintstone.fhir.elements.ElementTreeBuilder;
+import de.fhlintstone.fhir.elements.IElementTreeBuilder;
+import de.fhlintstone.generator.GeneratedTypeNameRegistry;
+import de.fhlintstone.generator.GeneratorException;
+import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
+import de.fhlintstone.generator.structuredefinition.code.ITopLevelClass;
+import de.fhlintstone.packages.AmbiguousResourceURIException;
+import de.fhlintstone.packages.FhirResourceType;
+import de.fhlintstone.packages.IPackageRegistry;
+import de.fhlintstone.packages.PackageFileException;
+import de.fhlintstone.packages.PackageRegistry;
+import de.fhlintstone.process.ContextProvider;
+import de.fhlintstone.process.IContextProvider;
+import de.fhlintstone.process.config.NestedClassConfiguration;
+import de.fhlintstone.process.config.ProcessConfiguration;
+import de.fhlintstone.process.config.StructureClassInstantiation;
+import de.fhlintstone.process.config.StructureDefinitionClassConfiguration;
+import java.io.File;
+import java.net.URI;
+import java.util.ArrayList;
+import java.util.Map;
+import java.util.Optional;
+import java.util.function.Consumer;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.mockito.Mockito;
+import org.mockito.MockitoSession;
+import org.mockito.quality.Strictness;
+
+class TypeInformationConverterIT {
+
+    static IContextProvider contextProvider;
+    static IResourceUtilities resourceUtilities;
+    static IAccessorProvider accessorProvider;
+    static IFrameworkTypeLocator frameworkTypeLocator;
+    static IPackageRegistry packageRegistry;
+
+    IStructureDefinitionIntrospector structureDefinitionIntrospector;
+    IGeneratedTypeNameRegistry generatedTypeNameRegistry;
+    IElementTreeBuilder elementTreeBuilder;
+    ITypeInformationBuilder typeInformationBuilder;
+
+    MockitoSession mockito;
+
+    TypeInformationConverter converter;
+
+    @BeforeAll
+    static void loadPackages() throws PackageFileException {
+        // loading the packages takes a really long time, so this is only done once for the entire test class
+        contextProvider = new ContextProvider();
+        contextProvider.setFhirVersion(FhirVersionEnum.R4);
+        resourceUtilities = new ResourceUtilities();
+        packageRegistry = new PackageRegistry(contextProvider, resourceUtilities);
+        accessorProvider = new AccessorProvider(contextProvider, packageRegistry);
+        frameworkTypeLocator = new LocatorSelector(contextProvider);
+        registerFile("hl7.fhir.r4.core-4.0.1.tgz");
+        registerFile("test-data-pkg0008.tgz");
+        registerFile("test-data-pkg0009.tgz");
+        registerFile("test-data-pkg0010.tgz");
+        registerFile("test-data-pkg0011.tgz");
+        registerFile("test-data-pkg0017.tgz");
+        registerFile("test-data-pkg0018.tgz");
+        registerFile("test-data-pkg0019.tgz");
+        registerFile("test-data-pkg0020.tgz");
+        registerFile("test-data-pkg0021.tgz");
+        registerFile("test-data-pkg0022.tgz");
+        registerFile("test-data-pkg0023.tgz");
+        registerFile("test-data-pkg0025.tgz");
+    }
+
+    private static void registerFile(String fileName) throws PackageFileException {
+        packageRegistry.register(new File(String.format("target/maven-shared-archive-resources/%s", fileName)));
+    }
+
+    @BeforeEach
+    void setup() {
+        this.mockito = Mockito.mockitoSession()
+                .initMocks(this)
+                .strictness(Strictness.LENIENT)
+                .startMocking();
+        this.structureDefinitionIntrospector =
+                new StructureDefinitionIntrospector(accessorProvider, packageRegistry, frameworkTypeLocator);
+        this.generatedTypeNameRegistry = new GeneratedTypeNameRegistry();
+        this.elementTreeBuilder = new ElementTreeBuilder(accessorProvider, frameworkTypeLocator);
+        this.typeInformationBuilder = new TypeInformationBuilder(
+                packageRegistry,
+                accessorProvider,
+                frameworkTypeLocator,
+                this.generatedTypeNameRegistry,
+                this.structureDefinitionIntrospector,
+                this.elementTreeBuilder);
+        this.converter = new TypeInformationConverter(frameworkTypeLocator);
+    }
+
+    @AfterEach
+    void tearDown() {
+        this.mockito.finishMocking();
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "pkg0008, test-model                , FieldOne   , org.hl7.fhir.r4.model.StringType      ",
+        "pkg0008, test-model                , FieldTwo   , org.hl7.fhir.r4.model.DateType        ",
+        "pkg0008, test-model                , FieldThree , org.hl7.fhir.r4.model.IntegerType     ",
+        "pkg0008, test-model                , FieldFour  , org.hl7.fhir.r4.model.BooleanType     ",
+        "pkg0008, test-model                , FieldFive  , name.space.TestModel.FieldFiveType    ",
+        "pkg0008, test-model                , FieldEight , name.space.TestSubModel               ",
+        "pkg0010, test-patient              , stringExt  , org.hl7.fhir.r4.model.StringType      ",
+        "pkg0010, test-patient              , dateExt    , org.hl7.fhir.r4.model.DateType        ",
+        "pkg0010, test-patient              , integerExt , org.hl7.fhir.r4.model.IntegerType     ",
+        "pkg0010, test-patient              , booleanExt , org.hl7.fhir.r4.model.BooleanType     ",
+        "pkg0011, test-patient              , singleExt  , name.space.TestSingleExtension        ",
+        "pkg0011, test-patient              , multipleExt, name.space.TestMultipleExtension      ",
+        "pkg0011, test-extension-single     , fieldOne   , org.hl7.fhir.r4.model.StringType      ",
+        "pkg0011, test-extension-single     , fieldTwo   , org.hl7.fhir.r4.model.DateType        ",
+        "pkg0011, test-extension-single     , fieldThree , org.hl7.fhir.r4.model.IntegerType     ",
+        "pkg0011, test-extension-single     , fieldFour  , org.hl7.fhir.r4.model.BooleanType     ",
+        "pkg0011, test-extension-multiple   , fieldFive  , org.hl7.fhir.r4.model.Period          ",
+        "pkg0011, test-extension-multiple   , fieldSix   , org.hl7.fhir.r4.model.Coding          ",
+        "pkg0011, test-extension-multiple   , fieldSeven , org.hl7.fhir.r4.model.CodeableConcept ",
+        "pkg0011, test-extension-multiple   , fieldEight , org.hl7.fhir.r4.model.Quantity        ",
+        "pkg0018, test-patient              , simple     , org.hl7.fhir.r4.model.Type            ",
+        "pkg0018, test-extension-complex    , data       , org.hl7.fhir.r4.model.Type            ",
+        "pkg0022, test-patient              , levelOne   , name.space.TestExtensionLevelOne      ",
+        "pkg0022, test-extension-level-one  , stringField, org.hl7.fhir.r4.model.StringType      ",
+        "pkg0022, test-extension-level-one  , levelTwo   , name.space.TestExtensionLevelTwo      ",
+        "pkg0022, test-extension-level-two  , stringField, org.hl7.fhir.r4.model.StringType      ",
+        "pkg0022, test-extension-level-two  , levelThree , name.space.TestExtensionLevelThree    ",
+        "pkg0022, test-extension-level-three, stringField, org.hl7.fhir.r4.model.StringType      ",
+    })
+    void test_AttributeType(String packageName, String relativeType, String attributeName, String expectedType)
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var topLevelClass = buildClassFor(packageName, relativeType);
+        assertThat(topLevelClass.getAttributes())
+                .filteredOn(a -> a.getFhirName().equals(attributeName))
+                .hasSize(1)
+                .allSatisfy(attribute -> {
+                    assertThat(attribute.getAttributeType())
+                            .as("type of attribute %s", attributeName)
+                            .hasToString(expectedType);
+                });
+    }
+
+    // ======================================================================================================
+    // ==
+    // == nested classes
+    // ==
+    // ======================================================================================================
+
+    @Test
+    void test_NestedTypeGeneration_UseTypeInParentClass() throws AmbiguousResourceURIException, GeneratorException {
+        final var topLevelType = buildClassFor("pkg0008", "test-model");
+        final var nestedTypeAttribute = assertThat(topLevelType.getAttributes())
+                .filteredOn(a -> a.getElementId().equals("test-model.FieldFive"))
+                .singleElement()
+                .actual();
+        assertThat(nestedTypeAttribute.getAttributeType())
+                .isEqualTo(ClassName.bestGuess("name.space.TestModel.FieldFiveType"));
+    }
+
+    // ======================================================================================================
+    // ==
+    // == auxiliary stuff
+    // ==
+    // ======================================================================================================
+
+    private ITopLevelClass buildClassFor(final String packageName, String relativeType)
+            throws AmbiguousResourceURIException, GeneratorException {
+        Map<String, String> uriToClassNameMap;
+        Optional<Consumer<StructureDefinitionClassConfiguration.StructureDefinitionClassConfigurationBuilder>>
+                classConfigurator = Optional.empty();
+        switch (packageName) {
+            case "pkg0008":
+                uriToClassNameMap = Map.of(
+                        "http://fhlintstone.de/test/pkg0008/test-model",
+                        "TestModel",
+                        "http://fhlintstone.de/test/pkg0008/test-submodel",
+                        "TestSubModel");
+                if (relativeType.equals("test-model")) {
+                    classConfigurator = Optional.of(classConfigBuilder -> {
+                        classConfigBuilder.withNestedClass(NestedClassConfiguration.builder()
+                                .withElementId("test-model.FieldFive")
+                                .withClassName("FieldFiveType")
+                                .withSuperClass("org.hl7.fhir.r4.model.BackboneElement")
+                                .withInstantiation(StructureClassInstantiation.DEFAULT)
+                                .build());
+                    });
+                }
+                break;
+            case "pkg0009":
+                uriToClassNameMap = Map.of("http://fhlintstone.de/test/pkg0009/test-patient", "TestPatient");
+                break;
+            case "pkg0010":
+                uriToClassNameMap = Map.of("http://fhlintstone.de/test/pkg0010/test-patient", "TestPatient");
+                break;
+            case "pkg0011":
+                uriToClassNameMap = Map.of(
+                        "http://fhlintstone.de/test/pkg0011/test-patient",
+                        "TestPatient",
+                        "http://fhlintstone.de/test/pkg0011/test-extension-single",
+                        "TestSingleExtension",
+                        "http://fhlintstone.de/test/pkg0011/test-extension-multiple",
+                        "TestMultipleExtension");
+                break;
+            case "pkg0017":
+                uriToClassNameMap = Map.of("http://fhlintstone.de/test/pkg0017/test-extension", "TestExtension");
+                break;
+            case "pkg0018":
+                uriToClassNameMap = Map.of(
+                        "http://fhlintstone.de/test/pkg0018/test-patient",
+                        "TestPatient",
+                        "http://fhlintstone.de/test/pkg0018/test-extension-complex",
+                        "TestExtensionComplex");
+                break;
+            case "pkg0019":
+                uriToClassNameMap = Map.of(
+                        "http://fhlintstone.de/test/pkg0019/test-patient-parent",
+                        "TestPatientParent",
+                        "http://fhlintstone.de/test/pkg0019/test-patient-child",
+                        "TestExtensionChild");
+                break;
+            case "pkg0020":
+                uriToClassNameMap = Map.of(
+                        "http://fhlintstone.de/test/pkg0020/test-patient",
+                        "TestPatient",
+                        "http://fhlintstone.de/test/pkg0020/test-address",
+                        "TestAddress");
+                if (relativeType.equals("test-patient")) {
+                    classConfigurator = Optional.of(classConfigBuilder -> {
+                        classConfigBuilder
+                                .withNestedClass(NestedClassConfiguration.builder()
+                                        .withElementId("Patient.name")
+                                        .withClassName("ExtendedName")
+                                        .withSuperClass("org.hl7.fhir.r4.model.HumanName")
+                                        .withInstantiation(StructureClassInstantiation.DEFAULT)
+                                        .build())
+                                .withNestedClass(NestedClassConfiguration.builder()
+                                        .withElementId("Patient.contact")
+                                        .withClassName("ExtendedContact")
+                                        .withSuperClass("org.hl7.fhir.r4.model.BackboneElement")
+                                        .withInstantiation(StructureClassInstantiation.DEFAULT)
+                                        .build());
+                    });
+                }
+                if (relativeType.equals("test-address")) {
+                    classConfigurator = Optional.of(classConfigBuilder -> {
+                        classConfigBuilder.withNestedClass(NestedClassConfiguration.builder()
+                                .withElementId("Address.line")
+                                .withClassName("ExtendedLine")
+                                .withSuperClass("org.hl7.fhir.r4.model.StringType")
+                                .withInstantiation(StructureClassInstantiation.DEFAULT)
+                                .build());
+                    });
+                }
+                break;
+            case "pkg0021":
+                uriToClassNameMap = Map.of(
+                        "http://fhlintstone.de/test/pkg0021/test-patient",
+                        "TestPatient",
+                        "http://fhlintstone.de/test/pkg0021/test-extension-complex",
+                        "TestComplexExtension");
+                break;
+            case "pkg0022":
+                uriToClassNameMap = Map.of(
+                        "http://fhlintstone.de/test/pkg0022/test-patient",
+                        "TestPatient",
+                        "http://fhlintstone.de/test/pkg0022/test-extension-level-one",
+                        "TestExtensionLevelOne",
+                        "http://fhlintstone.de/test/pkg0022/test-extension-level-two",
+                        "TestExtensionLevelTwo",
+                        "http://fhlintstone.de/test/pkg0022/test-extension-level-three",
+                        "TestExtensionLevelThree");
+                break;
+            case "pkg0023":
+                uriToClassNameMap = Map.of(
+                        "http://fhlintstone.de/test/pkg0023/test-patient",
+                        "TestPatient",
+                        "http://fhlintstone.de/test/pkg0023/test-extension-patient",
+                        "TestExtensionPatient",
+                        "http://fhlintstone.de/test/pkg0023/fixed-identifier",
+                        "FixedIdentifier",
+                        "http://fhlintstone.de/test/pkg0023/pattern-identifier",
+                        "PatternIdentifier");
+                if (relativeType.equals("test-patient")) {
+                    classConfigurator = Optional.of(classConfigBuilder -> {
+                        classConfigBuilder.withNestedClass(NestedClassConfiguration.builder()
+                                .withElementId("Patient.address")
+                                .withClassName("ExtendedAddress")
+                                .withSuperClass("org.hl7.fhir.r4.model.Address")
+                                .withInstantiation(StructureClassInstantiation.DEFAULT)
+                                .build());
+                    });
+                }
+                break;
+            case "pkg0025":
+                uriToClassNameMap = Map.of("http://fhlintstone.de/test/pkg0025/test-patient", "TestPatient");
+                if (relativeType.equals("test-patient")) {
+                    classConfigurator = Optional.of(classConfigBuilder -> {
+                        classConfigBuilder.withNestedClass(NestedClassConfiguration.builder()
+                                .withElementId("Patient.gender")
+                                .withClassName("ExtendedGender")
+                                .withSuperClass(
+                                        "org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.Enumerations.AdministrativeGender>")
+                                .withInstantiation(StructureClassInstantiation.DEFAULT)
+                                .build());
+                    });
+                }
+                break;
+            default:
+                throw new UnsupportedOperationException("Unknown package name");
+        }
+        return buildClassFor(
+                "name.space",
+                uriToClassNameMap,
+                String.format("http://fhlintstone.de/test/%s/%s", packageName, relativeType),
+                classConfigurator);
+    }
+
+    private ITopLevelClass buildClassFor(
+            String namespace,
+            Map<String, String> uriToClassNameMap,
+            String target,
+            Optional<Consumer<StructureDefinitionClassConfiguration.StructureDefinitionClassConfigurationBuilder>>
+                    classConfigurator)
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var classConfigurations = new ArrayList<StructureDefinitionClassConfiguration>();
+        for (final var entry : uriToClassNameMap.entrySet()) {
+            final var structureDefinitionURI = URI.create(entry.getKey());
+            final var classConfigurationBuilder = StructureDefinitionClassConfiguration.builder()
+                    .withStructureDefinition(structureDefinitionURI)
+                    .withInstantiation(StructureClassInstantiation.DEFAULT)
+                    .withClassName(entry.getValue());
+            if (classConfigurator.isPresent()) {
+                classConfigurator.get().accept(classConfigurationBuilder);
+            }
+            classConfigurations.add(classConfigurationBuilder.build());
+        }
+        final var configuration = ProcessConfiguration.builder()
+                .withFhirVersion(FhirVersionEnum.R4)
+                .withDefaultNamespace(Optional.of(namespace))
+                .withStructureDefinitionClasses(classConfigurations)
+                .build();
+        this.generatedTypeNameRegistry.setConfiguration(configuration);
+
+        final var targetURI = URI.create(target);
+        final var targetResource = packageRegistry.getUniqueResource(FhirResourceType.STRUCTURE_DEFINITION, targetURI);
+        final var dependencyNode = DependencyNode.builder()
+                .withResourceURI(targetURI)
+                .withResourceType(Optional.of(FhirResourceType.STRUCTURE_DEFINITION))
+                .withResource(targetResource)
+                .build();
+        final var typeInformation = this.typeInformationBuilder
+                .buildTypeInformation(configuration, dependencyNode)
+                .orElseThrow();
+        return this.converter.buildGeneratorModel(configuration, typeInformation);
+    }
+}

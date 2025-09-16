@@ -188,52 +188,6 @@ class TypeInformationBuilderIT {
 
     @ParameterizedTest
     @CsvSource({
-        "pkg0008, test-model                , fieldOne   , org.hl7.fhir.r4.model.StringType      ",
-        "pkg0008, test-model                , fieldTwo   , org.hl7.fhir.r4.model.DateType        ",
-        "pkg0008, test-model                , fieldThree , org.hl7.fhir.r4.model.IntegerType     ",
-        "pkg0008, test-model                , fieldFour  , org.hl7.fhir.r4.model.BooleanType     ",
-        "pkg0008, test-model                , fieldFive  , name.space.TestModel.FieldFiveType    ",
-        "pkg0008, test-model                , fieldEight , name.space.TestSubModel               ",
-        "pkg0010, test-patient              , stringExt  , org.hl7.fhir.r4.model.StringType      ",
-        "pkg0010, test-patient              , dateExt    , org.hl7.fhir.r4.model.DateType        ",
-        "pkg0010, test-patient              , integerExt , org.hl7.fhir.r4.model.IntegerType     ",
-        "pkg0010, test-patient              , booleanExt , org.hl7.fhir.r4.model.BooleanType     ",
-        "pkg0011, test-patient              , singleExt  , name.space.TestSingleExtension        ",
-        "pkg0011, test-patient              , multipleExt, name.space.TestMultipleExtension      ",
-        "pkg0011, test-extension-single     , fieldOne   , org.hl7.fhir.r4.model.StringType      ",
-        "pkg0011, test-extension-single     , fieldTwo   , org.hl7.fhir.r4.model.DateType        ",
-        "pkg0011, test-extension-single     , fieldThree , org.hl7.fhir.r4.model.IntegerType     ",
-        "pkg0011, test-extension-single     , fieldFour  , org.hl7.fhir.r4.model.BooleanType     ",
-        "pkg0011, test-extension-multiple   , fieldFive  , org.hl7.fhir.r4.model.Period          ",
-        "pkg0011, test-extension-multiple   , fieldSix   , org.hl7.fhir.r4.model.Coding          ",
-        "pkg0011, test-extension-multiple   , fieldSeven , org.hl7.fhir.r4.model.CodeableConcept ",
-        "pkg0011, test-extension-multiple   , fieldEight , org.hl7.fhir.r4.model.Quantity        ",
-        "pkg0018, test-patient              , simple     , org.hl7.fhir.r4.model.Type            ",
-        "pkg0018, test-extension-complex    , data       , org.hl7.fhir.r4.model.Type            ",
-        "pkg0022, test-patient              , levelOne   , name.space.TestExtensionLevelOne      ",
-        "pkg0022, test-extension-level-one  , stringField, org.hl7.fhir.r4.model.StringType      ",
-        "pkg0022, test-extension-level-one  , levelTwo   , name.space.TestExtensionLevelTwo      ",
-        "pkg0022, test-extension-level-two  , stringField, org.hl7.fhir.r4.model.StringType      ",
-        "pkg0022, test-extension-level-two  , levelThree , name.space.TestExtensionLevelThree    ",
-        "pkg0022, test-extension-level-three, stringField, org.hl7.fhir.r4.model.StringType      ",
-    })
-    @Disabled("will be moved to TypeInformationConverter")
-    // FIXME move to TypeInformationConverter
-    void test_AttributeType(String packageName, String relativeType, String attributeName, String expectedType)
-            throws AmbiguousResourceURIException, GeneratorException {
-        final var typeInformation = buildTypeInformationFor(packageName, relativeType);
-        assertThat(typeInformation.getAttributes())
-                .filteredOn(a -> a.getFhirName().equals(attributeName))
-                .hasSize(1)
-                .allSatisfy(attribute -> {
-                    assertThat(attribute.getAttributeType())
-                            .as("type of attribute %s", attributeName)
-                            .hasToString(expectedType);
-                });
-    }
-
-    @ParameterizedTest
-    @CsvSource({
         "pkg0008, test-model                , FieldOne   , string                                            , http://hl7.org/fhir/StructureDefinition/string          ",
         "pkg0008, test-model                , FieldTwo   , date                                              , http://hl7.org/fhir/StructureDefinition/date            ",
         "pkg0008, test-model                , FieldThree , integer                                           , http://hl7.org/fhir/StructureDefinition/integer         ",
@@ -1098,27 +1052,6 @@ class TypeInformationBuilderIT {
                 });
     }
 
-    // ======================================================================================================
-    // ==
-    // == nested classes
-    // ==
-    // ======================================================================================================
-
-    @Test
-    void test_NestedTypeGeneration_UseTypeInParentClass() throws AmbiguousResourceURIException, GeneratorException {
-        final var topLevelType = buildTypeInformationFor("pkg0008", "test-model");
-        final var nestedType = assertThat(topLevelType.getNestedTypes())
-                .as("generated nested types")
-                .singleElement()
-                .actual();
-
-        final var nestedTypeAttribute = assertThat(topLevelType.getAttributes())
-                .filteredOn(a -> a.getElementId().equals("test-model.FieldFive"))
-                .singleElement()
-                .actual();
-        assertThat(nestedTypeAttribute.getAttributeType()).isEqualTo(nestedType.getTypeName());
-    }
-
     @Test
     void test_NestedTypeGeneration_WithComplexExtensions() throws AmbiguousResourceURIException, GeneratorException {
         final var topLevelType = buildTypeInformationFor("pkg0020", "test-patient");
@@ -1151,7 +1084,6 @@ class TypeInformationBuilderIT {
                                 assertThat(attribute.getElement()).isNotNull();
                                 assertThat(attribute.getMin()).isZero();
                                 assertThat(attribute.getMax()).isOne();
-                                assertThat(attribute.getAttributeType()).isEqualTo(ClassName.get(StringType.class));
                                 assertThat(attribute.getModelTypes())
                                         .singleElement(); // no further checks at the moment
                                 assertThat(attribute.isExtension()).isTrue();
@@ -1191,7 +1123,6 @@ class TypeInformationBuilderIT {
                                 assertThat(attribute.getElement()).isNotNull();
                                 assertThat(attribute.getMin()).isZero();
                                 assertThat(attribute.getMax()).isOne();
-                                assertThat(attribute.getAttributeType()).isEqualTo(ClassName.get(IntegerType.class));
                                 assertThat(attribute.getModelTypes())
                                         .singleElement(); // no further checks at the moment
                                 assertThat(attribute.isExtension()).isTrue();
@@ -1240,7 +1171,6 @@ class TypeInformationBuilderIT {
                                 assertThat(attribute.getElement()).isNotNull();
                                 assertThat(attribute.getMin()).isZero();
                                 assertThat(attribute.getMax()).isOne();
-                                assertThat(attribute.getAttributeType()).isEqualTo(ClassName.get(StringType.class));
                                 assertThat(attribute.getModelTypes())
                                         .singleElement(); // no further checks at the moment
                                 assertThat(attribute.isExtension()).isTrue();
@@ -1256,7 +1186,6 @@ class TypeInformationBuilderIT {
                                 assertThat(attribute.getElement()).isNotNull();
                                 assertThat(attribute.getMin()).isZero();
                                 assertThat(attribute.getMax()).isOne();
-                                assertThat(attribute.getAttributeType()).isEqualTo(ClassName.get(StringType.class));
                                 assertThat(attribute.getModelTypes())
                                         .singleElement(); // no further checks at the moment
                                 assertThat(attribute.isExtension()).isTrue();
@@ -1305,7 +1234,6 @@ class TypeInformationBuilderIT {
                                 assertThat(attribute.getElement()).isNotNull();
                                 assertThat(attribute.getMin()).isZero();
                                 assertThat(attribute.getMax()).isOne();
-                                assertThat(attribute.getAttributeType()).isEqualTo(ClassName.get(StringType.class));
                                 assertThat(attribute.getModelTypes())
                                         .singleElement(); // no further checks at the moment
                                 assertThat(attribute.isExtension()).isTrue();

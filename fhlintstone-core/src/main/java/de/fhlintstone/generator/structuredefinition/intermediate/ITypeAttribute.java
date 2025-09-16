@@ -24,7 +24,6 @@ import ca.uhn.fhir.model.api.annotation.Child;
 import ca.uhn.fhir.model.api.annotation.Description;
 import ca.uhn.fhir.model.api.annotation.Extension;
 import com.google.common.collect.ImmutableCollection;
-import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.implementations.IMappedType;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
 import java.util.Optional;
@@ -85,18 +84,8 @@ public interface ITypeAttribute {
     int getMax();
 
     /**
-     * Returns the Java type used to implement the attribute. For elements that may
-     * have more than one actual type, this will be a generic Type. This can be used
-     * to supply {@link Child#type()}.
-     *
-     * @return the Java type used to implement the attribute
-     */
-    TypeName getAttributeType();
-
-    /**
      * Returns the Java types that correspond to the types modeled for the
      * attribute. For single-type elements, this is equal to
-     * {@link #getAttributeType()}. For multi-type elements (like
      * <code>value[x]</code>, this contains a list of the actual types. This can be
      * used to supply {@link Child#type()}.
      *

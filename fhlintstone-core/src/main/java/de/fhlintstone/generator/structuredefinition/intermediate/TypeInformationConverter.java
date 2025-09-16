@@ -23,6 +23,7 @@ import ca.uhn.fhir.model.api.annotation.Binding;
 import ca.uhn.fhir.model.api.annotation.Child;
 import ca.uhn.fhir.model.api.annotation.Description;
 import ca.uhn.fhir.model.api.annotation.Extension;
+import com.google.common.collect.ImmutableCollection;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
@@ -128,11 +129,12 @@ public class TypeInformationConverter implements ITypeInformationConverter {
             final var description = getAttributeDescription(sourceAttribute);
             final var annotations = getAttributeAnnotations(sourceAttribute);
             final var primitiveType = getAttributePrimitiveType(sourceAttribute);
+            final var attributeType = getAttributeType(sourceAttribute.getElementId(), sourceAttribute.getModelTypes());
             final var classAttribute = ClassAttribute.builder()
                     .withName(mapFhirNameToAttributeName(sourceAttribute.getFhirName()))
                     .withFhirName(sourceAttribute.getFhirName())
                     .withElementId(sourceAttribute.getElementId())
-                    .withAttributeType(sourceAttribute.getAttributeType())
+                    .withAttributeType(attributeType)
                     .withActualType(getActualAttributeType(sourceAttribute))
                     .withCreationType(getAttributeCreationType(sourceAttribute))
                     .withPrimitiveType(primitiveType)
@@ -144,8 +146,7 @@ public class TypeInformationConverter implements ITypeInformationConverter {
                     .withDefinition(sourceAttribute.getDefinition())
                     .withMin(sourceAttribute.getMin())
                     .withMax(sourceAttribute.getMax())
-                    .withDerivedFromPrimitiveType(
-                            this.frameworkTypeLocator.isDerivedFromPrimitiveType(sourceAttribute.getAttributeType()))
+                    .withDerivedFromPrimitiveType(this.frameworkTypeLocator.isDerivedFromPrimitiveType(attributeType))
                     .withExtensionUrl(sourceAttribute.getExtensionUrl())
                     .withExtension(sourceAttribute.isExtension())
                     .withModifierExtension(sourceAttribute.isModifier())
@@ -330,39 +331,45 @@ public class TypeInformationConverter implements ITypeInformationConverter {
 
     /**
      * Determines the primitive type of an attribute, if applicable.
+     * @throws GeneratorException
      */
-    private Optional<TypeName> getAttributePrimitiveType(ITypeAttribute attribute) {
+    private Optional<TypeName> getAttributePrimitiveType(ITypeAttribute attribute) throws GeneratorException {
         logger.entry(attribute);
         if (attribute.getMax() != 1) {
             // list attributes never have a primitive type
             return logger.exit(Optional.empty());
         } else {
-            return logger.exit(this.frameworkTypeLocator.determinePrimitiveType(attribute.getAttributeType()));
+            final var attributeType = getAttributeType(attribute.getElementId(), attribute.getModelTypes());
+            return logger.exit(this.frameworkTypeLocator.determinePrimitiveType(attributeType));
         }
     }
 
     /**
      * Determines the actual Java type to use when generating or exposing the attribute.
+     * @throws GeneratorException
      */
-    private TypeName getActualAttributeType(final ITypeAttribute attribute) {
+    private TypeName getActualAttributeType(final ITypeAttribute attribute) throws GeneratorException {
         return getAttributeCollectionType(attribute, ClassName.get(List.class));
     }
 
     /**
      * Determines the actual Java type to use when creating an instance of the attribute.
+     * @throws GeneratorException
      */
-    private TypeName getAttributeCreationType(final ITypeAttribute attribute) {
+    private TypeName getAttributeCreationType(final ITypeAttribute attribute) throws GeneratorException {
         return getAttributeCollectionType(attribute, ClassName.get(ArrayList.class));
     }
 
     /**
      * Determines the a type for an attribute, wrapping it in a collection type if necessary to represent a repeatable element.
+     * @throws GeneratorException
      */
-    private TypeName getAttributeCollectionType(final ITypeAttribute attribute, ClassName collectionType) {
+    private TypeName getAttributeCollectionType(final ITypeAttribute attribute, ClassName collectionType)
+            throws GeneratorException {
         logger.entry(attribute);
+        final var attributeType = getAttributeType(attribute.getElementId(), attribute.getModelTypes());
         if (attribute.getMax() != 1) {
             // generate a parameterized type (List<TheActualType>)
-            final var attributeType = attribute.getAttributeType();
             if (attributeType.isPrimitive()) {
                 // we have to box primitive types
                 return logger.exit(ParameterizedTypeName.get(collectionType, attributeType.box()));
@@ -370,7 +377,7 @@ public class TypeInformationConverter implements ITypeInformationConverter {
                 return logger.exit(ParameterizedTypeName.get(collectionType, attributeType));
             }
         } else {
-            return logger.exit(attribute.getAttributeType());
+            return logger.exit(attributeType);
         }
     }
 
@@ -430,10 +437,12 @@ public class TypeInformationConverter implements ITypeInformationConverter {
 
     /**
      * Determines the casting method provided by the Base class for the attribute type.
+     * @throws GeneratorException
      */
-    private Optional<String> getBaseCastingMethod(ITypeAttribute sourceAttribute) {
+    private Optional<String> getBaseCastingMethod(ITypeAttribute sourceAttribute) throws GeneratorException {
         logger.entry(sourceAttribute);
-        final var result = this.frameworkTypeLocator.getBaseCastingMethod(sourceAttribute.getAttributeType());
+        final var attributeType = getAttributeType(sourceAttribute.getElementId(), sourceAttribute.getModelTypes());
+        final var result = this.frameworkTypeLocator.getBaseCastingMethod(attributeType);
         return logger.exit(result);
     }
 
@@ -554,5 +563,24 @@ public class TypeInformationConverter implements ITypeInformationConverter {
                     String.format("Unable to determine valid identifier for FHIR attribute '%s'", localName)));
         }
         return logger.exit(newName);
+    }
+
+    /**
+     * Returns the Java type used to implement the attribute. For elements that may
+     * have more than one actual type, this will be a generic Type. This can be used
+     * to supply {@link Child#type()}.
+     *
+     * @param id the element/extension ID (only used for logging purposes)
+     * @oaram modelTypes the mapped model types
+     */
+    private TypeName getAttributeType(String id, ImmutableCollection<IMappedType> modelTypes)
+            throws GeneratorException {
+        logger.entry(id);
+        if (modelTypes.isEmpty()) {
+            throw logger.throwing(new GeneratorException(String.format("No type for element %s found", id)));
+        } else if (modelTypes.size() > 1) {
+            return this.frameworkTypeLocator.getGenericType();
+        }
+        return modelTypes.stream().findFirst().orElseThrow().getType().orElseThrow();
     }
 }

@@ -615,7 +615,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 final var modelTypes = getModelTypes(valueNode.getSnapshotElement(), information.getResourceURI());
                 final var valueSet = getBindingValueSet(valueNode.getSnapshotElement());
                 final var element = slice.getSnapshotElement();
-                final var attributeType = getAttributeType(slice.getId(), modelTypes);
                 logger.debug("Generating attribute for inline extension element {}", slice.getId());
                 information.addAttribute(TypeAttribute.builder()
                         .withFhirName(fhirName)
@@ -623,7 +622,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         .withElement(element)
                         .withMin(mapMinCardinality(element))
                         .withMax(mapMaxCardinality(element))
-                        .withAttributeType(attributeType)
                         .withModelTypes(modelTypes)
                         .withExtensionUrl(Optional.of(fhirName))
                         .withExtension(true)
@@ -640,7 +638,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         .toList();
                 final var modelTypes = getModelTypes(slice.getId(), profileStrings);
                 final var element = slice.getSnapshotElement();
-                final var attributeType = getAttributeType(slice.getId(), modelTypes);
                 final var typeProfile = element.getType().stream()
                         .flatMap(t -> t.getProfile().stream())
                         .map(canonical -> canonical.getValue().orElse(""))
@@ -653,7 +650,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         .withElement(element)
                         .withMin(mapMinCardinality(element))
                         .withMax(mapMaxCardinality(element))
-                        .withAttributeType(attributeType)
                         .withModelTypes(modelTypes)
                         .withExtensionUrl(typeProfile)
                         .withExtension(true)
@@ -682,7 +678,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 final var modelTypes = getModelTypes(node.getSnapshotElement(), information.getResourceURI());
                 final var valueSet = getBindingValueSet(node.getSnapshotElement());
                 final var element = node.getSnapshotElement();
-                final var attributeType = getAttributeType(node.getId(), modelTypes);
                 logger.debug("Generating attribute for added element {}", node.getId());
 
                 information.addAttribute(TypeAttribute.builder()
@@ -691,7 +686,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         .withElement(element)
                         .withMin(mapMinCardinality(element))
                         .withMax(mapMaxCardinality(element))
-                        .withAttributeType(attributeType)
                         .withModelTypes(modelTypes)
                         .withExtension(false)
                         .withModifier(false)
@@ -745,7 +739,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         }
 
         final var modelTypes = getModelTypes(extensionNode.getId(), extensionProfiles);
-        final var attributeType = getAttributeType(extensionNode.getId(), modelTypes);
         final var valueSet = getBindingValueSet(element);
         information.addAttribute(TypeAttribute.builder()
                 .withFhirName(fhirName)
@@ -753,7 +746,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withElementId(extensionNode.getId())
                 .withMin(mapMinCardinality(element))
                 .withMax(mapMaxCardinality(element))
-                .withAttributeType(attributeType)
                 .withModelTypes(modelTypes)
                 .withExtension(isExtension || isModifierExtension)
                 .withModifier(isModifierExtension)
@@ -912,22 +904,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         new IllegalStateException("Extension type must be SIMPLE or COMPLEX at this point"));
         }
         return logger.exit(modelTypes);
-    }
-
-    /**
-     * Determines Java type used to generate the attribute.
-     *
-     * @param id the element/extension ID (only used for logging purposes)
-     */
-    private TypeName getAttributeType(String id, ImmutableCollection<IMappedType> modelTypes)
-            throws GeneratorException {
-        logger.entry(id);
-        if (modelTypes.isEmpty()) {
-            throw logger.throwing(new GeneratorException(String.format("No type for element %s found", id)));
-        } else if (modelTypes.size() > 1) {
-            return this.frameworkTypeLocator.getGenericType();
-        }
-        return modelTypes.stream().findFirst().orElseThrow().getType().orElseThrow();
     }
 
     /**

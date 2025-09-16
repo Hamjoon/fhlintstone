@@ -20,7 +20,6 @@
 package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import com.google.common.collect.ImmutableCollection;
-import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.implementations.IMappedType;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
 import java.util.Optional;
@@ -50,9 +49,6 @@ public final class TypeAttribute implements ITypeAttribute {
 
     @Getter
     private final int max;
-
-    @Getter
-    private final TypeName attributeType;
 
     @Getter
     @Singular
