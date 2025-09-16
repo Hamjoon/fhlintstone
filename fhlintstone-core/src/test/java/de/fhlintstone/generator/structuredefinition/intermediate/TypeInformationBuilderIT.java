@@ -24,7 +24,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import ca.uhn.fhir.context.FhirVersionEnum;
 import ca.uhn.fhir.model.api.annotation.Child;
 import com.palantir.javapoet.ClassName;
-import com.palantir.javapoet.ParameterizedTypeName;
 import de.fhlintstone.accessors.AccessorProvider;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
@@ -58,17 +57,11 @@ import java.util.ArrayList;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
-import org.hl7.fhir.r4.model.BackboneElement;
 import org.hl7.fhir.r4.model.BooleanType;
 import org.hl7.fhir.r4.model.CodeType;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Coding;
-import org.hl7.fhir.r4.model.Element;
-import org.hl7.fhir.r4.model.Enumeration;
-import org.hl7.fhir.r4.model.Enumerations.AdministrativeGender;
-import org.hl7.fhir.r4.model.HumanName;
 import org.hl7.fhir.r4.model.IntegerType;
-import org.hl7.fhir.r4.model.Patient;
 import org.hl7.fhir.r4.model.StringType;
 import org.hl7.fhir.r4.model.UriType;
 import org.junit.jupiter.api.AfterEach;
@@ -156,7 +149,6 @@ class TypeInformationBuilderIT {
             throws AmbiguousResourceURIException, GeneratorException {
         final var typeInformation = buildTypeInformationFor("pkg0008", "test-model");
         assertThat(typeInformation.getClassAnnotation()).isEmpty();
-        assertThat(typeInformation.getParentTypeName()).get().isEqualTo(ClassName.get(Element.class));
         assertThat(typeInformation.getResourceURI())
                 .isEqualTo(URI.create("http://fhlintstone.de/test/pkg0008/test-model"));
         assertThat(typeInformation.getVersionedResourceUrl())
@@ -169,7 +161,6 @@ class TypeInformationBuilderIT {
             throws AmbiguousResourceURIException, GeneratorException {
         final var typeInformation = buildTypeInformationFor("pkg0009", "test-patient");
         assertThat(typeInformation.getClassAnnotation()).get().isEqualTo(ClassAnnotation.RESOURCE);
-        assertThat(typeInformation.getParentTypeName()).get().isEqualTo(ClassName.get(Patient.class));
         assertThat(typeInformation.getResourceURI())
                 .isEqualTo(URI.create("http://fhlintstone.de/test/pkg0009/test-patient"));
         assertThat(typeInformation.getVersionedResourceUrl())
@@ -1070,7 +1061,6 @@ class TypeInformationBuilderIT {
                     assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
                     assertThat(nestedNameType.getTopLevelConfiguration()).isPresent();
                     assertThat(nestedNameType.getNestedConfiguration()).isPresent();
-                    assertThat(nestedNameType.getParentTypeName()).contains(ClassName.get(HumanName.class));
                     assertThat(nestedNameType.getAttributes())
                             .as("attributes of nested type generated for Patient.name")
                             .singleElement()
@@ -1107,7 +1097,6 @@ class TypeInformationBuilderIT {
                     assertThat(nestedContactType.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
                     assertThat(nestedContactType.getTopLevelConfiguration()).isPresent();
                     assertThat(nestedContactType.getNestedConfiguration()).isPresent();
-                    assertThat(nestedContactType.getParentTypeName()).contains(ClassName.get(BackboneElement.class));
                     assertThat(nestedContactType.getAttributes())
                             .as("attributes of nested type generated for Patient.contact")
                             .singleElement()
@@ -1151,7 +1140,6 @@ class TypeInformationBuilderIT {
                     assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
                     assertThat(nestedNameType.getTopLevelConfiguration()).isPresent();
                     assertThat(nestedNameType.getNestedConfiguration()).isPresent();
-                    assertThat(nestedNameType.getParentTypeName()).contains(ClassName.get(StringType.class));
                     assertThat(nestedNameType.getAttributes())
                             .as("attributes of nested type generated for Address.line")
                             .hasSize(2);
@@ -1211,8 +1199,6 @@ class TypeInformationBuilderIT {
                     assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
                     assertThat(nestedNameType.getTopLevelConfiguration()).isPresent();
                     assertThat(nestedNameType.getNestedConfiguration()).isPresent();
-                    assertThat(nestedNameType.getParentTypeName())
-                            .contains(ParameterizedTypeName.get(Enumeration.class, AdministrativeGender.class));
                     assertThat(nestedNameType.getAttributes())
                             .as("attributes of nested type generated for Patient.gender")
                             .hasSize(1);

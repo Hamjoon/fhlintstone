@@ -20,7 +20,6 @@
 package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import com.google.common.collect.ImmutableList;
-import com.palantir.javapoet.TypeName;
 import de.fhlintstone.fhir.ClassAnnotation;
 import de.fhlintstone.process.config.NestedClassConfiguration;
 import de.fhlintstone.process.config.StructureDefinitionClassConfiguration;
@@ -51,6 +50,9 @@ public final class TypeInformation implements ITypeInformation {
     private final IBaseResource resource;
 
     @Getter
+    private final URI baseDefinition;
+
+    @Getter
     @Builder.Default
     private final Optional<String> elementId = Optional.empty();
 
@@ -75,10 +77,6 @@ public final class TypeInformation implements ITypeInformation {
     @Getter
     @Builder.Default
     private final Optional<NestedClassConfiguration> nestedConfiguration = Optional.empty();
-
-    @Getter
-    @Builder.Default
-    private final Optional<TypeName> parentTypeName = Optional.empty();
 
     private final List<ITypeAttribute> attributeList = new ArrayList<>();
 

@@ -23,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
 import com.palantir.javapoet.ClassName;
+import com.palantir.javapoet.ParameterizedTypeName;
 import de.fhlintstone.accessors.AccessorProvider;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
@@ -56,6 +57,13 @@ import java.util.ArrayList;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
+import org.hl7.fhir.r4.model.BackboneElement;
+import org.hl7.fhir.r4.model.Element;
+import org.hl7.fhir.r4.model.Enumeration;
+import org.hl7.fhir.r4.model.Enumerations.AdministrativeGender;
+import org.hl7.fhir.r4.model.HumanName;
+import org.hl7.fhir.r4.model.Patient;
+import org.hl7.fhir.r4.model.StringType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -141,7 +149,7 @@ class TypeInformationConverterIT {
             throws AmbiguousResourceURIException, GeneratorException {
         final var topLevelClass = buildClassFor("pkg0008", "test-model");
         assertThat(topLevelClass.getClassAnnotation()).isEmpty();
-        //        assertThat(topLevelClass.getParentTypeName()).get().isEqualTo(ClassName.get(Element.class));
+        assertThat(topLevelClass.getSuperclassName()).isEqualTo(ClassName.get(Element.class));
         assertThat(topLevelClass.getClassName()).isEqualTo(ClassName.get("name.space", "TestModel"));
     }
 
@@ -150,7 +158,7 @@ class TypeInformationConverterIT {
             throws AmbiguousResourceURIException, GeneratorException {
         final var topLevelClass = buildClassFor("pkg0009", "test-patient");
         assertThat(topLevelClass.getClassAnnotation()).get().isEqualTo(ClassAnnotation.RESOURCE);
-        //        assertThat(topLevelClass.getParentTypeName()).get().isEqualTo(ClassName.get(Patient.class));
+        assertThat(topLevelClass.getSuperclassName()).isEqualTo(ClassName.get(Patient.class));
         assertThat(topLevelClass.getClassName()).isEqualTo(ClassName.get("name.space", "TestPatient"));
     }
 
@@ -228,8 +236,7 @@ class TypeInformationConverterIT {
                     assertThat(nestedNameType.getClassName())
                             .isEqualTo(ClassName.get("name.space", "TestPatient", "ExtendedName"));
                     assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
-                    //
-                    // assertThat(nestedNameType.getParentTypeName()).contains(ClassName.get(HumanName.class));
+                    assertThat(nestedNameType.getSuperclassName()).isEqualTo(ClassName.get(HumanName.class));
                     assertThat(nestedNameType.getAttributes())
                             .as("attributes of nested type generated for Patient.name")
                             .singleElement()
@@ -254,8 +261,7 @@ class TypeInformationConverterIT {
                     assertThat(nestedContactType.getClassName())
                             .isEqualTo(ClassName.get("name.space", "TestPatient", "ExtendedContact"));
                     assertThat(nestedContactType.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
-                    //
-                    // assertThat(nestedContactType.getParentTypeName()).contains(ClassName.get(BackboneElement.class));
+                    assertThat(nestedContactType.getSuperclassName()).isEqualTo(ClassName.get(BackboneElement.class));
                     assertThat(nestedContactType.getAttributes())
                             .as("attributes of nested type generated for Patient.contact")
                             .singleElement()
@@ -287,8 +293,7 @@ class TypeInformationConverterIT {
                     assertThat(nestedNameType.getClassName())
                             .isEqualTo(ClassName.get("name.space", "TestAddress", "ExtendedLine"));
                     assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
-                    //
-                    // assertThat(nestedNameType.getParentTypeName()).contains(ClassName.get(StringType.class));
+                    assertThat(nestedNameType.getSuperclassName()).isEqualTo(ClassName.get(StringType.class));
                     assertThat(nestedNameType.getAttributes())
                             .as("attributes of nested type generated for Address.line")
                             .hasSize(2);
@@ -334,9 +339,8 @@ class TypeInformationConverterIT {
                     assertThat(nestedNameType.getClassName())
                             .isEqualTo(ClassName.get("name.space", "TestPatient", "ExtendedGender"));
                     assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
-                    //                    assertThat(nestedNameType.getParentTypeName())
-                    //                            .contains(ParameterizedTypeName.get(Enumeration.class,
-                    // AdministrativeGender.class));
+                    assertThat(nestedNameType.getSuperclassName())
+                            .isEqualTo(ParameterizedTypeName.get(Enumeration.class, AdministrativeGender.class));
                     assertThat(nestedNameType.getAttributes())
                             .as("attributes of nested type generated for Patient.gender")
                             .hasSize(1);

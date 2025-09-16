@@ -20,7 +20,6 @@
 package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import com.google.common.collect.ImmutableList;
-import com.palantir.javapoet.TypeName;
 import de.fhlintstone.fhir.ClassAnnotation;
 import de.fhlintstone.fhir.dependencies.IDependencyGraph;
 import de.fhlintstone.process.config.NestedClassConfiguration;
@@ -60,6 +59,12 @@ public interface ITypeInformation {
      * @return the FHIR resource containing the type
      */
     IBaseResource getResource();
+
+    /**
+     * Returns the URI of the base the StructureDefinition is derived from.
+     * @return the URI of the base the StructureDefinition is derived from
+     */
+    URI getBaseDefinition();
 
     /**
      * For nested types, the ID of the element in the parent type the nested type is
@@ -118,13 +123,6 @@ public interface ITypeInformation {
      * @return the configuration entry for the nested type, if present
      */
     Optional<NestedClassConfiguration> getNestedConfiguration();
-
-    /**
-     * Returns the name of the parent type this type is derived from.
-     *
-     * @return the name of the parent type this type is derived from
-     */
-    Optional<TypeName> getParentTypeName();
 
     /**
      * Returns the list of attributes that have to be generated for this type. Note

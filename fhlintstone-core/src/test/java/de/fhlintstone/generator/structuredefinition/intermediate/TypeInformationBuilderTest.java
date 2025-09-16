@@ -252,10 +252,7 @@ class TypeInformationBuilderTest {
         final var extensionNode = mockDependencyNode(extensionUri, extensionResource);
         final var extensionAccessor =
                 mockAccessorWithSnapshot(extensionResource, "DefinitionName", "https://foo.bar|1.0.0", baseUri);
-        final var extensionClassName = mockClassConfiguration(extensionUri);
-
-        final var backboneElementType = mock(TypeName.class);
-        when(this.frameworkTypeLocator.getBackboneElementType()).thenReturn(backboneElementType);
+        mockClassConfiguration(extensionUri);
 
         mockElementTree(baseAccessor, extensionAccessor);
 
@@ -273,7 +270,6 @@ class TypeInformationBuilderTest {
         assertThat(typeInformation.getVersionedResourceUrl()).isEqualTo(Optional.of("https://foo.bar|1.0.0"));
         assertThat(typeInformation.getResource()).isEqualTo(extensionResource);
         assertThat(typeInformation.isGenerated()).isTrue();
-        assertThat(typeInformation.getParentTypeName()).contains(backboneElementType);
         assertThat(typeInformation.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
     }
 
@@ -292,7 +288,7 @@ class TypeInformationBuilderTest {
         final var structureNode = mockDependencyNode(structureUri, structureResource);
         final var structureAccessor =
                 mockAccessorWithSnapshot(structureResource, "DefinitionName", "https://foo.bar|1.0.0", baseUri);
-        final var structureClassName = mockClassConfiguration(structureUri);
+        mockClassConfiguration(structureUri);
 
         mockElementTree(baseAccessor, structureAccessor);
 

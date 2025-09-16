@@ -25,7 +25,6 @@ import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.palantir.javapoet.ClassName;
-import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
@@ -60,7 +59,6 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -241,12 +239,14 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 
         // Determine the annotation to put on the nested class.
         Optional<ClassAnnotation> classAnnotation;
+        URI baseDefinition;
         try {
             final var structureDefinitionReference =
                     this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(typeCode);
             final var structureDefinition =
                     this.accessorProvider.provideStructureDefinitionAccessor(structureDefinitionReference);
             classAnnotation = this.structureDefinitionIntrospector.getClassAnnotation(structureDefinition);
+            baseDefinition = determineBaseDefinition(structureDefinition);
         } catch (final URISyntaxException e) {
             throw new GeneratorException(String.format(
                     "Unable to determine StructureDefinition URI from type code %s for element %s in element tree of StructureDefinition %s",
@@ -263,43 +263,10 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withClassAnnotation(classAnnotation)
                 .withTopLevelConfiguration(Optional.of(topLevelConfiguration))
                 .withNestedConfiguration(Optional.of(nestedConfiguration))
-                .withParentTypeName(determineNestedTypeSuperclass(nestedConfiguration))
+                .withBaseDefinition(baseDefinition)
                 .build();
         generateStructureAttributes(newType, elementNode);
         return logger.exit(newType);
-    }
-
-    /**
-     * Determine the name of the superclass of the nested type. This might be a parameterized type like
-     * org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.Enumerations.AdministrativeGender>, and since
-     * the JavaPoet type system can't bestGuess it's way out of this, we have to handle this ourselves.
-     * @param nestedConfiguration the nested class configuration to evaluate
-     * @return the type name to use as the parent type
-     */
-    private Optional<TypeName> determineNestedTypeSuperclass(NestedClassConfiguration nestedConfiguration) {
-        logger.entry(nestedConfiguration);
-        Optional<TypeName> result = Optional.empty();
-        final var pattern = Pattern.compile("^([\\w\\.]+)(?:<([\\w\\.]+)>)?$");
-        final var matcher = pattern.matcher(nestedConfiguration.getSuperClass());
-        if (matcher.find()) {
-            // group 2 is the non-capturing group... whatever *sigh*
-            final var baseName = matcher.group(1);
-            final var paramName = matcher.group(2);
-            if (Strings.isNullOrEmpty(paramName)) {
-                final var className = matcher.group(1);
-                logger.debug("Parent type is not parameterized, class name is {}", className);
-                final var parentType = ClassName.bestGuess(className);
-                result = Optional.of(parentType);
-            } else {
-                logger.debug(
-                        "Parent type is parameterized, base class name is {}, parameter is {}", baseName, paramName);
-                final var baseType = ClassName.bestGuess(baseName);
-                final var paramType = ClassName.bestGuess(paramName);
-                final var parameterizedType = ParameterizedTypeName.get(baseType, paramType);
-                result = Optional.of(parameterizedType);
-            }
-        }
-        return logger.exit(result);
     }
 
     /**
@@ -417,8 +384,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             IElementTree elementTree)
             throws GeneratorException {
         logger.entry(uri);
-        final var newType = prepareTopLevelClassInformation(
-                classConfiguration, resource, uri, accessor, this.frameworkTypeLocator.getBackboneElementType());
+        final var newType = prepareTopLevelClassInformation(classConfiguration, resource, uri, accessor);
         generateExtensionAttributes(newType, elementTree.getRootNode());
         return logger.exit(newType);
     }
@@ -439,8 +405,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             IElementTree elementTree)
             throws GeneratorException {
         logger.entry(uri);
-        final var newType = prepareTopLevelClassInformation(
-                classConfiguration, resource, uri, accessor, determineParentTypeName(accessor));
+        final var newType = prepareTopLevelClassInformation(classConfiguration, resource, uri, accessor);
         generateStructureAttributes(newType, elementTree.getRootNode());
         return logger.exit(newType);
     }
@@ -455,8 +420,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             StructureDefinitionClassConfiguration classConfiguration,
             IBaseResource resource,
             final URI uri,
-            final IStructureDefinitionAccessor accessor,
-            TypeName parentTypeName)
+            final IStructureDefinitionAccessor accessor)
             throws GeneratorException {
         logger.entry(uri);
         final var classAnnotation = this.structureDefinitionIntrospector.getClassAnnotation(accessor);
@@ -470,23 +434,26 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withDescription(accessor.getDescription())
                 .withGenerated(true)
                 .withTopLevelConfiguration(Optional.of(classConfiguration))
-                .withParentTypeName(Optional.of(parentTypeName))
+                .withBaseDefinition(determineBaseDefinition(accessor))
                 .withClassAnnotation(classAnnotation)
                 .build();
         return logger.exit(newType);
     }
 
     /**
-     * Determines the parent type the generated class is derived from.
+     * Determines the base definition URI.
+     * @param accessor
+     * @return
+     * @throws GeneratorException
      */
-    private TypeName determineParentTypeName(final IStructureDefinitionAccessor accessor) throws GeneratorException {
+    private URI determineBaseDefinition(IStructureDefinitionAccessor accessor) throws GeneratorException {
         logger.entry(accessor);
         final var baseDefinition = accessor.getBaseDefinition();
         if (baseDefinition.isPresent()) {
-            URI baseDefinitionURI;
             try {
-                baseDefinitionURI =
+                final var baseDefinitionURI =
                         this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(baseDefinition.get());
+                return logger.exit(baseDefinitionURI);
             } catch (final URISyntaxException e) {
                 throw logger.throwing(new GeneratorException(
                         String.format(
@@ -494,18 +461,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                                 baseDefinition.get(), accessor.getUrl().orElse("(unknown)")),
                         e));
             }
-            final var generatedType = this.generatedTypeNameRegistry.getClassName(baseDefinitionURI);
-            if (generatedType.isPresent()) {
-                return logger.exit(generatedType.get());
-            }
-            final var frameworkType = this.frameworkTypeLocator.determineType(baseDefinitionURI);
-            if (frameworkType.isPresent()) {
-                return logger.exit(frameworkType.get());
-            }
-
-            throw logger.throwing(new GeneratorException(String.format(
-                    "BaseDefinition %s of StructureDefinition %s is neither a framework type nor configured for class generation",
-                    baseDefinitionURI, accessor.getUrl().orElse("(unknown)"))));
         } else {
             throw logger.throwing(new GeneratorException(String.format(
                     "StructureDefinition %s has no baseDefinition, unable to determine parent type",

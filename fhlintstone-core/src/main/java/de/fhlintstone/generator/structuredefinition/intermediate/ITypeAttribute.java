@@ -86,6 +86,7 @@ public interface ITypeAttribute {
     /**
      * Returns the Java types that correspond to the types modeled for the
      * attribute. For single-type elements, this is equal to
+     * TODO getAttributeType. For multi-type elements (like
      * <code>value[x]</code>, this contains a list of the actual types. This can be
      * used to supply {@link Child#type()}.
      *

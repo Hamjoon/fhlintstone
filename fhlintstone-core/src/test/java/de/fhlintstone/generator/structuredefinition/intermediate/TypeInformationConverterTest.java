@@ -91,13 +91,17 @@ class TypeInformationConverterTest {
     }
 
     @Test
-    void test_MustTransferClassHeaderInformation() throws GeneratorException {
+    void test_MustTransferClassHeaderInformation_WithConfiguredBaseClass() throws GeneratorException {
         final var outputPath = "the/path";
         when(this.processConfiguration.getOutputPath()).thenReturn(outputPath);
 
         final var uri = "http://foo.bar";
         final var resourceURI = URI.create(uri);
         when(this.typeInformation.getResourceURI()).thenReturn(resourceURI);
+
+        final var base = "http://foo.base";
+        final var baseURI = URI.create(base);
+        when(this.typeInformation.getBaseDefinition()).thenReturn(baseURI);
 
         final var definitionName = "TheDefinition";
         when(this.typeInformation.getDefinitionName()).thenReturn(definitionName);
@@ -106,7 +110,44 @@ class TypeInformationConverterTest {
         when(this.generatedTypeNameRegistry.getClassName(resourceURI)).thenReturn(Optional.of(className));
 
         final var parentClassName = mock(ClassName.class);
-        when(this.typeInformation.getParentTypeName()).thenReturn(Optional.of(parentClassName));
+        when(this.generatedTypeNameRegistry.getClassName(baseURI)).thenReturn(Optional.of(parentClassName));
+
+        when(this.typeInformation.isGenerated()).thenReturn(true);
+        when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getVersionedResourceUrl()).thenReturn(Optional.empty());
+
+        final var classData = this.converter.buildGeneratorModel(this.processConfiguration, this.typeInformation);
+        assertThat(classData.getOutputPath()).isEqualTo(outputPath);
+        assertThat(classData.getClassName()).isEqualTo(className);
+        assertThat(classData.getSuperclassName()).isEqualTo(parentClassName);
+        assertThat(classData.getStructureDefinitionURL()).isEqualTo(uri);
+        assertThat(classData.getStructureDefinitionName()).isEqualTo(definitionName);
+        assertThat(classData.isAbstractClass()).isFalse();
+    }
+
+    @Test
+    void test_MustTransferClassHeaderInformation_WithFrameworkBaseClass() throws GeneratorException {
+        final var outputPath = "the/path";
+        when(this.processConfiguration.getOutputPath()).thenReturn(outputPath);
+
+        final var uri = "http://foo.bar";
+        final var resourceURI = URI.create(uri);
+        when(this.typeInformation.getResourceURI()).thenReturn(resourceURI);
+
+        final var base = "http://foo.base";
+        final var baseURI = URI.create(base);
+        when(this.typeInformation.getBaseDefinition()).thenReturn(baseURI);
+
+        final var definitionName = "TheDefinition";
+        when(this.typeInformation.getDefinitionName()).thenReturn(definitionName);
+
+        final var className = mock(ClassName.class);
+        when(this.generatedTypeNameRegistry.getClassName(resourceURI)).thenReturn(Optional.of(className));
+
+        final var parentClassName = mock(ClassName.class);
+        when(this.frameworkTypeLocator.determineType(baseURI)).thenReturn(Optional.of(parentClassName));
 
         when(this.typeInformation.isGenerated()).thenReturn(true);
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
@@ -710,13 +751,18 @@ class TypeInformationConverterTest {
         when(nestedType.getDefinitionName()).thenReturn("TheDefinition");
         final var nestedConfiguration = mock(NestedClassConfiguration.class);
         when(nestedConfiguration.getInstantiation()).thenReturn(StructureClassInstantiation.DEFAULT);
+        when(nestedConfiguration.getSuperClass()).thenReturn("the.package.NestedSuperclass");
+
         when(nestedType.getNestedConfiguration()).thenReturn(Optional.of(nestedConfiguration));
         when(nestedType.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.BLOCK));
-        final var nestedTypeClassName = mock(ClassName.class);
+        final var nestedTypeClassName = mock(ClassName.class, "nestedTypeClassName");
         when(this.generatedTypeNameRegistry.getNestedClassName(URI.create("http://foo.bar"), "The.Element.Id"))
                 .thenReturn(Optional.of(nestedTypeClassName));
-        final var nestedTypeSuperclass = mock(ClassName.class);
-        when(nestedType.getParentTypeName()).thenReturn(Optional.of(nestedTypeSuperclass));
+        final var nestedTypeBaseURI = URI.create("http://nested.base");
+        when(nestedType.getBaseDefinition()).thenReturn(nestedTypeBaseURI);
+        final var nestedTypeSuperclass = ClassName.bestGuess("the.package.NestedSuperclass");
+        when(this.generatedTypeNameRegistry.getClassName(nestedTypeBaseURI))
+                .thenReturn(Optional.of(nestedTypeSuperclass));
         when(nestedType.getElementId()).thenReturn(Optional.of("The.Element.Id"));
         when(nestedType.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
         when(nestedType.getFixedValues()).thenReturn(ImmutableList.of());
@@ -751,12 +797,16 @@ class TypeInformationConverterTest {
     private void mockDefaultClassHeader() {
         final var resourceURI = URI.create("http://foo.bar");
         when(this.typeInformation.getResourceURI()).thenReturn(resourceURI);
+        final var baseURI = URI.create("http://foo.base");
+        when(this.typeInformation.getBaseDefinition()).thenReturn(baseURI);
         final var className = mock(ClassName.class);
         when(this.generatedTypeNameRegistry.getClassName(resourceURI)).thenReturn(Optional.of(className));
         when(this.processConfiguration.getOutputPath()).thenReturn("the/path");
         when(this.typeInformation.isGenerated()).thenReturn(true);
         when(this.typeInformation.getResourceURI()).thenReturn(URI.create("http://foo.bar"));
         when(this.typeInformation.getDefinitionName()).thenReturn("TheDefinition");
-        when(this.typeInformation.getParentTypeName()).thenReturn(Optional.of(mock(ClassName.class)));
+
+        final var parentClassName = mock(ClassName.class);
+        when(this.generatedTypeNameRegistry.getClassName(baseURI)).thenReturn(Optional.of(parentClassName));
     }
 }
