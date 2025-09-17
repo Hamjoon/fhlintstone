@@ -21,7 +21,6 @@ package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
-import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.accessors.model.StringifiedValue;
 import java.util.Optional;
@@ -63,16 +62,6 @@ public interface ITypeFixedValue {
      * @return the "local" name of the wrapped element
      */
     String getLocalName();
-
-    /**
-     * Returns the {@link TypeName} that describes the Java type used to
-     * represent and access the fixed value.
-     *
-     * @return Returns the {@link TypeName} that describes the Java type
-     * @deprecated replace getType() with mapping in TypeInformationConverter
-     */
-    @Deprecated(forRemoval = true)
-    TypeName getType();
 
     /**
      * Returns the type specification required to interpret or represent the

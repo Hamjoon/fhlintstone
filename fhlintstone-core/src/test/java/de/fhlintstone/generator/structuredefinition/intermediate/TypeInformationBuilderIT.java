@@ -23,7 +23,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
 import ca.uhn.fhir.model.api.annotation.Child;
-import com.palantir.javapoet.ClassName;
 import de.fhlintstone.accessors.AccessorProvider;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
@@ -57,13 +56,6 @@ import java.util.ArrayList;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
-import org.hl7.fhir.r4.model.BooleanType;
-import org.hl7.fhir.r4.model.CodeType;
-import org.hl7.fhir.r4.model.CodeableConcept;
-import org.hl7.fhir.r4.model.Coding;
-import org.hl7.fhir.r4.model.IntegerType;
-import org.hl7.fhir.r4.model.StringType;
-import org.hl7.fhir.r4.model.UriType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -876,7 +868,6 @@ class TypeInformationBuilderIT {
                 .satisfies(fixedValue -> {
                     assertThat(fixedValue.getLocalName()).isEqualTo("language");
                     assertThat(fixedValue.isComplex()).isFalse();
-                    assertThat(fixedValue.getType()).isEqualTo(ClassName.get(CodeType.class));
                     assertThat(fixedValue.getTypes())
                             .as("type information of fixed value for Patient.language")
                             .singleElement()
@@ -902,7 +893,6 @@ class TypeInformationBuilderIT {
                 .satisfies(fixedValue -> {
                     assertThat(fixedValue.getLocalName()).isEqualTo("active");
                     assertThat(fixedValue.isComplex()).isFalse();
-                    assertThat(fixedValue.getType()).isEqualTo(ClassName.get(BooleanType.class));
                     assertThat(fixedValue.getTypes())
                             .as("type information of fixed value for Patient.active")
                             .singleElement()
@@ -928,7 +918,6 @@ class TypeInformationBuilderIT {
                 .satisfies(fixedValue -> {
                     assertThat(fixedValue.isComplex()).isFalse();
                     assertThat(fixedValue.getLocalName()).isEqualTo("multipleBirth[x]");
-                    assertThat(fixedValue.getType()).isEqualTo(ClassName.get(IntegerType.class));
                     assertThat(fixedValue.getTypes())
                             .as("type information of fixed value for Patient.multipleBirth[x]")
                             .singleElement()
@@ -960,7 +949,6 @@ class TypeInformationBuilderIT {
                 .actual();
         assertThat(codeableConceptValue.getLocalName()).isEqualTo("maritalStatus");
         assertThat(codeableConceptValue.isComplex()).isTrue();
-        assertThat(codeableConceptValue.getType()).isEqualTo(ClassName.get(CodeableConcept.class));
         assertThat(codeableConceptValue.getTypes())
                 .as("type information of fixed value for Patient.maritalStatus")
                 .singleElement()
@@ -981,7 +969,6 @@ class TypeInformationBuilderIT {
                 .actual();
         assertThat(codingValue.getLocalName()).isEqualTo("coding");
         assertThat(codingValue.isComplex()).isTrue();
-        assertThat(codingValue.getType()).isEqualTo(ClassName.get(Coding.class));
         assertThat(codingValue.getTypes())
                 .as("type information of fixed value for Patient.maritalStatus.coding")
                 .singleElement()
@@ -1003,7 +990,6 @@ class TypeInformationBuilderIT {
                 .satisfies(component -> {
                     assertThat(component.getLocalName()).isEqualTo("code");
                     assertThat(component.isComplex()).isFalse();
-                    assertThat(component.getType()).isEqualTo(ClassName.get(CodeType.class));
                     assertThat(component.getTypes())
                             .as("type information of fixed value for Patient.maritalStatus.coding.code")
                             .singleElement()
@@ -1030,7 +1016,6 @@ class TypeInformationBuilderIT {
                 .satisfies(component -> {
                     assertThat(component.getLocalName()).isEqualTo("system");
                     assertThat(component.isComplex()).isFalse();
-                    assertThat(component.getType()).isEqualTo(ClassName.get(UriType.class));
                     assertThat(component.getTypes())
                             .as("type information of fixed value for Patient.maritalStatus.coding.system")
                             .singleElement()
@@ -1058,7 +1043,6 @@ class TypeInformationBuilderIT {
                 .satisfies(component -> {
                     assertThat(component.getLocalName()).isEqualTo("display");
                     assertThat(component.isComplex()).isFalse();
-                    assertThat(component.getType()).isEqualTo(ClassName.get(StringType.class));
                     assertThat(component.getTypes())
                             .as("type information of fixed value for Patient.maritalStatus.coding.display")
                             .singleElement()
@@ -1086,7 +1070,6 @@ class TypeInformationBuilderIT {
 
         assertThat(textValue.getLocalName()).isEqualTo("text");
         assertThat(textValue.isComplex()).isFalse();
-        assertThat(textValue.getType()).isEqualTo(ClassName.get(StringType.class));
         assertThat(textValue.getTypes())
                 .as("type information of fixed value for Patient.maritalStatus.text")
                 .singleElement()
@@ -1119,7 +1102,6 @@ class TypeInformationBuilderIT {
                 .satisfies(fixedValue -> {
                     assertThat(fixedValue.getLocalName()).isEqualTo("use");
                     assertThat(fixedValue.isComplex()).isFalse();
-                    assertThat(fixedValue.getType()).isEqualTo(ClassName.get(CodeType.class));
                     assertThat(fixedValue.getTypes())
                             .as("type information of fixed value for Patient.address.zse")
                             .singleElement()
@@ -1154,7 +1136,6 @@ class TypeInformationBuilderIT {
                 .satisfies(fixedValue -> {
                     assertThat(fixedValue.getLocalName()).isEqualTo("line");
                     assertThat(fixedValue.isComplex()).isFalse();
-                    assertThat(fixedValue.getType()).isEqualTo(ClassName.get(StringType.class));
                     assertThat(fixedValue.getTypes())
                             .as("type information of fixed value for Patient.address.line")
                             .singleElement()
@@ -1185,7 +1166,6 @@ class TypeInformationBuilderIT {
         assertThat(fixedValues).singleElement().satisfies(fixedValue -> {
             assertThat(fixedValue.getElementId()).isEqualTo("Extension.extension:fixedStringField.value[x]");
             assertThat(fixedValue.isComplex()).isFalse();
-            assertThat(fixedValue.getType()).isEqualTo(ClassName.get(StringType.class));
             assertThat(fixedValue.getTypes())
                     .as("type information of fixed value for Extension.extension:fixedStringField.value[x]")
                     .singleElement()
@@ -1218,7 +1198,6 @@ class TypeInformationBuilderIT {
                 .actual();
         assertThat(codeableConceptValue.getLocalName()).isEqualTo("type");
         assertThat(codeableConceptValue.isComplex()).isTrue();
-        assertThat(codeableConceptValue.getType()).isEqualTo(ClassName.get(CodeableConcept.class));
         assertThat(codeableConceptValue.getTypes())
                 .as("type information of fixed value for Identifier.type")
                 .singleElement()
@@ -1239,7 +1218,6 @@ class TypeInformationBuilderIT {
                 .actual();
         assertThat(codingValue.getLocalName()).isEqualTo("coding");
         assertThat(codingValue.isComplex()).isTrue();
-        assertThat(codingValue.getType()).isEqualTo(ClassName.get(Coding.class));
         assertThat(codingValue.getTypes())
                 .as("type information of fixed value for Identifier.type.coding")
                 .singleElement()
@@ -1261,7 +1239,6 @@ class TypeInformationBuilderIT {
                 .satisfies(component -> {
                     assertThat(component.getLocalName()).isEqualTo("code");
                     assertThat(component.isComplex()).isFalse();
-                    assertThat(component.getType()).isEqualTo(ClassName.get(CodeType.class));
                     assertThat(component.getTypes())
                             .as("type information of fixed value for Identifier.type.coding.code")
                             .singleElement()
@@ -1288,7 +1265,6 @@ class TypeInformationBuilderIT {
                 .satisfies(component -> {
                     assertThat(component.getLocalName()).isEqualTo("system");
                     assertThat(component.isComplex()).isFalse();
-                    assertThat(component.getType()).isEqualTo(ClassName.get(UriType.class));
                     assertThat(component.getTypes())
                             .as("type information of fixed value for Identifier.type.coding.system")
                             .singleElement()

@@ -30,6 +30,7 @@ import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.IMappedType;
+import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.fhir.ClassAnnotation;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
@@ -52,6 +53,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Named;
 import javax.lang.model.SourceVersion;
@@ -468,8 +470,9 @@ public class TypeInformationConverter implements ITypeInformationConverter {
 
     /**
      * Adds the fixed values to the class data.
+     * @throws GeneratorException
      */
-    private void createFixedValues(ClassData targetClass, ITypeInformation typeInformation) {
+    private void createFixedValues(ClassData targetClass, ITypeInformation typeInformation) throws GeneratorException {
         logger.entry(targetClass);
         for (final var fixedValue : typeInformation.getFixedValues()) {
             logger.debug("Transferring fixed value of element {}", fixedValue.getElementPath());
@@ -478,14 +481,22 @@ public class TypeInformationConverter implements ITypeInformationConverter {
         logger.exit();
     }
 
-    private IFixedValueRule createFixedValueRule(ITypeFixedValue fixedValue, Optional<String> prefix) {
+    /**
+     * Creates an {@link IFixedValueRule} to represent an {@link ITypeFixedValue} for the code generator.
+     * @param fixedValue
+     * @param prefix
+     * @return
+     * @throws GeneratorException
+     */
+    private IFixedValueRule createFixedValueRule(ITypeFixedValue fixedValue, Optional<String> prefix)
+            throws GeneratorException {
         logger.entry(fixedValue);
         final var elementId = fixedValue.getLocalName();
         final var ruleBuilder = FixedValueRule.builder()
                 .withPath(fixedValue.getElementPath())
                 .withPropertyName(elementId)
                 .withPrefix(prefix)
-                .withPropertyType(fixedValue.getType());
+                .withPropertyType(mapFixedValueType(fixedValue));
         if (fixedValue.isComplex()) {
             final var componentPrefix = prefix.isPresent() ? prefix.get() + "_" + elementId : elementId;
             for (final var componentValue : fixedValue.getComponentValues()) {
@@ -503,6 +514,50 @@ public class TypeInformationConverter implements ITypeInformationConverter {
             }
         }
         return logger.exit(ruleBuilder.build());
+    }
+
+    /**
+     * Maps the {@link ITypeSpecification} carried by an {@link ITypeFixedValue} instance to the
+     * {@link TypeName} used to create the target value.
+     * @param fixedValue
+     * @return
+     * @throws GeneratorException
+     */
+    private TypeName mapFixedValueType(ITypeFixedValue fixedValue) throws GeneratorException {
+        logger.entry(fixedValue);
+        final var typeSpecifications = fixedValue.getTypes();
+        switch (typeSpecifications.size()) {
+            case 0:
+                throw logger.throwing(new GeneratorException(String.format(
+                        "Unable to determine type to represent element %s as a fixed value",
+                        fixedValue.getElementId())));
+            case 1:
+                final var typeSpecification = typeSpecifications.iterator().next();
+                if (typeSpecification.hasProfiles()) {
+                    logger.warn(
+                            "Profiles of fixed value of element {} is currently not supported and will be ignored",
+                            fixedValue.getElementId());
+                }
+                if (typeSpecification.hasTargetProfiles()) {
+                    logger.warn(
+                            "Target profiles of fixed value of element {} is currently not supported and will be ignored",
+                            fixedValue.getElementId());
+                }
+                final var mappedType = this.frameworkTypeLocator.determineType(typeSpecification.getTypeCodeURI());
+                if (mappedType.isEmpty()) {
+                    throw logger.throwing(new GeneratorException(String.format(
+                            "Unable to determine framework type to represent element %s as a fixed value (type code: %s)",
+                            fixedValue.getElementId(), typeSpecification.getTypeCode())));
+                } else {
+                    return logger.exit(mappedType.get());
+                }
+            default:
+                final String conflictingTypeCodes =
+                        typeSpecifications.stream().map(t -> t.getTypeCode()).collect(Collectors.joining(","));
+                throw logger.throwing(new GeneratorException(String.format(
+                        "Unable to uniquely determine type to represent element %s as a fixed value (conflicting types: %s)",
+                        fixedValue.getElementId(), conflictingTypeCodes)));
+        }
     }
 
     private String determineStructureDefintionUrl(ITypeInformation typeInformation) {

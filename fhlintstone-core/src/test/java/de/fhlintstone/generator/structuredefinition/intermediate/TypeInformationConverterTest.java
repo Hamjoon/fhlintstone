@@ -20,6 +20,7 @@
 package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -31,6 +32,7 @@ import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.IMappedType;
+import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.accessors.model.StringifiedValue;
 import de.fhlintstone.fhir.ClassAnnotation;
 import de.fhlintstone.generator.GeneratorException;
@@ -616,27 +618,53 @@ class TypeInformationConverterTest {
     }
 
     @Test
-    void test_MustTransferFixedValue_ForSimpleValue() throws GeneratorException {
+    void test_MustTransferFixedValue_ForSimpleValue_NoTypeCode() throws GeneratorException {
         final var targetValue = mock(StringifiedValue.class);
         when(targetValue.getValue()).thenReturn("the value");
         when(targetValue.isLiteral()).thenReturn(true);
-
-        final var propertyType = mock(TypeName.class);
-        final var mappedPropertyType = mock(IMappedType.class);
-        when(mappedPropertyType.getType()).thenReturn(Optional.of(propertyType));
 
         final var simpleFixedValue = mock(ITypeFixedValue.class);
         when(simpleFixedValue.isComplex()).thenReturn(false);
         when(simpleFixedValue.getElementId()).thenReturn("Parent.elementId");
         when(simpleFixedValue.getElementPath()).thenReturn("Parent.elementId");
         when(simpleFixedValue.getLocalName()).thenReturn("elementId");
-        when(simpleFixedValue.getType()).thenReturn(propertyType);
+        when(simpleFixedValue.getTypes()).thenReturn(ImmutableList.of());
         when(simpleFixedValue.getValue()).thenReturn(Optional.of(targetValue));
 
         mockDefaultClassHeader();
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of(simpleFixedValue));
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
+
+        assertThatExceptionOfType(GeneratorException.class)
+                .isThrownBy(() -> this.converter.buildGeneratorModel(this.processConfiguration, this.typeInformation));
+    }
+
+    @Test
+    void test_MustTransferFixedValue_ForSimpleValue_SingleTypeCode() throws GeneratorException {
+        final var targetValue = mock(StringifiedValue.class);
+        when(targetValue.getValue()).thenReturn("the value");
+        when(targetValue.isLiteral()).thenReturn(true);
+
+        final var typeCodeURI = mock(URI.class);
+        final var fixedValueType = mock(ITypeSpecification.class);
+        when(fixedValueType.getTypeCodeURI()).thenReturn(typeCodeURI);
+
+        final var simpleFixedValue = mock(ITypeFixedValue.class);
+        when(simpleFixedValue.isComplex()).thenReturn(false);
+        when(simpleFixedValue.getElementId()).thenReturn("Parent.elementId");
+        when(simpleFixedValue.getElementPath()).thenReturn("Parent.elementId");
+        when(simpleFixedValue.getLocalName()).thenReturn("elementId");
+        when(simpleFixedValue.getTypes()).thenReturn(ImmutableList.of(fixedValueType));
+        when(simpleFixedValue.getValue()).thenReturn(Optional.of(targetValue));
+
+        mockDefaultClassHeader();
+        when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of(simpleFixedValue));
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
+
+        final var propertyType = mock(TypeName.class);
+        when(this.frameworkTypeLocator.determineType(typeCodeURI)).thenReturn(Optional.of(propertyType));
 
         final var classData = this.converter.buildGeneratorModel(this.processConfiguration, this.typeInformation);
         assertThat(classData.getFixedValueRules()).hasSize(1).allSatisfy(rule -> {
@@ -651,49 +679,91 @@ class TypeInformationConverterTest {
     }
 
     @Test
+    void test_MustTransferFixedValue_ForSimpleValue_MultipleTypeCodes() throws GeneratorException {
+        final var targetValue = mock(StringifiedValue.class);
+        when(targetValue.getValue()).thenReturn("the value");
+        when(targetValue.isLiteral()).thenReturn(true);
+
+        final var typeCodeURI1 = mock(URI.class);
+        final var fixedValueType1 = mock(ITypeSpecification.class);
+        when(fixedValueType1.getTypeCodeURI()).thenReturn(typeCodeURI1);
+
+        final var typeCodeURI2 = mock(URI.class);
+        final var fixedValueType2 = mock(ITypeSpecification.class);
+        when(fixedValueType2.getTypeCodeURI()).thenReturn(typeCodeURI2);
+
+        final var simpleFixedValue = mock(ITypeFixedValue.class);
+        when(simpleFixedValue.isComplex()).thenReturn(false);
+        when(simpleFixedValue.getElementId()).thenReturn("Parent.elementId");
+        when(simpleFixedValue.getElementPath()).thenReturn("Parent.elementId");
+        when(simpleFixedValue.getLocalName()).thenReturn("elementId");
+        when(simpleFixedValue.getTypes()).thenReturn(ImmutableList.of(fixedValueType1, fixedValueType2));
+        when(simpleFixedValue.getValue()).thenReturn(Optional.of(targetValue));
+
+        mockDefaultClassHeader();
+        when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of(simpleFixedValue));
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
+
+        assertThatExceptionOfType(GeneratorException.class)
+                .isThrownBy(() -> this.converter.buildGeneratorModel(this.processConfiguration, this.typeInformation));
+    }
+
+    @Test
     void test_MustTransferFixedValue_ForComplexValue() throws GeneratorException {
         final var component1Value = mock(StringifiedValue.class);
         when(component1Value.getValue()).thenReturn("the value");
         when(component1Value.isLiteral()).thenReturn(false);
 
+        final var component1TypeCodeURI = mock(URI.class);
+        final var component1FixedValueType = mock(ITypeSpecification.class);
+        when(component1FixedValueType.getTypeCodeURI()).thenReturn(component1TypeCodeURI);
+
         final var component1PropertyType = mock(TypeName.class);
-        final var mappedComponent1PropertyType = mock(IMappedType.class);
-        when(mappedComponent1PropertyType.getType()).thenReturn(Optional.of(component1PropertyType));
+        when(this.frameworkTypeLocator.determineType(component1TypeCodeURI))
+                .thenReturn(Optional.of(component1PropertyType));
 
         final var component1FixedValue = mock(ITypeFixedValue.class);
         when(component1FixedValue.isComplex()).thenReturn(false);
         when(component1FixedValue.getElementId()).thenReturn("Parent.elementId.stringElement");
         when(component1FixedValue.getElementPath()).thenReturn("Parent.elementId.stringElement");
         when(component1FixedValue.getLocalName()).thenReturn("stringElement");
-        when(component1FixedValue.getType()).thenReturn(component1PropertyType);
+        when(component1FixedValue.getTypes()).thenReturn(ImmutableList.of(component1FixedValueType));
         when(component1FixedValue.getValue()).thenReturn(Optional.of(component1Value));
 
         final var component2Value = mock(StringifiedValue.class);
         when(component2Value.getValue()).thenReturn("42");
         when(component2Value.isLiteral()).thenReturn(true);
 
+        final var component2TypeCodeURI = mock(URI.class);
+        final var component2FixedValueType = mock(ITypeSpecification.class);
+        when(component2FixedValueType.getTypeCodeURI()).thenReturn(component2TypeCodeURI);
+
         final var component2PropertyType = mock(TypeName.class);
-        final var mappedComponent2PropertyType = mock(IMappedType.class);
-        when(mappedComponent2PropertyType.getType()).thenReturn(Optional.of(component2PropertyType));
+        when(this.frameworkTypeLocator.determineType(component2TypeCodeURI))
+                .thenReturn(Optional.of(component2PropertyType));
 
         final var component2FixedValue = mock(ITypeFixedValue.class);
         when(component2FixedValue.isComplex()).thenReturn(false);
         when(component2FixedValue.getElementId()).thenReturn("Parent.elementId.integerElement");
         when(component2FixedValue.getElementPath()).thenReturn("Parent.elementId.integerElement");
         when(component2FixedValue.getLocalName()).thenReturn("integerElement");
-        when(component2FixedValue.getType()).thenReturn(component2PropertyType);
+        when(component2FixedValue.getTypes()).thenReturn(ImmutableList.of(component2FixedValueType));
         when(component2FixedValue.getValue()).thenReturn(Optional.of(component2Value));
 
+        final var complexTypeCodeURI = mock(URI.class);
+        final var complexFixedValueType = mock(ITypeSpecification.class);
+        when(complexFixedValueType.getTypeCodeURI()).thenReturn(complexTypeCodeURI);
+
         final var complexPropertyType = mock(TypeName.class);
-        final var mappedComplexPropertyType = mock(IMappedType.class);
-        when(mappedComplexPropertyType.getType()).thenReturn(Optional.of(complexPropertyType));
+        when(this.frameworkTypeLocator.determineType(complexTypeCodeURI)).thenReturn(Optional.of(complexPropertyType));
 
         final var complexFixedValue = mock(ITypeFixedValue.class);
         when(complexFixedValue.isComplex()).thenReturn(true);
         when(complexFixedValue.getElementId()).thenReturn("Parent.elementId");
         when(complexFixedValue.getElementPath()).thenReturn("Parent.elementId");
         when(complexFixedValue.getLocalName()).thenReturn("elementId");
-        when(complexFixedValue.getType()).thenReturn(complexPropertyType);
+        when(complexFixedValue.getTypes()).thenReturn(ImmutableList.of(complexFixedValueType));
         when(complexFixedValue.getComponentValues())
                 .thenReturn(ImmutableList.of(component1FixedValue, component2FixedValue));
 

@@ -885,8 +885,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             if (extensionType == ExtensionType.SIMPLE) {
                 // For a simple extension, the type of the value[x] element determines the
                 // attribute type (because the generated attributes will be incorporated into
-                // the
-                // top-level class).
+                // the top-level class).
                 final var extensionElementTree = this.elementTreeBuilder.buildElementTree(extensionAccessor);
                 final var valueNode = extensionElementTree
                         .getNode("Extension.value[x]")
@@ -1112,29 +1111,20 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     private Optional<ITypeFixedValue> generateFixedValuesForChildNodes(
             IElementTreeNode node, Map<String, TypeInformation> targetTypes) throws GeneratorException {
         logger.entry(node);
-        final var topLevelTypeURI = node.getTree()
-                .getStructureDefinition()
-                .getUrl()
-                .map(URI::create)
-                .orElseThrow();
         final var snapshotElement = node.getSnapshotElement();
         final var childValues = new ArrayList<ITypeFixedValue>();
         for (final var child : node.getChildren()) {
             childValues.addAll(generateFixedValuesForNode(child, targetTypes));
         }
         if (!childValues.isEmpty()) {
-            final var mappedType = getTypeForFixedValue(snapshotElement, topLevelTypeURI);
-            if (mappedType.isPresent()) {
-                final var nodeValue = TypeFixedValue.builder()
-                        .withElementId(snapshotElement.getId().orElseThrow())
-                        .withElementPath(snapshotElement.getPath().orElseThrow())
-                        .withLocalName(node.getLocalName())
-                        .withType(mappedType.get().getType().orElseThrow())
-                        .withTypes(getTypes(snapshotElement))
-                        .build();
-                childValues.forEach(nodeValue::addComponentValue);
-                return logger.exit(Optional.of(nodeValue));
-            }
+            final var nodeValue = TypeFixedValue.builder()
+                    .withElementId(snapshotElement.getId().orElseThrow())
+                    .withElementPath(snapshotElement.getPath().orElseThrow())
+                    .withLocalName(node.getLocalName())
+                    .withTypes(getTypes(snapshotElement))
+                    .build();
+            childValues.forEach(nodeValue::addComponentValue);
+            return logger.exit(Optional.of(nodeValue));
         }
         return logger.exit(Optional.empty());
     }
@@ -1159,39 +1149,26 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     private Optional<ITypeFixedValue> generateFixedValueForNodeValue(IElementTreeNode node)
             throws UnsupportedTypeException, GeneratorException {
         logger.entry(node);
-        final var topLevelTypeURI = node.getTree()
-                .getStructureDefinition()
-                .getUrl()
-                .map(URI::create)
-                .orElseThrow();
         final var snapshotElement = node.getSnapshotElement();
         // an ElementDefinition can have either a fixed value or a pattern, but not both
         final var nodeFixedOrPattern = snapshotElement.getFixed().or(snapshotElement::getPattern);
         if (nodeFixedOrPattern.isPresent()) {
             if (nodeFixedOrPattern.get() instanceof final IPrimitiveTypeAccessor primitiveAccessor) {
                 // we can use the primitive type to generate the value directly
-                final var mappedType = getTypeForFixedValue(snapshotElement, topLevelTypeURI);
-                if (mappedType.isPresent()) {
-                    return logger.exit(Optional.of(TypeFixedValue.builder()
-                            .withElementId(snapshotElement.getId().orElseThrow())
-                            .withElementPath(snapshotElement.getPath().orElseThrow())
-                            .withLocalName(node.getLocalName())
-                            .withType(mappedType.get().getType().orElseThrow())
-                            .withTypes(getTypes(snapshotElement))
-                            .withValue(primitiveAccessor.getStringifiedValue())
-                            .build()));
-                }
+                return logger.exit(Optional.of(TypeFixedValue.builder()
+                        .withElementId(snapshotElement.getId().orElseThrow())
+                        .withElementPath(snapshotElement.getPath().orElseThrow())
+                        .withLocalName(node.getLocalName())
+                        .withTypes(getTypes(snapshotElement))
+                        .withValue(primitiveAccessor.getStringifiedValue())
+                        .build()));
             } else {
                 // we have to examine the properties of the value and transfer them individually
-                final var mappedType = getTypeForFixedValue(snapshotElement, topLevelTypeURI);
-                if (mappedType.isPresent()) {
-                    return logger.exit(generateFixedValueForProperties(
-                            nodeFixedOrPattern.get(),
-                            mappedType.get().getType().orElseThrow(),
-                            snapshotElement.getId().orElseThrow(),
-                            snapshotElement.getPath().orElseThrow(),
-                            node.getLocalName()));
-                }
+                return logger.exit(generateFixedValueForProperties(
+                        nodeFixedOrPattern.get(),
+                        snapshotElement.getId().orElseThrow(),
+                        snapshotElement.getPath().orElseThrow(),
+                        node.getLocalName()));
             }
         }
         return logger.exit(Optional.empty());
@@ -1202,8 +1179,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * @throws GeneratorException
      */
     private Optional<ITypeFixedValue> generateFixedValueForProperties(
-            final IBaseAccessor propertyContainer, TypeName type, String id, String path, String localName)
-            throws GeneratorException {
+            final IBaseAccessor propertyContainer, String id, String path, String localName) throws GeneratorException {
         logger.entry(propertyContainer);
         final var properties = propertyContainer.children().stream()
                 .filter(IPropertyAccessor::hasValues)
@@ -1213,7 +1189,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                     .withElementId(id)
                     .withElementPath(path)
                     .withLocalName(localName)
-                    .withType(type)
                     .withTypes(getTypes(propertyContainer))
                     .build();
             for (final var property : properties) {
@@ -1232,70 +1207,25 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                             .withElementId(propertyId)
                             .withElementPath(propertyPath)
                             .withLocalName(property.getName())
-                            .withType(this.frameworkTypeLocator.getPrimitiveType(
-                                    stringifiedValue.orElseThrow().getDatatype()))
                             .withTypes(getTypes(property))
                             .withValue(stringifiedValue)
                             .build());
                 } else {
                     // we have to examine the sub-properties
-                    Optional<TypeName> propertyType = Optional.empty();
-                    try {
-                        final var propertyTypeReference =
-                                this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(
-                                        property.getTypeCode());
-                        propertyType = this.frameworkTypeLocator.determineType(propertyTypeReference);
-                    } catch (final URISyntaxException e) {
-                        logger.debug("Error resolving type code {}", property.getTypeCode(), e);
-                    }
-                    if (propertyType.isPresent()) {
-                        final var subPropertyValue = generateFixedValueForProperties(
-                                propertyValue, propertyType.get(), propertyId, propertyPath, property.getName());
-                        if (subPropertyValue.isPresent()) {
-                            nodeValue.addComponentValue(subPropertyValue.get());
-                        } else {
-                            logger.warn(
-                                    "Property {} has non-primitive value of type {} and did not provide any sub-properties and will be ignored",
-                                    property.getName(),
-                                    propertyValue.getClass().getCanonicalName());
-                        }
+                    final var subPropertyValue = generateFixedValueForProperties(
+                            propertyValue, propertyId, propertyPath, property.getName());
+                    if (subPropertyValue.isPresent()) {
+                        nodeValue.addComponentValue(subPropertyValue.get());
                     } else {
                         logger.warn(
-                                "Type of property {} ({}) cannot be resolved to a framework type and will be ignored",
+                                "Property {} has non-primitive value of type {} and did not provide any sub-properties and will be ignored",
                                 property.getName(),
-                                property.getTypeCode());
+                                propertyValue.getClass().getCanonicalName());
                     }
                 }
             }
             return logger.exit(Optional.of(nodeValue));
         }
         return logger.exit(Optional.empty());
-    }
-
-    private Optional<IMappedType> getTypeForFixedValue(IElementDefinitionAccessor element, URI topLevelTypeURI) {
-        logger.entry(element);
-        try {
-            final var types = getModelTypes(element, topLevelTypeURI);
-            switch (types.size()) {
-                case 0:
-                    logger.warn(
-                            "Unable to determine type to represent element {} as a fixed value, ignoring subtree",
-                            element.getId().orElse("?"));
-                    return logger.exit(Optional.empty());
-                case 1:
-                    return logger.exit(Optional.of(types.iterator().next()));
-                default:
-                    logger.warn(
-                            "Unable to uniquely determine type to represent element {} as a fixed value, ignoring subtree",
-                            element.getId().orElse("?"));
-                    return logger.exit(Optional.empty());
-            }
-        } catch (final GeneratorException e) {
-            logger.warn(
-                    "Unable to determine types to represent element {} as a fixed value, ignoring subtree",
-                    element.getId().orElse("?"),
-                    e);
-            return logger.exit(Optional.empty());
-        }
     }
 }

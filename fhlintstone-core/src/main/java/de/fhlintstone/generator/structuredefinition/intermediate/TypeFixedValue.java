@@ -21,7 +21,6 @@ package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
-import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.accessors.model.StringifiedValue;
 import java.util.ArrayList;
@@ -48,10 +47,6 @@ public final class TypeFixedValue implements ITypeFixedValue {
 
     @Getter
     private final String localName;
-
-    @Getter
-    @Deprecated(forRemoval = true)
-    private final TypeName type;
 
     @Getter
     @Singular
