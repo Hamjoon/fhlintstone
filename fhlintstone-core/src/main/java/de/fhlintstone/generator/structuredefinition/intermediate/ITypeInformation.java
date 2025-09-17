@@ -26,7 +26,6 @@ import de.fhlintstone.process.config.NestedClassConfiguration;
 import de.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 import java.net.URI;
 import java.util.Optional;
-import org.hl7.fhir.instance.model.api.IBaseResource;
 
 /**
  * A representation of a FHIR type that is used to generated Java code. This is
@@ -51,14 +50,6 @@ public interface ITypeInformation {
      * @return the URI identifying the resource including the version suffix
      */
     Optional<String> getVersionedResourceUrl();
-
-    /**
-     * Returns the FHIR resource containing the type For nested types, this method
-     * returns the resource of the top-level type.
-     *
-     * @return the FHIR resource containing the type
-     */
-    IBaseResource getResource();
 
     /**
      * Returns the URI of the base the StructureDefinition is derived from.
@@ -106,6 +97,9 @@ public interface ITypeInformation {
      *
      * @return the {@link ClassAnnotation}
      */
+    // FIXME move getClassAnnotation() to the TypeInformationConverter
+    // This is less than trivial because it requires a re-design of
+    // StructureDefinitionIntrospector.getClassAnnotation(...)
     Optional<ClassAnnotation> getClassAnnotation();
 
     /**

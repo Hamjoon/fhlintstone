@@ -5,7 +5,7 @@
     "fshType": "Extension",
     "fshFile": "extensions.fsh",
     "startLine": 10,
-    "endLine": 29
+    "endLine": 32
   },
   {
     "outputFile": "StructureDefinition-test-extension-simple.json",
@@ -22,5 +22,21 @@
     "fshFile": "profile.fsh",
     "startLine": 1,
     "endLine": 9
+  },
+  {
+    "outputFile": "StructureDefinition-test-sub-extension-datetime.json",
+    "fshName": "TestSubExtensionDatetime",
+    "fshType": "Extension",
+    "fshFile": "extensions.fsh",
+    "startLine": 43,
+    "endLine": 50
+  },
+  {
+    "outputFile": "StructureDefinition-test-sub-extension-string.json",
+    "fshName": "TestSubExtensionString",
+    "fshType": "Extension",
+    "fshFile": "extensions.fsh",
+    "startLine": 34,
+    "endLine": 41
   }
 ]

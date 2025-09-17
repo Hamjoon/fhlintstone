@@ -43,6 +43,42 @@ class BaseAccessorR5Test {
     }
 
     @Test
+    void test_Id_WithValue() {
+        final var base = mock(Base.class);
+        when(base.getIdBase()).thenReturn("foo");
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new BaseAccessorR5(cache, base);
+        assertThat(accessor.getId()).contains("foo");
+    }
+
+    @Test
+    void test_Id_WithoutValue() {
+        final var base = mock(Base.class);
+        when(base.getIdBase()).thenReturn(null);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new BaseAccessorR5(cache, base);
+        assertThat(accessor.getId()).isEmpty();
+    }
+
+    @Test
+    void test_FhirType_WithValue() {
+        final var base = mock(Base.class);
+        when(base.fhirType()).thenReturn("foo");
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new BaseAccessorR5(cache, base);
+        assertThat(accessor.getFhirType()).contains("foo");
+    }
+
+    @Test
+    void test_FhirType_WithoutValue() {
+        final var base = mock(Base.class);
+        when(base.fhirType()).thenReturn(null);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new BaseAccessorR5(cache, base);
+        assertThat(accessor.getFhirType()).isEmpty();
+    }
+
+    @Test
     void test_Children() {
         final var property1 = mock(Property.class, "property 1");
         final var property2 = mock(Property.class, "property 2");

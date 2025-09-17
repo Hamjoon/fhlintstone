@@ -65,4 +65,15 @@ public final class ElementTypeRefComponentAccessorR4 extends ElementAccessorR4
             return ImmutableList.of();
         }
     }
+
+    @Override
+    public ImmutableList<ICanonicalTypeAccessor> getTargetProfile() {
+        if (this.typeRefComponent.hasTargetProfile()) {
+            return ImmutableList.copyOf(this.typeRefComponent.getTargetProfile().stream()
+                    .map(profile -> getCache().getAccessor(profile, ICanonicalTypeAccessor.class))
+                    .toList());
+        } else {
+            return ImmutableList.of();
+        }
+    }
 }

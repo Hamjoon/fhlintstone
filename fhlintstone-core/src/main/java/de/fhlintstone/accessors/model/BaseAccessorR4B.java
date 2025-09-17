@@ -54,6 +54,16 @@ public class BaseAccessorR4B extends Accessor implements IBaseAccessor {
     }
 
     @Override
+    public Optional<String> getId() {
+        return Optional.ofNullable(this.base.getIdBase());
+    }
+
+    @Override
+    public Optional<String> getFhirType() {
+        return Optional.ofNullable(this.base.fhirType());
+    }
+
+    @Override
     public ImmutableList<IPropertyAccessor> children() {
         return this.base.children().stream()
                 .map(child -> getCache().getAccessor(child, IPropertyAccessor.class))

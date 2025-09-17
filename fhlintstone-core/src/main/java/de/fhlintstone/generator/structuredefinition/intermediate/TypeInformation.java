@@ -30,7 +30,6 @@ import java.util.Optional;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import org.hl7.fhir.instance.model.api.IBaseResource;
 
 /**
  * Default implementation of {@link ITypeInformation}.
@@ -45,9 +44,6 @@ public final class TypeInformation implements ITypeInformation {
     @Getter
     @Builder.Default
     private final Optional<String> versionedResourceUrl = Optional.empty();
-
-    @Getter
-    private final IBaseResource resource;
 
     @Getter
     private final URI baseDefinition;

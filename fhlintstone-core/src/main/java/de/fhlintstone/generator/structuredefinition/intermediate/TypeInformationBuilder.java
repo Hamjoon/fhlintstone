@@ -27,10 +27,13 @@ import com.google.common.collect.ImmutableSet;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.IAccessorProvider;
+import de.fhlintstone.accessors.UnsupportedTypeException;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.IMappedType;
+import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.accessors.implementations.MappedType;
 import de.fhlintstone.accessors.implementations.TypeLocatorException;
+import de.fhlintstone.accessors.implementations.TypeSpecification;
 import de.fhlintstone.accessors.model.IBaseAccessor;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
 import de.fhlintstone.accessors.model.IPrimitiveTypeAccessor;
@@ -55,9 +58,9 @@ import de.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import javax.inject.Inject;
@@ -256,7 +259,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         final var newType = TypeInformation.builder()
                 .withResourceURI(uri)
                 .withVersionedResourceUrl(topLevelAccessor.getVersionedUrl())
-                .withResource(resource)
                 .withElementId(Optional.of(elementId))
                 .withGenerated(true)
                 .withDefinitionName(typeCode)
@@ -341,7 +343,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         logger.debug("StructureDefinition {} is a framework type that does not require a generated class", uri);
         final var newType = TypeInformation.builder()
                 .withResourceURI(uri)
-                .withResource(resource)
                 .withDefinitionName(accessor.getName().orElseThrow())
                 .withDescription(accessor.getDescription())
                 .withGenerated(false)
@@ -360,7 +361,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         logger.debug("StructureDefinition {} is a simple extension that does not require a generated class", uri);
         final var newType = TypeInformation.builder()
                 .withResourceURI(uri)
-                .withResource(resource)
                 .withDefinitionName(accessor.getName().orElseThrow())
                 .withDescription(accessor.getDescription())
                 .withGenerated(false)
@@ -429,7 +429,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         final var newType = TypeInformation.builder()
                 .withResourceURI(uri)
                 .withVersionedResourceUrl(accessor.getVersionedUrl())
-                .withResource(resource)
                 .withDefinitionName(accessor.getName().orElseThrow())
                 .withDescription(accessor.getDescription())
                 .withGenerated(true)
@@ -557,6 +556,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 final var valueNode = slice.getChild("value[x]")
                         .orElseThrow(() -> new GeneratorException(
                                 String.format("Element Extension.value[x] is missing in element %s", slice.getId())));
+                final var types = getTypes(valueNode.getSnapshotElement());
                 final var modelTypes = getModelTypes(valueNode.getSnapshotElement(), information.getResourceURI());
                 final var valueSet = getBindingValueSet(valueNode.getSnapshotElement());
                 final var element = slice.getSnapshotElement();
@@ -564,9 +564,9 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 information.addAttribute(TypeAttribute.builder()
                         .withFhirName(fhirName)
                         .withElementId(slice.getId())
-                        .withElement(element)
                         .withMin(mapMinCardinality(element))
                         .withMax(mapMaxCardinality(element))
+                        .withTypes(types)
                         .withModelTypes(modelTypes)
                         .withExtensionUrl(Optional.of(fhirName))
                         .withExtension(true)
@@ -581,6 +581,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         .map(canonical -> canonical.getValue().orElse(""))
                         .filter(s -> !Strings.isNullOrEmpty(s))
                         .toList();
+                final var types = getTypesForExtension(slice.getSnapshotElement());
                 final var modelTypes = getModelTypes(slice.getId(), profileStrings);
                 final var element = slice.getSnapshotElement();
                 final var typeProfile = element.getType().stream()
@@ -592,9 +593,9 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 information.addAttribute(TypeAttribute.builder()
                         .withFhirName(fhirName)
                         .withElementId(slice.getId())
-                        .withElement(element)
                         .withMin(mapMinCardinality(element))
                         .withMax(mapMaxCardinality(element))
+                        .withTypes(types)
                         .withModelTypes(modelTypes)
                         .withExtensionUrl(typeProfile)
                         .withExtension(true)
@@ -620,6 +621,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         for (final var node : elementTreeNode.getChildren()) {
             final var fhirName = node.getLocalName();
             if (node.getBaseRelationship() == ElementBaseRelationship.ADDED) {
+                final var types = getTypes(node.getSnapshotElement());
                 final var modelTypes = getModelTypes(node.getSnapshotElement(), information.getResourceURI());
                 final var valueSet = getBindingValueSet(node.getSnapshotElement());
                 final var element = node.getSnapshotElement();
@@ -628,9 +630,9 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 information.addAttribute(TypeAttribute.builder()
                         .withFhirName(fhirName)
                         .withElementId(node.getId())
-                        .withElement(element)
                         .withMin(mapMinCardinality(element))
                         .withMax(mapMaxCardinality(element))
+                        .withTypes(types)
                         .withModelTypes(modelTypes)
                         .withExtension(false)
                         .withModifier(false)
@@ -683,14 +685,15 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                     String.format("Type of extension %s is not present or not unique", element.getId())));
         }
 
+        final var types = getTypesForExtension(element);
         final var modelTypes = getModelTypes(extensionNode.getId(), extensionProfiles);
         final var valueSet = getBindingValueSet(element);
         information.addAttribute(TypeAttribute.builder()
                 .withFhirName(fhirName)
-                .withElement(element)
                 .withElementId(extensionNode.getId())
                 .withMin(mapMinCardinality(element))
                 .withMax(mapMaxCardinality(element))
+                .withTypes(types)
                 .withModelTypes(modelTypes)
                 .withExtension(isExtension || isModifierExtension)
                 .withModifier(isModifierExtension)
@@ -752,6 +755,94 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     }
 
     /**
+     * Converts the FHIR type specification of an element definition for a non-extension element.
+     */
+    private ImmutableCollection<ITypeSpecification> getTypes(IElementDefinitionAccessor element)
+            throws GeneratorException {
+        logger.entry(element);
+        final var elementId = element.getId().orElse("(no ID)");
+        final var result = new ArrayList<ITypeSpecification>();
+        for (final var accessor : element.getType()) {
+            try {
+                final var typeCode = accessor.getCode()
+                        .orElseThrow(() -> logger.throwing(new GeneratorException(
+                                String.format("Invalid ElementDefinition %s: type.code is missing", elementId))));
+                final var typeCodeURI = this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(typeCode);
+                final var builder =
+                        TypeSpecification.builder().withTypeCode(typeCode).withTypeCodeURI(typeCodeURI);
+                for (final var profile : accessor.getProfile()) {
+                    final var value = profile.getValue();
+                    if (value.isPresent()) {
+                        final var profileURI =
+                                this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(value.get());
+                        builder.withProfile(value.get()).withProfileURI(profileURI);
+                    }
+                }
+                for (final var targetProfile : accessor.getTargetProfile()) {
+                    final var value = targetProfile.getValue();
+                    if (value.isPresent()) {
+                        final var profileURI =
+                                this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(value.get());
+                        builder.withProfile(value.get()).withProfileURI(profileURI);
+                    }
+                }
+                result.add(builder.build());
+            } catch (final URISyntaxException e) {
+                throw logger.throwing(new GeneratorException(
+                        String.format("Invalid ElementDefinition %s: invalid URI", elementId), e));
+            }
+        }
+        return logger.exit(ImmutableList.copyOf(result));
+    }
+
+    /**
+     * Determines the FHIR type specification of a property
+     * @param property
+     * @return
+     * @throws GeneratorException
+     */
+    private ImmutableCollection<ITypeSpecification> getTypes(IPropertyAccessor property) throws GeneratorException {
+        logger.entry(property);
+        try {
+            final var typeCode = property.getTypeCode();
+            final var typeCodeURI = this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(typeCode);
+            final var spec = TypeSpecification.builder()
+                    .withTypeCode(typeCode)
+                    .withTypeCodeURI(typeCodeURI)
+                    .build();
+            return logger.exit(ImmutableList.of(spec));
+        } catch (final URISyntaxException e) {
+            throw logger.throwing(new GeneratorException(
+                    String.format("Invalid property definition %s: invalid URI", property.getName()), e));
+        }
+    }
+
+    /**
+     * Determines the FHIR type specification of a property
+     * @param property
+     * @return
+     * @throws GeneratorException
+     */
+    private ImmutableCollection<ITypeSpecification> getTypes(IBaseAccessor base) throws GeneratorException {
+        logger.entry(base);
+        try {
+            final var typeCode = base.getFhirType().orElseThrow();
+            final var typeCodeURI = this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(typeCode);
+            final var spec = TypeSpecification.builder()
+                    .withTypeCode(typeCode)
+                    .withTypeCodeURI(typeCodeURI)
+                    .build();
+            return logger.exit(ImmutableList.of(spec));
+        } catch (final URISyntaxException | NoSuchElementException e) {
+            throw logger.throwing(new GeneratorException(
+                    String.format(
+                            "Invalid base definition %s: invalid URI",
+                            base.getId().orElse("(no id)")),
+                    e));
+        }
+    }
+
+    /**
      * Determines the HAPI types that represent the FHIR types of an element for a
      * non-extension element.
      */
@@ -777,6 +868,79 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         } catch (final TypeLocatorException e) {
             throw logger.throwing(new GeneratorException(e.getMessage(), e));
         }
+    }
+
+    /**
+     * Converts the FHIR type specification of an element definition for an extension element.
+     */
+    private ImmutableCollection<ITypeSpecification> getTypesForExtension(IElementDefinitionAccessor element)
+            throws GeneratorException {
+        logger.entry(element);
+        final var extensionURIs = getExtensionURIs(element);
+        // For a simple extension with a single type, we have to incorporate the
+        // extension into the top-level class.
+        if (extensionURIs.size() == 1) {
+            final var extensionAccessor = getExtensionAccessor(extensionURIs.getFirst());
+            final var extensionType = this.structureDefinitionIntrospector.getExtensionType(extensionAccessor);
+            if (extensionType == ExtensionType.SIMPLE) {
+                // For a simple extension, the type of the value[x] element determines the
+                // attribute type (because the generated attributes will be incorporated into
+                // the
+                // top-level class).
+                final var extensionElementTree = this.elementTreeBuilder.buildElementTree(extensionAccessor);
+                final var valueNode = extensionElementTree
+                        .getNode("Extension.value[x]")
+                        .orElseThrow(() -> new GeneratorException(String.format(
+                                "Element Extension.value[x] is missing in Extension %s",
+                                extensionAccessor.getUrl().orElse("?"))));
+                return logger.exit(getTypes(valueNode.getSnapshotElement()));
+            }
+        }
+        // For a complex extension or a simple extension with multiple profiles, we
+        // return the original reference because the extension
+        // has to be generated as a separate class.
+        return logger.exit(getTypes(element));
+    }
+
+    /**
+     * Retrieves an accessor to examine an extension element.
+     */
+    private IStructureDefinitionAccessor getExtensionAccessor(URI extensionURI) throws GeneratorException {
+        logger.entry(extensionURI);
+        final IBaseResource extensionResource;
+        try {
+            extensionResource = this.packageRegistry
+                    .getUniqueResource(FhirResourceType.STRUCTURE_DEFINITION, extensionURI)
+                    .orElseThrow(() -> logger.throwing(new GeneratorException(
+                            String.format("Type of extension %s could not be located", extensionURI))));
+        } catch (final AmbiguousResourceURIException e) {
+            throw logger.throwing(new GeneratorException(
+                    String.format("Type of extension %s could not be located", extensionURI), e));
+        }
+        final var extensionAccessor = this.accessorProvider.provideStructureDefinitionAccessor(extensionResource);
+        return logger.exit(extensionAccessor);
+    }
+
+    /**
+     * Determines the profile URIs of an extension element.
+     * @param element
+     * @return
+     * @throws GeneratorException
+     */
+    private List<URI> getExtensionURIs(IElementDefinitionAccessor element) throws GeneratorException {
+        logger.entry(element);
+        final var extensionProfiles = element.getType().stream()
+                .filter(type -> type.getCode().orElse("").equals("Extension"))
+                .flatMap(type -> type.getProfile().stream())
+                .map(canonical -> canonical.getValue().orElse(""))
+                .filter(s -> !Strings.isNullOrEmpty(s))
+                .map(profile -> URI.create(profile))
+                .toList();
+        if (extensionProfiles.isEmpty()) {
+            throw logger.throwing(new GeneratorException(String.format(
+                    "Extension %s does not have a profile set", element.getId().orElse("(no ID)"))));
+        }
+        return logger.exit(extensionProfiles);
     }
 
     /**
@@ -853,8 +1017,9 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 
     /**
      * Generates the fixed/pattern value information.
+     * @throws GeneratorException
      */
-    private void generateFixedValues(TypeInformation newType, IElementTree elementTree) {
+    private void generateFixedValues(TypeInformation newType, IElementTree elementTree) throws GeneratorException {
         logger.entry(newType, elementTree);
         // We need a map of Element.id to the nested classes to route the fixed values
         // that belong to nested classes correctly.
@@ -877,7 +1042,8 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * @throws GeneratorException
      */
     private void generateFixedValuesForType(
-            TypeInformation newType, IElementTreeNode rootNode, Map<String, TypeInformation> targetTypes) {
+            TypeInformation newType, IElementTreeNode rootNode, Map<String, TypeInformation> targetTypes)
+            throws GeneratorException {
         logger.entry(newType, rootNode);
         logger.info("Generating fixed values for element", rootNode.getId());
         for (final var childNode : rootNode.getChildren()) {
@@ -903,9 +1069,10 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * @param targetTypes a map of new target types to address when encountering the
      *                    sub-tree
      * @return the fixed value description of the node, if needed
+     * @throws GeneratorException
      */
     private ImmutableList<ITypeFixedValue> generateFixedValuesForNode(
-            IElementTreeNode node, Map<String, TypeInformation> targetTypes) {
+            IElementTreeNode node, Map<String, TypeInformation> targetTypes) throws GeneratorException {
         logger.entry(node);
         if (targetTypes.containsKey(node.getId())) {
             // start a new sub-tree for the nested class
@@ -940,9 +1107,10 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * @param targetTypes a map of new target types to address when encountering the
      *                    sub-tree
      * @return the fixed value description of the node, if needed
+     * @throws GeneratorException
      */
     private Optional<ITypeFixedValue> generateFixedValuesForChildNodes(
-            IElementTreeNode node, Map<String, TypeInformation> targetTypes) {
+            IElementTreeNode node, Map<String, TypeInformation> targetTypes) throws GeneratorException {
         logger.entry(node);
         final var topLevelTypeURI = node.getTree()
                 .getStructureDefinition()
@@ -950,10 +1118,10 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .map(URI::create)
                 .orElseThrow();
         final var snapshotElement = node.getSnapshotElement();
-        final var childValues = node.getChildren().stream()
-                .map(n -> generateFixedValuesForNode(n, targetTypes))
-                .flatMap(Collection::stream)
-                .toList();
+        final var childValues = new ArrayList<ITypeFixedValue>();
+        for (final var child : node.getChildren()) {
+            childValues.addAll(generateFixedValuesForNode(child, targetTypes));
+        }
         if (!childValues.isEmpty()) {
             final var mappedType = getTypeForFixedValue(snapshotElement, topLevelTypeURI);
             if (mappedType.isPresent()) {
@@ -962,6 +1130,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         .withElementPath(snapshotElement.getPath().orElseThrow())
                         .withLocalName(node.getLocalName())
                         .withType(mappedType.get().getType().orElseThrow())
+                        .withTypes(getTypes(snapshotElement))
                         .build();
                 childValues.forEach(nodeValue::addComponentValue);
                 return logger.exit(Optional.of(nodeValue));
@@ -984,8 +1153,11 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 
     /**
      * Generates the value entry for a single node that has no children, if required.
+     * @throws GeneratorException
+     * @throws UnsupportedTypeException
      */
-    private Optional<ITypeFixedValue> generateFixedValueForNodeValue(IElementTreeNode node) {
+    private Optional<ITypeFixedValue> generateFixedValueForNodeValue(IElementTreeNode node)
+            throws UnsupportedTypeException, GeneratorException {
         logger.entry(node);
         final var topLevelTypeURI = node.getTree()
                 .getStructureDefinition()
@@ -1005,6 +1177,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                             .withElementPath(snapshotElement.getPath().orElseThrow())
                             .withLocalName(node.getLocalName())
                             .withType(mappedType.get().getType().orElseThrow())
+                            .withTypes(getTypes(snapshotElement))
                             .withValue(primitiveAccessor.getStringifiedValue())
                             .build()));
                 }
@@ -1026,9 +1199,11 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 
     /**
      * Generates the value entry for a (simple or complex) property container.
+     * @throws GeneratorException
      */
     private Optional<ITypeFixedValue> generateFixedValueForProperties(
-            final IBaseAccessor propertyContainer, TypeName type, String id, String path, String localName) {
+            final IBaseAccessor propertyContainer, TypeName type, String id, String path, String localName)
+            throws GeneratorException {
         logger.entry(propertyContainer);
         final var properties = propertyContainer.children().stream()
                 .filter(IPropertyAccessor::hasValues)
@@ -1039,6 +1214,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                     .withElementPath(path)
                     .withLocalName(localName)
                     .withType(type)
+                    .withTypes(getTypes(propertyContainer))
                     .build();
             for (final var property : properties) {
                 if (property.getValues().size() > 1) {
@@ -1058,6 +1234,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                             .withLocalName(property.getName())
                             .withType(this.frameworkTypeLocator.getPrimitiveType(
                                     stringifiedValue.orElseThrow().getDatatype()))
+                            .withTypes(getTypes(property))
                             .withValue(stringifiedValue)
                             .build());
                 } else {

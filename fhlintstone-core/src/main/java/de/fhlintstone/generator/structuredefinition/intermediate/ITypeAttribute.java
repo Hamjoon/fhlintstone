@@ -25,7 +25,7 @@ import ca.uhn.fhir.model.api.annotation.Description;
 import ca.uhn.fhir.model.api.annotation.Extension;
 import com.google.common.collect.ImmutableCollection;
 import de.fhlintstone.accessors.implementations.IMappedType;
-import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
+import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import java.util.Optional;
 
 /**
@@ -60,13 +60,6 @@ public interface ITypeAttribute {
     String getElementId();
 
     /**
-     * Returns the {@link IElementDefinitionAccessor} that describes the element.
-     *
-     * @return the {@link IElementDefinitionAccessor} that describes the element
-     */
-    IElementDefinitionAccessor getElement();
-
-    /**
      * Returns the minimum cardinality. This can be used to supply
      * {@link Child#min()}.
      *
@@ -84,6 +77,19 @@ public interface ITypeAttribute {
     int getMax();
 
     /**
+     * Returns the type specification as contained in the <a href=
+     * "https://hl7.org/fhir/R4/elementdefinition-definitions.html#ElementDefinition.type">ElementDefinition.type</a>
+     * substructure. Type specifications must be unique by type code. The type of
+     * the element can be left blank in a differential constraint, in which case the
+     * type is inherited from the resource. Abstract types are not permitted to
+     * appear as a type when multiple types are listed. (I.e. Abstract types cannot
+     * be part of a choice).
+     *
+     * @return the type specification
+     */
+    ImmutableCollection<ITypeSpecification> getTypes();
+
+    /**
      * Returns the Java types that correspond to the types modeled for the
      * attribute. For single-type elements, this is equal to
      * TODO getAttributeType. For multi-type elements (like
@@ -91,7 +97,9 @@ public interface ITypeAttribute {
      * used to supply {@link Child#type()}.
      *
      * @return the Java types that correspond to the types modeled for the attribute
+     * @deprecated replace getModelTypes() with mapping in TypeInformationConverter
      */
+    @Deprecated(forRemoval = true)
     ImmutableCollection<IMappedType> getModelTypes();
 
     /**

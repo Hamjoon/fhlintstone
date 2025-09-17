@@ -194,7 +194,6 @@ class TypeInformationBuilderTest {
         assertThat(result).isPresent();
         final var typeInformation1 = result.get();
         assertThat(typeInformation1.getResourceURI()).isEqualTo(uri);
-        assertThat(typeInformation1.getResource()).isEqualTo(resource);
         assertThat(typeInformation1.isGenerated()).isFalse();
     }
 
@@ -231,7 +230,6 @@ class TypeInformationBuilderTest {
         assertThat(result).isPresent();
         final var typeInformation = result.get();
         assertThat(typeInformation.getResourceURI()).isEqualTo(extensionUri);
-        assertThat(typeInformation.getResource()).isEqualTo(extensionResource);
         assertThat(typeInformation.isGenerated()).isFalse();
         assertThat(typeInformation.getClassAnnotation()).isNotPresent();
     }
@@ -268,7 +266,6 @@ class TypeInformationBuilderTest {
         final var typeInformation = result.get();
         assertThat(typeInformation.getResourceURI()).isEqualTo(extensionUri);
         assertThat(typeInformation.getVersionedResourceUrl()).isEqualTo(Optional.of("https://foo.bar|1.0.0"));
-        assertThat(typeInformation.getResource()).isEqualTo(extensionResource);
         assertThat(typeInformation.isGenerated()).isTrue();
         assertThat(typeInformation.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
     }
@@ -304,7 +301,6 @@ class TypeInformationBuilderTest {
         final var typeInformation = result.get();
         assertThat(typeInformation.getResourceURI()).isEqualTo(structureUri);
         assertThat(typeInformation.getVersionedResourceUrl()).isEqualTo(Optional.of("https://foo.bar|1.0.0"));
-        assertThat(typeInformation.getResource()).isEqualTo(structureResource);
         assertThat(typeInformation.isGenerated()).isTrue();
         assertThat(typeInformation.getClassAnnotation().orElseThrow()).isEqualTo(ClassAnnotation.RESOURCE);
     }

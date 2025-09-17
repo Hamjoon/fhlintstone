@@ -19,8 +19,10 @@
  */
 package de.fhlintstone.generator.structuredefinition.intermediate;
 
+import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.TypeName;
+import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.accessors.model.StringifiedValue;
 import java.util.ArrayList;
 import java.util.List;
@@ -29,6 +31,7 @@ import java.util.stream.Collectors;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.Singular;
 
 /**
  * Default implementation of {@link ITypeFixedValue}.
@@ -47,7 +50,12 @@ public final class TypeFixedValue implements ITypeFixedValue {
     private final String localName;
 
     @Getter
+    @Deprecated(forRemoval = true)
     private final TypeName type;
+
+    @Getter
+    @Singular
+    private final ImmutableCollection<ITypeSpecification> types;
 
     @Getter
     @Builder.Default

@@ -99,4 +99,42 @@ class ElementTypeRefComponentAccessorR4BTest {
         final var accessor = new ElementTypeRefComponentAccessorR4B(cache, wrapped);
         assertThat(accessor.getProfile()).containsExactly(wrappedValue1, wrappedValue2, wrappedValue3);
     }
+
+    @Test
+    void test_GetTargetProfile_NoList() {
+        final var wrapped = mock(TypeRefComponent.class);
+        when(wrapped.hasTargetProfile()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ElementTypeRefComponentAccessorR4B(cache, wrapped);
+        assertThat(accessor.getTargetProfile()).isEmpty();
+    }
+
+    @Test
+    void test_GetTargetProfile_EmptyList() {
+        final var wrapped = mock(TypeRefComponent.class);
+        when(wrapped.hasTargetProfile()).thenReturn(true);
+        when(wrapped.getTargetProfile()).thenReturn(List.of());
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ElementTypeRefComponentAccessorR4B(cache, wrapped);
+        assertThat(accessor.getTargetProfile()).isEmpty();
+    }
+
+    @Test
+    void test_GetTargetProfile_ListWithContent() {
+        final var value1 = mock(CanonicalType.class);
+        final var value2 = mock(CanonicalType.class);
+        final var value3 = mock(CanonicalType.class);
+        final var wrapped = mock(TypeRefComponent.class);
+        when(wrapped.hasTargetProfile()).thenReturn(true);
+        when(wrapped.getTargetProfile()).thenReturn(List.of(value1, value2, value3));
+        final var wrappedValue1 = mock(ICanonicalTypeAccessor.class);
+        final var wrappedValue2 = mock(ICanonicalTypeAccessor.class);
+        final var wrappedValue3 = mock(ICanonicalTypeAccessor.class);
+        final var cache = mock(IAccessorCache.class);
+        when(cache.getAccessor(value1, ICanonicalTypeAccessor.class)).thenReturn(wrappedValue1);
+        when(cache.getAccessor(value2, ICanonicalTypeAccessor.class)).thenReturn(wrappedValue2);
+        when(cache.getAccessor(value3, ICanonicalTypeAccessor.class)).thenReturn(wrappedValue3);
+        final var accessor = new ElementTypeRefComponentAccessorR4B(cache, wrapped);
+        assertThat(accessor.getTargetProfile()).containsExactly(wrappedValue1, wrappedValue2, wrappedValue3);
+    }
 }

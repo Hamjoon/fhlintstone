@@ -37,6 +37,24 @@ import java.util.Optional;
 public interface IBaseAccessor extends IAccessor {
 
     /**
+     * Determines the ID of the model element, if possible.
+     * @return the ID of the model element
+     * @see org.hl7.fhir.r4.model.Base#getIdBase()
+     * @see org.hl7.fhir.r4b.model.Base#getIdBase()
+     * @see org.hl7.fhir.r5.model.Base#getIdBase()
+     */
+    Optional<String> getId();
+
+    /**
+     * Determines the FHIR type of the model element, if available.
+     * @return the FHIR type of the model element
+     * @see org.hl7.fhir.r4.model.Base#fhirType()
+     * @see org.hl7.fhir.r4b.model.Base#fhirType()
+     * @see org.hl7.fhir.r5.model.Base#fhirType()
+     */
+    Optional<String> getFhirType();
+
+    /**
      * Determines the list of children of the object.
      * @return the list of children of the object
      */
