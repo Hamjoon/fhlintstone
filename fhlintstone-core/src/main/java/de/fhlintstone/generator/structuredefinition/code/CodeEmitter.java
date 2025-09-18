@@ -391,7 +391,7 @@ public class CodeEmitter implements ICodeEmitter {
     private void addAddersForNewMultiType(Builder classBuilder, IClassAttribute attribute) throws GeneratorException {
         logger.entry(attribute);
         for (final var modelType : attribute.getModelTypes()) {
-            final var mappedModelType = getMappedModelType(modelType);
+            final var mappedModelType = modelType.getType();
             final var methodName = getAdderForNewMultiTypeName(attribute, modelType);
             logger.debug("Generating method {}", methodName);
             classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
@@ -423,13 +423,8 @@ public class CodeEmitter implements ICodeEmitter {
      * @throws GeneratorException
      * @see #addAdderForNewSingleType(Builder, IClassAttribute)
      */
-    private String getAdderForNewMultiTypeName(IClassAttribute attribute, IMappedType modelType)
-            throws GeneratorException {
-        final var typeCode = modelType
-                .getTypeCode()
-                .orElseThrow(() -> new GeneratorException(String.format(
-                        "Attribute %s has a model type %s without a type code. This is currently not supported",
-                        attribute.getName(), modelType.getType().toString())));
+    private String getAdderForNewMultiTypeName(IClassAttribute attribute, IMappedType modelType) {
+        final var typeCode = modelType.getTypeCode();
         return getMethodName("add", attribute, typeCode);
     }
 
@@ -508,7 +503,7 @@ public class CodeEmitter implements ICodeEmitter {
             throws GeneratorException {
         logger.entry(attribute);
         for (final var modelType : attribute.getModelTypes()) {
-            final var mappedModelType = getMappedModelType(modelType);
+            final var mappedModelType = modelType.getType();
             if (!(mappedModelType instanceof final ClassName modelClass)) {
                 throw new GeneratorException("Model type must refer to a class");
             }
@@ -698,7 +693,7 @@ public class CodeEmitter implements ICodeEmitter {
 
         // generate a type-specific getter for each type
         for (final var modelType : attribute.getModelTypes()) {
-            final var mappedModelType = getMappedModelType(modelType);
+            final var mappedModelType = modelType.getType();
             if (!(mappedModelType instanceof final ClassName modelClass)) {
                 throw new GeneratorException("Model type must refer to a class");
             }
@@ -808,7 +803,7 @@ public class CodeEmitter implements ICodeEmitter {
     private void addCheckersForMultiTypes(Builder classBuilder, IClassAttribute attribute) throws GeneratorException {
         logger.entry(attribute);
         for (final var modelType : attribute.getModelTypes()) {
-            final var mappedModelType = getMappedModelType(modelType);
+            final var mappedModelType = modelType.getType();
             if (!(mappedModelType instanceof final ClassName modelClass)) {
                 throw new GeneratorException("Model type must refer to a class");
             }
@@ -902,7 +897,7 @@ public class CodeEmitter implements ICodeEmitter {
             throws GeneratorException {
         logger.entry(attribute);
         for (final var modelType : attribute.getModelTypes()) {
-            final var mappedModelType = getMappedModelType(modelType);
+            final var mappedModelType = modelType.getType();
             final var methodName = getMethodName("set", attribute);
             logger.debug("Generating method {}", methodName);
             classBuilder.addMethod(MethodSpec.methodBuilder(methodName)
@@ -953,7 +948,7 @@ public class CodeEmitter implements ICodeEmitter {
                         classData.getClassName(),
                         ClassName.get(FHIRException.class));
         for (final var modelType : attribute.getModelTypes()) {
-            final var mappedModelType = getMappedModelType(modelType);
+            final var mappedModelType = modelType.getType();
             method.beginControlFlow("if (value instanceof $T)", mappedModelType)
                     .addStatement("this.$N = value", attribute.getName())
                     .addStatement("return this")
@@ -987,9 +982,8 @@ public class CodeEmitter implements ICodeEmitter {
                 if (attribute.isMultiType()) {
                     // multi-type attribute: generate a branch for each type
                     for (final var modelType : attribute.getModelTypes()) {
-                        final var typedFhirName = attribute.getFhirName()
-                                + StringUtilities.toFirstUpper(
-                                        modelType.getTypeCode().orElse(""));
+                        final var typedFhirName =
+                                attribute.getFhirName() + StringUtilities.toFirstUpper(modelType.getTypeCode());
                         addChildMethod.beginControlFlow("if (name.equals($S))", typedFhirName);
                         if (attribute.isRepeating()) {
                             // repeating multi-type attribute
@@ -1229,8 +1223,7 @@ public class CodeEmitter implements ICodeEmitter {
                             Lists.newArrayList(attribute.getFhirName(), attribute.getFhirName() + "[x]");
                     modelTypes.stream()
                             .map(mt -> mt.getTypeCode())
-                            .filter(Optional::isPresent)
-                            .map(tc -> attribute.getFhirName() + StringUtilities.toFirstUpper(tc.get()))
+                            .map(tc -> attribute.getFhirName() + StringUtilities.toFirstUpper(tc))
                             .forEach(propertyNames::add);
                     // All of the properties are generated with the same type information like
                     // "boolean|integer".
@@ -1263,12 +1256,7 @@ public class CodeEmitter implements ICodeEmitter {
                                     "return new $T($S, $S, $S, $L, $L, this.$N)",
                                     this.frameworkTypeLocator.getPropertyType(),
                                     attribute.getFhirName(),
-                                    modelType
-                                            .getTypeCode()
-                                            .orElseThrow(() -> new GeneratorException(String.format(
-                                                    "Attribute %s has a model type %s without a type code. This is currently not supported",
-                                                    attribute.getName(),
-                                                    modelType.getType().toString()))),
+                                    modelType.getTypeCode(),
                                     attribute.getDefinition().orElse(""),
                                     attribute.getMin(),
                                     attribute.getMax(),
@@ -1962,17 +1950,6 @@ public class CodeEmitter implements ICodeEmitter {
                     e));
         }
         logger.exit();
-    }
-
-    /**
-     * Determining the mapped type of a model type.
-     */
-    private TypeName getMappedModelType(final IMappedType modelType) throws GeneratorException {
-        logger.entry(modelType);
-        final var mappedModelType = modelType
-                .getType()
-                .orElseThrow(() -> new GeneratorException("Model type must have been mapped to a Java type"));
-        return logger.exit(mappedModelType);
     }
 
     private String getMethodName(String prefix, IClassAttribute attribute) {

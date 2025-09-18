@@ -78,7 +78,7 @@ class TypeInformationConverterTest {
     private TypeInformationConverter converter;
 
     @BeforeEach
-    void setup() throws GeneratorException {
+    void setup() {
         this.mockito = Mockito.mockitoSession()
                 .initMocks(this)
                 .strictness(Strictness.LENIENT)
@@ -214,8 +214,7 @@ class TypeInformationConverterTest {
     @Test
     void test_MustCreateAttribute_NonRepeating() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mock(IMappedType.class);
-        when(modelType.getType()).thenReturn(Optional.of(attributeType));
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
@@ -254,8 +253,7 @@ class TypeInformationConverterTest {
     void test_MustCreateAttribute_ConvertingAttributeName(String fhirName, String attributeName)
             throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mock(IMappedType.class);
-        when(modelType.getType()).thenReturn(Optional.of(attributeType));
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn(fhirName);
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
@@ -276,8 +274,7 @@ class TypeInformationConverterTest {
     @Test
     void test_MustCreateAttribute_Repeating() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mock(IMappedType.class);
-        when(modelType.getType()).thenReturn(Optional.of(attributeType));
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
@@ -309,8 +306,7 @@ class TypeInformationConverterTest {
     @Test
     void test_MustTransferAttributeDescription() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mock(IMappedType.class);
-        when(modelType.getType()).thenReturn(Optional.of(attributeType));
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
@@ -335,8 +331,7 @@ class TypeInformationConverterTest {
     @Test
     void test_MustTransferAttributeDefinition() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mock(IMappedType.class);
-        when(modelType.getType()).thenReturn(Optional.of(attributeType));
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
@@ -359,8 +354,7 @@ class TypeInformationConverterTest {
     @Test
     void test_MustTransferDerivedFromPrimitiveType() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mock(IMappedType.class);
-        when(modelType.getType()).thenReturn(Optional.of(attributeType));
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
@@ -385,8 +379,7 @@ class TypeInformationConverterTest {
     @Test
     void test_MustTransferAttributeFhirNameAndElementId() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mock(IMappedType.class);
-        when(modelType.getType()).thenReturn(Optional.of(attributeType));
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getElementId()).thenReturn("elementId");
@@ -410,8 +403,7 @@ class TypeInformationConverterTest {
     @Test
     void test_MustTransferCardinalities() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mock(IMappedType.class);
-        when(modelType.getType()).thenReturn(Optional.of(attributeType));
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getElementId()).thenReturn("elementId");
@@ -437,8 +429,7 @@ class TypeInformationConverterTest {
     @Test
     void test_MustTransferExtensionUrl() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mock(IMappedType.class);
-        when(modelType.getType()).thenReturn(Optional.of(attributeType));
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
@@ -472,12 +463,12 @@ class TypeInformationConverterTest {
         final var modelType1 = mock(TypeName.class, "model type 1");
         final var modelType2 = mock(TypeName.class, "model type 2");
         final var modelType3 = mock(TypeName.class, "model type 3");
-        final var mappedModelType1 = mock(IMappedType.class, "model type 1");
-        final var mappedModelType2 = mock(IMappedType.class, "model type 2");
-        final var mappedModelType3 = mock(IMappedType.class, "model type 3");
-        when(mappedModelType1.getType()).thenReturn(Optional.of(modelType1));
-        when(mappedModelType2.getType()).thenReturn(Optional.of(modelType2));
-        when(mappedModelType3.getType()).thenReturn(Optional.of(modelType3));
+        final var mappedModelType1 = mockMappedType("TheTypeCode1", modelType1);
+        final var mappedModelType2 = mockMappedType("TheTypeCode2", modelType2);
+        final var mappedModelType3 = mockMappedType("TheTypeCode3", modelType3);
+        when(mappedModelType1.getType()).thenReturn(modelType1);
+        when(mappedModelType2.getType()).thenReturn(modelType2);
+        when(mappedModelType3.getType()).thenReturn(modelType3);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getModelTypes())
@@ -517,8 +508,7 @@ class TypeInformationConverterTest {
     @Test
     void test_MustTransferMultipleAttribute() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mock(IMappedType.class);
-        when(modelType.getType()).thenReturn(Optional.of(attributeType));
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
@@ -541,8 +531,7 @@ class TypeInformationConverterTest {
     @Test
     void test_MustRecognizeUnlimitedAttribute() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mock(IMappedType.class);
-        when(modelType.getType()).thenReturn(Optional.of(attributeType));
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
@@ -566,9 +555,7 @@ class TypeInformationConverterTest {
     @Test
     void test_MustSetPropertyType_ForSingleType() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mock(IMappedType.class);
-        when(modelType.getTypeCode()).thenReturn(Optional.of("TheTypeCode"));
-        when(modelType.getType()).thenReturn(Optional.of(attributeType));
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
@@ -591,13 +578,9 @@ class TypeInformationConverterTest {
     @Test
     void test_MustSetPropertyType_ForMultipleTypes() throws GeneratorException {
         final var attributeType1 = mock(TypeName.class);
-        final var modelType1 = mock(IMappedType.class);
-        when(modelType1.getTypeCode()).thenReturn(Optional.of("TheFirstTypeCode"));
-        when(modelType1.getType()).thenReturn(Optional.of(attributeType1));
         final var attributeType2 = mock(TypeName.class);
-        final var modelType2 = mock(IMappedType.class);
-        when(modelType2.getTypeCode()).thenReturn(Optional.of("TheSecondTypeCode"));
-        when(modelType2.getType()).thenReturn(Optional.of(attributeType2));
+        final var modelType1 = mockMappedType("TheFirstTypeCode", attributeType1);
+        final var modelType2 = mockMappedType("TheSecondTypeCode", attributeType2);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType1, modelType2));
@@ -618,7 +601,7 @@ class TypeInformationConverterTest {
     }
 
     @Test
-    void test_MustTransferFixedValue_ForSimpleValue_NoTypeCode() throws GeneratorException {
+    void test_MustTransferFixedValue_ForSimpleValue_NoTypeCode() {
         final var targetValue = mock(StringifiedValue.class);
         when(targetValue.getValue()).thenReturn("the value");
         when(targetValue.isLiteral()).thenReturn(true);
@@ -679,7 +662,7 @@ class TypeInformationConverterTest {
     }
 
     @Test
-    void test_MustTransferFixedValue_ForSimpleValue_MultipleTypeCodes() throws GeneratorException {
+    void test_MustTransferFixedValue_ForSimpleValue_MultipleTypeCodes() {
         final var targetValue = mock(StringifiedValue.class);
         when(targetValue.getValue()).thenReturn("the value");
         when(targetValue.isLiteral()).thenReturn(true);
@@ -809,8 +792,7 @@ class TypeInformationConverterTest {
     @Test
     void test_MustTransferNestedType() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mock(IMappedType.class);
-        when(modelType.getType()).thenReturn(Optional.of(attributeType));
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
@@ -878,5 +860,13 @@ class TypeInformationConverterTest {
 
         final var parentClassName = mock(ClassName.class);
         when(this.generatedTypeNameRegistry.getClassName(baseURI)).thenReturn(Optional.of(parentClassName));
+    }
+
+    private IMappedType mockMappedType(final String typeCode, final TypeName attributeType) {
+        final var modelType = mock(IMappedType.class);
+        when(modelType.getTypeCode()).thenReturn(typeCode);
+        when(modelType.getTypeCodeURI()).thenReturn(mock(URI.class, String.format("%sURI", typeCode)));
+        when(modelType.getType()).thenReturn(attributeType);
+        return modelType;
     }
 }

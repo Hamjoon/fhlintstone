@@ -1312,12 +1312,10 @@ class CodeEmitterTest {
 
     private IMappedType mockModelType(String name, Class<?> type) {
         final var result = mock(IMappedType.class);
-        when(result.getTypeCode()).thenReturn(Optional.of(name));
-        when(result.getTypeCodeURI())
-                .thenReturn(Optional.of(URI.create("http://hl7.org/fhir/StructureDefinition/" + name)));
+        when(result.getTypeCode()).thenReturn(name);
+        when(result.getTypeCodeURI()).thenReturn(URI.create("http://hl7.org/fhir/StructureDefinition/" + name));
         final var typeName = ClassName.get(type);
-        when(result.getFrameworkType()).thenReturn(Optional.of(typeName));
-        when(result.getType()).thenReturn(Optional.of(typeName));
+        when(result.getType()).thenReturn(typeName);
         return result;
     }
 

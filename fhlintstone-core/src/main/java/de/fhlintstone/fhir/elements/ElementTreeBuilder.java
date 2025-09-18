@@ -56,8 +56,9 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
     /**
      * Constructor for dependency injection
      *
-     * @param accessorProvider     the {@link IAccessorProvider} to use
-     * @param frameworkTypeLocator the {@link IFrameworkTypeLocator} to use
+     * @param accessorProvider                the {@link IAccessorProvider} to use
+     * @param structureDefinitionIntrospector the {@link IStructureDefinitionIntrospector} to use
+     * @param frameworkTypeLocator            the {@link IFrameworkTypeLocator} to use
      */
     @Inject
     public ElementTreeBuilder(

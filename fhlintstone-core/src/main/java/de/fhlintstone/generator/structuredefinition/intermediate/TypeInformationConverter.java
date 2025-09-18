@@ -291,12 +291,7 @@ public class TypeInformationConverter implements ITypeInformationConverter {
         if (modelTypes.size() > 1) {
             // for the type, see ca.uhn.fhir.model.api.annotation.Child#type
             childAnnotationBuilder.withParameter(
-                    "type",
-                    modelTypes.stream()
-                            .map(t -> t.getType())
-                            .filter(t -> t.isPresent())
-                            .map(t -> t.get())
-                            .toArray(TypeName[]::new));
+                    "type", modelTypes.stream().map(t -> t.getType()).toArray(TypeName[]::new));
         }
         if (attribute.isModifier()) {
             childAnnotationBuilder.withParameter("modifier", Boolean.TRUE);
@@ -451,8 +446,6 @@ public class TypeInformationConverter implements ITypeInformationConverter {
         logger.entry(sourceAttribute);
         final var typeCodes = sourceAttribute.getModelTypes().stream()
                 .map(IMappedType::getTypeCode)
-                .filter(Optional::isPresent)
-                .map(Optional::get)
                 .toList();
         return logger.exit(typeCodes);
     }
@@ -656,7 +649,7 @@ public class TypeInformationConverter implements ITypeInformationConverter {
         } else if (modelTypes.size() > 1) {
             return this.frameworkTypeLocator.getGenericType();
         }
-        return modelTypes.stream().findFirst().orElseThrow().getType().orElseThrow();
+        return modelTypes.stream().findFirst().orElseThrow().getType();
     }
 
     /**

@@ -25,6 +25,7 @@ import java.util.Optional;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NonNull;
 
 /**
  * Default implementation of {@link IMappedType}
@@ -32,6 +33,14 @@ import lombok.Getter;
 @EqualsAndHashCode
 @Builder(setterPrefix = "with")
 public class MappedType implements IMappedType {
+
+    @Getter
+    @NonNull
+    private final String typeCode;
+
+    @Getter
+    @NonNull
+    private final URI typeCodeURI;
 
     @Getter
     @Builder.Default
@@ -42,23 +51,6 @@ public class MappedType implements IMappedType {
     private final Optional<URI> profileURI = Optional.empty();
 
     @Getter
-    @Builder.Default
-    private final Optional<String> typeCode = Optional.empty();
-
-    @Getter
-    @Builder.Default
-    private final Optional<URI> typeCodeURI = Optional.empty();
-
-    @Getter
-    @Builder.Default
-    private final Optional<TypeName> preferredType = Optional.empty();
-
-    @Getter
-    @Builder.Default
-    private final Optional<TypeName> frameworkType = Optional.empty();
-
-    @Override
-    public Optional<TypeName> getType() {
-        return this.preferredType.isPresent() ? this.preferredType : this.frameworkType;
-    }
+    @NonNull
+    private final TypeName type;
 }

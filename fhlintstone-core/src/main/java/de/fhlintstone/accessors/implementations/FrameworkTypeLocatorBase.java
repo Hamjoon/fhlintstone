@@ -166,15 +166,12 @@ abstract class FrameworkTypeLocatorBase implements IFrameworkTypeLocator {
             final HashSet<IMappedType> result)
             throws TypeLocatorException {
         logger.entry(elementId);
-        final var typeCode = type.getCode();
-        Optional<URI> typeCodeURI;
+        final var typeCode = type.getCode().orElseThrow(); // will be refactored in the next step
+        URI typeCodeURI;
         try {
-            typeCodeURI = typeCode.isPresent()
-                    ? Optional.of(makeAbsoluteStructureDefinitionReference(typeCode.get()))
-                    : Optional.empty();
+            typeCodeURI = makeAbsoluteStructureDefinitionReference(typeCode);
         } catch (final URISyntaxException e) {
-            logger.error("Unable to determine URI of type code {]", typeCode.get(), e);
-            typeCodeURI = Optional.empty();
+            throw logger.throwing(new TypeLocatorException(e.getMessage(), e));
         }
 
         var typeFound = false;
@@ -190,7 +187,7 @@ abstract class FrameworkTypeLocatorBase implements IFrameworkTypeLocator {
                             .withProfileURI(Optional.of(profileURI))
                             .withTypeCode(typeCode)
                             .withTypeCodeURI(typeCodeURI)
-                            .withPreferredType(preferredType)
+                            .withType(preferredType.get())
                             .build());
                     typeFound = true;
                 } else {
@@ -201,7 +198,7 @@ abstract class FrameworkTypeLocatorBase implements IFrameworkTypeLocator {
                                 .withProfileURI(Optional.of(profileURI))
                                 .withTypeCode(typeCode)
                                 .withTypeCodeURI(typeCodeURI)
-                                .withFrameworkType(frameworkType)
+                                .withType(frameworkType.get())
                                 .build());
                         typeFound = true;
                     } else {
@@ -233,40 +230,35 @@ abstract class FrameworkTypeLocatorBase implements IFrameworkTypeLocator {
             throws TypeLocatorException {
         logger.entry(elementId);
         // no type for the profile, can we find a type for the type code?
-        final var typeCode = type.getCode();
-        if (typeCode.isPresent()) {
-            try {
-                final URI typeCodeURI = makeAbsoluteStructureDefinitionReference(typeCode.get());
-                final var preferredType = preferredTypeMapper.apply(typeCodeURI);
-                if (preferredType.isPresent()) {
-                    // Currently, there is no known use case for this branch: We have yet to find a standard
-                    // type (that can be referenced by the type code alone without specifying a
-                    // profile) that is not mapped to a HAPI type and for which we have to generate
-                    // our own implementation.
+        final var typeCode = type.getCode().orElseThrow(); // will be refactored in the next step
+        try {
+            final URI typeCodeURI = makeAbsoluteStructureDefinitionReference(typeCode);
+            final var preferredType = preferredTypeMapper.apply(typeCodeURI);
+            if (preferredType.isPresent()) {
+                // Currently, there is no known use case for this branch: We have yet to find a standard
+                // type (that can be referenced by the type code alone without specifying a
+                // profile) that is not mapped to a HAPI type and for which we have to generate
+                // our own implementation.
+                result.add(MappedType.builder()
+                        .withTypeCode(typeCode)
+                        .withTypeCodeURI(typeCodeURI)
+                        .withType(preferredType.get())
+                        .build());
+            } else {
+                final var frameworkType = determineType(typeCodeURI);
+                if (frameworkType.isPresent()) {
                     result.add(MappedType.builder()
                             .withTypeCode(typeCode)
-                            .withTypeCodeURI(Optional.of(typeCodeURI))
-                            .withPreferredType(preferredType)
+                            .withTypeCodeURI(typeCodeURI)
+                            .withType(frameworkType.get())
                             .build());
                 } else {
-                    final var frameworkType = determineType(typeCodeURI);
-                    if (frameworkType.isPresent()) {
-                        result.add(MappedType.builder()
-                                .withTypeCode(typeCode)
-                                .withTypeCodeURI(Optional.of(typeCodeURI))
-                                .withFrameworkType(frameworkType)
-                                .build());
-                    } else {
-                        logger.warn(
-                                "Type code of element {} is neither a generated type nor a framework type", elementId);
-                    }
+                    logger.warn("Type code of element {} is neither a generated type nor a framework type", elementId);
                 }
-            } catch (final URISyntaxException e) {
-                throw logger.throwing(new TypeLocatorException(
-                        String.format("Element %s has an invalid type code URI", elementId), e));
             }
-        } else {
-            logger.warn("Element {} does not have a type code set", elementId);
+        } catch (final URISyntaxException e) {
+            throw logger.throwing(
+                    new TypeLocatorException(String.format("Element %s has an invalid type code URI", elementId), e));
         }
         logger.exit();
     }

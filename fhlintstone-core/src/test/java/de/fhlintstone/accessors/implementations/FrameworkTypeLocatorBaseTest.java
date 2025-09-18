@@ -161,11 +161,9 @@ class FrameworkTypeLocatorBaseTest {
         assertThat(types).singleElement().satisfies(type -> {
             assertThat(type.getProfile()).contains("ProfileName");
             assertThat(type.getProfileURI()).contains(resourceURI);
-            assertThat(type.getTypeCode()).contains("TypeCodeName");
-            assertThat(type.getTypeCodeURI()).contains(typeCodeURI);
-            assertThat(type.getPreferredType()).isEmpty();
-            assertThat(type.getFrameworkType()).contains(resultType);
-            assertThat(type.getType()).contains(resultType);
+            assertThat(type.getTypeCode()).isEqualTo("TypeCodeName");
+            assertThat(type.getTypeCodeURI()).isEqualTo(typeCodeURI);
+            assertThat(type.getType()).isEqualTo(resultType);
         });
     }
 
@@ -196,11 +194,9 @@ class FrameworkTypeLocatorBaseTest {
         assertThat(types).singleElement().satisfies(type -> {
             assertThat(type.getProfile()).contains("ProfileName");
             assertThat(type.getProfileURI()).contains(resourceURI);
-            assertThat(type.getTypeCode()).contains("TypeCodeName");
-            assertThat(type.getTypeCodeURI()).contains(typeCodeURI);
-            assertThat(type.getPreferredType()).contains(preferredType);
-            assertThat(type.getFrameworkType()).isEmpty();
-            assertThat(type.getType()).contains(preferredType);
+            assertThat(type.getTypeCode()).isEqualTo("TypeCodeName");
+            assertThat(type.getTypeCodeURI()).isEqualTo(typeCodeURI);
+            assertThat(type.getType()).isEqualTo(preferredType);
         });
     }
 
@@ -241,11 +237,9 @@ class FrameworkTypeLocatorBaseTest {
         assertThat(types).singleElement().satisfies(type -> {
             assertThat(type.getProfile()).isEmpty();
             assertThat(type.getProfileURI()).isEmpty();
-            assertThat(type.getTypeCode()).contains("TypeCodeName");
-            assertThat(type.getTypeCodeURI()).contains(typeCodeURI);
-            assertThat(type.getPreferredType()).isEmpty();
-            assertThat(type.getFrameworkType()).contains(resultType);
-            assertThat(type.getType()).contains(resultType);
+            assertThat(type.getTypeCode()).isEqualTo("TypeCodeName");
+            assertThat(type.getTypeCodeURI()).isEqualTo(typeCodeURI);
+            assertThat(type.getType()).isEqualTo(resultType);
         });
     }
 
@@ -273,11 +267,9 @@ class FrameworkTypeLocatorBaseTest {
         assertThat(types).singleElement().satisfies(type -> {
             assertThat(type.getProfile()).isEmpty();
             assertThat(type.getProfileURI()).isEmpty();
-            assertThat(type.getTypeCode()).contains("TypeCodeName");
-            assertThat(type.getTypeCodeURI()).contains(typeCodeURI);
-            assertThat(type.getPreferredType()).contains(preferredType);
-            assertThat(type.getFrameworkType()).isEmpty();
-            assertThat(type.getType()).contains(preferredType);
+            assertThat(type.getTypeCode()).isEqualTo("TypeCodeName");
+            assertThat(type.getTypeCodeURI()).isEqualTo(typeCodeURI);
+            assertThat(type.getType()).isEqualTo(preferredType);
         });
     }
 

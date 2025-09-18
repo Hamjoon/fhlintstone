@@ -25,7 +25,7 @@ import java.util.Optional;
 
 /**
  * A representation of a FHIR type that has been identified using a profile or a
- * type code and mapped to a preferred or a framework type.
+ * type code and mapped to a Java type.
  */
 public interface IMappedType {
 
@@ -35,7 +35,7 @@ public interface IMappedType {
      * @return the original value of the type code
      * @see <a href="https://hl7.org/fhir/R4/elementdefinition-definitions.html#ElementDefinition.type.code">ElementDefinition.type.code</a>
      */
-    Optional<String> getTypeCode();
+    String getTypeCode();
 
     /**
      * Returns the expanded URI of the type code.
@@ -43,7 +43,7 @@ public interface IMappedType {
      * @return the expanded URI of the type code
      * @see <a href="https://hl7.org/fhir/R4/elementdefinition-definitions.html#ElementDefinition.type.code">ElementDefinition.type.code</a>
      */
-    Optional<URI> getTypeCodeURI();
+    URI getTypeCodeURI();
 
     /**
      * Returns the original value of the type profile, if the type has been
@@ -66,25 +66,9 @@ public interface IMappedType {
     Optional<URI> getProfileURI();
 
     /**
-     * Returns the preferred type, if the type has been selected by the supplier.
+     * Returns the Java type selected to represent the FHIR type.
      *
-     * @return the preferred type, if the type has been selected by the supplier
+     * @return the Java type selected to represent the FHIR type
      */
-    Optional<TypeName> getPreferredType();
-
-    /**
-     * Returns the framework type, if no preferred type has been selected.
-     *
-     * @return the framework type, if no preferred type has been selected
-     */
-    Optional<TypeName> getFrameworkType();
-
-    /**
-     * Returns the effective type.
-     *
-     * This type is the preferred type, if present, or the framework type, if not.
-     *
-     * @return the effective type
-     */
-    Optional<TypeName> getType();
+    TypeName getType();
 }

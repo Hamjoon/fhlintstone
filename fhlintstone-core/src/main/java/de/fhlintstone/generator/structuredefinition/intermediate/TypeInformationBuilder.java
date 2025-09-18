@@ -878,7 +878,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .flatMap(type -> type.getProfile().stream())
                 .map(canonical -> canonical.getValue().orElse(""))
                 .filter(s -> !Strings.isNullOrEmpty(s))
-                .map(profile -> URI.create(profile))
+                .map(URI::create)
                 .toList();
         if (extensionProfiles.isEmpty()) {
             throw logger.throwing(new GeneratorException(String.format(
@@ -934,23 +934,21 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 final var generatedType = this.generatedTypeNameRegistry.getClassName(extensionURI);
                 if (generatedType.isPresent()) {
                     modelTypes = ImmutableSet.of(MappedType.builder()
-                            .withTypeCode(Optional.of("Extension"))
-                            .withTypeCodeURI(
-                                    Optional.of(URI.create("http://hl7.org/fhir/StructureDefinition/Extension")))
+                            .withTypeCode("Extension")
+                            .withTypeCodeURI(URI.create("http://hl7.org/fhir/StructureDefinition/Extension"))
                             .withProfile(Optional.of(extensionProfile))
                             .withProfileURI(Optional.of(extensionURI))
-                            .withPreferredType(Optional.of((TypeName) generatedType.get()))
+                            .withType(generatedType.get())
                             .build());
                 } else {
                     logger.warn(
                             "No generated type for Extension {}, defaulting to generic implementation", extensionURI);
                     try {
                         modelTypes = ImmutableSet.of(MappedType.builder()
-                                .withTypeCode(Optional.of("Extension"))
+                                .withTypeCode("Extension")
                                 .withTypeCodeURI(
-                                        Optional.of(this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(
-                                                "Extension")))
-                                .withPreferredType(Optional.of(this.frameworkTypeLocator.getExtensionType()))
+                                        this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference("Extension"))
+                                .withType(this.frameworkTypeLocator.getExtensionType())
                                 .build());
                     } catch (final URISyntaxException e) {
                         // URI should be fixed, so this is unlikely to occur
