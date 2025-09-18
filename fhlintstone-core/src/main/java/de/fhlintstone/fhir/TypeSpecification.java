@@ -17,7 +17,7 @@
  * limitations under the License.
  *
  */
-package de.fhlintstone.accessors.implementations;
+package de.fhlintstone.fhir;
 
 import com.google.common.collect.ImmutableList;
 import java.net.URI;
@@ -26,13 +26,15 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NonNull;
 import lombok.Singular;
+import lombok.extern.slf4j.XSlf4j;
 
 /**
  * Default implementation of {@link ITypeSpecification}
  */
 @EqualsAndHashCode
 @Builder(setterPrefix = "with")
-public class TypeSpecification implements ITypeSpecification {
+@XSlf4j
+public final class TypeSpecification implements ITypeSpecification {
 
     @Getter
     @NonNull

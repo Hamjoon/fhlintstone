@@ -21,7 +21,7 @@ package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import com.google.common.collect.ImmutableCollection;
 import de.fhlintstone.accessors.implementations.IMappedType;
-import de.fhlintstone.accessors.implementations.ITypeSpecification;
+import de.fhlintstone.fhir.ITypeSpecification;
 import java.util.Optional;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;

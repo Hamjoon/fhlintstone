@@ -20,11 +20,24 @@
 package de.fhlintstone.fhir;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
+import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
+import de.fhlintstone.accessors.model.IBaseAccessor;
+import de.fhlintstone.accessors.model.ICanonicalTypeAccessor;
+import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
+import de.fhlintstone.accessors.model.IElementTypeRefComponentAccessor;
+import de.fhlintstone.accessors.model.IPropertyAccessor;
 import de.fhlintstone.packages.IPackageRegistry;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.Arrays;
+import java.util.Optional;
 import org.hl7.fhir.r4.model.Address;
 import org.hl7.fhir.r4.model.Base;
 import org.hl7.fhir.r4.model.Patient;
@@ -61,7 +74,7 @@ class StructureDefinitionIntrospectorTest {
     void setup() {
         this.mockito = Mockito.mockitoSession()
                 .initMocks(this)
-                .strictness(Strictness.STRICT_STUBS)
+                .strictness(Strictness.LENIENT)
                 .startMocking();
         this.introspector = new StructureDefinitionIntrospector(
                 this.accessorProvider, this.packageRegistry, this.frameworkTypeLocator);
@@ -71,6 +84,439 @@ class StructureDefinitionIntrospectorTest {
     void tearDown() {
         this.mockito.finishMocking();
     }
+
+    // ======================================================================================================
+    // ==
+    // == getTypeSpecification(...)
+    // ==
+    // ======================================================================================================
+
+    @Test
+    void test_getTypeSpec_fromElement_withoutType() throws FhirException {
+        final var element = mockElementDefinition(ImmutableList.of());
+        final var typeSpecifications = this.introspector.getTypeSpecifications(element);
+        assertThat(typeSpecifications).isEmpty();
+    }
+
+    @Test
+    void test_getTypeSpec_fromElement_withSingleType_withTypeCodeOnly() throws FhirException, URISyntaxException {
+        final var typeCode = "Coding";
+        final var elementType = mockElementDefinitionType(typeCode);
+        final var element = mockElementDefinition(ImmutableList.of(elementType));
+        final var typeCodeURI = mockStructureDefinitionURI(typeCode);
+
+        final var typeSpecifications = this.introspector.getTypeSpecifications(element);
+        assertThat(typeSpecifications).singleElement().satisfies(typeSpecification -> {
+            assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode);
+            assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI);
+            assertThatTypeSpecificationHasNoProfiles(typeSpecification);
+            assertThatTypeSpecificationHasNoTargetProfiles(typeSpecification);
+        });
+    }
+
+    @Test
+    void test_getTypeSpec_fromElement_withMultipleTypes_withTypeCodeOnly() throws FhirException, URISyntaxException {
+        final String typeCode1 = "Coding";
+        final String typeCode2 = "Boolean";
+        final var elementType1 = mockElementDefinitionType(typeCode1);
+        final var elementType2 = mockElementDefinitionType(typeCode2);
+        final var element = mockElementDefinition(ImmutableList.of(elementType1, elementType2));
+        final var typeCodeURI1 = mockStructureDefinitionURI(typeCode1);
+        final var typeCodeURI2 = mockStructureDefinitionURI(typeCode2);
+
+        final var typeSpecifications = this.introspector.getTypeSpecifications(element);
+        assertThat(typeSpecifications)
+                .hasSize(2)
+                .anySatisfy(typeSpecification -> {
+                    assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode1);
+                    assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI1);
+                    assertThatTypeSpecificationHasNoProfiles(typeSpecification);
+                    assertThatTypeSpecificationHasNoTargetProfiles(typeSpecification);
+                })
+                .anySatisfy(typeSpecification -> {
+                    assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode2);
+                    assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI2);
+                    assertThatTypeSpecificationHasNoProfiles(typeSpecification);
+                    assertThatTypeSpecificationHasNoTargetProfiles(typeSpecification);
+                });
+    }
+
+    @Test
+    void test_getTypeSpec_fromElement_withSingleType_withMissingTypeCode() {
+        final var elementType = mockElementDefinitionType();
+        final var element = mockElementDefinition(ImmutableList.of(elementType));
+        assertThatExceptionOfType(FhirException.class)
+                .isThrownBy(() -> this.introspector.getTypeSpecifications(element));
+    }
+
+    @Test
+    void test_getTypeSpec_fromElement_withSingleType_withInvalidTypeCode() throws URISyntaxException {
+        final var typeCode = "Coding";
+        final var elementType = mockElementDefinitionType(typeCode);
+        final var element = mockElementDefinition(ImmutableList.of(elementType));
+        mockInvalidStructureDefinitionURI(typeCode);
+        assertThatExceptionOfType(FhirException.class)
+                .isThrownBy(() -> this.introspector.getTypeSpecifications(element));
+    }
+
+    @Test
+    void test_getTypeSpec_fromElement_withSingleType_withSingleProfile() throws URISyntaxException, FhirException {
+        final var typeCode = "Coding";
+        final var profile = "Profile";
+        final var elementType = mockElementDefinitionTypeWithProfiles(typeCode, profile);
+        final var element = mockElementDefinition(ImmutableList.of(elementType));
+        final var typeCodeURI = mockStructureDefinitionURI(typeCode);
+        final var profileURI = mockStructureDefinitionURI(profile);
+
+        final var typeSpecifications = this.introspector.getTypeSpecifications(element);
+        assertThat(typeSpecifications).singleElement().satisfies(typeSpecification -> {
+            assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode);
+            assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI);
+            assertThatTypeSpecificationHasProfiles(typeSpecification, profile, profileURI);
+            assertThatTypeSpecificationHasNoTargetProfiles(typeSpecification);
+        });
+    }
+
+    @Test
+    void test_getTypeSpec_fromElement_withSingleType_withMultipleProfiles() throws URISyntaxException, FhirException {
+        final var typeCode = "Coding";
+        final var profile1 = "Profile1";
+        final var profile2 = "Profile2";
+        final var elementType = mockElementDefinitionTypeWithProfiles(typeCode, profile1, profile2);
+        final var element = mockElementDefinition(ImmutableList.of(elementType));
+        final var typeCodeURI = mockStructureDefinitionURI(typeCode);
+        final var profileURI1 = mockStructureDefinitionURI(profile1);
+        final var profileURI2 = mockStructureDefinitionURI(profile2);
+
+        final var typeSpecifications = this.introspector.getTypeSpecifications(element);
+        assertThat(typeSpecifications).singleElement().satisfies(typeSpecification -> {
+            assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode);
+            assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI);
+            assertThatTypeSpecificationHasProfiles(typeSpecification, profile1, profileURI1, profile2, profileURI2);
+            assertThatTypeSpecificationHasNoTargetProfiles(typeSpecification);
+        });
+    }
+
+    @Test
+    void test_getTypeSpec_fromElement_withMultipleTypes_withMultipleProfiles()
+            throws URISyntaxException, FhirException {
+        final String typeCode1 = "Coding";
+        final String typeCode2 = "Boolean";
+        final var profile1 = "Profile1";
+        final var profile2 = "Profile2";
+        final var elementType1 = mockElementDefinitionTypeWithProfiles(typeCode1, profile1);
+        final var elementType2 = mockElementDefinitionTypeWithProfiles(typeCode2, profile2);
+        final var element = mockElementDefinition(ImmutableList.of(elementType1, elementType2));
+        final var typeCodeURI1 = mockStructureDefinitionURI(typeCode1);
+        final var typeCodeURI2 = mockStructureDefinitionURI(typeCode2);
+        final var profileURI1 = mockStructureDefinitionURI(profile1);
+        final var profileURI2 = mockStructureDefinitionURI(profile2);
+
+        final var typeSpecifications = this.introspector.getTypeSpecifications(element);
+        assertThat(typeSpecifications)
+                .hasSize(2)
+                .anySatisfy(typeSpecification -> {
+                    assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode1);
+                    assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI1);
+                    assertThatTypeSpecificationHasProfiles(typeSpecification, profile1, profileURI1);
+                    assertThatTypeSpecificationHasNoTargetProfiles(typeSpecification);
+                })
+                .anySatisfy(typeSpecification -> {
+                    assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode2);
+                    assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI2);
+                    assertThatTypeSpecificationHasProfiles(typeSpecification, profile2, profileURI2);
+                    assertThatTypeSpecificationHasNoTargetProfiles(typeSpecification);
+                });
+    }
+
+    @Test
+    void test_getTypeSpec_fromElement_withSingleType_withInvalidProfile() throws URISyntaxException {
+        final var typeCode = "Coding";
+        final var profile = "Profile";
+        final var elementType = mockElementDefinitionTypeWithProfiles(typeCode, profile);
+        final var element = mockElementDefinition(ImmutableList.of(elementType));
+        mockStructureDefinitionURI(typeCode);
+        mockStructureDefinitionURI(profile);
+        mockInvalidStructureDefinitionURI(profile);
+        assertThatExceptionOfType(FhirException.class)
+                .isThrownBy(() -> this.introspector.getTypeSpecifications(element));
+    }
+
+    @Test
+    void test_getTypeSpec_fromElement_withSingleType_withSingleTargetProfile()
+            throws URISyntaxException, FhirException {
+        final var typeCode = "Coding";
+        final var profile = "TargetProfile";
+        final var elementType = mockElementDefinitionTypeWithTargetProfiles(typeCode, profile);
+        final var element = mockElementDefinition(ImmutableList.of(elementType));
+        final var typeCodeURI = mockStructureDefinitionURI(typeCode);
+        final var profileURI = mockStructureDefinitionURI(profile);
+
+        final var typeSpecifications = this.introspector.getTypeSpecifications(element);
+        assertThat(typeSpecifications).singleElement().satisfies(typeSpecification -> {
+            assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode);
+            assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI);
+            assertThatTypeSpecificationHasNoProfiles(typeSpecification);
+            assertThatTypeSpecificationHasTargetProfiles(typeSpecification, profile, profileURI);
+        });
+    }
+
+    @Test
+    void test_getTypeSpec_fromElement_withSingleType_withMultipleTargetProfiles()
+            throws URISyntaxException, FhirException {
+        final var typeCode = "Coding";
+        final var profile1 = "TargetProfile1";
+        final var profile2 = "TargetProfile2";
+        final var elementType = mockElementDefinitionTypeWithTargetProfiles(typeCode, profile1, profile2);
+        final var element = mockElementDefinition(ImmutableList.of(elementType));
+        final var typeCodeURI = mockStructureDefinitionURI(typeCode);
+        final var profileURI1 = mockStructureDefinitionURI(profile1);
+        final var profileURI2 = mockStructureDefinitionURI(profile2);
+
+        final var typeSpecifications = this.introspector.getTypeSpecifications(element);
+        assertThat(typeSpecifications).singleElement().satisfies(typeSpecification -> {
+            assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode);
+            assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI);
+            assertThatTypeSpecificationHasNoProfiles(typeSpecification);
+            assertThatTypeSpecificationHasTargetProfiles(
+                    typeSpecification, profile1, profileURI1, profile2, profileURI2);
+        });
+    }
+
+    @Test
+    void test_getTypeSpec_fromElement_withMultipleTypes_withMultipleTargetProfiles()
+            throws URISyntaxException, FhirException {
+        final String typeCode1 = "Coding";
+        final String typeCode2 = "Boolean";
+        final var profile1 = "TargetProfile1";
+        final var profile2 = "TargetProfile2";
+        final var elementType1 = mockElementDefinitionTypeWithTargetProfiles(typeCode1, profile1);
+        final var elementType2 = mockElementDefinitionTypeWithTargetProfiles(typeCode2, profile2);
+        final var element = mockElementDefinition(ImmutableList.of(elementType1, elementType2));
+        final var typeCodeURI1 = mockStructureDefinitionURI(typeCode1);
+        final var typeCodeURI2 = mockStructureDefinitionURI(typeCode2);
+        final var profileURI1 = mockStructureDefinitionURI(profile1);
+        final var profileURI2 = mockStructureDefinitionURI(profile2);
+
+        final var typeSpecifications = this.introspector.getTypeSpecifications(element);
+        assertThat(typeSpecifications)
+                .hasSize(2)
+                .anySatisfy(typeSpecification -> {
+                    assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode1);
+                    assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI1);
+                    assertThatTypeSpecificationHasNoProfiles(typeSpecification);
+                    assertThatTypeSpecificationHasTargetProfiles(typeSpecification, profile1, profileURI1);
+                })
+                .anySatisfy(typeSpecification -> {
+                    assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode2);
+                    assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI2);
+                    assertThatTypeSpecificationHasNoProfiles(typeSpecification);
+                    assertThatTypeSpecificationHasTargetProfiles(typeSpecification, profile2, profileURI2);
+                });
+    }
+
+    @Test
+    void test_getTypeSpec_fromElement_withSingleType_withInvalidTargetProfile() throws URISyntaxException {
+        final var typeCode = "Coding";
+        final var profile = "TargetProfile";
+        final var elementType = mockElementDefinitionTypeWithTargetProfiles(typeCode, profile);
+        final var element = mockElementDefinition(ImmutableList.of(elementType));
+        mockStructureDefinitionURI(typeCode);
+        mockStructureDefinitionURI(profile);
+        mockInvalidStructureDefinitionURI(profile);
+        assertThatExceptionOfType(FhirException.class)
+                .isThrownBy(() -> this.introspector.getTypeSpecifications(element));
+    }
+
+    @Test
+    void test_getTypeSpec_fromProperty_validTypeCode() throws URISyntaxException, FhirException {
+        final var typeCode = "Coding";
+        final var property = mock(IPropertyAccessor.class);
+        when(property.getTypeCode()).thenReturn(typeCode);
+        final var typeCodeURI = mockStructureDefinitionURI(typeCode);
+
+        final var typeSpecifications = this.introspector.getTypeSpecifications(property);
+        assertThat(typeSpecifications).singleElement().satisfies(typeSpecification -> {
+            assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode);
+            assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI);
+            assertThatTypeSpecificationHasNoProfiles(typeSpecification);
+            assertThatTypeSpecificationHasNoTargetProfiles(typeSpecification);
+        });
+    }
+
+    @Test
+    void test_getTypeSpec_fromProperty_invalidTypeCode() throws URISyntaxException {
+        final var typeCode = "Coding";
+        final var property = mock(IPropertyAccessor.class);
+        when(property.getTypeCode()).thenReturn(typeCode);
+        mockInvalidStructureDefinitionURI(typeCode);
+        assertThatExceptionOfType(FhirException.class)
+                .isThrownBy(() -> this.introspector.getTypeSpecifications(property));
+    }
+
+    @Test
+    void test_getTypeSpec_fromBase_validTypeCode() throws URISyntaxException, FhirException {
+        final var typeCode = "Coding";
+        final var base = mock(IBaseAccessor.class);
+        when(base.getFhirType()).thenReturn(Optional.of(typeCode));
+        final var typeCodeURI = mockStructureDefinitionURI(typeCode);
+
+        final var typeSpecifications = this.introspector.getTypeSpecifications(base);
+        assertThat(typeSpecifications).singleElement().satisfies(typeSpecification -> {
+            assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode);
+            assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI);
+            assertThatTypeSpecificationHasNoProfiles(typeSpecification);
+            assertThatTypeSpecificationHasNoTargetProfiles(typeSpecification);
+        });
+    }
+
+    @Test
+    void test_getTypeSpec_fromBase_MissingTypeCode() throws FhirException {
+        final var base = mock(IBaseAccessor.class);
+        when(base.getFhirType()).thenReturn(Optional.empty());
+
+        final var typeSpecifications = this.introspector.getTypeSpecifications(base);
+        assertThat(typeSpecifications).isEmpty();
+    }
+
+    @Test
+    void test_getTypeSpec_fromBase_invalidTypeCode() throws URISyntaxException {
+        final var typeCode = "Coding";
+        final var base = mock(IBaseAccessor.class);
+        when(base.getFhirType()).thenReturn(Optional.of(typeCode));
+        mockInvalidStructureDefinitionURI(typeCode);
+
+        assertThatExceptionOfType(FhirException.class).isThrownBy(() -> this.introspector.getTypeSpecifications(base));
+    }
+
+    private IElementDefinitionAccessor mockElementDefinition(
+            ImmutableList<IElementTypeRefComponentAccessor> elementTypes) {
+        final var element = mock(IElementDefinitionAccessor.class);
+        when(element.getType()).thenReturn(elementTypes);
+        return element;
+    }
+
+    private URI mockStructureDefinitionURI(String typeCode) throws URISyntaxException {
+        final var typeCodeURI = mock(URI.class);
+        when(this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(typeCode))
+                .thenReturn(typeCodeURI);
+        return typeCodeURI;
+    }
+
+    private void mockInvalidStructureDefinitionURI(String typeCode) throws URISyntaxException {
+        when(this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(typeCode))
+                .thenThrow(URISyntaxException.class);
+    }
+
+    private IElementTypeRefComponentAccessor mockElementDefinitionType() {
+        final var elementType = mock(IElementTypeRefComponentAccessor.class);
+        when(elementType.getCode()).thenReturn(Optional.empty());
+        when(elementType.getProfile()).thenReturn(ImmutableList.of());
+        when(elementType.getTargetProfile()).thenReturn(ImmutableList.of());
+        return elementType;
+    }
+
+    private IElementTypeRefComponentAccessor mockElementDefinitionType(String typeCode) {
+        final var elementType = mock(IElementTypeRefComponentAccessor.class);
+        when(elementType.getCode()).thenReturn(Optional.of(typeCode));
+        when(elementType.getProfile()).thenReturn(ImmutableList.of());
+        when(elementType.getTargetProfile()).thenReturn(ImmutableList.of());
+        return elementType;
+    }
+
+    private IElementTypeRefComponentAccessor mockElementDefinitionTypeWithProfiles(
+            String typeCode, String... profiles) {
+        final ImmutableList<ICanonicalTypeAccessor> accessors = Arrays.stream(profiles)
+                .map(p -> {
+                    final var accessor = mock(ICanonicalTypeAccessor.class, p);
+                    when(accessor.getValue()).thenReturn(Optional.of(p));
+                    return accessor;
+                })
+                .collect(ImmutableList.toImmutableList());
+        final var elementType = mock(IElementTypeRefComponentAccessor.class);
+        when(elementType.getCode()).thenReturn(Optional.of(typeCode));
+        when(elementType.getProfile()).thenReturn(accessors);
+        when(elementType.getTargetProfile()).thenReturn(ImmutableList.of());
+        return elementType;
+    }
+
+    private IElementTypeRefComponentAccessor mockElementDefinitionTypeWithTargetProfiles(
+            String typeCode, String... profiles) {
+        final ImmutableList<ICanonicalTypeAccessor> accessors = Arrays.stream(profiles)
+                .map(p -> {
+                    final var accessor = mock(ICanonicalTypeAccessor.class, p);
+                    when(accessor.getValue()).thenReturn(Optional.of(p));
+                    return accessor;
+                })
+                .collect(ImmutableList.toImmutableList());
+        final var elementType = mock(IElementTypeRefComponentAccessor.class);
+        when(elementType.getCode()).thenReturn(Optional.of(typeCode));
+        when(elementType.getProfile()).thenReturn(ImmutableList.of());
+        when(elementType.getTargetProfile()).thenReturn(accessors);
+        return elementType;
+    }
+
+    private void assertThatTypeSpecificationHasNoProfiles(ITypeSpecification typeSpecification) {
+        assertThat(typeSpecification.hasProfiles())
+                .as("result of hasProfiles()")
+                .isFalse();
+        assertThat(typeSpecification.getProfiles()).isEmpty();
+        assertThat(typeSpecification.getProfileURIs()).isEmpty();
+    }
+
+    private void assertThatTypeSpecificationHasProfiles(ITypeSpecification typeSpecification, Object... params) {
+        assertThat(typeSpecification.hasProfiles())
+                .as("result of hasProfiles()")
+                .isTrue();
+        final var profiles = Arrays.stream(params)
+                .filter(String.class::isInstance)
+                .map(p -> (String) p)
+                .toList();
+        final var uris = Arrays.stream(params)
+                .filter(URI.class::isInstance)
+                .map(p -> (URI) p)
+                .toList();
+        assertThat(typeSpecification.getProfiles())
+                .hasSize(profiles.size())
+                .containsExactlyInAnyOrderElementsOf(profiles);
+        assertThat(typeSpecification.getProfileURIs())
+                .hasSize(profiles.size())
+                .containsExactlyInAnyOrderElementsOf(uris);
+    }
+
+    private void assertThatTypeSpecificationHasNoTargetProfiles(ITypeSpecification typeSpecification) {
+        assertThat(typeSpecification.hasTargetProfiles())
+                .as("result of hasTargetProfiles()")
+                .isFalse();
+        assertThat(typeSpecification.getTargetProfiles()).isEmpty();
+        assertThat(typeSpecification.getTargetProfileURIs()).isEmpty();
+    }
+
+    private void assertThatTypeSpecificationHasTargetProfiles(ITypeSpecification typeSpecification, Object... params) {
+        assertThat(typeSpecification.hasTargetProfiles())
+                .as("result of hasTargetProfiles()")
+                .isTrue();
+        final var profiles = Arrays.stream(params)
+                .filter(String.class::isInstance)
+                .map(p -> (String) p)
+                .toList();
+        final var uris = Arrays.stream(params)
+                .filter(URI.class::isInstance)
+                .map(p -> (URI) p)
+                .toList();
+        assertThat(typeSpecification.getTargetProfiles())
+                .hasSize(profiles.size())
+                .containsExactlyInAnyOrderElementsOf(profiles);
+        assertThat(typeSpecification.getTargetProfileURIs())
+                .hasSize(profiles.size())
+                .containsExactlyInAnyOrderElementsOf(uris);
+    }
+
+    // ======================================================================================================
+    // ==
+    // == getClassAnnotationForFrameworkType(...)
+    // ==
+    // ======================================================================================================
 
     @Test
     void test_determineClassAnnotationForFrameworkType_ForPatient() {

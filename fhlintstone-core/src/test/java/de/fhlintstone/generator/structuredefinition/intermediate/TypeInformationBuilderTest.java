@@ -36,6 +36,7 @@ import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionSnapshotComponentAccessor;
 import de.fhlintstone.fhir.ClassAnnotation;
 import de.fhlintstone.fhir.ExtensionType;
+import de.fhlintstone.fhir.FhirException;
 import de.fhlintstone.fhir.IStructureDefinitionIntrospector;
 import de.fhlintstone.fhir.dependencies.IDependencyNode;
 import de.fhlintstone.fhir.elements.IElementTree;
@@ -114,7 +115,7 @@ class TypeInformationBuilderTest {
 
     @Test
     void test_BuildTypeInformation_MustResolveMissingResource()
-            throws GeneratorException, AmbiguousResourceURIException {
+            throws GeneratorException, AmbiguousResourceURIException, FhirException {
         final var uri = mock(URI.class);
         final var resource = mockBaseResource(uri);
         final var node = mockDependencyNode(uri); // resource is mocked, but NOT referred to by node
@@ -130,7 +131,7 @@ class TypeInformationBuilderTest {
 
     @Test
     void test_BuildTypeInformation_MustNotResolveProvidedResource()
-            throws GeneratorException, AmbiguousResourceURIException {
+            throws GeneratorException, AmbiguousResourceURIException, FhirException {
         final var uri = mock(URI.class);
         final var resource = mockBaseResource(uri);
         final var node = mockDependencyNode(uri, resource);
@@ -150,7 +151,7 @@ class TypeInformationBuilderTest {
             mode = Mode.EXCLUDE,
             names = {"STRUCTURE_DEFINITION"})
     void test_BuildTypeInformation_MustFailOnOtherResourceTypes(final FhirResourceType resourceType)
-            throws GeneratorException, AmbiguousResourceURIException {
+            throws GeneratorException, AmbiguousResourceURIException, FhirException {
         final var uri = mock(URI.class);
         final var resource = mockBaseResource(uri, resourceType.toString());
         final var node = mockDependencyNode(uri, resource, resourceType);
@@ -214,7 +215,7 @@ class TypeInformationBuilderTest {
 
     @Test
     void test_BuildTypeInformation_ForSimpleExtension_IssueNotGeneratedType()
-            throws GeneratorException, AmbiguousResourceURIException {
+            throws GeneratorException, AmbiguousResourceURIException, FhirException {
         final var extensionUri = mock(URI.class);
         final var extensionResource = mockBaseResource(extensionUri);
         final var extensionNode = mockDependencyNode(extensionUri, extensionResource);
@@ -236,7 +237,8 @@ class TypeInformationBuilderTest {
 
     @Test
     void test_BuildTypeInformation_ForComplexExtension_IssueGeneratedType()
-            throws GeneratorException, AmbiguousResourceURIException, MalformedURLException, URISyntaxException {
+            throws GeneratorException, AmbiguousResourceURIException, MalformedURLException, URISyntaxException,
+                    FhirException {
 
         final var baseUri = URI.create("Element");
         final var baseResource = mockBaseResource(baseUri);
@@ -272,7 +274,8 @@ class TypeInformationBuilderTest {
 
     @Test
     void test_BuildTypeInformation_ForStructure_IssueGeneratedType()
-            throws GeneratorException, AmbiguousResourceURIException, MalformedURLException, URISyntaxException {
+            throws GeneratorException, AmbiguousResourceURIException, MalformedURLException, URISyntaxException,
+                    FhirException {
         final var baseUri = URI.create("Element");
         final var baseResource = mockBaseResource(baseUri);
         final var baseNode = mockDependencyNode(baseUri, baseResource);

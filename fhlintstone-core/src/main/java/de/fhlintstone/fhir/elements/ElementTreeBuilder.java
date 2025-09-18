@@ -24,10 +24,11 @@ import com.google.common.collect.ImmutableList;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.UnresolvableURIException;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
-import de.fhlintstone.accessors.implementations.IMappedType;
-import de.fhlintstone.accessors.implementations.TypeLocatorException;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
+import de.fhlintstone.fhir.FhirException;
+import de.fhlintstone.fhir.IStructureDefinitionIntrospector;
+import de.fhlintstone.fhir.ITypeSpecification;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -49,6 +50,7 @@ import lombok.extern.slf4j.XSlf4j;
 public class ElementTreeBuilder implements IElementTreeBuilder {
 
     private final IAccessorProvider accessorProvider;
+    private final IStructureDefinitionIntrospector structureDefinitionIntrospector;
     private final IFrameworkTypeLocator frameworkTypeLocator;
 
     /**
@@ -58,9 +60,13 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
      * @param frameworkTypeLocator the {@link IFrameworkTypeLocator} to use
      */
     @Inject
-    public ElementTreeBuilder(IAccessorProvider accessorProvider, IFrameworkTypeLocator frameworkTypeLocator) {
+    public ElementTreeBuilder(
+            IAccessorProvider accessorProvider,
+            IStructureDefinitionIntrospector structureDefinitionIntrospector,
+            IFrameworkTypeLocator frameworkTypeLocator) {
         super();
         this.accessorProvider = accessorProvider;
+        this.structureDefinitionIntrospector = structureDefinitionIntrospector;
         this.frameworkTypeLocator = frameworkTypeLocator;
     }
 
@@ -373,10 +379,10 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
         final var snapshotElement = treeNode.getSnapshotElement();
         final var elementId = snapshotElement.getId().orElse("(unknown)");
 
-        final ImmutableCollection<IMappedType> elementTypes;
+        final ImmutableCollection<ITypeSpecification> elementTypes;
         try {
-            elementTypes = this.frameworkTypeLocator.determineModelTypes(snapshotElement);
-        } catch (final TypeLocatorException e) {
+            elementTypes = this.structureDefinitionIntrospector.getTypeSpecifications(snapshotElement);
+        } catch (final FhirException e) {
             logger.error("Could not determine types of {}", elementId, e);
             return logger.exit(ImmutableList.of());
         }
@@ -428,34 +434,35 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
         return logger.exit(ImmutableList.copyOf(typeStructureDefinitions));
     }
 
-    private List<IStructureDefinitionAccessor> loadStructureDefinitionForTypes(Collection<IMappedType> types) {
+    private List<IStructureDefinitionAccessor> loadStructureDefinitionForTypes(Collection<ITypeSpecification> types) {
         logger.entry(types);
         final var typeStructureDefintions = new ArrayList<IStructureDefinitionAccessor>();
 
         for (final var type : types) {
-            if (type.getProfile().isPresent()) {
-                try {
-                    typeStructureDefintions.add(this.accessorProvider.provideStructureDefinitionAccessor(
-                            type.getProfileURI().orElseThrow()));
-                } catch (final IllegalArgumentException e) {
-                    logger.warn(
-                            "Could not load Structure Definition for profile {}, {}",
-                            type.getProfile().orElse("(unknown)"),
-                            e.getMessage());
+            if (type.hasProfiles()) {
+                for (final var profileURI : type.getProfileURIs()) {
+                    try {
+                        typeStructureDefintions.add(
+                                this.accessorProvider.provideStructureDefinitionAccessor(profileURI));
+                    } catch (final IllegalArgumentException e) {
+                        logger.warn(
+                                "Could not load Structure Definition for profile {}, {}", profileURI, e.getMessage());
+                    }
                 }
-            } else if (type.getTypeCode().isPresent()) {
-                try {
-                    typeStructureDefintions.add(this.accessorProvider.provideStructureDefinitionAccessor(
-                            type.getTypeCodeURI().orElseThrow()));
-                } catch (final IllegalArgumentException e) {
-                    logger.warn(
-                            "Could not load Structure Definition for type {}, {}",
-                            type.getTypeCode().orElse("(unknown)"),
-                            e.getMessage());
-                }
-            } else {
-                logger.warn("Type does contain neither a profile or type code, skipping");
             }
+            if (typeStructureDefintions.isEmpty()) {
+                // no usable profiles set, use the type code
+                try {
+                    typeStructureDefintions.add(
+                            this.accessorProvider.provideStructureDefinitionAccessor(type.getTypeCodeURI()));
+                } catch (final IllegalArgumentException e) {
+                    logger.warn(
+                            "Could not load Structure Definition for type {}, {}", type.getTypeCode(), e.getMessage());
+                }
+            }
+        }
+        if (typeStructureDefintions.isEmpty()) {
+            logger.warn("Type does contain neither a profile or type code, skipping");
         }
         return logger.exit(typeStructureDefintions);
     }

@@ -28,6 +28,7 @@ import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionDifferentialComponentAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionSnapshotComponentAccessor;
+import de.fhlintstone.fhir.IStructureDefinitionIntrospector;
 import de.fhlintstone.packages.IPackageRegistry;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
@@ -47,6 +48,9 @@ class ElementTreeBuilderTest {
     IAccessorProvider accessorProvider;
 
     @Mock
+    IStructureDefinitionIntrospector structureDefinitionIntrospector;
+
+    @Mock
     IFrameworkTypeLocator frameworkTypeLocator;
 
     MockitoSession mockito;
@@ -59,7 +63,8 @@ class ElementTreeBuilderTest {
                 .initMocks(this)
                 .strictness(Strictness.LENIENT)
                 .startMocking();
-        this.builder = new ElementTreeBuilder(this.accessorProvider, this.frameworkTypeLocator);
+        this.builder = new ElementTreeBuilder(
+                this.accessorProvider, this.structureDefinitionIntrospector, this.frameworkTypeLocator);
     }
 
     @AfterEach

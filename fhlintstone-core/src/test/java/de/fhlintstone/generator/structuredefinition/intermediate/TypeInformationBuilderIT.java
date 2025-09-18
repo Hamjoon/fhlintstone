@@ -73,10 +73,10 @@ class TypeInformationBuilderIT {
     static IContextProvider contextProvider;
     static IResourceUtilities resourceUtilities;
     static IAccessorProvider accessorProvider;
+    static IStructureDefinitionIntrospector structureDefinitionIntrospector;
     static IFrameworkTypeLocator frameworkTypeLocator;
     static IPackageRegistry packageRegistry;
 
-    IStructureDefinitionIntrospector structureDefinitionIntrospector;
     IGeneratedTypeNameRegistry generatedTypeNameRegistry;
     IElementTreeBuilder elementTreeBuilder;
 
@@ -93,6 +93,8 @@ class TypeInformationBuilderIT {
         packageRegistry = new PackageRegistry(contextProvider, resourceUtilities);
         accessorProvider = new AccessorProvider(contextProvider, packageRegistry);
         frameworkTypeLocator = new LocatorSelector(contextProvider);
+        structureDefinitionIntrospector =
+                new StructureDefinitionIntrospector(accessorProvider, packageRegistry, frameworkTypeLocator);
         registerFile("hl7.fhir.r4.core-4.0.1.tgz");
         registerFile("test-data-pkg0008.tgz");
         registerFile("test-data-pkg0009.tgz");
@@ -118,10 +120,9 @@ class TypeInformationBuilderIT {
                 .initMocks(this)
                 .strictness(Strictness.LENIENT)
                 .startMocking();
-        this.structureDefinitionIntrospector =
-                new StructureDefinitionIntrospector(accessorProvider, packageRegistry, frameworkTypeLocator);
         this.generatedTypeNameRegistry = new GeneratedTypeNameRegistry();
-        this.elementTreeBuilder = new ElementTreeBuilder(accessorProvider, frameworkTypeLocator);
+        this.elementTreeBuilder =
+                new ElementTreeBuilder(accessorProvider, structureDefinitionIntrospector, frameworkTypeLocator);
         this.builder = new TypeInformationBuilder(
                 packageRegistry,
                 accessorProvider,

@@ -25,7 +25,7 @@ import ca.uhn.fhir.model.api.annotation.Description;
 import ca.uhn.fhir.model.api.annotation.Extension;
 import com.google.common.collect.ImmutableCollection;
 import de.fhlintstone.accessors.implementations.IMappedType;
-import de.fhlintstone.accessors.implementations.ITypeSpecification;
+import de.fhlintstone.fhir.ITypeSpecification;
 import java.util.Optional;
 
 /**

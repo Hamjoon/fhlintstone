@@ -26,7 +26,6 @@ import de.fhlintstone.accessors.AccessorProvider;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.LocatorSelector;
-import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.packages.PackageFileException;
@@ -102,7 +101,7 @@ class StructureDefinitionIntrospectorIT {
         "http://fhlintstone.de/test/pkg0011/test-extension-multiple, COMPLEX"
     })
     void test_GetExtensionType(String resourceURI, String expectedExtensionType)
-            throws AmbiguousResourceURIException, GeneratorException {
+            throws AmbiguousResourceURIException, FhirException {
         final var resource =
                 packageRegistry.getUniqueResource(URI.create(resourceURI)).orElseThrow();
         final var accessor = accessorProvider.provideStructureDefinitionAccessor(resource);
@@ -123,7 +122,7 @@ class StructureDefinitionIntrospectorIT {
             },
             nullValues = {"(none)"})
     void test_GetClassAnnotation(String resourceURI, String expectedAnnotation)
-            throws AmbiguousResourceURIException, GeneratorException {
+            throws AmbiguousResourceURIException, FhirException {
         final var resource =
                 packageRegistry.getUniqueResource(URI.create(resourceURI)).orElseThrow();
         final var accessor = accessorProvider.provideStructureDefinitionAccessor(resource);
@@ -145,7 +144,7 @@ class StructureDefinitionIntrospectorIT {
         "http://fhlintstone.de/test/pkg0011/test-extension-single, Extension.extension:fieldOne.value[x], true",
     })
     void test_IsDerivedFromPrimitiveTypen(String resourceURI, String elementId, boolean expected)
-            throws AmbiguousResourceURIException, GeneratorException {
+            throws AmbiguousResourceURIException, FhirException {
         final var resource =
                 packageRegistry.getUniqueResource(URI.create(resourceURI)).orElseThrow();
         final var structureDefinition = accessorProvider.provideStructureDefinitionAccessor(resource);

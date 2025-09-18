@@ -128,7 +128,8 @@ class TypeInformationConverterIT {
         this.structureDefinitionIntrospector =
                 new StructureDefinitionIntrospector(accessorProvider, packageRegistry, frameworkTypeLocator);
         this.generatedTypeNameRegistry = new GeneratedTypeNameRegistry();
-        this.elementTreeBuilder = new ElementTreeBuilder(accessorProvider, frameworkTypeLocator);
+        this.elementTreeBuilder =
+                new ElementTreeBuilder(accessorProvider, this.structureDefinitionIntrospector, frameworkTypeLocator);
         this.typeInformationBuilder = new TypeInformationBuilder(
                 packageRegistry,
                 accessorProvider,

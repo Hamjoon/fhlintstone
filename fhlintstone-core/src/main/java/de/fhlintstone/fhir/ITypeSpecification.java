@@ -17,7 +17,7 @@
  * limitations under the License.
  *
  */
-package de.fhlintstone.accessors.implementations;
+package de.fhlintstone.fhir;
 
 import com.google.common.collect.ImmutableList;
 import java.net.URI;

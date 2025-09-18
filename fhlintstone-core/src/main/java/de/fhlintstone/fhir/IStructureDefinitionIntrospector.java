@@ -19,10 +19,12 @@
  */
 package de.fhlintstone.fhir;
 
+import com.google.common.collect.ImmutableCollection;
 import com.palantir.javapoet.TypeName;
+import de.fhlintstone.accessors.model.IBaseAccessor;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
+import de.fhlintstone.accessors.model.IPropertyAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
-import de.fhlintstone.generator.GeneratorException;
 import java.util.Optional;
 
 /**
@@ -32,13 +34,44 @@ import java.util.Optional;
 public interface IStructureDefinitionIntrospector {
 
     /**
+     * Determines the type specifications contained in an
+     * <a href="https://hl7.org/fhir/R4/elementdefinition.html#ElementDefinition">ElementDefinition</a>.
+     *
+     * @param element an accessor for the ElementDefinition
+     * @return a list of type specifications corresponding to the contents of the ElementDefinition
+     * @throws FhirException in case of an invalid ElementDefinition
+     */
+    ImmutableCollection<ITypeSpecification> getTypeSpecifications(IElementDefinitionAccessor element)
+            throws FhirException;
+
+    /**
+     * Determines the type specifications contained in a property.
+     * @see IPropertyAccessor
+     *
+     * @param property an accessor for the property
+     * @return a list of type specifications corresponding to the contents of the property
+     * @throws FhirException in case of an invalid property
+     */
+    ImmutableCollection<ITypeSpecification> getTypeSpecifications(IPropertyAccessor property) throws FhirException;
+
+    /**
+     * Determines the type specifications describing a base element.
+     * @see IBaseAccessor
+     *
+     * @param base an accessor for the element
+     * @return a list of type specifications corresponding to the contents of the element
+     * @throws FhirException in case of an invalid property
+     */
+    ImmutableCollection<ITypeSpecification> getTypeSpecifications(IBaseAccessor base) throws FhirException;
+
+    /**
      * Determines the {@link ExtensionType} of a StructureDefinition.
      *
-     * @param accessor
+     * @param structureDefinition an accessor for the StructureDefinition to examine
      * @return the {@link ExtensionType} of the StructureDefinition
-     * @throws GeneratorException
+     * @throws FhirException
      */
-    ExtensionType getExtensionType(IStructureDefinitionAccessor accessor) throws GeneratorException;
+    ExtensionType getExtensionType(IStructureDefinitionAccessor structureDefinition) throws FhirException;
 
     /**
      * Determines the {@link ClassAnnotation} from an existing framework type.
@@ -51,12 +84,11 @@ public interface IStructureDefinitionIntrospector {
     /**
      * Determines the {@link ClassAnnotation} used for a FHIR StructureDefinition.
      *
-     * @param structureDefinition the StructureDefinition to examine
+     * @param structureDefinition an accessor for the StructureDefinition to examine
      * @return the {@link ClassAnnotation}, if any
-     * @throws GeneratorException
+     * @throws FhirException
      */
-    Optional<ClassAnnotation> getClassAnnotation(IStructureDefinitionAccessor structureDefinition)
-            throws GeneratorException;
+    Optional<ClassAnnotation> getClassAnnotation(IStructureDefinitionAccessor structureDefinition) throws FhirException;
 
     /**
      * Determines whether the type of the element referred to will be derived from the HAPI PrimititveType.
@@ -64,7 +96,7 @@ public interface IStructureDefinitionIntrospector {
      * Note that for this reason this method has to return false for multi-type attributes.
      * @param elementDefinition the element definition to examine
      * @return <code>true</code> if the type of the element will be derived from the HAPI PrimititveType
-     * @throws GeneratorException
+     * @throws FhirException
      * @see de.fhlintstone.accessors.implementations.IFrameworkTypeLocator#isDerivedFromPrimitiveType(TypeName)
      *
      * @deprecated until further refactoring. This method is temporarily replaced by
@@ -74,5 +106,5 @@ public interface IStructureDefinitionIntrospector {
      * @see <a href="https://codeberg.org/Fhlintstone/fhlintstone/pulls/164">Deprecation PR</a>
      */
     @Deprecated
-    boolean isDerivedFromPrimitiveType(IElementDefinitionAccessor elementDefinition) throws GeneratorException;
+    boolean isDerivedFromPrimitiveType(IElementDefinitionAccessor elementDefinition) throws FhirException;
 }

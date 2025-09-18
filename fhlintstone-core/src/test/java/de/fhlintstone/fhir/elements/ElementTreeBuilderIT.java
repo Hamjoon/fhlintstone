@@ -28,7 +28,9 @@ import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.LocatorSelector;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
 import de.fhlintstone.fhir.IResourceUtilities;
+import de.fhlintstone.fhir.IStructureDefinitionIntrospector;
 import de.fhlintstone.fhir.ResourceUtilities;
+import de.fhlintstone.fhir.StructureDefinitionIntrospector;
 import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.packages.PackageFileException;
@@ -48,6 +50,7 @@ class ElementTreeBuilderIT {
     static IResourceUtilities resourceUtilities;
     static IAccessorProvider accessorProvider;
     static IFrameworkTypeLocator frameworkTypeLocator;
+    static IStructureDefinitionIntrospector structureDefinitionIntrospector;
     static IPackageRegistry packageRegistry;
 
     ElementTreeBuilder treeBuilder;
@@ -61,6 +64,8 @@ class ElementTreeBuilderIT {
         packageRegistry = new PackageRegistry(contextProvider, resourceUtilities);
         accessorProvider = new AccessorProvider(contextProvider, packageRegistry);
         frameworkTypeLocator = new LocatorSelector(contextProvider);
+        structureDefinitionIntrospector =
+                new StructureDefinitionIntrospector(accessorProvider, packageRegistry, frameworkTypeLocator);
         registerFile("hl7.fhir.r4.core-4.0.1.tgz");
         registerFile("test-data-pkg0008.tgz");
         registerFile("test-data-pkg0009.tgz");
@@ -77,7 +82,8 @@ class ElementTreeBuilderIT {
 
     @BeforeEach
     void setup() {
-        this.treeBuilder = new ElementTreeBuilder(accessorProvider, frameworkTypeLocator);
+        this.treeBuilder =
+                new ElementTreeBuilder(accessorProvider, structureDefinitionIntrospector, frameworkTypeLocator);
     }
 
     @Test

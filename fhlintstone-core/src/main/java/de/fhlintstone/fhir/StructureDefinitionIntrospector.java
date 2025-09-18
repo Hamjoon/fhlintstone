@@ -25,20 +25,24 @@ import ca.uhn.fhir.model.api.annotation.ResourceDef;
 import com.google.common.cache.CacheBuilder;
 import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
+import com.google.common.collect.ImmutableCollection;
+import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.UnresolvableURIException;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
+import de.fhlintstone.accessors.model.IBaseAccessor;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
 import de.fhlintstone.accessors.model.IElementTypeRefComponentAccessor;
+import de.fhlintstone.accessors.model.IPropertyAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
-import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.packages.IPackageRegistry;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.ArrayList;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Function;
@@ -74,6 +78,88 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
         this.accessorProvider = accessorProvider;
         this.packageRegistry = packageRegistry;
         this.frameworkTypeLocator = frameworkTypeLocator;
+    }
+
+    @Override
+    public ImmutableCollection<ITypeSpecification> getTypeSpecifications(IElementDefinitionAccessor element)
+            throws FhirException {
+        logger.entry(element);
+        final var elementId = element.getId().orElse("(no ID)");
+        final var result = new ArrayList<ITypeSpecification>();
+        for (final var accessor : element.getType()) {
+            try {
+                final var typeCode = accessor.getCode()
+                        .orElseThrow(() -> logger.throwing(new FhirException(
+                                String.format("Invalid ElementDefinition %s: type.code is missing", elementId))));
+                final var typeCodeURI = this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(typeCode);
+                final var builder =
+                        TypeSpecification.builder().withTypeCode(typeCode).withTypeCodeURI(typeCodeURI);
+                for (final var profile : accessor.getProfile()) {
+                    final var value = profile.getValue();
+                    if (value.isPresent()) {
+                        final var profileURI =
+                                this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(value.get());
+                        builder.withProfile(value.get()).withProfileURI(profileURI);
+                    }
+                }
+                for (final var targetProfile : accessor.getTargetProfile()) {
+                    final var value = targetProfile.getValue();
+                    if (value.isPresent()) {
+                        final var profileURI =
+                                this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(value.get());
+                        builder.withTargetProfile(value.get()).withTargetProfileURI(profileURI);
+                    }
+                }
+                result.add(builder.build());
+            } catch (final URISyntaxException e) {
+                throw logger.throwing(
+                        new FhirException(String.format("Invalid ElementDefinition %s: invalid URI", elementId), e));
+            }
+        }
+        return logger.exit(ImmutableList.copyOf(result));
+    }
+
+    @Override
+    public ImmutableCollection<ITypeSpecification> getTypeSpecifications(IPropertyAccessor property)
+            throws FhirException {
+        logger.entry(property);
+        try {
+            final var typeCode = property.getTypeCode();
+            final var typeCodeURI = this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(typeCode);
+            final var spec = TypeSpecification.builder()
+                    .withTypeCode(typeCode)
+                    .withTypeCodeURI(typeCodeURI)
+                    .build();
+            return logger.exit(ImmutableList.of(spec));
+        } catch (final URISyntaxException e) {
+            throw logger.throwing(new FhirException(
+                    String.format("Invalid property definition %s: invalid URI", property.getName()), e));
+        }
+    }
+
+    @Override
+    public ImmutableCollection<ITypeSpecification> getTypeSpecifications(IBaseAccessor base) throws FhirException {
+        logger.entry(base);
+        final var typeCode = base.getFhirType();
+        if (typeCode.isPresent()) {
+            try {
+                final var typeCodeURI =
+                        this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(typeCode.get());
+                final var spec = TypeSpecification.builder()
+                        .withTypeCode(typeCode.get())
+                        .withTypeCodeURI(typeCodeURI)
+                        .build();
+                return logger.exit(ImmutableList.of(spec));
+            } catch (final URISyntaxException e) {
+                throw logger.throwing(new FhirException(
+                        String.format(
+                                "Invalid base definition %s: invalid URI",
+                                base.getId().orElse("(no id)")),
+                        e));
+            }
+        } else {
+            return logger.exit(ImmutableList.of());
+        }
     }
 
     private final LoadingCache<IStructureDefinitionAccessor, ExtensionType> extensionTypeCache =
@@ -188,14 +274,14 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
             });
 
     @Override
-    public ExtensionType getExtensionType(IStructureDefinitionAccessor accessor) throws GeneratorException {
+    public ExtensionType getExtensionType(IStructureDefinitionAccessor structureDefinition) throws FhirException {
         try {
-            return this.extensionTypeCache.get(accessor);
+            return this.extensionTypeCache.get(structureDefinition);
         } catch (final ExecutionException e) {
-            throw new GeneratorException(
+            throw new FhirException(
                     String.format(
                             "Unable to determine extension type of StructureDefinition %s",
-                            accessor.getName().orElseThrow()),
+                            structureDefinition.getName().orElseThrow()),
                     e);
         }
     }
@@ -226,7 +312,7 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
 
     @Override
     public Optional<ClassAnnotation> getClassAnnotation(IStructureDefinitionAccessor structureDefinition)
-            throws GeneratorException {
+            throws FhirException {
         logger.entry(structureDefinition);
         switch (getExtensionType(structureDefinition)) {
             case COMPLEX:
@@ -260,7 +346,7 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
     }
 
     @Override
-    public boolean isDerivedFromPrimitiveType(IElementDefinitionAccessor elementDefinition) throws GeneratorException {
+    public boolean isDerivedFromPrimitiveType(IElementDefinitionAccessor elementDefinition) throws FhirException {
         logger.entry(elementDefinition);
         final var typeCodes = elementDefinition.getType().stream()
                 .map(IElementTypeRefComponentAccessor::getCode)
@@ -269,7 +355,7 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
                 .collect(Collectors.toSet());
         switch (typeCodes.size()) {
             case 0:
-                throw logger.throwing(new GeneratorException(String.format(
+                throw logger.throwing(new FhirException(String.format(
                         "Element %s does not have a type code assigned",
                         elementDefinition.getId().orElse("(no ID)"))));
             case 1:
@@ -293,7 +379,7 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
                     });
                     return result.orElse(false);
                 } catch (UnresolvableURIException | URISyntaxException e) {
-                    throw logger.throwing(new GeneratorException(
+                    throw logger.throwing(new FhirException(
                             String.format(
                                     "Unable to resolve type reference %s of element %s",
                                     typeCode, elementDefinition.getId().orElse("(no ID)")),
@@ -313,7 +399,7 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
     private <T> Optional<T> seachBaseStructureHierarchy(
             IStructureDefinitionAccessor structureDefinition,
             Function<IStructureDefinitionAccessor, Optional<T>> operation)
-            throws GeneratorException {
+            throws FhirException {
         logger.entry(structureDefinition);
         var currentStructureDefinition = Optional.of(structureDefinition);
         while (currentStructureDefinition.isPresent()) {
@@ -344,7 +430,7 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
                             currentStructureDefinition = Optional.empty();
                         }
                     } catch (final AmbiguousResourceURIException e) {
-                        throw logger.throwing(new GeneratorException(
+                        throw logger.throwing(new FhirException(
                                 String.format(
                                         "Ambiguous resource encountered when resolving bases of StructureDefinition %s",
                                         structureName),
