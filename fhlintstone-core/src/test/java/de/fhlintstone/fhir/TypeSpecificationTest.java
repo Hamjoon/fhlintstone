@@ -36,8 +36,7 @@ class TypeSpecificationTest {
     @Test
     void test_hasProfile_withoutProfiles() {
         final var spec = TypeSpecification.builder()
-                .withTypeCode("TypeCode")
-                .withTypeCodeURI(mock(URI.class))
+                .withType("type code", mock(URI.class))
                 .build();
         assertThat(spec.hasProfiles()).isFalse();
     }
@@ -45,19 +44,8 @@ class TypeSpecificationTest {
     @Test
     void test_hasProfile_withProfile() {
         final var spec = TypeSpecification.builder()
-                .withTypeCode("TypeCode")
-                .withTypeCodeURI(mock(URI.class))
-                .withProfile("Profile")
-                .build();
-        assertThat(spec.hasProfiles()).isTrue();
-    }
-
-    @Test
-    void test_hasProfile_withProfileURI() {
-        final var spec = TypeSpecification.builder()
-                .withTypeCode("TypeCode")
-                .withTypeCodeURI(mock(URI.class))
-                .withProfileURI(mock(URI.class))
+                .withType("type code", mock(URI.class))
+                .withProfile("profile", mock(URI.class))
                 .build();
         assertThat(spec.hasProfiles()).isTrue();
     }
@@ -65,8 +53,7 @@ class TypeSpecificationTest {
     @Test
     void test_hasTargetProfile_withoutProfiles() {
         final var spec = TypeSpecification.builder()
-                .withTypeCode("TypeCode")
-                .withTypeCodeURI(mock(URI.class))
+                .withType("type code", mock(URI.class))
                 .build();
         assertThat(spec.hasTargetProfiles()).isFalse();
     }
@@ -74,19 +61,8 @@ class TypeSpecificationTest {
     @Test
     void test_hasTargetProfile_withProfile() {
         final var spec = TypeSpecification.builder()
-                .withTypeCode("TypeCode")
-                .withTypeCodeURI(mock(URI.class))
-                .withTargetProfile("Profile")
-                .build();
-        assertThat(spec.hasTargetProfiles()).isTrue();
-    }
-
-    @Test
-    void test_hasTargetProfile_withProfileURI() {
-        final var spec = TypeSpecification.builder()
-                .withTypeCode("TypeCode")
-                .withTypeCodeURI(mock(URI.class))
-                .withTargetProfileURI(mock(URI.class))
+                .withType("type code", mock(URI.class))
+                .withTargetProfile("target profile", mock(URI.class))
                 .build();
         assertThat(spec.hasTargetProfiles()).isTrue();
     }

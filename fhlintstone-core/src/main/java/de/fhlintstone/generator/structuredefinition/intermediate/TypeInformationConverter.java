@@ -536,7 +536,8 @@ public class TypeInformationConverter implements ITypeInformationConverter {
                             "Target profiles of fixed value of element {} is currently not supported and will be ignored",
                             fixedValue.getElementId());
                 }
-                final var mappedType = this.frameworkTypeLocator.determineType(typeSpecification.getTypeCodeURI());
+                final var mappedType = this.frameworkTypeLocator.determineType(
+                        typeSpecification.getTypeCode().canonical());
                 if (mappedType.isEmpty()) {
                     throw logger.throwing(new GeneratorException(String.format(
                             "Unable to determine framework type to represent element %s as a fixed value (type code: %s)",
@@ -545,8 +546,9 @@ public class TypeInformationConverter implements ITypeInformationConverter {
                     return logger.exit(mappedType.get());
                 }
             default:
-                final String conflictingTypeCodes =
-                        typeSpecifications.stream().map(t -> t.getTypeCode()).collect(Collectors.joining(","));
+                final String conflictingTypeCodes = typeSpecifications.stream()
+                        .map(t -> t.getTypeCode().code())
+                        .collect(Collectors.joining(","));
                 throw logger.throwing(new GeneratorException(String.format(
                         "Unable to uniquely determine type to represent element %s as a fixed value (conflicting types: %s)",
                         fixedValue.getElementId(), conflictingTypeCodes)));

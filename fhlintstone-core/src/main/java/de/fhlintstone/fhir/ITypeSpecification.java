@@ -35,20 +35,20 @@ import java.net.URI;
 public interface ITypeSpecification {
 
     /**
-     * Returns the original value of the type code. Example: string.
-     *
-     * @return the original value of the type code
-     * @see <a href="https://hl7.org/fhir/R4/elementdefinition-definitions.html#ElementDefinition.type.code">ElementDefinition.type.code</a>
+     * A reference to a FHIR type that can be represented as a code (e.g. "string" or a canonical URI (e.g.
+     * "http://hl7.org/fhir/StructureDefinition/string").
+     * @param code the (original) type reference, e.g. "string"
+     * @param canonical the canonical URI, e.g. e.g. "http://hl7.org/fhir/StructureDefinition/string"
      */
-    String getTypeCode();
+    record TypeReference(String code, URI canonical) {}
 
     /**
-     * Returns the expanded URI of the type code. Example: http://hl7.org/fhir/StructureDefinition/string
+     * Returns the type code.
      *
-     * @return the expanded URI of the type code
+     * @return the type code
      * @see <a href="https://hl7.org/fhir/R4/elementdefinition-definitions.html#ElementDefinition.type.code">ElementDefinition.type.code</a>
      */
-    URI getTypeCodeURI();
+    TypeReference getTypeCode();
 
     /**
      * Determines whether profiles for the type code have been specified.
@@ -58,20 +58,12 @@ public interface ITypeSpecification {
     boolean hasProfiles();
 
     /**
-     * Returns the original profile identifiers, if any have been specified.
+     * Returns the profile identifiers, if any have been specified.
      *
-     * @return the original profile identifiers, if any have been specified
+     * @return the profile identifiers, if any have been specified
      * @see <a href="https://hl7.org/fhir/R4/elementdefinition-definitions.html#ElementDefinition.type.profile">ElementDefinition.type.profile</a>
      */
-    ImmutableList<String> getProfiles();
-
-    /**
-     * Returns the expanded URI of the profile identifiers, if any have been specified.
-     *
-     * @return the expanded URI of the profile identifiers, if any have been specified
-     * @see <a href="https://hl7.org/fhir/R4/elementdefinition-definitions.html#ElementDefinition.type.profile">ElementDefinition.type.profile</a>
-     */
-    ImmutableList<URI> getProfileURIs();
+    ImmutableList<TypeReference> getProfiles();
 
     /**
      * Determines whether target profiles for the referred type have been specified.
@@ -81,18 +73,10 @@ public interface ITypeSpecification {
     boolean hasTargetProfiles();
 
     /**
-     * Returns the original target profile identifiers, if any have been specified.
+     * Returns the target profile identifiers, if any have been specified.
      *
-     * @return the original target profile identifiers, if any have been specified
+     * @return the target profile identifiers, if any have been specified
      * @see <a href="https://hl7.org/fhir/R4/elementdefinition-definitions.html#ElementDefinition.type.profile">ElementDefinition.type.profile</a>
      */
-    ImmutableList<String> getTargetProfiles();
-
-    /**
-     * Returns the expanded URI of the target profile identifiers, if any have been specified.
-     *
-     * @return the expanded URI of the target profile identifiers, if any have been specified
-     * @see <a href="https://hl7.org/fhir/R4/elementdefinition-definitions.html#ElementDefinition.type.profile">ElementDefinition.type.profile</a>
-     */
-    ImmutableList<URI> getTargetProfileURIs();
+    ImmutableList<TypeReference> getTargetProfiles();
 }

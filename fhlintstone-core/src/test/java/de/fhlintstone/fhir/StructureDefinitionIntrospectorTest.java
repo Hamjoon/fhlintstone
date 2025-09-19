@@ -107,8 +107,8 @@ class StructureDefinitionIntrospectorTest {
 
         final var typeSpecifications = this.introspector.getTypeSpecifications(element);
         assertThat(typeSpecifications).singleElement().satisfies(typeSpecification -> {
-            assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode);
-            assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI);
+            assertThat(typeSpecification.getTypeCode().code()).isEqualTo(typeCode);
+            assertThat(typeSpecification.getTypeCode().canonical()).isEqualTo(typeCodeURI);
             assertThatTypeSpecificationHasNoProfiles(typeSpecification);
             assertThatTypeSpecificationHasNoTargetProfiles(typeSpecification);
         });
@@ -128,14 +128,14 @@ class StructureDefinitionIntrospectorTest {
         assertThat(typeSpecifications)
                 .hasSize(2)
                 .anySatisfy(typeSpecification -> {
-                    assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode1);
-                    assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI1);
+                    assertThat(typeSpecification.getTypeCode().code()).isEqualTo(typeCode1);
+                    assertThat(typeSpecification.getTypeCode().canonical()).isEqualTo(typeCodeURI1);
                     assertThatTypeSpecificationHasNoProfiles(typeSpecification);
                     assertThatTypeSpecificationHasNoTargetProfiles(typeSpecification);
                 })
                 .anySatisfy(typeSpecification -> {
-                    assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode2);
-                    assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI2);
+                    assertThat(typeSpecification.getTypeCode().code()).isEqualTo(typeCode2);
+                    assertThat(typeSpecification.getTypeCode().canonical()).isEqualTo(typeCodeURI2);
                     assertThatTypeSpecificationHasNoProfiles(typeSpecification);
                     assertThatTypeSpecificationHasNoTargetProfiles(typeSpecification);
                 });
@@ -170,8 +170,8 @@ class StructureDefinitionIntrospectorTest {
 
         final var typeSpecifications = this.introspector.getTypeSpecifications(element);
         assertThat(typeSpecifications).singleElement().satisfies(typeSpecification -> {
-            assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode);
-            assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI);
+            assertThat(typeSpecification.getTypeCode().code()).isEqualTo(typeCode);
+            assertThat(typeSpecification.getTypeCode().canonical()).isEqualTo(typeCodeURI);
             assertThatTypeSpecificationHasProfiles(typeSpecification, profile, profileURI);
             assertThatTypeSpecificationHasNoTargetProfiles(typeSpecification);
         });
@@ -190,8 +190,8 @@ class StructureDefinitionIntrospectorTest {
 
         final var typeSpecifications = this.introspector.getTypeSpecifications(element);
         assertThat(typeSpecifications).singleElement().satisfies(typeSpecification -> {
-            assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode);
-            assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI);
+            assertThat(typeSpecification.getTypeCode().code()).isEqualTo(typeCode);
+            assertThat(typeSpecification.getTypeCode().canonical()).isEqualTo(typeCodeURI);
             assertThatTypeSpecificationHasProfiles(typeSpecification, profile1, profileURI1, profile2, profileURI2);
             assertThatTypeSpecificationHasNoTargetProfiles(typeSpecification);
         });
@@ -216,14 +216,14 @@ class StructureDefinitionIntrospectorTest {
         assertThat(typeSpecifications)
                 .hasSize(2)
                 .anySatisfy(typeSpecification -> {
-                    assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode1);
-                    assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI1);
+                    assertThat(typeSpecification.getTypeCode().code()).isEqualTo(typeCode1);
+                    assertThat(typeSpecification.getTypeCode().canonical()).isEqualTo(typeCodeURI1);
                     assertThatTypeSpecificationHasProfiles(typeSpecification, profile1, profileURI1);
                     assertThatTypeSpecificationHasNoTargetProfiles(typeSpecification);
                 })
                 .anySatisfy(typeSpecification -> {
-                    assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode2);
-                    assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI2);
+                    assertThat(typeSpecification.getTypeCode().code()).isEqualTo(typeCode2);
+                    assertThat(typeSpecification.getTypeCode().canonical()).isEqualTo(typeCodeURI2);
                     assertThatTypeSpecificationHasProfiles(typeSpecification, profile2, profileURI2);
                     assertThatTypeSpecificationHasNoTargetProfiles(typeSpecification);
                 });
@@ -254,8 +254,8 @@ class StructureDefinitionIntrospectorTest {
 
         final var typeSpecifications = this.introspector.getTypeSpecifications(element);
         assertThat(typeSpecifications).singleElement().satisfies(typeSpecification -> {
-            assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode);
-            assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI);
+            assertThat(typeSpecification.getTypeCode().code()).isEqualTo(typeCode);
+            assertThat(typeSpecification.getTypeCode().canonical()).isEqualTo(typeCodeURI);
             assertThatTypeSpecificationHasNoProfiles(typeSpecification);
             assertThatTypeSpecificationHasTargetProfiles(typeSpecification, profile, profileURI);
         });
@@ -275,8 +275,8 @@ class StructureDefinitionIntrospectorTest {
 
         final var typeSpecifications = this.introspector.getTypeSpecifications(element);
         assertThat(typeSpecifications).singleElement().satisfies(typeSpecification -> {
-            assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode);
-            assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI);
+            assertThat(typeSpecification.getTypeCode().code()).isEqualTo(typeCode);
+            assertThat(typeSpecification.getTypeCode().canonical()).isEqualTo(typeCodeURI);
             assertThatTypeSpecificationHasNoProfiles(typeSpecification);
             assertThatTypeSpecificationHasTargetProfiles(
                     typeSpecification, profile1, profileURI1, profile2, profileURI2);
@@ -302,14 +302,14 @@ class StructureDefinitionIntrospectorTest {
         assertThat(typeSpecifications)
                 .hasSize(2)
                 .anySatisfy(typeSpecification -> {
-                    assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode1);
-                    assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI1);
+                    assertThat(typeSpecification.getTypeCode().code()).isEqualTo(typeCode1);
+                    assertThat(typeSpecification.getTypeCode().canonical()).isEqualTo(typeCodeURI1);
                     assertThatTypeSpecificationHasNoProfiles(typeSpecification);
                     assertThatTypeSpecificationHasTargetProfiles(typeSpecification, profile1, profileURI1);
                 })
                 .anySatisfy(typeSpecification -> {
-                    assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode2);
-                    assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI2);
+                    assertThat(typeSpecification.getTypeCode().code()).isEqualTo(typeCode2);
+                    assertThat(typeSpecification.getTypeCode().canonical()).isEqualTo(typeCodeURI2);
                     assertThatTypeSpecificationHasNoProfiles(typeSpecification);
                     assertThatTypeSpecificationHasTargetProfiles(typeSpecification, profile2, profileURI2);
                 });
@@ -337,8 +337,8 @@ class StructureDefinitionIntrospectorTest {
 
         final var typeSpecifications = this.introspector.getTypeSpecifications(property);
         assertThat(typeSpecifications).singleElement().satisfies(typeSpecification -> {
-            assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode);
-            assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI);
+            assertThat(typeSpecification.getTypeCode().code()).isEqualTo(typeCode);
+            assertThat(typeSpecification.getTypeCode().canonical()).isEqualTo(typeCodeURI);
             assertThatTypeSpecificationHasNoProfiles(typeSpecification);
             assertThatTypeSpecificationHasNoTargetProfiles(typeSpecification);
         });
@@ -363,8 +363,8 @@ class StructureDefinitionIntrospectorTest {
 
         final var typeSpecifications = this.introspector.getTypeSpecifications(base);
         assertThat(typeSpecifications).singleElement().satisfies(typeSpecification -> {
-            assertThat(typeSpecification.getTypeCode()).isEqualTo(typeCode);
-            assertThat(typeSpecification.getTypeCodeURI()).isEqualTo(typeCodeURI);
+            assertThat(typeSpecification.getTypeCode().code()).isEqualTo(typeCode);
+            assertThat(typeSpecification.getTypeCode().canonical()).isEqualTo(typeCodeURI);
             assertThatTypeSpecificationHasNoProfiles(typeSpecification);
             assertThatTypeSpecificationHasNoTargetProfiles(typeSpecification);
         });
@@ -461,27 +461,26 @@ class StructureDefinitionIntrospectorTest {
                 .as("result of hasProfiles()")
                 .isFalse();
         assertThat(typeSpecification.getProfiles()).isEmpty();
-        assertThat(typeSpecification.getProfileURIs()).isEmpty();
     }
 
     private void assertThatTypeSpecificationHasProfiles(ITypeSpecification typeSpecification, Object... params) {
         assertThat(typeSpecification.hasProfiles())
                 .as("result of hasProfiles()")
                 .isTrue();
-        final var profiles = Arrays.stream(params)
+        final var expectedProfiles = Arrays.stream(params)
                 .filter(String.class::isInstance)
                 .map(p -> (String) p)
                 .toList();
-        final var uris = Arrays.stream(params)
+        final var actualProfiles =
+                typeSpecification.getProfiles().stream().map(p -> p.code()).toList();
+        assertThat(actualProfiles).containsExactlyInAnyOrderElementsOf(expectedProfiles);
+        final var expectedURIs = Arrays.stream(params)
                 .filter(URI.class::isInstance)
                 .map(p -> (URI) p)
                 .toList();
-        assertThat(typeSpecification.getProfiles())
-                .hasSize(profiles.size())
-                .containsExactlyInAnyOrderElementsOf(profiles);
-        assertThat(typeSpecification.getProfileURIs())
-                .hasSize(profiles.size())
-                .containsExactlyInAnyOrderElementsOf(uris);
+        final var actualURIs =
+                typeSpecification.getProfiles().stream().map(p -> p.canonical()).toList();
+        assertThat(actualURIs).containsExactlyInAnyOrderElementsOf(expectedURIs);
     }
 
     private void assertThatTypeSpecificationHasNoTargetProfiles(ITypeSpecification typeSpecification) {
@@ -489,27 +488,28 @@ class StructureDefinitionIntrospectorTest {
                 .as("result of hasTargetProfiles()")
                 .isFalse();
         assertThat(typeSpecification.getTargetProfiles()).isEmpty();
-        assertThat(typeSpecification.getTargetProfileURIs()).isEmpty();
     }
 
     private void assertThatTypeSpecificationHasTargetProfiles(ITypeSpecification typeSpecification, Object... params) {
         assertThat(typeSpecification.hasTargetProfiles())
                 .as("result of hasTargetProfiles()")
                 .isTrue();
-        final var profiles = Arrays.stream(params)
+        final var expectedProfiles = Arrays.stream(params)
                 .filter(String.class::isInstance)
                 .map(p -> (String) p)
                 .toList();
-        final var uris = Arrays.stream(params)
+        final var actualProfiles = typeSpecification.getTargetProfiles().stream()
+                .map(p -> p.code())
+                .toList();
+        assertThat(actualProfiles).containsExactlyInAnyOrderElementsOf(expectedProfiles);
+        final var expectedURIs = Arrays.stream(params)
                 .filter(URI.class::isInstance)
                 .map(p -> (URI) p)
                 .toList();
-        assertThat(typeSpecification.getTargetProfiles())
-                .hasSize(profiles.size())
-                .containsExactlyInAnyOrderElementsOf(profiles);
-        assertThat(typeSpecification.getTargetProfileURIs())
-                .hasSize(profiles.size())
-                .containsExactlyInAnyOrderElementsOf(uris);
+        final var actualURIs = typeSpecification.getTargetProfiles().stream()
+                .map(p -> p.canonical())
+                .toList();
+        assertThat(actualURIs).containsExactlyInAnyOrderElementsOf(expectedURIs);
     }
 
     // ======================================================================================================

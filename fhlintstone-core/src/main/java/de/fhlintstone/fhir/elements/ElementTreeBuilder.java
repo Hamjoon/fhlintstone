@@ -441,21 +441,23 @@ public class ElementTreeBuilder implements IElementTreeBuilder {
 
         for (final var type : types) {
             if (type.hasProfiles()) {
-                for (final var profileURI : type.getProfileURIs()) {
+                for (final var profile : type.getProfiles()) {
                     try {
                         typeStructureDefintions.add(
-                                this.accessorProvider.provideStructureDefinitionAccessor(profileURI));
+                                this.accessorProvider.provideStructureDefinitionAccessor(profile.canonical()));
                     } catch (final IllegalArgumentException e) {
                         logger.warn(
-                                "Could not load Structure Definition for profile {}, {}", profileURI, e.getMessage());
+                                "Could not load Structure Definition for profile {}, {}",
+                                profile.canonical(),
+                                e.getMessage());
                     }
                 }
             }
             if (typeStructureDefintions.isEmpty()) {
                 // no usable profiles set, use the type code
                 try {
-                    typeStructureDefintions.add(
-                            this.accessorProvider.provideStructureDefinitionAccessor(type.getTypeCodeURI()));
+                    typeStructureDefintions.add(this.accessorProvider.provideStructureDefinitionAccessor(
+                            type.getTypeCode().canonical()));
                 } catch (final IllegalArgumentException e) {
                     logger.warn(
                             "Could not load Structure Definition for type {}, {}", type.getTypeCode(), e.getMessage());

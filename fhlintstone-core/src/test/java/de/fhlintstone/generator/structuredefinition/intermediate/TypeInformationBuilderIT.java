@@ -211,10 +211,10 @@ class TypeInformationBuilderIT {
                 .singleElement()
                 .satisfies(attribute -> {
                     assertThat(attribute.getTypes()).singleElement().satisfies(type -> {
-                        assertThat(type.getTypeCode())
+                        assertThat(type.getTypeCode().code())
                                 .as("type code of attribute %s", attributeName)
                                 .isEqualTo(expectedTypeCode);
-                        assertThat(type.getTypeCodeURI())
+                        assertThat(type.getTypeCode().canonical())
                                 .as("type code of attribute %s", attributeName)
                                 .hasToString(expectedTypeCodeURI);
                     });
@@ -263,29 +263,27 @@ class TypeInformationBuilderIT {
         assertThat(typeInformation.getAttributes())
                 .filteredOn(a -> a.getFhirName().equals(attributeName))
                 .singleElement()
+                .as("attribute %s", attributeName)
                 .satisfies(attribute -> {
-                    assertThat(attribute.getTypes()).singleElement().satisfies(type -> {
-                        if (expectedProfile != null) {
-                            assertThat(type.getProfiles())
-                                    .as("type profiles of attribute %s", attributeName)
-                                    .singleElement()
-                                    .isEqualTo(expectedProfile);
-                        } else {
-                            assertThat(type.getProfiles())
-                                    .as("type profils of attribute %s", attributeName)
-                                    .isEmpty();
-                        }
-                        if (expectedProfileURI != null) {
-                            assertThat(type.getProfileURIs())
-                                    .as("type profile URI of attribute %s", attributeName)
-                                    .singleElement()
-                                    .hasToString(expectedProfileURI);
-                        } else {
-                            assertThat(type.getProfileURIs())
-                                    .as("type profile URI of attribute %s", attributeName)
-                                    .isEmpty();
-                        }
-                    });
+                    assertThat(attribute.getTypes())
+                            .singleElement()
+                            .as("source element")
+                            .satisfies(type -> {
+                                if ((expectedProfile != null) || (expectedProfileURI != null)) {
+                                    assertThat(type.getProfiles())
+                                            .as("type profiles of attribute %s", attributeName)
+                                            .singleElement()
+                                            .satisfies(p -> {
+                                                assertThat(p.code()).isEqualTo(expectedProfile);
+                                                assertThat(p.canonical().toString())
+                                                        .isEqualTo(expectedProfileURI);
+                                            });
+                                } else {
+                                    assertThat(type.getProfiles())
+                                            .as("type profils of attribute %s", attributeName)
+                                            .isEmpty();
+                                }
+                            });
                     assertThat(attribute.getModelTypes()).hasSize(1).allSatisfy(modelType -> {
                         if (expectedProfile != null) {
                             assertThat(modelType.getProfile())
@@ -382,10 +380,10 @@ class TypeInformationBuilderIT {
                     assertThat(attribute.getTypes())
                             .hasSize(expectedProfileCount)
                             .anySatisfy(type -> {
-                                assertThat(type.getTypeCode())
+                                assertThat(type.getTypeCode().code())
                                         .as("type code of attribute %s", attributeName)
                                         .isEqualTo(expectedTypeCode);
-                                assertThat(type.getTypeCodeURI())
+                                assertThat(type.getTypeCode().canonical())
                                         .as("type code URIs of attribute %s", attributeName)
                                         .hasToString(expectedTypeCodeURI);
                             });
@@ -415,10 +413,8 @@ class TypeInformationBuilderIT {
                     assertThat(attribute.getTypes()).singleElement().satisfies(type -> {
                         assertThat(type.getProfiles())
                                 .hasSize(expectedProfileCount)
-                                .contains(expectedProfile);
-                        assertThat(type.getProfileURIs())
-                                .hasSize(expectedProfileCount)
-                                .anySatisfy(uri -> assertThat(uri).hasToString(expectedProfileURI));
+                                .anyMatch(p -> p.code().equals(expectedProfile))
+                                .anyMatch(p -> p.canonical().toString().equals(expectedProfileURI));
                     });
                 });
     }
@@ -847,13 +843,11 @@ class TypeInformationBuilderIT {
                             .as("type information of fixed value for Patient.language")
                             .singleElement()
                             .satisfies(type -> {
-                                assertThat(type.getTypeCode()).isEqualTo("code");
-                                assertThat(type.getTypeCodeURI())
+                                assertThat(type.getTypeCode().code()).isEqualTo("code");
+                                assertThat(type.getTypeCode().canonical())
                                         .hasToString("http://hl7.org/fhir/StructureDefinition/code");
                                 assertThat(type.getProfiles()).isEmpty();
-                                assertThat(type.getProfileURIs()).isEmpty();
                                 assertThat(type.getTargetProfiles()).isEmpty();
-                                assertThat(type.getTargetProfileURIs()).isEmpty();
                             });
                     assertThat(fixedValue.getValue()).hasValueSatisfying(stringifiedValue -> {
                         assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.CODE);
@@ -872,13 +866,11 @@ class TypeInformationBuilderIT {
                             .as("type information of fixed value for Patient.active")
                             .singleElement()
                             .satisfies(type -> {
-                                assertThat(type.getTypeCode()).isEqualTo("boolean");
-                                assertThat(type.getTypeCodeURI())
+                                assertThat(type.getTypeCode().code()).isEqualTo("boolean");
+                                assertThat(type.getTypeCode().canonical())
                                         .hasToString("http://hl7.org/fhir/StructureDefinition/boolean");
                                 assertThat(type.getProfiles()).isEmpty();
-                                assertThat(type.getProfileURIs()).isEmpty();
                                 assertThat(type.getTargetProfiles()).isEmpty();
-                                assertThat(type.getTargetProfileURIs()).isEmpty();
                             });
                     assertThat(fixedValue.getValue()).hasValueSatisfying(stringifiedValue -> {
                         assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.BOOLEAN);
@@ -897,13 +889,11 @@ class TypeInformationBuilderIT {
                             .as("type information of fixed value for Patient.multipleBirth[x]")
                             .singleElement()
                             .satisfies(type -> {
-                                assertThat(type.getTypeCode()).isEqualTo("integer");
-                                assertThat(type.getTypeCodeURI())
+                                assertThat(type.getTypeCode().code()).isEqualTo("integer");
+                                assertThat(type.getTypeCode().canonical())
                                         .hasToString("http://hl7.org/fhir/StructureDefinition/integer");
                                 assertThat(type.getProfiles()).isEmpty();
-                                assertThat(type.getProfileURIs()).isEmpty();
                                 assertThat(type.getTargetProfiles()).isEmpty();
-                                assertThat(type.getTargetProfileURIs()).isEmpty();
                             });
                     assertThat(fixedValue.getValue()).hasValueSatisfying(stringifiedValue -> {
                         assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.INTEGER);
@@ -928,13 +918,11 @@ class TypeInformationBuilderIT {
                 .as("type information of fixed value for Patient.maritalStatus")
                 .singleElement()
                 .satisfies(type -> {
-                    assertThat(type.getTypeCode()).isEqualTo("CodeableConcept");
-                    assertThat(type.getTypeCodeURI())
+                    assertThat(type.getTypeCode().code()).isEqualTo("CodeableConcept");
+                    assertThat(type.getTypeCode().canonical())
                             .hasToString("http://hl7.org/fhir/StructureDefinition/CodeableConcept");
                     assertThat(type.getProfiles()).isEmpty();
-                    assertThat(type.getProfileURIs()).isEmpty();
                     assertThat(type.getTargetProfiles()).isEmpty();
-                    assertThat(type.getTargetProfileURIs()).isEmpty();
                 });
         assertThat(codeableConceptValue.getValue()).isEmpty();
 
@@ -948,12 +936,11 @@ class TypeInformationBuilderIT {
                 .as("type information of fixed value for Patient.maritalStatus.coding")
                 .singleElement()
                 .satisfies(type -> {
-                    assertThat(type.getTypeCode()).isEqualTo("Coding");
-                    assertThat(type.getTypeCodeURI()).hasToString("http://hl7.org/fhir/StructureDefinition/Coding");
+                    assertThat(type.getTypeCode().code()).isEqualTo("Coding");
+                    assertThat(type.getTypeCode().canonical())
+                            .hasToString("http://hl7.org/fhir/StructureDefinition/Coding");
                     assertThat(type.getProfiles()).isEmpty();
-                    assertThat(type.getProfileURIs()).isEmpty();
                     assertThat(type.getTargetProfiles()).isEmpty();
-                    assertThat(type.getTargetProfileURIs()).isEmpty();
                 });
         assertThat(codingValue.getValue()).isEmpty();
         final var codingComponents =
@@ -969,13 +956,11 @@ class TypeInformationBuilderIT {
                             .as("type information of fixed value for Patient.maritalStatus.coding.code")
                             .singleElement()
                             .satisfies(type -> {
-                                assertThat(type.getTypeCode()).isEqualTo("code");
-                                assertThat(type.getTypeCodeURI())
+                                assertThat(type.getTypeCode().code()).isEqualTo("code");
+                                assertThat(type.getTypeCode().canonical())
                                         .hasToString("http://hl7.org/fhir/StructureDefinition/code");
                                 assertThat(type.getProfiles()).isEmpty();
-                                assertThat(type.getProfileURIs()).isEmpty();
                                 assertThat(type.getTargetProfiles()).isEmpty();
-                                assertThat(type.getTargetProfileURIs()).isEmpty();
                             });
                     assertThat(component.getValue()).hasValueSatisfying(stringifiedValue -> {
                         assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.CODE);
@@ -995,13 +980,11 @@ class TypeInformationBuilderIT {
                             .as("type information of fixed value for Patient.maritalStatus.coding.system")
                             .singleElement()
                             .satisfies(type -> {
-                                assertThat(type.getTypeCode()).isEqualTo("uri");
-                                assertThat(type.getTypeCodeURI())
+                                assertThat(type.getTypeCode().code()).isEqualTo("uri");
+                                assertThat(type.getTypeCode().canonical())
                                         .hasToString("http://hl7.org/fhir/StructureDefinition/uri");
                                 assertThat(type.getProfiles()).isEmpty();
-                                assertThat(type.getProfileURIs()).isEmpty();
                                 assertThat(type.getTargetProfiles()).isEmpty();
-                                assertThat(type.getTargetProfileURIs()).isEmpty();
                             });
                     assertThat(component.getValue()).hasValueSatisfying(stringifiedValue -> {
                         assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.URI);
@@ -1022,13 +1005,11 @@ class TypeInformationBuilderIT {
                             .as("type information of fixed value for Patient.maritalStatus.coding.display")
                             .singleElement()
                             .satisfies(type -> {
-                                assertThat(type.getTypeCode()).isEqualTo("string");
-                                assertThat(type.getTypeCodeURI())
+                                assertThat(type.getTypeCode().code()).isEqualTo("string");
+                                assertThat(type.getTypeCode().canonical())
                                         .hasToString("http://hl7.org/fhir/StructureDefinition/string");
                                 assertThat(type.getProfiles()).isEmpty();
-                                assertThat(type.getProfileURIs()).isEmpty();
                                 assertThat(type.getTargetProfiles()).isEmpty();
-                                assertThat(type.getTargetProfileURIs()).isEmpty();
                             });
                     assertThat(component.getValue()).hasValueSatisfying(stringifiedValue -> {
                         assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.STRING);
@@ -1049,12 +1030,11 @@ class TypeInformationBuilderIT {
                 .as("type information of fixed value for Patient.maritalStatus.text")
                 .singleElement()
                 .satisfies(type -> {
-                    assertThat(type.getTypeCode()).isEqualTo("string");
-                    assertThat(type.getTypeCodeURI()).hasToString("http://hl7.org/fhir/StructureDefinition/string");
+                    assertThat(type.getTypeCode().code()).isEqualTo("string");
+                    assertThat(type.getTypeCode().canonical())
+                            .hasToString("http://hl7.org/fhir/StructureDefinition/string");
                     assertThat(type.getProfiles()).isEmpty();
-                    assertThat(type.getProfileURIs()).isEmpty();
                     assertThat(type.getTargetProfiles()).isEmpty();
-                    assertThat(type.getTargetProfileURIs()).isEmpty();
                 });
         assertThat(textValue.getValue()).hasValueSatisfying(stringifiedValue -> {
             assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.STRING);
@@ -1081,13 +1061,11 @@ class TypeInformationBuilderIT {
                             .as("type information of fixed value for Patient.address.zse")
                             .singleElement()
                             .satisfies(type -> {
-                                assertThat(type.getTypeCode()).isEqualTo("code");
-                                assertThat(type.getTypeCodeURI())
+                                assertThat(type.getTypeCode().code()).isEqualTo("code");
+                                assertThat(type.getTypeCode().canonical())
                                         .hasToString("http://hl7.org/fhir/StructureDefinition/code");
                                 assertThat(type.getProfiles()).isEmpty();
-                                assertThat(type.getProfileURIs()).isEmpty();
                                 assertThat(type.getTargetProfiles()).isEmpty();
-                                assertThat(type.getTargetProfileURIs()).isEmpty();
                             });
                     assertThat(fixedValue.getValue()).hasValueSatisfying(stringifiedValue -> {
                         assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.CODE);
@@ -1115,13 +1093,11 @@ class TypeInformationBuilderIT {
                             .as("type information of fixed value for Patient.address.line")
                             .singleElement()
                             .satisfies(type -> {
-                                assertThat(type.getTypeCode()).isEqualTo("string");
-                                assertThat(type.getTypeCodeURI())
+                                assertThat(type.getTypeCode().code()).isEqualTo("string");
+                                assertThat(type.getTypeCode().canonical())
                                         .hasToString("http://hl7.org/fhir/StructureDefinition/string");
                                 assertThat(type.getProfiles()).isEmpty();
-                                assertThat(type.getProfileURIs()).isEmpty();
                                 assertThat(type.getTargetProfiles()).isEmpty();
-                                assertThat(type.getTargetProfileURIs()).isEmpty();
                             });
                     assertThat(fixedValue.getValue()).hasValueSatisfying(stringifiedValue -> {
                         assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.STRING);
@@ -1145,12 +1121,11 @@ class TypeInformationBuilderIT {
                     .as("type information of fixed value for Extension.extension:fixedStringField.value[x]")
                     .singleElement()
                     .satisfies(type -> {
-                        assertThat(type.getTypeCode()).isEqualTo("string");
-                        assertThat(type.getTypeCodeURI()).hasToString("http://hl7.org/fhir/StructureDefinition/string");
+                        assertThat(type.getTypeCode().code()).isEqualTo("string");
+                        assertThat(type.getTypeCode().canonical())
+                                .hasToString("http://hl7.org/fhir/StructureDefinition/string");
                         assertThat(type.getProfiles()).isEmpty();
-                        assertThat(type.getProfileURIs()).isEmpty();
                         assertThat(type.getTargetProfiles()).isEmpty();
-                        assertThat(type.getTargetProfileURIs()).isEmpty();
                     });
             assertThat(fixedValue.getValue()).hasValueSatisfying(stringifiedValue -> {
                 assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.STRING);
@@ -1177,13 +1152,11 @@ class TypeInformationBuilderIT {
                 .as("type information of fixed value for Identifier.type")
                 .singleElement()
                 .satisfies(type -> {
-                    assertThat(type.getTypeCode()).isEqualTo("CodeableConcept");
-                    assertThat(type.getTypeCodeURI())
+                    assertThat(type.getTypeCode().code()).isEqualTo("CodeableConcept");
+                    assertThat(type.getTypeCode().canonical())
                             .hasToString("http://hl7.org/fhir/StructureDefinition/CodeableConcept");
                     assertThat(type.getProfiles()).isEmpty();
-                    assertThat(type.getProfileURIs()).isEmpty();
                     assertThat(type.getTargetProfiles()).isEmpty();
-                    assertThat(type.getTargetProfileURIs()).isEmpty();
                 });
         assertThat(codeableConceptValue.getValue()).isEmpty();
 
@@ -1197,12 +1170,11 @@ class TypeInformationBuilderIT {
                 .as("type information of fixed value for Identifier.type.coding")
                 .singleElement()
                 .satisfies(type -> {
-                    assertThat(type.getTypeCode()).isEqualTo("Coding");
-                    assertThat(type.getTypeCodeURI()).hasToString("http://hl7.org/fhir/StructureDefinition/Coding");
+                    assertThat(type.getTypeCode().code()).isEqualTo("Coding");
+                    assertThat(type.getTypeCode().canonical())
+                            .hasToString("http://hl7.org/fhir/StructureDefinition/Coding");
                     assertThat(type.getProfiles()).isEmpty();
-                    assertThat(type.getProfileURIs()).isEmpty();
                     assertThat(type.getTargetProfiles()).isEmpty();
-                    assertThat(type.getTargetProfileURIs()).isEmpty();
                 });
         assertThat(codingValue.getValue()).isEmpty();
         final var codingComponents =
@@ -1218,13 +1190,11 @@ class TypeInformationBuilderIT {
                             .as("type information of fixed value for Identifier.type.coding.code")
                             .singleElement()
                             .satisfies(type -> {
-                                assertThat(type.getTypeCode()).isEqualTo("code");
-                                assertThat(type.getTypeCodeURI())
+                                assertThat(type.getTypeCode().code()).isEqualTo("code");
+                                assertThat(type.getTypeCode().canonical())
                                         .hasToString("http://hl7.org/fhir/StructureDefinition/code");
                                 assertThat(type.getProfiles()).isEmpty();
-                                assertThat(type.getProfileURIs()).isEmpty();
                                 assertThat(type.getTargetProfiles()).isEmpty();
-                                assertThat(type.getTargetProfileURIs()).isEmpty();
                             });
                     assertThat(component.getValue()).hasValueSatisfying(stringifiedValue -> {
                         assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.CODE);
@@ -1244,13 +1214,11 @@ class TypeInformationBuilderIT {
                             .as("type information of fixed value for Identifier.type.coding.system")
                             .singleElement()
                             .satisfies(type -> {
-                                assertThat(type.getTypeCode()).isEqualTo("uri");
-                                assertThat(type.getTypeCodeURI())
+                                assertThat(type.getTypeCode().code()).isEqualTo("uri");
+                                assertThat(type.getTypeCode().canonical())
                                         .hasToString("http://hl7.org/fhir/StructureDefinition/uri");
                                 assertThat(type.getProfiles()).isEmpty();
-                                assertThat(type.getProfileURIs()).isEmpty();
                                 assertThat(type.getTargetProfiles()).isEmpty();
-                                assertThat(type.getTargetProfileURIs()).isEmpty();
                             });
                     assertThat(component.getValue()).hasValueSatisfying(stringifiedValue -> {
                         assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.URI);

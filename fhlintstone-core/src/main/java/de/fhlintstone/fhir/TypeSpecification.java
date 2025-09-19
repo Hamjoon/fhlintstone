@@ -38,35 +38,60 @@ public final class TypeSpecification implements ITypeSpecification {
 
     @Getter
     @NonNull
-    private final String typeCode;
-
-    @Getter
-    @NonNull
-    private final URI typeCodeURI;
+    private final TypeReference typeCode;
 
     @Getter
     @Singular(value = "profile")
-    private final ImmutableList<String> profiles;
-
-    @Getter
-    @Singular(value = "profileURI")
-    private final ImmutableList<URI> profileURIs;
+    private final ImmutableList<TypeReference> profiles;
 
     @Getter
     @Singular(value = "targetProfile")
-    private final ImmutableList<String> targetProfiles;
-
-    @Getter
-    @Singular(value = "targetProfileURI")
-    private final ImmutableList<URI> targetProfileURIs;
+    private final ImmutableList<TypeReference> targetProfiles;
 
     @Override
     public boolean hasProfiles() {
-        return (!this.profiles.isEmpty() || !this.profileURIs.isEmpty());
+        return !this.profiles.isEmpty();
     }
 
     @Override
     public boolean hasTargetProfiles() {
-        return (!this.targetProfiles.isEmpty() || !this.targetProfileURIs.isEmpty());
+        return !this.targetProfiles.isEmpty();
+    }
+
+    /**
+     * Builder to create instances of {@link TypeSpecification}.
+     */
+    public static class TypeSpecificationBuilder {
+
+        /**
+         * Convenience method to add a typeCode.
+         * This should be named withTypeCode, but that conflicts with the generated withTypeCode for some reason...
+         * @param code the type code
+         * @param canonical the canonical URL
+         * @return the builder instance for method chaining
+         */
+        public TypeSpecificationBuilder withType(String code, URI canonical) {
+            return this.withTypeCode(new TypeReference(code, canonical));
+        }
+
+        /**
+         * Convenience method to add a profile.
+         * @param code the type code
+         * @param canonical the canonical URL
+         * @return the builder instance for method chaining
+         */
+        public TypeSpecificationBuilder withProfile(String code, URI canonical) {
+            return this.withProfile(new TypeReference(code, canonical));
+        }
+
+        /**
+         * Convenience method to add a target profile.
+         * @param code the type code
+         * @param canonical the canonical URL
+         * @return the builder instance for method chaining
+         */
+        public TypeSpecificationBuilder withTargetProfile(String code, URI canonical) {
+            return this.withTargetProfile(new TypeReference(code, canonical));
+        }
     }
 }

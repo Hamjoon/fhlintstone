@@ -630,8 +630,7 @@ class TypeInformationConverterTest {
         when(targetValue.isLiteral()).thenReturn(true);
 
         final var typeCodeURI = mock(URI.class);
-        final var fixedValueType = mock(ITypeSpecification.class);
-        when(fixedValueType.getTypeCodeURI()).thenReturn(typeCodeURI);
+        final var fixedValueType = mockTypeSpecification(typeCodeURI);
 
         final var simpleFixedValue = mock(ITypeFixedValue.class);
         when(simpleFixedValue.isComplex()).thenReturn(false);
@@ -668,12 +667,10 @@ class TypeInformationConverterTest {
         when(targetValue.isLiteral()).thenReturn(true);
 
         final var typeCodeURI1 = mock(URI.class);
-        final var fixedValueType1 = mock(ITypeSpecification.class);
-        when(fixedValueType1.getTypeCodeURI()).thenReturn(typeCodeURI1);
+        final var fixedValueType1 = mockTypeSpecification(typeCodeURI1);
 
         final var typeCodeURI2 = mock(URI.class);
-        final var fixedValueType2 = mock(ITypeSpecification.class);
-        when(fixedValueType2.getTypeCodeURI()).thenReturn(typeCodeURI2);
+        final var fixedValueType2 = mockTypeSpecification(typeCodeURI2);
 
         final var simpleFixedValue = mock(ITypeFixedValue.class);
         when(simpleFixedValue.isComplex()).thenReturn(false);
@@ -699,8 +696,7 @@ class TypeInformationConverterTest {
         when(component1Value.isLiteral()).thenReturn(false);
 
         final var component1TypeCodeURI = mock(URI.class);
-        final var component1FixedValueType = mock(ITypeSpecification.class);
-        when(component1FixedValueType.getTypeCodeURI()).thenReturn(component1TypeCodeURI);
+        final var component1FixedValueType = mockTypeSpecification(component1TypeCodeURI);
 
         final var component1PropertyType = mock(TypeName.class);
         when(this.frameworkTypeLocator.determineType(component1TypeCodeURI))
@@ -719,8 +715,7 @@ class TypeInformationConverterTest {
         when(component2Value.isLiteral()).thenReturn(true);
 
         final var component2TypeCodeURI = mock(URI.class);
-        final var component2FixedValueType = mock(ITypeSpecification.class);
-        when(component2FixedValueType.getTypeCodeURI()).thenReturn(component2TypeCodeURI);
+        final var component2FixedValueType = mockTypeSpecification(component2TypeCodeURI);
 
         final var component2PropertyType = mock(TypeName.class);
         when(this.frameworkTypeLocator.determineType(component2TypeCodeURI))
@@ -735,8 +730,7 @@ class TypeInformationConverterTest {
         when(component2FixedValue.getValue()).thenReturn(Optional.of(component2Value));
 
         final var complexTypeCodeURI = mock(URI.class);
-        final var complexFixedValueType = mock(ITypeSpecification.class);
-        when(complexFixedValueType.getTypeCodeURI()).thenReturn(complexTypeCodeURI);
+        final var complexFixedValueType = mockTypeSpecification(complexTypeCodeURI);
 
         final var complexPropertyType = mock(TypeName.class);
         when(this.frameworkTypeLocator.determineType(complexTypeCodeURI)).thenReturn(Optional.of(complexPropertyType));
@@ -868,5 +862,13 @@ class TypeInformationConverterTest {
         when(modelType.getTypeCodeURI()).thenReturn(mock(URI.class, String.format("%sURI", typeCode)));
         when(modelType.getType()).thenReturn(attributeType);
         return modelType;
+    }
+
+    private ITypeSpecification mockTypeSpecification(final URI typeCodeURI) {
+        final var typeCode = mock(ITypeSpecification.TypeReference.class);
+        when(typeCode.canonical()).thenReturn(typeCodeURI);
+        final var fixedValueType = mock(ITypeSpecification.class);
+        when(fixedValueType.getTypeCode()).thenReturn(typeCode);
+        return fixedValueType;
     }
 }

@@ -92,14 +92,14 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
                         .orElseThrow(() -> logger.throwing(new FhirException(
                                 String.format("Invalid ElementDefinition %s: type.code is missing", elementId))));
                 final var typeCodeURI = this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(typeCode);
-                final var builder =
-                        TypeSpecification.builder().withTypeCode(typeCode).withTypeCodeURI(typeCodeURI);
+                final var builder = TypeSpecification.builder()
+                        .withTypeCode(new ITypeSpecification.TypeReference(typeCode, typeCodeURI));
                 for (final var profile : accessor.getProfile()) {
                     final var value = profile.getValue();
                     if (value.isPresent()) {
                         final var profileURI =
                                 this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(value.get());
-                        builder.withProfile(value.get()).withProfileURI(profileURI);
+                        builder.withProfile(value.get(), profileURI);
                     }
                 }
                 for (final var targetProfile : accessor.getTargetProfile()) {
@@ -107,7 +107,7 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
                     if (value.isPresent()) {
                         final var profileURI =
                                 this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(value.get());
-                        builder.withTargetProfile(value.get()).withTargetProfileURI(profileURI);
+                        builder.withTargetProfile(value.get(), profileURI);
                     }
                 }
                 result.add(builder.build());
@@ -126,10 +126,8 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
         try {
             final var typeCode = property.getTypeCode();
             final var typeCodeURI = this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(typeCode);
-            final var spec = TypeSpecification.builder()
-                    .withTypeCode(typeCode)
-                    .withTypeCodeURI(typeCodeURI)
-                    .build();
+            final var spec =
+                    TypeSpecification.builder().withType(typeCode, typeCodeURI).build();
             return logger.exit(ImmutableList.of(spec));
         } catch (final URISyntaxException e) {
             throw logger.throwing(new FhirException(
@@ -146,8 +144,7 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
                 final var typeCodeURI =
                         this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(typeCode.get());
                 final var spec = TypeSpecification.builder()
-                        .withTypeCode(typeCode.get())
-                        .withTypeCodeURI(typeCodeURI)
+                        .withType(typeCode.get(), typeCodeURI)
                         .build();
                 return logger.exit(ImmutableList.of(spec));
             } catch (final URISyntaxException e) {
