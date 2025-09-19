@@ -32,6 +32,7 @@ import java.net.URISyntaxException;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import lombok.extern.slf4j.XSlf4j;
 
 /**
@@ -99,9 +100,10 @@ abstract class FrameworkTypeLocatorBase implements IFrameworkTypeLocator {
     @Override
     public URI makeAbsoluteStructureDefinitionReference(String reference) throws URISyntaxException {
         logger.entry(reference);
-        var typeCodeURI = new URI(reference);
+        final var canonicalWithoutVersion = removeVersion(reference);
+        var typeCodeURI = new URI(canonicalWithoutVersion);
         if (!typeCodeURI.isAbsolute()) {
-            typeCodeURI = new URI(HL7_STRUCTURE_DEFINITION_PREFIX + reference);
+            typeCodeURI = new URI(HL7_STRUCTURE_DEFINITION_PREFIX + canonicalWithoutVersion);
         }
         return logger.exit(typeCodeURI);
     }
@@ -109,11 +111,24 @@ abstract class FrameworkTypeLocatorBase implements IFrameworkTypeLocator {
     @Override
     public URI makeAbsoluteValueSetReference(String reference) throws URISyntaxException {
         logger.entry(reference);
-        var typeCodeURI = new URI(reference);
+        final var canonicalWithoutVersion = removeVersion(reference);
+        var typeCodeURI = new URI(canonicalWithoutVersion);
         if (!typeCodeURI.isAbsolute()) {
-            typeCodeURI = new URI(HL7_VALUE_SET_PREFIX + reference);
+            typeCodeURI = new URI(HL7_VALUE_SET_PREFIX + canonicalWithoutVersion);
         }
         return logger.exit(typeCodeURI);
+    }
+
+    private String removeVersion(String reference) {
+        logger.entry(reference);
+        // TODO #192 process thg version information instead of dropping it
+        final var pattern = Pattern.compile("^(.*)\\|[0-9\\.]+$");
+        final var matcher = pattern.matcher(reference);
+        if (matcher.find()) {
+            logger.warn("Dropping version specifier from canonical URL {}", reference);
+            return logger.exit(matcher.group(1));
+        }
+        return logger.exit(reference);
     }
 
     @Override

@@ -74,6 +74,12 @@ class FrameworkTypeLocatorBaseTest {
         this.mockito.finishMocking();
     }
 
+    // ======================================================================================================
+    // ==
+    // == determineType(...)
+    // ==
+    // ======================================================================================================
+
     @Test
     void test_DetermineType_ForWiredType() {
         final var resourceString = "http://my.resource.uri";
@@ -106,33 +112,11 @@ class FrameworkTypeLocatorBaseTest {
         assertThat(this.locator.determineType(resourceURI)).contains(ClassName.get(Patient.class));
     }
 
-    @Test
-    void test_MakeAbsoluteStructureDefinitionReference_ForFullURL() throws URISyntaxException {
-        final var expectedURI = URI.create("http://hl7.org/fhir/StructureDefinition/SomeElement");
-        assertThat(this.locator.makeAbsoluteStructureDefinitionReference(
-                        "http://hl7.org/fhir/StructureDefinition/SomeElement"))
-                .isEqualTo(expectedURI);
-    }
-
-    @Test
-    void test_MakeAbsoluteStructureDefinitionReference_ForNameOnly() throws URISyntaxException {
-        final var expectedURI = URI.create("http://hl7.org/fhir/StructureDefinition/SomeElement");
-        assertThat(this.locator.makeAbsoluteStructureDefinitionReference("SomeElement"))
-                .isEqualTo(expectedURI);
-    }
-
-    @Test
-    void test_MakeAbsoluteValueSetReference_ForFullURI() throws URISyntaxException {
-        final var expectedURI = URI.create("http://hl7.org/fhir/ValueSet/SomeValues");
-        assertThat(this.locator.makeAbsoluteValueSetReference("http://hl7.org/fhir/ValueSet/SomeValues"))
-                .isEqualTo(expectedURI);
-    }
-
-    @Test
-    void test_MakeAbsoluteValueSetReference_ForNameOnly() throws URISyntaxException {
-        final var expectedURI = URI.create("http://hl7.org/fhir/ValueSet/SomeValues");
-        assertThat(this.locator.makeAbsoluteValueSetReference("SomeValues")).isEqualTo(expectedURI);
-    }
+    // ======================================================================================================
+    // ==
+    // == determineModelTypes(...)
+    // ==
+    // ======================================================================================================
 
     @Test
     void test_DetermineModelTypes_MustHandleMissingTypeInformation() throws TypeLocatorException {
@@ -289,5 +273,60 @@ class FrameworkTypeLocatorBaseTest {
             return Optional.empty();
         });
         assertThat(types).isEmpty();
+    }
+
+    // ======================================================================================================
+    // ==
+    // == makeAbsoluteStructureDefinitionReference(...)
+    // ==
+    // ======================================================================================================
+
+    @Test
+    void test_MakeAbsoluteStructureDefinitionReference_ForFullURL() throws URISyntaxException {
+        final var expectedURI = URI.create("http://hl7.org/fhir/StructureDefinition/SomeElement");
+        assertThat(this.locator.makeAbsoluteStructureDefinitionReference(
+                        "http://hl7.org/fhir/StructureDefinition/SomeElement"))
+                .isEqualTo(expectedURI);
+    }
+
+    @Test
+    void test_MakeAbsoluteStructureDefinitionReference_ForFullURLWithVersion() throws URISyntaxException {
+        final var expectedURI = URI.create("http://hl7.org/fhir/StructureDefinition/SomeElement");
+        assertThat(this.locator.makeAbsoluteStructureDefinitionReference(
+                        "http://hl7.org/fhir/StructureDefinition/SomeElement|1.2.3"))
+                .isEqualTo(expectedURI);
+    }
+
+    @Test
+    void test_MakeAbsoluteStructureDefinitionReference_ForNameOnly() throws URISyntaxException {
+        final var expectedURI = URI.create("http://hl7.org/fhir/StructureDefinition/SomeElement");
+        assertThat(this.locator.makeAbsoluteStructureDefinitionReference("SomeElement"))
+                .isEqualTo(expectedURI);
+    }
+
+    // ======================================================================================================
+    // ==
+    // == makeAbsoluteValueSetReference(...)
+    // ==
+    // ======================================================================================================
+
+    @Test
+    void test_MakeAbsoluteValueSetReference_ForFullURI() throws URISyntaxException {
+        final var expectedURI = URI.create("http://hl7.org/fhir/ValueSet/SomeValues");
+        assertThat(this.locator.makeAbsoluteValueSetReference("http://hl7.org/fhir/ValueSet/SomeValues"))
+                .isEqualTo(expectedURI);
+    }
+
+    @Test
+    void test_MakeAbsoluteValueSetReference_ForFullURIWithVersion() throws URISyntaxException {
+        final var expectedURI = URI.create("http://hl7.org/fhir/ValueSet/SomeValues");
+        assertThat(this.locator.makeAbsoluteValueSetReference("http://hl7.org/fhir/ValueSet/SomeValues|1.2.3"))
+                .isEqualTo(expectedURI);
+    }
+
+    @Test
+    void test_MakeAbsoluteValueSetReference_ForNameOnly() throws URISyntaxException {
+        final var expectedURI = URI.create("http://hl7.org/fhir/ValueSet/SomeValues");
+        assertThat(this.locator.makeAbsoluteValueSetReference("SomeValues")).isEqualTo(expectedURI);
     }
 }

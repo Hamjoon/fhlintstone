@@ -19,69 +19,92 @@
  */
 package de.fhlintstone.accessors.dependencies;
 
-import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 
+import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.fhir.dependencies.DependencyException;
 import de.fhlintstone.fhir.dependencies.IDependency;
 import de.fhlintstone.fhir.dependencies.IDependencyCollector;
 import org.hl7.fhir.r4.model.CodeSystem;
 import org.hl7.fhir.r4.model.StructureDefinition;
 import org.hl7.fhir.r4.model.ValueSet;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoSession;
+import org.mockito.quality.Strictness;
 
 class DependencyResourceVisitorR4Test {
 
-    private DependencyResourceVisitorR4 visitor;
-    private IDependencyCollector mockCollector;
+    @Mock
+    IDependencyCollector collector;
+
+    @Mock
+    IFrameworkTypeLocator frameworkTypeLocator;
+
+    MockitoSession mockito;
+
+    DependencyResourceVisitor visitor;
 
     @BeforeEach
-    void setUp() {
-        visitor = new DependencyResourceVisitorR4();
-        mockCollector = mock(IDependencyCollector.class);
+    void setup() {
+        this.mockito = Mockito.mockitoSession()
+                .initMocks(this)
+                .strictness(Strictness.LENIENT)
+                .startMocking();
+        this.visitor = new DependencyResourceVisitorR4(this.frameworkTypeLocator);
+    }
+
+    @AfterEach
+    void tearDown() {
+        this.mockito.finishMocking();
     }
 
     @Test
     void testVisitStructureDefinition_withBaseDefinition() throws DependencyException {
 
-        StructureDefinition structureDefinition = new StructureDefinition();
+        final StructureDefinition structureDefinition = new StructureDefinition();
         structureDefinition.setBaseDefinition("http://example.com/base");
 
-        visitor.visit(structureDefinition, mockCollector);
+        this.visitor.visit(structureDefinition, this.collector);
 
-        verify(mockCollector).collect("http://example.com/base", IDependency.Origin.BASE_DEFINITION);
+        verify(this.collector).collect("http://example.com/base", IDependency.Origin.BASE_DEFINITION);
     }
 
     @Test
     void testVisitStructureDefinition_withoutBaseDefinition() throws DependencyException {
-        StructureDefinition structureDefinition = new StructureDefinition();
+        final StructureDefinition structureDefinition = new StructureDefinition();
 
-        visitor.visit(structureDefinition, mockCollector);
+        this.visitor.visit(structureDefinition, this.collector);
 
-        verify(mockCollector, never()).collect(any(), any());
+        verify(this.collector, never()).collect(any(), any());
     }
 
     @Test
     void testVisitValueSetWithSystemInclusion() throws DependencyException {
-        ValueSet valueSet = new ValueSet();
-        ValueSet.ConceptSetComponent include = new ValueSet.ConceptSetComponent();
+        final ValueSet valueSet = new ValueSet();
+        final ValueSet.ConceptSetComponent include = new ValueSet.ConceptSetComponent();
         include.setSystem("http://hl7.org/fhir/CodeSystem/condition-code");
         valueSet.getCompose().addInclude(include);
 
-        visitor.visit(valueSet, mockCollector);
+        this.visitor.visit(valueSet, this.collector);
 
-        verify(mockCollector)
+        verify(this.collector)
                 .collect("http://hl7.org/fhir/CodeSystem/condition-code", IDependency.Origin.COMPOSE_CODE_SYSTEM);
     }
 
     @Test
     void testVisitCodeSystemWithSupplements() throws DependencyException {
-        CodeSystem codeSystem = new CodeSystem();
+        final CodeSystem codeSystem = new CodeSystem();
         codeSystem.setSupplements("http://hl7.org/fhir/CodeSystem/condition");
 
-        visitor.visit(codeSystem, mockCollector);
+        this.visitor.visit(codeSystem, this.collector);
 
-        verify(mockCollector)
+        verify(this.collector)
                 .collect("http://hl7.org/fhir/CodeSystem/condition", IDependency.Origin.CODE_SYSTEM_SUPPLEMENTS);
     }
 }

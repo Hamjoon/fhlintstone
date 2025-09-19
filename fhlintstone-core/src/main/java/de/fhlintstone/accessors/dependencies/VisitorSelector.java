@@ -23,6 +23,7 @@ import ca.uhn.fhir.context.FhirVersionEnum;
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import de.fhlintstone.accessors.UnsupportedFHIRVersionException;
+import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.fhir.dependencies.DependencyException;
 import de.fhlintstone.fhir.dependencies.IDependencyCollector;
 import de.fhlintstone.process.IContextProvider;
@@ -48,15 +49,19 @@ public final class VisitorSelector implements IDependencyResourceVisitor {
     @Getter(AccessLevel.PRIVATE)
     private final IContextProvider contextProvider;
 
+    @Getter(AccessLevel.PRIVATE)
+    private final IFrameworkTypeLocator frameworkTypeLocator;
+
     /**
      * Constructor for dependency injection.
      *
      * @param contextProvider the {@link IContextProvider} to use
      */
     @Inject
-    public VisitorSelector(IContextProvider contextProvider) {
+    public VisitorSelector(IContextProvider contextProvider, IFrameworkTypeLocator frameworkTypeLocator) {
         super();
         this.contextProvider = contextProvider;
+        this.frameworkTypeLocator = frameworkTypeLocator;
     }
 
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization
@@ -67,13 +72,13 @@ public final class VisitorSelector implements IDependencyResourceVisitor {
                 getContextProvider().getFhirVersion().orElseThrow();
         switch (fhirVersion) {
             case R4:
-                result = new DependencyResourceVisitorR4();
+                result = new DependencyResourceVisitorR4(getFrameworkTypeLocator());
                 break;
             case R4B:
-                result = new DependencyResourceVisitorR4B();
+                result = new DependencyResourceVisitorR4B(getFrameworkTypeLocator());
                 break;
             case R5:
-                result = new DependencyResourceVisitorR5();
+                result = new DependencyResourceVisitorR5(getFrameworkTypeLocator());
                 break;
             default:
                 throw logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));

@@ -61,7 +61,7 @@ class DependencyGraphIT {
         resourceUtilities = new ResourceUtilities();
         packageRegistry = new PackageRegistry(contextProvider, resourceUtilities);
         frameworkTypeLocator = new LocatorSelector(contextProvider);
-        dependencyResourceVisitor = new VisitorSelector(contextProvider);
+        dependencyResourceVisitor = new VisitorSelector(contextProvider, frameworkTypeLocator);
         registerFile("hl7.fhir.r4.core-4.0.1.tgz");
         registerFile("test-data-pkg0010.tgz");
         registerFile("test-data-pkg0011.tgz");

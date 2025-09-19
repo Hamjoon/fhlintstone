@@ -22,10 +22,10 @@ package de.fhlintstone.accessors.dependencies;
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableSet;
+import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.fhir.dependencies.DependencyException;
 import de.fhlintstone.fhir.dependencies.IDependency.Origin;
 import de.fhlintstone.fhir.dependencies.IDependencyCollector;
-import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
 import lombok.extern.slf4j.XSlf4j;
@@ -41,24 +41,28 @@ import org.hl7.fhir.r5.model.ValueSet.ConceptSetComponent;
  * Implementation of {@link IDependencyResourceVisitor} for FHIR Release R4.
  */
 @XSlf4j
-class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
+class DependencyResourceVisitorR5 extends DependencyResourceVisitor implements IDependencyResourceVisitor {
 
-    /** Create a new instance of DependencyResourceVisitorR5 */
-    public DependencyResourceVisitorR5() {
-        // Default constructor with generated JavaDoc
+    /**
+     * Standard constructor.
+     * @param frameworkTypeLocator the {@link IFrameworkTypeLocator} to use
+     */
+    public DependencyResourceVisitorR5(IFrameworkTypeLocator frameworkTypeLocator) {
+        super(frameworkTypeLocator);
     }
 
     @Override
     public void visit(IBaseResource resource, IDependencyCollector collector) throws DependencyException {
         logger.entry(resource);
         switch (resource) {
-            case final StructureDefinition structureDefinition -> visitStructureDefinition(
-                    structureDefinition, collector);
+            case final StructureDefinition structureDefinition ->
+                visitStructureDefinition(structureDefinition, collector);
             case final ValueSet valueSet -> visitValueSet(valueSet, collector);
             case final CodeSystem codeSystem -> visitCodeSystem(codeSystem, collector);
-            default -> logger.warn(
-                    "Unknown resource implementation {} is not checked for dependencies",
-                    resource.getClass().getCanonicalName());
+            default ->
+                logger.warn(
+                        "Unknown resource implementation {} is not checked for dependencies",
+                        resource.getClass().getCanonicalName());
         }
         logger.exit();
     }
@@ -436,16 +440,6 @@ class DependencyResourceVisitorR5 implements IDependencyResourceVisitor {
         // not relevant: VersionNeeded
         // not relevant: VersionNeededElement
         logger.exit();
-    }
-
-    private String makeAbsoluteTypeReference(final String typeReference) throws URISyntaxException {
-        logger.entry(typeReference);
-        // TODO #38 replace with FrameworkTypeLocator method
-        var typeCodeURI = new URI(typeReference);
-        if (!typeCodeURI.isAbsolute()) {
-            typeCodeURI = new URI("http://hl7.org/fhir/StructureDefinition/" + typeReference);
-        }
-        return logger.exit(typeCodeURI.toString());
     }
 
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization

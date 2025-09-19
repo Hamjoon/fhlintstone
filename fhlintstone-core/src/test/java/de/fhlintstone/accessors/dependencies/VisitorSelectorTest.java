@@ -26,75 +26,97 @@ import static org.mockito.Mockito.when;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
 import de.fhlintstone.accessors.UnsupportedFHIRVersionException;
+import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.fhir.dependencies.DependencyException;
 import de.fhlintstone.fhir.dependencies.IDependency.Origin;
 import de.fhlintstone.fhir.dependencies.IDependencyCollector;
 import de.fhlintstone.process.IContextProvider;
 import java.util.Optional;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.MockitoSession;
+import org.mockito.quality.Strictness;
 
 class VisitorSelectorTest {
 
+    @Mock
+    IContextProvider contextProvider;
+
+    @Mock
+    IFrameworkTypeLocator frameworkTypeLocator;
+
+    MockitoSession mockito;
+
+    VisitorSelector selector;
+
+    @BeforeEach
+    void setup() {
+        this.mockito = Mockito.mockitoSession()
+                .initMocks(this)
+                .strictness(Strictness.LENIENT)
+                .startMocking();
+        this.selector = new VisitorSelector(this.contextProvider, this.frameworkTypeLocator);
+    }
+
+    @AfterEach
+    void tearDown() {
+        this.mockito.finishMocking();
+    }
+
     @Test
     void test_R4() throws DependencyException {
-        final var contextProvider = mock(IContextProvider.class);
-        when(contextProvider.getFhirVersion()).thenReturn(Optional.of(FhirVersionEnum.R4));
-        final var selector = new VisitorSelector(contextProvider);
+        when(this.contextProvider.getFhirVersion()).thenReturn(Optional.of(FhirVersionEnum.R4));
         final var resource = mock(org.hl7.fhir.r4.model.CodeSystem.class);
         when(resource.hasSupplements()).thenReturn(true);
         when(resource.getSupplements()).thenReturn("FooBar");
         final var collector = mock(IDependencyCollector.class);
-        selector.visit(resource, collector);
+        this.selector.visit(resource, collector);
         verify(collector).collect("FooBar", Origin.CODE_SYSTEM_SUPPLEMENTS);
         ;
     }
 
     @Test
     void test_R4B() throws DependencyException {
-        final var contextProvider = mock(IContextProvider.class);
-        when(contextProvider.getFhirVersion()).thenReturn(Optional.of(FhirVersionEnum.R4B));
-        final var selector = new VisitorSelector(contextProvider);
+        when(this.contextProvider.getFhirVersion()).thenReturn(Optional.of(FhirVersionEnum.R4B));
         final var resource = mock(org.hl7.fhir.r4b.model.CodeSystem.class);
         when(resource.hasSupplements()).thenReturn(true);
         when(resource.getSupplements()).thenReturn("FooBar");
         final var collector = mock(IDependencyCollector.class);
-        selector.visit(resource, collector);
+        this.selector.visit(resource, collector);
         verify(collector).collect("FooBar", Origin.CODE_SYSTEM_SUPPLEMENTS);
         ;
     }
 
     @Test
     void test_R5() throws DependencyException {
-        final var contextProvider = mock(IContextProvider.class);
-        when(contextProvider.getFhirVersion()).thenReturn(Optional.of(FhirVersionEnum.R5));
-        final var selector = new VisitorSelector(contextProvider);
+        when(this.contextProvider.getFhirVersion()).thenReturn(Optional.of(FhirVersionEnum.R5));
         final var resource = mock(org.hl7.fhir.r5.model.CodeSystem.class);
         when(resource.hasSupplements()).thenReturn(true);
         when(resource.getSupplements()).thenReturn("FooBar");
         final var collector = mock(IDependencyCollector.class);
-        selector.visit(resource, collector);
+        this.selector.visit(resource, collector);
         verify(collector).collect("FooBar", Origin.CODE_SYSTEM_SUPPLEMENTS);
         ;
     }
 
     @Test
     void test_UninitializedContext() throws DependencyException {
-        final var contextProvider = mock(IContextProvider.class);
-        when(contextProvider.getFhirVersion()).thenThrow(IllegalStateException.class);
-        final var selector = new VisitorSelector(contextProvider);
+        when(this.contextProvider.getFhirVersion()).thenThrow(IllegalStateException.class);
         final var resource = mock(org.hl7.fhir.r5.model.CodeSystem.class);
         final var collector = mock(IDependencyCollector.class);
-        assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> selector.visit(resource, collector));
+        assertThatExceptionOfType(IllegalStateException.class)
+                .isThrownBy(() -> this.selector.visit(resource, collector));
     }
 
     @Test
     void test_UnsupportedVersion() throws DependencyException {
-        final var contextProvider = mock(IContextProvider.class);
-        when(contextProvider.getFhirVersion()).thenReturn(Optional.of(FhirVersionEnum.DSTU3));
-        final var selector = new VisitorSelector(contextProvider);
+        when(this.contextProvider.getFhirVersion()).thenReturn(Optional.of(FhirVersionEnum.DSTU3));
         final var resource = mock(org.hl7.fhir.r5.model.CodeSystem.class);
         final var collector = mock(IDependencyCollector.class);
         assertThatExceptionOfType(UnsupportedFHIRVersionException.class)
-                .isThrownBy(() -> selector.visit(resource, collector));
+                .isThrownBy(() -> this.selector.visit(resource, collector));
     }
 }
