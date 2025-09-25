@@ -31,7 +31,9 @@ import java.util.function.Supplier;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NonNull;
+import lombok.Singular;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.r4.model.Base;
 import org.hl7.fhir.r4.model.DateTimeType;
 import org.hl7.fhir.r4.model.Element;
 import org.hl7.fhir.r4.model.Patient;
@@ -65,35 +67,38 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
      * If not set, the attributeName will be used.
      */
     @Getter
-    private List<String> propertyNames;
+    private final List<String> propertyNames;
 
     /**
-     * The expected type code of the attribute.
+     * The expected type codes of the attribute. If multiple type codes are given, they all have to be present separated
+     * by pipe in any order.
      */
     @Getter
+    @Singular
     @NonNull
-    private String attributeTypeCode;
+    private final List<String> attributeTypeCodes;
 
     /**
      * The expected individual type codes of the property.
      * If not set, the attributeTypeCode will be used.
      */
     @Getter
-    private List<String> propertyTypeCodes;
+    @Singular
+    private final List<String> propertyTypeCodes;
 
     /**
      * The expected minimum cardinality
      */
     @Getter
     @NonNull
-    private Integer attributeMinCardinality;
+    private final Integer attributeMinCardinality;
 
     /**
      * The expected maximum cardinality.
      */
     @Getter
     @NonNull
-    private Integer attributeMaxCardinality;
+    private final Integer attributeMaxCardinality;
 
     /**
      * Creates a new element (object under test).
@@ -219,7 +224,7 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
      * hasAttribute, setAttribute) work correctly.
      */
     private void testHasGetSet() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         assertThat(this.hasMethod.test(element))
                 .as("result of has... before adding value")
                 .isFalse();
@@ -238,7 +243,7 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
      * accessors (getAttribute, hasAttribute, setAttribute).
      */
     void testElementToNativeAccess() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         assertThat(this.hasElementMethod.test(element))
                 .as("result of has...Element before accessing element")
                 .isFalse();
@@ -261,7 +266,7 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
      * function.
      */
     void testElementToNativeAccessWithAutocreate() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         assertThat(this.hasElementMethod.test(element))
                 .as("result of has...Element before accessing element")
                 .isFalse();
@@ -293,7 +298,7 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
      * (getAttributeElement, hasAttributeElement).
      */
     void testNativeToElementAccess() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         assertThat(this.hasMethod.test(element))
                 .as("result of has... before accessing element")
                 .isFalse();
@@ -320,7 +325,7 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
      * not supported for non-repeating elements.
      */
     private void testAddChild() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         assertThatExceptionOfType(FHIRException.class).isThrownBy(() -> element.addChild(this.attributeName));
     }
 
@@ -329,16 +334,16 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
      * returns a correct initial property object.
      */
     void testGetNamedPropertyWithoutHash() {
-        var names = propertyNames != null ? propertyNames : List.of(attributeName);
-        for (var propertyName : names) {
-            var element = this.elementSupplier.get();
-            var property = element.getNamedProperty(propertyName);
+        final var names = this.propertyNames != null ? this.propertyNames : List.of(this.attributeName);
+        for (final var propertyName : names) {
+            final var element = this.elementSupplier.get();
+            final var property = element.getNamedProperty(propertyName);
             assertThat(property.getName())
                     .as("name of property generated for attribute")
                     .isEqualTo(propertyName);
-            assertThat(property.getTypeCode())
+            assertThat(property.getTypeCode().split("\\|"))
                     .as("type code of property generated for attribute")
-                    .isEqualTo(this.attributeTypeCode);
+                    .containsAll(this.attributeTypeCodes);
             assertThat(property.getMinCardinality())
                     .as("minimum cardinality of property generated for attribute")
                     .isEqualTo(this.attributeMinCardinality);
@@ -359,16 +364,16 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
      * returns a correct initial property object.
      */
     void testGetNamedPropertyWithHash() {
-        var names = propertyNames != null ? propertyNames : List.of(attributeName);
-        for (var propertyName : names) {
-            var element = this.elementSupplier.get();
-            var property = element.getNamedProperty(propertyName.hashCode(), propertyName, false);
+        final var names = this.propertyNames != null ? this.propertyNames : List.of(this.attributeName);
+        for (final var propertyName : names) {
+            final var element = this.elementSupplier.get();
+            final var property = element.getNamedProperty(propertyName.hashCode(), propertyName, false);
             assertThat(property.getName())
                     .as("name of property generated for attribute")
                     .isEqualTo(propertyName);
-            assertThat(property.getTypeCode())
+            assertThat(property.getTypeCode().split("\\|"))
                     .as("type code of property generated for attribute")
-                    .isEqualTo(this.attributeTypeCode);
+                    .containsAll(this.attributeTypeCodes);
             assertThat(property.getMinCardinality())
                     .as("minimum cardinality of property generated for attribute")
                     .isEqualTo(this.attributeMinCardinality);
@@ -390,9 +395,9 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
      * changing values.
      */
     void testGetNamedPropertyWithChanges() {
-        var names = propertyNames != null ? propertyNames : List.of(attributeName);
-        for (var propertyName : names) {
-            var element = this.elementSupplier.get();
+        final var names = this.propertyNames != null ? this.propertyNames : List.of(this.attributeName);
+        for (final var propertyName : names) {
+            final var element = this.elementSupplier.get();
             var property = element.getNamedProperty(propertyName.hashCode(), propertyName, false);
             assertThat(property.hasValues())
                     .as("result of hasValues of property before setting a value")
@@ -407,7 +412,7 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
             assertThat(property.hasValues())
                     .as("result of hasValues of property after setting a value")
                     .isTrue();
-            var expectedValue = this.attributeSupplier.get();
+            final var expectedValue = this.attributeSupplier.get();
             this.attributeSetMethod.accept(expectedValue, this.valueRed);
             assertThat(property.getValues())
                     .singleElement()
@@ -422,7 +427,7 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
      * reacts to a write access to the attribute.
      */
     void testGetProperty() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         final var hash = this.attributeName.hashCode();
 
         var properties = element.getProperty(hash, this.attributeName, true);
@@ -430,7 +435,7 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
 
         this.setMethod.accept(element, this.valueRed);
         properties = element.getProperty(hash, this.attributeName, true);
-        var expectedValue = this.attributeSupplier.get();
+        final var expectedValue = this.attributeSupplier.get();
         this.attributeSetMethod.accept(expectedValue, this.valueRed);
         assertThat(properties)
                 .singleElement()
@@ -444,16 +449,16 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
      * returns the correct type information.
      */
     private void testGetTypesForProperty() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         final var hash = this.attributeName.hashCode();
-        if (propertyTypeCodes != null) {
-            assertThat(element.getTypesForProperty(hash, attributeName))
+        if (this.propertyTypeCodes != null) {
+            assertThat(element.getTypesForProperty(hash, this.attributeName))
                     .as("types reported for property")
-                    .containsAll(propertyTypeCodes);
+                    .containsAll(this.propertyTypeCodes);
         } else {
-            assertThat(element.getTypesForProperty(hash, attributeName))
+            assertThat(element.getTypesForProperty(hash, this.attributeName))
                     .as("types reported for property")
-                    .containsExactly(attributeTypeCode);
+                    .containsAll(this.attributeTypeCodes);
         }
     }
 
@@ -462,14 +467,14 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
      * the attribute.
      */
     private void testCopy() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         this.setMethod.accept(element, this.valueRed);
 
         @SuppressWarnings("unchecked")
-        T1 elementCopy = (T1) element.copy();
+        final T1 elementCopy = (T1) element.copy();
 
         // DateTimeTypes might differ in the time zone naming when cloned (Europe/Berlin vs. GMT+01:00)
-        BiPredicate<DateTimeType, DateTimeType> dateTimeComparison = (d1, d2) -> d1.equalsShallow(d2);
+        final BiPredicate<DateTimeType, DateTimeType> dateTimeComparison = Base::equalsShallow;
 
         assertThat(this.hasMethod.test(elementCopy))
                 .as("result of has... after copying element")
@@ -486,7 +491,7 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
      * attribute under test.
      */
     private void testIsEmpty() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         assertThat(element.isEmpty()).as("result of isEmpty after creation").isTrue();
         this.setMethod.accept(element, this.valueRed);
         assertThat(element.isEmpty())
@@ -500,8 +505,8 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
      * the attribute under test.
      */
     private void testEqualsDeep() {
-        var elementRed = this.elementSupplier.get();
-        var elementBlue = this.elementSupplier.get();
+        final var elementRed = this.elementSupplier.get();
+        final var elementBlue = this.elementSupplier.get();
         assertThat(elementRed.equalsDeep(elementBlue))
                 .as("result of equalsDeep when comparing two initial objects")
                 .isTrue();
@@ -523,8 +528,8 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
      * the attribute under test.
      */
     private void testEqualsShallow() {
-        var elementRed = this.elementSupplier.get();
-        var elementBlue = this.elementSupplier.get();
+        final var elementRed = this.elementSupplier.get();
+        final var elementBlue = this.elementSupplier.get();
         assertThat(elementRed.equalsShallow(elementBlue))
                 .as("result of equalsDeep when comparing two initial objects")
                 .isTrue();
@@ -546,20 +551,20 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
      * attribute under test.
      */
     private void testListChildren() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         this.setMethod.accept(element, this.valueRed);
 
-        var isChoiceField = (propertyTypeCodes != null) && (!propertyTypeCodes.isEmpty());
-        var propertyName = isChoiceField ? attributeName + "[x]" : attributeName;
-        var children = element.children();
+        final var isChoiceField = (this.propertyTypeCodes != null) && (!this.propertyTypeCodes.isEmpty());
+        final var propertyName = isChoiceField ? this.attributeName + "[x]" : this.attributeName;
+        final var children = element.children();
         assertThat(children)
                 .filteredOn(c -> c.getName().equals(propertyName))
                 .as("list of child elements with attribute name %s", propertyName)
                 .singleElement()
                 .satisfies(property -> {
-                    assertThat(property.getTypeCode())
+                    assertThat(property.getTypeCode().split("\\|"))
                             .as("type code of property generated for attribute")
-                            .isEqualTo(this.attributeTypeCode);
+                            .containsAll(this.attributeTypeCodes);
                     assertThat(property.getMinCardinality())
                             .as("minimum cardinality of property generated for attribute")
                             .isEqualTo(this.attributeMinCardinality);
@@ -569,7 +574,7 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
                     assertThat(property.hasValues())
                             .as("result of hasValues of property")
                             .isTrue();
-                    var expectedValue = this.attributeSupplier.get();
+                    final var expectedValue = this.attributeSupplier.get();
                     this.attributeSetMethod.accept(expectedValue, this.valueRed);
                     assertThat(property.getValues())
                             .singleElement()
@@ -584,10 +589,10 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
      * returns the representation of the attribute under test.
      */
     private void testMakeProperty() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         this.setMethod.accept(element, this.valueRed);
-        var property = element.makeProperty(attributeName.hashCode(), attributeName);
-        var expectedValue = this.attributeSupplier.get();
+        final var property = element.makeProperty(this.attributeName.hashCode(), this.attributeName);
+        final var expectedValue = this.attributeSupplier.get();
         this.attributeSetMethod.accept(expectedValue, this.valueRed);
         assertThat(property).usingRecursiveComparison().isEqualTo(expectedValue);
     }
@@ -598,12 +603,12 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
      * handles the attribute under test.
      */
     private void testRemoveChild() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         this.setMethod.accept(element, this.valueRed);
         assertThat(this.hasMethod.test(element))
                 .as("result of has... before removing value")
                 .isTrue();
-        element.removeChild(attributeName, null);
+        element.removeChild(this.attributeName, null);
         assertThat(this.hasMethod.test(element))
                 .as("result of has... after removing value")
                 .isFalse();
@@ -615,11 +620,13 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
      * transfers the value of the attribute under test.
      */
     private void testSetPropertyWithoutHash() {
-        var element = this.elementSupplier.get();
-        var propertyRed = this.attributeSupplier.get();
-        attributeSetMethod.accept(propertyRed, valueRed);
-        element.setProperty(attributeName, propertyRed);
-        assertThat(getMethod.apply(element)).as("value after setting property").isEqualTo(valueRed);
+        final var element = this.elementSupplier.get();
+        final var propertyRed = this.attributeSupplier.get();
+        this.attributeSetMethod.accept(propertyRed, this.valueRed);
+        element.setProperty(this.attributeName, propertyRed);
+        assertThat(this.getMethod.apply(element))
+                .as("value after setting property")
+                .isEqualTo(this.valueRed);
     }
 
     /**
@@ -628,10 +635,12 @@ public class SinglePrimitiveElementAttributeTester<T1 extends Element, T2 extend
      * transfers the value of the attribute under test.
      */
     private void testSetPropertyWithHash() {
-        var element = this.elementSupplier.get();
-        var propertyBlue = this.attributeSupplier.get();
-        attributeSetMethod.accept(propertyBlue, valueBlue);
-        element.setProperty(attributeName.hashCode(), attributeName, propertyBlue);
-        assertThat(getMethod.apply(element)).as("value after setting property").isEqualTo(valueBlue);
+        final var element = this.elementSupplier.get();
+        final var propertyBlue = this.attributeSupplier.get();
+        this.attributeSetMethod.accept(propertyBlue, this.valueBlue);
+        element.setProperty(this.attributeName.hashCode(), this.attributeName, propertyBlue);
+        assertThat(this.getMethod.apply(element))
+                .as("value after setting property")
+                .isEqualTo(this.valueBlue);
     }
 }

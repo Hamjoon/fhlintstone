@@ -293,7 +293,7 @@ class CodeEmitterTest {
         when(inputAttribute1.getCreationType()).thenReturn(ClassName.get(BooleanType.class));
         when(inputAttribute1.getPrimitiveType()).thenReturn(Optional.of(TypeName.BOOLEAN));
         final var modelTypes1 = ImmutableList.of(mockBooleanModelType());
-        when(inputAttribute1.getModelTypes()).thenReturn(modelTypes1);
+        when(inputAttribute1.getMappedTypes()).thenReturn(modelTypes1);
         when(inputAttribute1.getPropertyTypes()).thenReturn(ImmutableList.of("boolean"));
         when(inputAttribute1.getBaseCastingMethod()).thenReturn(Optional.of("castToBoolean"));
         when(inputAttribute1.getAnnotations()).thenReturn(ImmutableList.of());
@@ -311,7 +311,7 @@ class CodeEmitterTest {
         when(inputAttribute2.getCreationType()).thenReturn(ClassName.get(StringType.class));
         when(inputAttribute2.getPrimitiveType()).thenReturn(Optional.of(ClassName.get(String.class)));
         final var modelTypes2 = ImmutableList.of(mockStringModelType());
-        when(inputAttribute2.getModelTypes()).thenReturn(modelTypes2);
+        when(inputAttribute2.getMappedTypes()).thenReturn(modelTypes2);
         when(inputAttribute2.getPropertyTypes()).thenReturn(ImmutableList.of("string"));
         when(inputAttribute2.getBaseCastingMethod()).thenReturn(Optional.of("castToString"));
         when(inputAttribute2.getAnnotations()).thenReturn(ImmutableList.of());
@@ -391,7 +391,7 @@ class CodeEmitterTest {
         when(inputAttribute.getCreationType()).thenReturn(ClassName.get(BooleanType.class));
         when(inputAttribute.getPrimitiveType()).thenReturn(Optional.of(TypeName.BOOLEAN));
         final var modelTypes = ImmutableList.of(mockBooleanModelType());
-        when(inputAttribute.getModelTypes()).thenReturn(modelTypes);
+        when(inputAttribute.getMappedTypes()).thenReturn(modelTypes);
         when(inputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("boolean"));
         when(inputAttribute.getBaseCastingMethod()).thenReturn(Optional.of("castToBoolean"));
         when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of(inputAnnotation));
@@ -439,7 +439,7 @@ class CodeEmitterTest {
         when(inputAttribute1.getActualType()).thenReturn(ClassName.get(Address.class));
         when(inputAttribute1.getCreationType()).thenReturn(ClassName.get(Address.class));
         final var modelTypes1 = ImmutableList.of(mockAddressModelType());
-        when(inputAttribute1.getModelTypes()).thenReturn(modelTypes1);
+        when(inputAttribute1.getMappedTypes()).thenReturn(modelTypes1);
         when(inputAttribute1.getPropertyTypes()).thenReturn(ImmutableList.of("Address"));
         when(inputAttribute1.getBaseCastingMethod()).thenReturn(Optional.of("castToAddress"));
         when(inputAttribute1.getAnnotations()).thenReturn(ImmutableList.of());
@@ -456,7 +456,7 @@ class CodeEmitterTest {
         when(inputAttribute2.getActualType()).thenReturn(ClassName.get(CodeableConcept.class));
         when(inputAttribute2.getCreationType()).thenReturn(ClassName.get(CodeableConcept.class));
         final var modelTypes2 = ImmutableList.of(mockCodeableConceptModelType());
-        when(inputAttribute2.getModelTypes()).thenReturn(modelTypes2);
+        when(inputAttribute2.getMappedTypes()).thenReturn(modelTypes2);
         when(inputAttribute2.getPropertyTypes()).thenReturn(ImmutableList.of("CodeableConcept"));
         when(inputAttribute2.getBaseCastingMethod()).thenReturn(Optional.of("castToCodeableConcept"));
         when(inputAttribute2.getAnnotations()).thenReturn(ImmutableList.of());
@@ -515,7 +515,7 @@ class CodeEmitterTest {
                 .thenReturn(ParameterizedTypeName.get(ClassName.get(ArrayList.class), ClassName.get(StringType.class)));
         when(inputAttribute.getPrimitiveType()).thenReturn(Optional.of(ClassName.get(String.class)));
         final var modelTypes = ImmutableList.of(mockStringModelType());
-        when(inputAttribute.getModelTypes()).thenReturn(modelTypes);
+        when(inputAttribute.getMappedTypes()).thenReturn(modelTypes);
         when(inputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("string"));
         when(inputAttribute.getBaseCastingMethod()).thenReturn(Optional.of("castToString"));
         when(inputAttribute.isRepeating()).thenReturn(true);
@@ -573,7 +573,7 @@ class CodeEmitterTest {
         when(inputAttribute.getCreationType())
                 .thenReturn(ParameterizedTypeName.get(ClassName.get(ArrayList.class), ClassName.get(Address.class)));
         final var modelTypes = ImmutableList.of(mockAddressModelType());
-        when(inputAttribute.getModelTypes()).thenReturn(modelTypes);
+        when(inputAttribute.getMappedTypes()).thenReturn(modelTypes);
         when(inputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("Address"));
         when(inputAttribute.getBaseCastingMethod()).thenReturn(Optional.of("castToAddress"));
         when(inputAttribute.isRepeating()).thenReturn(true);
@@ -634,7 +634,7 @@ class CodeEmitterTest {
         when(inputAttribute.getActualType()).thenReturn(ClassName.get(Type.class));
         when(inputAttribute.getCreationType()).thenReturn(ClassName.get(Type.class));
         final var modelTypes = ImmutableList.of(mockStringModelType(), mockIntegerModelType());
-        when(inputAttribute.getModelTypes()).thenReturn(modelTypes);
+        when(inputAttribute.getMappedTypes()).thenReturn(modelTypes);
         when(inputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("string", "integer"));
         when(inputAttribute.getBaseCastingMethod()).thenReturn(Optional.of("castToType"));
         when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of(inputAnnotation));
@@ -717,7 +717,7 @@ class CodeEmitterTest {
         when(inputAttribute.getCreationType())
                 .thenReturn(ParameterizedTypeName.get(ClassName.get(ArrayList.class), ClassName.get(Type.class)));
         final var modelTypes = ImmutableList.of(mockStringModelType(), mockIntegerModelType());
-        when(inputAttribute.getModelTypes()).thenReturn(modelTypes);
+        when(inputAttribute.getMappedTypes()).thenReturn(modelTypes);
         when(inputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("string", "integer"));
         when(inputAttribute.getBaseCastingMethod()).thenReturn(Optional.of("castToType"));
         when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of(inputAnnotation));
@@ -791,7 +791,7 @@ class CodeEmitterTest {
         when(inputAttribute.getCreationType()).thenReturn(ClassName.get(BooleanType.class));
         when(inputAttribute.getPrimitiveType()).thenReturn(Optional.of(TypeName.BOOLEAN));
         final var modelTypes = ImmutableList.of(mockBooleanModelType());
-        when(inputAttribute.getModelTypes()).thenReturn(modelTypes);
+        when(inputAttribute.getMappedTypes()).thenReturn(modelTypes);
         when(inputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("boolean"));
         when(inputAttribute.getBaseCastingMethod()).thenReturn(Optional.of("castToBoolean"));
         when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of());
@@ -837,7 +837,7 @@ class CodeEmitterTest {
         when(inputAttribute.getCreationType())
                 .thenReturn(ParameterizedTypeName.get(ClassName.get(ArrayList.class), ClassName.get(Address.class)));
         final var modelTypes = ImmutableList.of(mockAddressModelType());
-        when(inputAttribute.getModelTypes()).thenReturn(modelTypes);
+        when(inputAttribute.getMappedTypes()).thenReturn(modelTypes);
         when(inputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("Address"));
         when(inputAttribute.getBaseCastingMethod()).thenReturn(Optional.of("castToAddress"));
         when(inputAttribute.isRepeating()).thenReturn(true);
@@ -883,7 +883,7 @@ class CodeEmitterTest {
         when(inputAttribute.getCreationType()).thenReturn(ClassName.get(BooleanType.class));
         when(inputAttribute.getPrimitiveType()).thenReturn(Optional.of(TypeName.BOOLEAN));
         final var modelTypes = ImmutableList.of(mockBooleanModelType());
-        when(inputAttribute.getModelTypes()).thenReturn(modelTypes);
+        when(inputAttribute.getMappedTypes()).thenReturn(modelTypes);
         when(inputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("boolean"));
         when(inputAttribute.getBaseCastingMethod()).thenReturn(Optional.of("castToBoolean"));
         when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of());
@@ -932,7 +932,7 @@ class CodeEmitterTest {
         when(inputAttribute.getCreationType())
                 .thenReturn(ParameterizedTypeName.get(ClassName.get(ArrayList.class), ClassName.get(Address.class)));
         final var modelTypes = ImmutableList.of(mockAddressModelType());
-        when(inputAttribute.getModelTypes()).thenReturn(modelTypes);
+        when(inputAttribute.getMappedTypes()).thenReturn(modelTypes);
         when(inputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("Address"));
         when(inputAttribute.getBaseCastingMethod()).thenReturn(Optional.of("castToAddress"));
         when(inputAttribute.isRepeating()).thenReturn(true);
@@ -985,7 +985,7 @@ class CodeEmitterTest {
         when(inputAttribute.getCreationType()).thenReturn(ClassName.get(BooleanType.class));
         when(inputAttribute.getPrimitiveType()).thenReturn(Optional.of(TypeName.BOOLEAN));
         final var modelTypes1 = ImmutableList.of(mockBooleanModelType());
-        when(inputAttribute.getModelTypes()).thenReturn(modelTypes1);
+        when(inputAttribute.getMappedTypes()).thenReturn(modelTypes1);
         when(inputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("boolean"));
         when(inputAttribute.getBaseCastingMethod()).thenReturn(Optional.of("castToBoolean"));
         when(inputAttribute.getAccessorGenerationMode())
@@ -1079,7 +1079,7 @@ class CodeEmitterTest {
         when(nestedInputAttribute.getActualType()).thenReturn(ClassName.get(Address.class));
         when(nestedInputAttribute.getCreationType()).thenReturn(ClassName.get(Address.class));
         final var modelTypes1 = ImmutableList.of(mockAddressModelType());
-        when(nestedInputAttribute.getModelTypes()).thenReturn(modelTypes1);
+        when(nestedInputAttribute.getMappedTypes()).thenReturn(modelTypes1);
         when(nestedInputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("Address"));
         when(nestedInputAttribute.getBaseCastingMethod()).thenReturn(Optional.of("castToAddress"));
         when(nestedInputAttribute.getAnnotations()).thenReturn(ImmutableList.of());
@@ -1096,7 +1096,7 @@ class CodeEmitterTest {
         when(topLevelinputAttribute.getActualType()).thenReturn(nestedClassName);
         when(topLevelinputAttribute.getCreationType()).thenReturn(nestedClassName);
         final var modelTypes2 = ImmutableList.of(mockCodeableConceptModelType());
-        when(topLevelinputAttribute.getModelTypes()).thenReturn(modelTypes2);
+        when(topLevelinputAttribute.getMappedTypes()).thenReturn(modelTypes2);
         when(topLevelinputAttribute.getPropertyTypes()).thenReturn(ImmutableList.of("BackboneElement"));
         when(topLevelinputAttribute.getBaseCastingMethod()).thenReturn(Optional.empty());
         when(topLevelinputAttribute.getAnnotations()).thenReturn(ImmutableList.of());

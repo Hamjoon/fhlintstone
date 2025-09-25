@@ -31,7 +31,9 @@ import java.util.function.Supplier;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NonNull;
+import lombok.Singular;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.r4.model.Base;
 import org.hl7.fhir.r4.model.DateTimeType;
 import org.hl7.fhir.r4.model.DomainResource;
 import org.hl7.fhir.r4.model.Element;
@@ -66,35 +68,38 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
      * If not set, the attributeName will be used.
      */
     @Getter
-    private List<String> propertyNames;
+    private final List<String> propertyNames;
 
     /**
-     * The expected type code of the attribute.
+     * The expected type codes of the attribute. If multiple type codes are given, they all have to be present separated
+     * by pipe in any order.
      */
     @Getter
+    @Singular
     @NonNull
-    private String attributeTypeCode;
+    private final List<String> attributeTypeCodes;
 
     /**
      * The expected individual type codes of the property.
      * If not set, the attributeTypeCode will be used.
      */
     @Getter
-    private List<String> propertyTypeCodes;
+    @Singular
+    private final List<String> propertyTypeCodes;
 
     /**
      * The expected minimum cardinality
      */
     @Getter
     @NonNull
-    private Integer attributeMinCardinality;
+    private final Integer attributeMinCardinality;
 
     /**
      * The expected maximum cardinality.
      */
     @Getter
     @NonNull
-    private Integer attributeMaxCardinality;
+    private final Integer attributeMaxCardinality;
 
     /**
      * Creates a new domain resource (object under test).
@@ -220,7 +225,7 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
      * hasAttribute, setAttribute) work correctly.
      */
     private void testHasGetSet() {
-        var domainResource = this.domainResourceSupplier.get();
+        final var domainResource = this.domainResourceSupplier.get();
         assertThat(this.hasMethod.test(domainResource))
                 .as("result of has... before adding value")
                 .isFalse();
@@ -239,7 +244,7 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
      * accessors (getAttribute, hasAttribute, setAttribute).
      */
     void testElementToNativeAccess() {
-        var domainResource = this.domainResourceSupplier.get();
+        final var domainResource = this.domainResourceSupplier.get();
         assertThat(this.hasElementMethod.test(domainResource))
                 .as("result of has...Element before accessing domainResource")
                 .isFalse();
@@ -262,7 +267,7 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
      * function.
      */
     void testElementToNativeAccessWithAutocreate() {
-        var domainResource = this.domainResourceSupplier.get();
+        final var domainResource = this.domainResourceSupplier.get();
         assertThat(this.hasElementMethod.test(domainResource))
                 .as("result of has...Element before accessing domainResource")
                 .isFalse();
@@ -294,7 +299,7 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
      * (getAttributeElement, hasAttributeElement).
      */
     void testNativeToElementAccess() {
-        var domainResource = this.domainResourceSupplier.get();
+        final var domainResource = this.domainResourceSupplier.get();
         assertThat(this.hasMethod.test(domainResource))
                 .as("result of has... before accessing domainResource")
                 .isFalse();
@@ -321,7 +326,7 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
      * not supported for non-repeating domainResources.
      */
     private void testAddChild() {
-        var domainResource = this.domainResourceSupplier.get();
+        final var domainResource = this.domainResourceSupplier.get();
         assertThatExceptionOfType(FHIRException.class).isThrownBy(() -> domainResource.addChild(this.attributeName));
     }
 
@@ -330,16 +335,16 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
      * returns a correct initial property object.
      */
     void testGetNamedPropertyWithoutHash() {
-        var names = propertyNames != null ? propertyNames : List.of(attributeName);
-        for (var propertyName : names) {
-            var domainResource = this.domainResourceSupplier.get();
-            var property = domainResource.getNamedProperty(propertyName);
+        final var names = this.propertyNames != null ? this.propertyNames : List.of(this.attributeName);
+        for (final var propertyName : names) {
+            final var domainResource = this.domainResourceSupplier.get();
+            final var property = domainResource.getNamedProperty(propertyName);
             assertThat(property.getName())
                     .as("name of property generated for attribute")
                     .isEqualTo(propertyName);
-            assertThat(property.getTypeCode())
+            assertThat(property.getTypeCode().split("\\|"))
                     .as("type code of property generated for attribute")
-                    .isEqualTo(this.attributeTypeCode);
+                    .containsAll(this.attributeTypeCodes);
             assertThat(property.getMinCardinality())
                     .as("minimum cardinality of property generated for attribute")
                     .isEqualTo(this.attributeMinCardinality);
@@ -360,16 +365,16 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
      * returns a correct initial property object.
      */
     void testGetNamedPropertyWithHash() {
-        var names = propertyNames != null ? propertyNames : List.of(attributeName);
-        for (var propertyName : names) {
-            var domainResource = this.domainResourceSupplier.get();
-            var property = domainResource.getNamedProperty(propertyName.hashCode(), propertyName, false);
+        final var names = this.propertyNames != null ? this.propertyNames : List.of(this.attributeName);
+        for (final var propertyName : names) {
+            final var domainResource = this.domainResourceSupplier.get();
+            final var property = domainResource.getNamedProperty(propertyName.hashCode(), propertyName, false);
             assertThat(property.getName())
                     .as("name of property generated for attribute")
                     .isEqualTo(propertyName);
-            assertThat(property.getTypeCode())
+            assertThat(property.getTypeCode().split("\\|"))
                     .as("type code of property generated for attribute")
-                    .isEqualTo(this.attributeTypeCode);
+                    .containsAll(this.attributeTypeCodes);
             assertThat(property.getMinCardinality())
                     .as("minimum cardinality of property generated for attribute")
                     .isEqualTo(this.attributeMinCardinality);
@@ -391,9 +396,9 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
      * changing values.
      */
     void testGetNamedPropertyWithChanges() {
-        var names = propertyNames != null ? propertyNames : List.of(attributeName);
-        for (var propertyName : names) {
-            var domainResource = this.domainResourceSupplier.get();
+        final var names = this.propertyNames != null ? this.propertyNames : List.of(this.attributeName);
+        for (final var propertyName : names) {
+            final var domainResource = this.domainResourceSupplier.get();
             var property = domainResource.getNamedProperty(propertyName.hashCode(), propertyName, false);
             assertThat(property.hasValues())
                     .as("result of hasValues of property before setting a value")
@@ -408,7 +413,7 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
             assertThat(property.hasValues())
                     .as("result of hasValues of property after setting a value")
                     .isTrue();
-            var expectedValue = this.attributeSupplier.get();
+            final var expectedValue = this.attributeSupplier.get();
             this.attributeSetMethod.accept(expectedValue, this.valueRed);
             assertThat(property.getValues())
                     .singleElement()
@@ -423,7 +428,7 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
      * reacts to a write access to the attribute.
      */
     void testGetProperty() {
-        var domainResource = this.domainResourceSupplier.get();
+        final var domainResource = this.domainResourceSupplier.get();
         final var hash = this.attributeName.hashCode();
 
         var properties = domainResource.getProperty(hash, this.attributeName, true);
@@ -431,7 +436,7 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
 
         this.setMethod.accept(domainResource, this.valueRed);
         properties = domainResource.getProperty(hash, this.attributeName, true);
-        var expectedValue = this.attributeSupplier.get();
+        final var expectedValue = this.attributeSupplier.get();
         this.attributeSetMethod.accept(expectedValue, this.valueRed);
         assertThat(properties)
                 .singleElement()
@@ -445,16 +450,16 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
      * returns the correct type information.
      */
     private void testGetTypesForProperty() {
-        var domainResource = this.domainResourceSupplier.get();
+        final var domainResource = this.domainResourceSupplier.get();
         final var hash = this.attributeName.hashCode();
-        if (propertyTypeCodes != null) {
-            assertThat(domainResource.getTypesForProperty(hash, attributeName))
+        if (this.propertyTypeCodes != null) {
+            assertThat(domainResource.getTypesForProperty(hash, this.attributeName))
                     .as("types reported for property")
-                    .containsAll(propertyTypeCodes);
+                    .containsAll(this.propertyTypeCodes);
         } else {
-            assertThat(domainResource.getTypesForProperty(hash, attributeName))
+            assertThat(domainResource.getTypesForProperty(hash, this.attributeName))
                     .as("types reported for property")
-                    .containsExactly(attributeTypeCode);
+                    .containsAll(this.attributeTypeCodes);
         }
     }
 
@@ -463,14 +468,14 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
      * the attribute.
      */
     private void testCopy() {
-        var domainResource = this.domainResourceSupplier.get();
+        final var domainResource = this.domainResourceSupplier.get();
         this.setMethod.accept(domainResource, this.valueRed);
 
         @SuppressWarnings("unchecked")
-        T1 domainResourceCopy = (T1) domainResource.copy();
+        final T1 domainResourceCopy = (T1) domainResource.copy();
 
         // DateTimeTypes might differ in the time zone naming when cloned (Europe/Berlin vs. GMT+01:00)
-        BiPredicate<DateTimeType, DateTimeType> dateTimeComparison = (d1, d2) -> d1.equalsShallow(d2);
+        final BiPredicate<DateTimeType, DateTimeType> dateTimeComparison = Base::equalsShallow;
 
         assertThat(this.hasMethod.test(domainResourceCopy))
                 .as("result of has... after copying domainResource")
@@ -487,7 +492,7 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
      * attribute under test.
      */
     private void testIsEmpty() {
-        var domainResource = this.domainResourceSupplier.get();
+        final var domainResource = this.domainResourceSupplier.get();
         assertThat(domainResource.isEmpty())
                 .as("result of isEmpty after creation")
                 .isTrue();
@@ -503,8 +508,8 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
      * the attribute under test.
      */
     private void testEqualsDeep() {
-        var domainResourceRed = this.domainResourceSupplier.get();
-        var domainResourceBlue = this.domainResourceSupplier.get();
+        final var domainResourceRed = this.domainResourceSupplier.get();
+        final var domainResourceBlue = this.domainResourceSupplier.get();
         assertThat(domainResourceRed.equalsDeep(domainResourceBlue))
                 .as("result of equalsDeep when comparing two initial objects")
                 .isTrue();
@@ -526,8 +531,8 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
      * the attribute under test.
      */
     private void testEqualsShallow() {
-        var domainResourceRed = this.domainResourceSupplier.get();
-        var domainResourceBlue = this.domainResourceSupplier.get();
+        final var domainResourceRed = this.domainResourceSupplier.get();
+        final var domainResourceBlue = this.domainResourceSupplier.get();
         assertThat(domainResourceRed.equalsShallow(domainResourceBlue))
                 .as("result of equalsDeep when comparing two initial objects")
                 .isTrue();
@@ -549,20 +554,20 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
      * attribute under test.
      */
     private void testListChildren() {
-        var domainResource = this.domainResourceSupplier.get();
+        final var domainResource = this.domainResourceSupplier.get();
         this.setMethod.accept(domainResource, this.valueRed);
 
-        var isChoiceField = (propertyTypeCodes != null) && (!propertyTypeCodes.isEmpty());
-        var propertyName = isChoiceField ? attributeName + "[x]" : attributeName;
-        var children = domainResource.children();
+        final var isChoiceField = (this.propertyTypeCodes != null) && (!this.propertyTypeCodes.isEmpty());
+        final var propertyName = isChoiceField ? this.attributeName + "[x]" : this.attributeName;
+        final var children = domainResource.children();
         assertThat(children)
                 .filteredOn(c -> c.getName().equals(propertyName))
                 .as("list of child elements with attribute name %s", propertyName)
                 .singleElement()
                 .satisfies(property -> {
-                    assertThat(property.getTypeCode())
+                    assertThat(property.getTypeCode().split("\\|"))
                             .as("type code of property generated for attribute")
-                            .isEqualTo(this.attributeTypeCode);
+                            .containsAll(this.attributeTypeCodes);
                     assertThat(property.getMinCardinality())
                             .as("minimum cardinality of property generated for attribute")
                             .isEqualTo(this.attributeMinCardinality);
@@ -572,7 +577,7 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
                     assertThat(property.hasValues())
                             .as("result of hasValues of property")
                             .isTrue();
-                    var expectedValue = this.attributeSupplier.get();
+                    final var expectedValue = this.attributeSupplier.get();
                     this.attributeSetMethod.accept(expectedValue, this.valueRed);
                     assertThat(property.getValues())
                             .singleElement()
@@ -587,10 +592,10 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
      * returns the representation of the attribute under test.
      */
     private void testMakeProperty() {
-        var domainResource = this.domainResourceSupplier.get();
+        final var domainResource = this.domainResourceSupplier.get();
         this.setMethod.accept(domainResource, this.valueRed);
-        var property = domainResource.makeProperty(attributeName.hashCode(), attributeName);
-        var expectedValue = this.attributeSupplier.get();
+        final var property = domainResource.makeProperty(this.attributeName.hashCode(), this.attributeName);
+        final var expectedValue = this.attributeSupplier.get();
         this.attributeSetMethod.accept(expectedValue, this.valueRed);
         assertThat(property).usingRecursiveComparison().isEqualTo(expectedValue);
     }
@@ -601,12 +606,12 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
      * handles the attribute under test.
      */
     private void testRemoveChild() {
-        var domainResource = this.domainResourceSupplier.get();
+        final var domainResource = this.domainResourceSupplier.get();
         this.setMethod.accept(domainResource, this.valueRed);
         assertThat(this.hasMethod.test(domainResource))
                 .as("result of has... before removing value")
                 .isTrue();
-        domainResource.removeChild(attributeName, null);
+        domainResource.removeChild(this.attributeName, null);
         assertThat(this.hasMethod.test(domainResource))
                 .as("result of has... after removing value")
                 .isFalse();
@@ -618,13 +623,13 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
      * transfers the value of the attribute under test.
      */
     private void testSetPropertyWithoutHash() {
-        var domainResource = this.domainResourceSupplier.get();
-        var propertyRed = this.attributeSupplier.get();
-        attributeSetMethod.accept(propertyRed, valueRed);
-        domainResource.setProperty(attributeName, propertyRed);
-        assertThat(getMethod.apply(domainResource))
+        final var domainResource = this.domainResourceSupplier.get();
+        final var propertyRed = this.attributeSupplier.get();
+        this.attributeSetMethod.accept(propertyRed, this.valueRed);
+        domainResource.setProperty(this.attributeName, propertyRed);
+        assertThat(this.getMethod.apply(domainResource))
                 .as("value after setting property")
-                .isEqualTo(valueRed);
+                .isEqualTo(this.valueRed);
     }
 
     /**
@@ -633,12 +638,12 @@ public class SinglePrimitiveDomainResourceAttributeTester<T1 extends DomainResou
      * transfers the value of the attribute under test.
      */
     private void testSetPropertyWithHash() {
-        var domainResource = this.domainResourceSupplier.get();
-        var propertyBlue = this.attributeSupplier.get();
-        attributeSetMethod.accept(propertyBlue, valueBlue);
-        domainResource.setProperty(attributeName.hashCode(), attributeName, propertyBlue);
-        assertThat(getMethod.apply(domainResource))
+        final var domainResource = this.domainResourceSupplier.get();
+        final var propertyBlue = this.attributeSupplier.get();
+        this.attributeSetMethod.accept(propertyBlue, this.valueBlue);
+        domainResource.setProperty(this.attributeName.hashCode(), this.attributeName, propertyBlue);
+        assertThat(this.getMethod.apply(domainResource))
                 .as("value after setting property")
-                .isEqualTo(valueBlue);
+                .isEqualTo(this.valueBlue);
     }
 }

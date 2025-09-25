@@ -23,15 +23,11 @@ import ca.uhn.fhir.model.api.annotation.Child;
 import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
-import com.google.common.collect.ImmutableSet;
-import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.UnsupportedTypeException;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
-import de.fhlintstone.accessors.implementations.IMappedType;
-import de.fhlintstone.accessors.implementations.MappedType;
-import de.fhlintstone.accessors.implementations.TypeLocatorException;
+import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.accessors.model.IBaseAccessor;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
 import de.fhlintstone.accessors.model.IPrimitiveTypeAccessor;
@@ -41,14 +37,12 @@ import de.fhlintstone.fhir.ClassAnnotation;
 import de.fhlintstone.fhir.ExtensionType;
 import de.fhlintstone.fhir.FhirException;
 import de.fhlintstone.fhir.IStructureDefinitionIntrospector;
-import de.fhlintstone.fhir.ITypeSpecification;
 import de.fhlintstone.fhir.dependencies.IDependencyNode;
 import de.fhlintstone.fhir.elements.ElementBaseRelationship;
 import de.fhlintstone.fhir.elements.IElementTree;
 import de.fhlintstone.fhir.elements.IElementTreeBuilder;
 import de.fhlintstone.fhir.elements.IElementTreeNode;
 import de.fhlintstone.generator.GeneratorException;
-import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.packages.IPackageRegistry;
@@ -77,8 +71,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     private final IPackageRegistry packageRegistry;
     private final IAccessorProvider accessorProvider;
     private final IFrameworkTypeLocator frameworkTypeLocator;
-    private final IGeneratedTypeNameRegistry
-            generatedTypeNameRegistry; // FIXME should not be needed any more after refactoring
     private final IStructureDefinitionIntrospector structureDefinitionIntrospector;
     private final IElementTreeBuilder elementTreeBuilder;
 
@@ -88,8 +80,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * @param packageRegistry                 the {@link IPackageRegistry} to use
      * @param accessorProvider                the {@link IAccessorProvider} to use
      * @param frameworkTypeLocator the {@link IFrameworkTypeLocator} to use
-     * @param generatedTypeNameRegistry       the {@link IGeneratedTypeNameRegistry}
-     *                                        to use
      * @param structureDefinitionIntrospector the
      *                                        {@link IStructureDefinitionIntrospector}
      *                                        to use
@@ -100,14 +90,12 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             IPackageRegistry packageRegistry,
             IAccessorProvider accessorProvider,
             IFrameworkTypeLocator frameworkTypeLocator,
-            IGeneratedTypeNameRegistry generatedTypeNameRegistry,
             IStructureDefinitionIntrospector structureDefinitionIntrospector,
             IElementTreeBuilder elementTreeBuilder) {
         super();
         this.packageRegistry = packageRegistry;
         this.accessorProvider = accessorProvider;
         this.frameworkTypeLocator = frameworkTypeLocator;
-        this.generatedTypeNameRegistry = generatedTypeNameRegistry;
         this.structureDefinitionIntrospector = structureDefinitionIntrospector;
         this.elementTreeBuilder = elementTreeBuilder;
     }
@@ -172,28 +160,26 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         // them accordingly.
         final var frameworkType = dependencyNode.getFrameworkType();
         if (frameworkType.isPresent()) {
-            newType = buildTopLevelFrameworkType(resource, uri, accessor, frameworkType.get());
+            newType = buildTopLevelFrameworkType(uri, accessor, frameworkType.get());
         } else {
             // Not a framework type - check for extensions (because we need to distinguish
             // between simple and complex extensions and non-extension types)
             final var extensionType = determineExtensionType(accessor);
             if (extensionType == ExtensionType.SIMPLE) {
-                newType = buildTopLevelSimpleExtension(resource, uri, accessor);
+                newType = buildTopLevelSimpleExtension(uri, accessor);
             } else {
                 if (classConfiguration.isPresent()) {
                     final var elementTree = createElementTree(accessor);
                     if (extensionType == ExtensionType.COMPLEX) {
-                        newType = buildTopLevelComplexExtension(
-                                classConfiguration.get(), resource, uri, accessor, elementTree);
+                        newType = buildTopLevelComplexExtension(classConfiguration.get(), uri, accessor, elementTree);
                     } else {
-                        newType =
-                                buildTopLevelStructure(classConfiguration.get(), resource, uri, accessor, elementTree);
+                        newType = buildTopLevelStructure(classConfiguration.get(), uri, accessor, elementTree);
                     }
                     // Add the nested types after the top-level type has been created.
                     for (final var nestedConfiguration :
                             classConfiguration.get().getNestedClasses()) {
                         newType.addNestedType(buildNestedType(
-                                classConfiguration.get(), nestedConfiguration, resource, uri, accessor, elementTree));
+                                classConfiguration.get(), nestedConfiguration, uri, accessor, elementTree));
                     }
                     // Distribute the fixed values between top-level and nested classes.
                     try {
@@ -221,7 +207,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     private ITypeInformation buildNestedType(
             StructureDefinitionClassConfiguration topLevelConfiguration,
             NestedClassConfiguration nestedConfiguration,
-            IBaseResource resource,
             URI uri,
             IStructureDefinitionAccessor topLevelAccessor,
             IElementTree elementTree)
@@ -335,10 +320,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * Creates the {@link ITypeInformation} for a framework type.
      */
     private TypeInformation buildTopLevelFrameworkType(
-            IBaseResource resource,
-            final URI uri,
-            final IStructureDefinitionAccessor accessor,
-            final TypeName frameworkType)
+            final URI uri, final IStructureDefinitionAccessor accessor, final TypeName frameworkType)
             throws GeneratorException {
         logger.entry(uri);
         final Optional<ClassAnnotation> classAnnotation =
@@ -362,8 +344,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * Creates the {@link ITypeInformation} for a StructureDefinition that describes
      * a simple extension.
      */
-    private TypeInformation buildTopLevelSimpleExtension(
-            IBaseResource resource, URI uri, IStructureDefinitionAccessor accessor) {
+    private TypeInformation buildTopLevelSimpleExtension(URI uri, IStructureDefinitionAccessor accessor) {
         logger.entry(uri);
         logger.debug("StructureDefinition {} is a simple extension that does not require a generated class", uri);
         final var newType = TypeInformation.builder()
@@ -385,13 +366,12 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      */
     private TypeInformation buildTopLevelComplexExtension(
             StructureDefinitionClassConfiguration classConfiguration,
-            IBaseResource resource,
             URI uri,
             IStructureDefinitionAccessor accessor,
             IElementTree elementTree)
             throws GeneratorException {
         logger.entry(uri);
-        final var newType = prepareTopLevelClassInformation(classConfiguration, resource, uri, accessor);
+        final var newType = prepareTopLevelClassInformation(classConfiguration, uri, accessor);
         try {
             generateExtensionAttributes(newType, elementTree.getRootNode());
         } catch (final FhirException e) {
@@ -410,13 +390,12 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      */
     private TypeInformation buildTopLevelStructure(
             StructureDefinitionClassConfiguration classConfiguration,
-            IBaseResource resource,
             URI uri,
             IStructureDefinitionAccessor accessor,
             IElementTree elementTree)
             throws GeneratorException {
         logger.entry(uri);
-        final var newType = prepareTopLevelClassInformation(classConfiguration, resource, uri, accessor);
+        final var newType = prepareTopLevelClassInformation(classConfiguration, uri, accessor);
         try {
             generateStructureAttributes(newType, elementTree.getRootNode());
         } catch (final FhirException e) {
@@ -433,7 +412,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      */
     private TypeInformation prepareTopLevelClassInformation(
             StructureDefinitionClassConfiguration classConfiguration,
-            IBaseResource resource,
             final URI uri,
             final IStructureDefinitionAccessor accessor)
             throws GeneratorException {
@@ -580,7 +558,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                                 String.format("Element Extension.value[x] is missing in element %s", slice.getId())));
                 final var types =
                         this.structureDefinitionIntrospector.getTypeSpecifications(valueNode.getSnapshotElement());
-                final var modelTypes = getModelTypes(valueNode.getSnapshotElement(), information.getResourceURI());
                 final var valueSet = getBindingValueSet(valueNode.getSnapshotElement());
                 final var element = slice.getSnapshotElement();
                 logger.debug("Generating attribute for inline extension element {}", slice.getId());
@@ -590,7 +567,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         .withMin(mapMinCardinality(element))
                         .withMax(mapMaxCardinality(element))
                         .withTypes(types)
-                        .withModelTypes(modelTypes)
                         .withExtensionUrl(Optional.of(fhirName))
                         .withExtension(true)
                         .withModifier(false)
@@ -600,12 +576,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         .build());
             } else {
                 // This slice is a nested extension with a distinct type.
-                final var profileStrings = sliceTypeProfiles.stream()
-                        .map(canonical -> canonical.getValue().orElse(""))
-                        .filter(s -> !Strings.isNullOrEmpty(s))
-                        .toList();
                 final var types = getTypesForExtension(slice.getSnapshotElement());
-                final var modelTypes = getModelTypes(slice.getId(), profileStrings);
                 final var element = slice.getSnapshotElement();
                 final var typeProfile = element.getType().stream()
                         .flatMap(t -> t.getProfile().stream())
@@ -619,7 +590,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         .withMin(mapMinCardinality(element))
                         .withMax(mapMaxCardinality(element))
                         .withTypes(types)
-                        .withModelTypes(modelTypes)
                         .withExtensionUrl(typeProfile)
                         .withExtension(true)
                         .withModifier(false)
@@ -646,7 +616,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             final var fhirName = node.getLocalName();
             if (node.getBaseRelationship() == ElementBaseRelationship.ADDED) {
                 final var types = this.structureDefinitionIntrospector.getTypeSpecifications(node.getSnapshotElement());
-                final var modelTypes = getModelTypes(node.getSnapshotElement(), information.getResourceURI());
                 final var valueSet = getBindingValueSet(node.getSnapshotElement());
                 final var element = node.getSnapshotElement();
                 logger.debug("Generating attribute for added element {}", node.getId());
@@ -657,7 +626,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         .withMin(mapMinCardinality(element))
                         .withMax(mapMaxCardinality(element))
                         .withTypes(types)
-                        .withModelTypes(modelTypes)
                         .withExtension(false)
                         .withModifier(false)
                         .withDefinition(element.getDefinition())
@@ -711,7 +679,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         }
 
         final var types = getTypesForExtension(element);
-        final var modelTypes = getModelTypes(extensionNode.getId(), extensionProfiles);
         final var valueSet = getBindingValueSet(element);
         information.addAttribute(TypeAttribute.builder()
                 .withFhirName(fhirName)
@@ -719,7 +686,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withMin(mapMinCardinality(element))
                 .withMax(mapMaxCardinality(element))
                 .withTypes(types)
-                .withModelTypes(modelTypes)
                 .withExtension(isExtension || isModifierExtension)
                 .withModifier(isModifierExtension)
                 .withExtensionUrl(Optional.of(extensionProfiles.getFirst()))
@@ -777,34 +743,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             result = binding.get().getValueSet();
         }
         return logger.exit(result);
-    }
-
-    /**
-     * Determines the HAPI types that represent the FHIR types of an element for a
-     * non-extension element.
-     */
-    private ImmutableCollection<IMappedType> getModelTypes(IElementDefinitionAccessor element, URI topLevelTypeURI)
-            throws GeneratorException {
-        logger.entry(element);
-        final var elementId = element.getId().orElseThrow();
-        try {
-            final var modelTypes = this.frameworkTypeLocator.determineModelTypes(element, uri -> {
-                ClassName preferredType = null;
-                // first check if a nested type is available
-                preferredType = this.generatedTypeNameRegistry
-                        .getNestedClassName(topLevelTypeURI, elementId)
-                        .orElse(null);
-                if (preferredType == null) {
-                    // no nested type, check for a top-level type
-                    preferredType =
-                            this.generatedTypeNameRegistry.getClassName(uri).orElse(null);
-                }
-                return Optional.ofNullable((TypeName) preferredType);
-            });
-            return logger.exit(modelTypes);
-        } catch (final TypeLocatorException e) {
-            throw logger.throwing(new GeneratorException(e.getMessage(), e));
-        }
     }
 
     /**
@@ -885,82 +823,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                     "Extension %s does not have a profile set", element.getId().orElse("(no ID)"))));
         }
         return logger.exit(extensionProfiles);
-    }
-
-    /**
-     * Determines the HAPI types that represent the FHIR types of an element for an
-     * extension element.
-     *
-     * @param id the element/extension ID (only used for logging purposes)
-     */
-    private ImmutableCollection<IMappedType> getModelTypes(final String id, final List<String> extensionProfiles)
-            throws GeneratorException {
-        logger.entry(id);
-        final ImmutableCollection<IMappedType> modelTypes;
-        final var extensionProfile = extensionProfiles.getFirst();
-        final var extensionURI = URI.create(extensionProfile);
-        final IBaseResource extensionResource;
-        try {
-            extensionResource = this.packageRegistry
-                    .getUniqueResource(FhirResourceType.STRUCTURE_DEFINITION, extensionURI)
-                    .orElseThrow(() -> logger.throwing(
-                            new GeneratorException(String.format("Type of extension %s could not be located", id))));
-        } catch (final AmbiguousResourceURIException e) {
-            throw logger.throwing(
-                    new GeneratorException(String.format("Type of extension %s could not be located", id), e));
-        }
-        final var extensionAccessor = this.accessorProvider.provideStructureDefinitionAccessor(extensionResource);
-        ExtensionType extensionType;
-        try {
-            extensionType = this.structureDefinitionIntrospector.getExtensionType(extensionAccessor);
-        } catch (final FhirException e) {
-            throw logger.throwing(
-                    new GeneratorException(String.format("Type of extension %s could not be determined", id), e));
-        }
-
-        switch (extensionType) {
-            case ExtensionType.SIMPLE -> {
-                // for a simple extension, the type of the value[x] element determines the
-                // attribute type
-                final var extensionElementTree = this.elementTreeBuilder.buildElementTree(extensionAccessor);
-                final var valueNode = extensionElementTree
-                        .getNode("Extension.value[x]")
-                        .orElseThrow(() -> new GeneratorException(
-                                String.format("Element Extension.value[x] is missing in Extension %s", extensionURI)));
-                modelTypes = getModelTypes(valueNode.getSnapshotElement(), extensionURI);
-            }
-            case ExtensionType.COMPLEX -> {
-                // for a complex extension, try to locate a generated type
-                final var generatedType = this.generatedTypeNameRegistry.getClassName(extensionURI);
-                if (generatedType.isPresent()) {
-                    modelTypes = ImmutableSet.of(MappedType.builder()
-                            .withTypeCode("Extension")
-                            .withTypeCodeURI(URI.create("http://hl7.org/fhir/StructureDefinition/Extension"))
-                            .withProfile(Optional.of(extensionProfile))
-                            .withProfileURI(Optional.of(extensionURI))
-                            .withType(generatedType.get())
-                            .build());
-                } else {
-                    logger.warn(
-                            "No generated type for Extension {}, defaulting to generic implementation", extensionURI);
-                    try {
-                        modelTypes = ImmutableSet.of(MappedType.builder()
-                                .withTypeCode("Extension")
-                                .withTypeCodeURI(
-                                        this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference("Extension"))
-                                .withType(this.frameworkTypeLocator.getExtensionType())
-                                .build());
-                    } catch (final URISyntaxException e) {
-                        // URI should be fixed, so this is unlikely to occur
-                        throw logger.throwing(new GeneratorException(e.getMessage(), e));
-                    }
-                }
-            }
-            default ->
-                throw logger.throwing(
-                        new IllegalStateException("Extension type must be SIMPLE or COMPLEX at this point"));
-        }
-        return logger.exit(modelTypes);
     }
 
     /**

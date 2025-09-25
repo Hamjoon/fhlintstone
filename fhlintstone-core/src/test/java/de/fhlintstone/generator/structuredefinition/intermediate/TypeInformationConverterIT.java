@@ -84,6 +84,7 @@ class TypeInformationConverterIT {
 
     IStructureDefinitionIntrospector structureDefinitionIntrospector;
     IGeneratedTypeNameRegistry generatedTypeNameRegistry;
+    ITypeMapper typeMapper;
     IElementTreeBuilder elementTreeBuilder;
     ITypeInformationBuilder typeInformationBuilder;
 
@@ -134,10 +135,11 @@ class TypeInformationConverterIT {
                 packageRegistry,
                 accessorProvider,
                 frameworkTypeLocator,
-                this.generatedTypeNameRegistry,
                 this.structureDefinitionIntrospector,
                 this.elementTreeBuilder);
-        this.converter = new TypeInformationConverter(frameworkTypeLocator, this.generatedTypeNameRegistry);
+        this.typeMapper = new TypeMapper(frameworkTypeLocator, this.generatedTypeNameRegistry);
+        this.converter =
+                new TypeInformationConverter(frameworkTypeLocator, this.generatedTypeNameRegistry, this.typeMapper);
     }
 
     @AfterEach
@@ -194,7 +196,8 @@ class TypeInformationConverterIT {
         "pkg0022, test-extension-level-two  , levelThree , name.space.TestExtensionLevelThree    ",
         "pkg0022, test-extension-level-three, stringField, org.hl7.fhir.r4.model.StringType      ",
     })
-    void test_AttributeType(String packageName, String relativeType, String attributeName, String expectedType)
+    void test_AttributeType_SingleType(
+            String packageName, String relativeType, String attributeName, String expectedType)
             throws AmbiguousResourceURIException, GeneratorException {
         final var topLevelClass = buildClassFor(packageName, relativeType);
         assertThat(topLevelClass.getAttributes())
@@ -204,6 +207,47 @@ class TypeInformationConverterIT {
                     assertThat(attribute.getAttributeType())
                             .as("type of attribute %s", attributeName)
                             .hasToString(expectedType);
+                });
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "pkg0018, test-patient          , simple , 3 , string   , http://hl7.org/fhir/StructureDefinition/string   , org.hl7.fhir.r4.model.StringType   ",
+        "pkg0018, test-patient          , simple , 3 , dateTime , http://hl7.org/fhir/StructureDefinition/dateTime , org.hl7.fhir.r4.model.DateTimeType ",
+        "pkg0018, test-patient          , simple , 3 , boolean  , http://hl7.org/fhir/StructureDefinition/boolean  , org.hl7.fhir.r4.model.BooleanType  ",
+        "pkg0018, test-extension-complex, data   , 3 , string   , http://hl7.org/fhir/StructureDefinition/string   , org.hl7.fhir.r4.model.StringType   ",
+        "pkg0018, test-extension-complex, data   , 3 , dateTime , http://hl7.org/fhir/StructureDefinition/dateTime , org.hl7.fhir.r4.model.DateTimeType ",
+        "pkg0018, test-extension-complex, data   , 3 , boolean  , http://hl7.org/fhir/StructureDefinition/boolean  , org.hl7.fhir.r4.model.BooleanType  ",
+    })
+    void test_MappedAttributeType_MultipleTypes(
+            String packageName,
+            String relativeType,
+            String attributeName,
+            int expectedTypeCount,
+            String expectedTypeCode,
+            String expectedTypeCodeURI,
+            String expectedType)
+            throws AmbiguousResourceURIException, GeneratorException {
+        final var topLevelClass = buildClassFor(packageName, relativeType);
+        assertThat(topLevelClass.getAttributes())
+                .filteredOn(a -> a.getFhirName().equals(attributeName))
+                .singleElement()
+                .satisfies(attribute -> {
+                    // this test passes each attribute multiple times - ideally exactly as many times as there are model
+                    // types (expectedTypeCount) so that every model type is covered by one of the passes
+                    assertThat(attribute.getMappedTypes())
+                            .hasSize(expectedTypeCount)
+                            .anySatisfy(mappedType -> {
+                                assertThat(mappedType.getTypeCode())
+                                        .as("model type code of attribute %s", attributeName)
+                                        .contains(expectedTypeCode);
+                                assertThat(mappedType.getTypeCodeURI())
+                                        .as("model type code URI of attribute %s", attributeName)
+                                        .hasToString(expectedTypeCodeURI);
+                                assertThat(mappedType.getType())
+                                        .as("model type of attribute %s", attributeName)
+                                        .hasToString(expectedType);
+                            });
                 });
     }
 
@@ -246,7 +290,7 @@ class TypeInformationConverterIT {
                                 assertThat(attribute.getElementId()).isEqualTo("Patient.name.extension:nameExt");
                                 assertThat(attribute.getMin()).isZero();
                                 assertThat(attribute.getMax()).isOne();
-                                assertThat(attribute.getModelTypes())
+                                assertThat(attribute.getMappedTypes())
                                         .singleElement(); // no further checks at the moment
                                 assertThat(attribute.isExtension()).isTrue();
                                 assertThat(attribute.getExtensionUrl())
@@ -271,7 +315,7 @@ class TypeInformationConverterIT {
                                 assertThat(attribute.getElementId()).isEqualTo("Patient.contact.extension:contactExt");
                                 assertThat(attribute.getMin()).isZero();
                                 assertThat(attribute.getMax()).isOne();
-                                assertThat(attribute.getModelTypes())
+                                assertThat(attribute.getMappedTypes())
                                         .singleElement(); // no further checks at the moment
                                 assertThat(attribute.isExtension()).isTrue();
                                 assertThat(attribute.getExtensionUrl())
@@ -305,7 +349,7 @@ class TypeInformationConverterIT {
                                 assertThat(attribute.getFhirName()).isEqualTo("streetName");
                                 assertThat(attribute.getMin()).isZero();
                                 assertThat(attribute.getMax()).isOne();
-                                assertThat(attribute.getModelTypes())
+                                assertThat(attribute.getMappedTypes())
                                         .singleElement(); // no further checks at the moment
                                 assertThat(attribute.isExtension()).isTrue();
                                 assertThat(attribute.getExtensionUrl())
@@ -318,7 +362,7 @@ class TypeInformationConverterIT {
                                 assertThat(attribute.getFhirName()).isEqualTo("houseNumber");
                                 assertThat(attribute.getMin()).isZero();
                                 assertThat(attribute.getMax()).isOne();
-                                assertThat(attribute.getModelTypes())
+                                assertThat(attribute.getMappedTypes())
                                         .singleElement(); // no further checks at the moment
                                 assertThat(attribute.isExtension()).isTrue();
                                 assertThat(attribute.getExtensionUrl())
@@ -352,7 +396,7 @@ class TypeInformationConverterIT {
                                 assertThat(attribute.getFhirName()).isEqualTo("genderExt");
                                 assertThat(attribute.getMin()).isZero();
                                 assertThat(attribute.getMax()).isOne();
-                                assertThat(attribute.getModelTypes())
+                                assertThat(attribute.getMappedTypes())
                                         .singleElement(); // no further checks at the moment
                                 assertThat(attribute.isExtension()).isTrue();
                                 assertThat(attribute.getExtensionUrl())

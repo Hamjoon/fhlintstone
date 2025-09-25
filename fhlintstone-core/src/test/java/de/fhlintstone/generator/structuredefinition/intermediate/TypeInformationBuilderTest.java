@@ -43,7 +43,6 @@ import de.fhlintstone.fhir.elements.IElementTree;
 import de.fhlintstone.fhir.elements.IElementTreeBuilder;
 import de.fhlintstone.fhir.elements.IElementTreeNode;
 import de.fhlintstone.generator.GeneratorException;
-import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.packages.IFhirPackage;
@@ -78,9 +77,6 @@ class TypeInformationBuilderTest {
     ProcessConfiguration configuration;
 
     @Mock
-    IGeneratedTypeNameRegistry generatedTypeNameRegistry;
-
-    @Mock
     IStructureDefinitionIntrospector structureDefinitionIntrospector;
 
     @Mock
@@ -103,7 +99,6 @@ class TypeInformationBuilderTest {
                 this.packageRegistry,
                 this.accessorProvider,
                 this.frameworkTypeLocator,
-                this.generatedTypeNameRegistry,
                 this.structureDefinitionIntrospector,
                 this.elementTreeBuilder);
     }
@@ -151,7 +146,7 @@ class TypeInformationBuilderTest {
             mode = Mode.EXCLUDE,
             names = {"STRUCTURE_DEFINITION"})
     void test_BuildTypeInformation_MustFailOnOtherResourceTypes(final FhirResourceType resourceType)
-            throws GeneratorException, AmbiguousResourceURIException, FhirException {
+            throws AmbiguousResourceURIException, FhirException {
         final var uri = mock(URI.class);
         final var resource = mockBaseResource(uri, resourceType.toString());
         final var node = mockDependencyNode(uri, resource, resourceType);
@@ -343,8 +338,6 @@ class TypeInformationBuilderTest {
         when(dependencyNode.getFrameworkType()).thenReturn(Optional.of(frameworkType));
         when(this.structureDefinitionIntrospector.getClassAnnotationForFrameworkType(frameworkType))
                 .thenReturn(Optional.of(ClassAnnotation.RESOURCE));
-        when(this.generatedTypeNameRegistry.getClassName(dependencyNode.getResourceURI()))
-                .thenReturn(Optional.of(mock(ClassName.class)));
     }
 
     private IStructureDefinitionAccessor mockAccessorWithSnapshot(final IBaseResource resource, String structureName) {
@@ -385,8 +378,6 @@ class TypeInformationBuilderTest {
         when(this.configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(classConfiguration));
         when(this.configuration.getStructureDefinition(structureDefinitionURI))
                 .thenReturn(Optional.of(classConfiguration));
-        when(this.generatedTypeNameRegistry.getClassName(structureDefinitionURI))
-                .thenReturn(Optional.of(className));
         return className;
     }
 

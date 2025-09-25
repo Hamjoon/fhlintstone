@@ -28,6 +28,7 @@ import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
+import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.accessors.model.IBaseAccessor;
 import de.fhlintstone.accessors.model.ICanonicalTypeAccessor;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;

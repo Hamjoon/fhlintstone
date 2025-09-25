@@ -55,7 +55,8 @@ public final class VisitorSelector implements IDependencyResourceVisitor {
     /**
      * Constructor for dependency injection.
      *
-     * @param contextProvider the {@link IContextProvider} to use
+     * @param contextProvider      the {@link IContextProvider} to use
+     * @param frameworkTypeLocator the {@link IFrameworkTypeLocator} to use
      */
     @Inject
     public VisitorSelector(IContextProvider contextProvider, IFrameworkTypeLocator frameworkTypeLocator) {

@@ -56,7 +56,7 @@ public interface IClassAttribute {
      * Returns the URL of the extension if the attribute represents an extension.
      *
      * @return the URL of the extension if the attribute represents an extension
-     * @see IClassAttribute#isExtension() 
+     * @see IClassAttribute#isExtension()
      * @see #isModifierExtension()
      */
     Optional<String> getExtensionUrl();
@@ -124,7 +124,7 @@ public interface IClassAttribute {
      * StructureDefinition. For other elements, it only contains the value returned by {@link #getAttributeType()}.
      * @return the types that are specified by the StructureDefinition
      */
-    ImmutableCollection<IMappedType> getModelTypes();
+    ImmutableCollection<IMappedType> getMappedTypes();
 
     /**
      * The list of property types that are returned by the methods <code>getProperty</code> and <code>getTypesForProperty</code>.
@@ -141,7 +141,7 @@ public interface IClassAttribute {
 
     /**
      * Determines whether this is a multi-type attribute (value[x]).
-     * @see #getModelTypes()
+     * @see #getMappedTypes()
      * @return <code>true</code> if this is a multi-type attribute
      */
     boolean isMultiType();

@@ -22,6 +22,7 @@ package de.fhlintstone.fhir;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
 
+import de.fhlintstone.accessors.implementations.TypeSpecification;
 import java.net.URI;
 import nl.jqno.equalsverifier.EqualsVerifier;
 import org.junit.jupiter.api.Test;

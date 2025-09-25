@@ -97,9 +97,7 @@ public interface ITypeInformation {
      *
      * @return the {@link ClassAnnotation}
      */
-    // FIXME move getClassAnnotation() to the TypeInformationConverter
-    // This is less than trivial because it requires a re-design of
-    // StructureDefinitionIntrospector.getClassAnnotation(...)
+    // TODO #218 move getClassAnnotation() to the TypeInformationConverter
     Optional<ClassAnnotation> getClassAnnotation();
 
     /**

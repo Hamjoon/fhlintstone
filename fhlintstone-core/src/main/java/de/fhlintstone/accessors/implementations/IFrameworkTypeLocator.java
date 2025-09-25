@@ -21,12 +21,12 @@ package de.fhlintstone.accessors.implementations;
 
 import com.google.common.collect.ImmutableCollection;
 import com.palantir.javapoet.TypeName;
-import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
 import de.fhlintstone.accessors.model.PrimitiveDatatype;
+import de.fhlintstone.generator.structuredefinition.intermediate.ITypeMapper;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Collection;
 import java.util.Optional;
-import java.util.function.Function;
 
 /**
  * Utility to determine the HAPI framework class that represents a resource.
@@ -42,27 +42,30 @@ public interface IFrameworkTypeLocator {
     Optional<TypeName> determineType(URI resourceURI);
 
     /**
-     * Determines the HAPI types that represent the FHIR types of an element for a
-     * non-extension element.
-     * @param element the ElementDefinition accessor to examine
+     * Determines the HAPI types that represent the FHIR types specified as an argument. Note that this method might
+     * return multiple types (if the specification lists multiple profiles) or an empty collection if no matching type
+     * was found.
+     *
+     * Caution: This method will ONLY resolve the HAPI built-in types. The {@link ITypeMapper} is used to combine this
+     * information with the configured names of the generated types.
+     *
+     * @param typeSpecification the type specification to evaluate
      * @return a collection of the HAPI types that can be used to represent the element
-     * @throws TypeLocatorException if the element is an extension or has invalid type information.
      */
-    ImmutableCollection<IMappedType> determineModelTypes(IElementDefinitionAccessor element)
-            throws TypeLocatorException;
+    ImmutableCollection<IMappedType> determineFrameworkTypes(ITypeSpecification typeSpecification);
 
     /**
-     * Determines the HAPI types that represent the FHIR types of an element for a
-     * non-extension element. This variant first tries to resolve the type name using a function
-     * provided by the caller and only resorts to HAPI types if that function does not yield any results.
-     * @param element the ElementDefinition accessor to examine
-     * @param preferredTypeMapper the function to map a StructureDefinition URI to a TypeName
+     * Determines the HAPI types that represent the FHIR types specified as an argument. Note that this method might
+     * return multiple types (if multiple specifications are used or a specification lists multiple profiles) or an
+     * empty collection if no matching type was found.
+     *
+     * Caution: This method will ONLY resolve the HAPI built-in types. The {@link ITypeMapper} is used to combine this
+     * information with the configured names of the generated types.
+     *
+     * @param typeSpecifications the type specifications to evaluate
      * @return a collection of the HAPI types that can be used to represent the element
-     * @throws TypeLocatorException if the element is an extension or has invalid type information.
      */
-    ImmutableCollection<IMappedType> determineModelTypes(
-            IElementDefinitionAccessor element, Function<URI, Optional<TypeName>> preferredTypeMapper)
-            throws TypeLocatorException;
+    ImmutableCollection<IMappedType> determineFrameworkTypes(Collection<ITypeSpecification> typeSpecifications);
 
     /**
      * Determines the framework implementation of a {@link PrimitiveDatatype}.

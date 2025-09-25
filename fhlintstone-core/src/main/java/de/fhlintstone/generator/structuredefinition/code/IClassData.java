@@ -34,55 +34,66 @@ public interface IClassData {
 
     /**
      * The name of the generated class.
+     *
      * @return the name of the generated class
      */
     ClassName getClassName();
 
     /**
-     * The type of the super class this class is derived from
+     * The type of the super class this class is derived from.
+     *
      * @return the type the class is derived from
      */
     TypeName getSuperclassName();
 
     /**
-     * Whether an abstract class should be generated
+     * Determines whether an abstract class should be generated.
+     *
      * @return <code>true</code> if an abstract class should be generated
      */
     boolean isAbstractClass();
 
     /**
+     * Returns the name of the FHIR StructureDefinition.
+     *
      * @return the name of the FHIR StructureDefinition
      */
     String getStructureDefinitionName();
 
     /**
-     * @return the URL of the FHIR StructureDefinition
+     * Returns the canonical URI of the FHIR StructureDefinition.
+     *
+     * @return the canonical URI of the FHIR StructureDefinition
      */
     String getStructureDefinitionURL();
 
     /**
-     * Whether the class to be generated is derived from PrimitiveType. If that is the case,
-     * additional methods need to be overridden in order to fix a potential bug in the HAPI
-     * renderers that cause extensions to be ignored.
+     * Determines whether the class to be generated is derived from PrimitiveType. If that is the case, additional
+     * methods need to be overridden in order to fix a potential bug in the HAPI renderers that cause extensions to be
+     * ignored.
+     *
      * @return <code>true</code> if the class is derived from PrimitiveType
      */
     boolean isDerivedFromPrimitiveType();
 
     /**
-     * The class annotation mode
+     * The class annotation mode.
+     *
      * @return the class annotation mode
      * @see ClassAnnotation
      */
     Optional<ClassAnnotation> getClassAnnotation();
 
     /**
-     * The list of class attributes
+     * The list of class attributes.
+     *
      * @return the list of attributes
      */
     ImmutableList<IClassAttribute> getAttributes();
 
     /**
-     * The list of rules to generate the fixed or pattern value supply method
+     * The list of rules to generate the fixed or pattern value supply method.
+     *
      * @return the list of rules to generate the fixed or pattern value supply method
      */
     ImmutableList<IFixedValueRule> getFixedValueRules();

@@ -20,8 +20,7 @@
 package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import com.google.common.collect.ImmutableCollection;
-import de.fhlintstone.accessors.implementations.IMappedType;
-import de.fhlintstone.fhir.ITypeSpecification;
+import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import java.util.Optional;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
@@ -50,11 +49,6 @@ public final class TypeAttribute implements ITypeAttribute {
     @Getter
     @Singular
     private final ImmutableCollection<ITypeSpecification> types;
-
-    @Getter
-    @Singular
-    @Deprecated(forRemoval = true)
-    private final ImmutableCollection<IMappedType> modelTypes;
 
     @Getter
     private final boolean extension;

@@ -21,6 +21,7 @@ package de.fhlintstone.fhir;
 
 import com.google.common.collect.ImmutableCollection;
 import com.palantir.javapoet.TypeName;
+import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.accessors.model.IBaseAccessor;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
 import de.fhlintstone.accessors.model.IPropertyAccessor;

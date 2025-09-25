@@ -69,7 +69,7 @@ public final class ClassAttribute implements IClassAttribute {
 
     @Getter
     @Singular
-    private final ImmutableCollection<IMappedType> modelTypes;
+    private final ImmutableCollection<IMappedType> mappedTypes;
 
     @Getter
     @Singular
@@ -115,6 +115,6 @@ public final class ClassAttribute implements IClassAttribute {
 
     @Override
     public boolean isMultiType() {
-        return this.modelTypes.size() > 1;
+        return this.mappedTypes.size() > 1;
     }
 }

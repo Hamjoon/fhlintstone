@@ -21,8 +21,8 @@ package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
+import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.accessors.model.StringifiedValue;
-import de.fhlintstone.fhir.ITypeSpecification;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;

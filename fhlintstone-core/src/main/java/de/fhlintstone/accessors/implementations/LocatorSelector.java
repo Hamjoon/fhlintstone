@@ -25,13 +25,12 @@ import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableCollection;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.UnsupportedFHIRVersionException;
-import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
 import de.fhlintstone.accessors.model.PrimitiveDatatype;
 import de.fhlintstone.process.IContextProvider;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Collection;
 import java.util.Optional;
-import java.util.function.Function;
 import javax.inject.Inject;
 import javax.inject.Named;
 import lombok.AccessLevel;
@@ -74,8 +73,8 @@ public class LocatorSelector implements IFrameworkTypeLocator {
             case R4:
                 result = new FrameworkTypeLocatorR4(getContextProvider());
                 break;
-                // TODO #15 provide type locator for release R4B
-                // TODO #15 provide type locator for release R5
+            // TODO #15 provide type locator for release R4B
+            // TODO #15 provide type locator for release R5
             default:
                 throw logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
         }
@@ -88,16 +87,13 @@ public class LocatorSelector implements IFrameworkTypeLocator {
     }
 
     @Override
-    public ImmutableCollection<IMappedType> determineModelTypes(IElementDefinitionAccessor element)
-            throws TypeLocatorException {
-        return this.locatorSupplier.get().determineModelTypes(element);
+    public ImmutableCollection<IMappedType> determineFrameworkTypes(ITypeSpecification typeSpecification) {
+        return this.locatorSupplier.get().determineFrameworkTypes(typeSpecification);
     }
 
     @Override
-    public ImmutableCollection<IMappedType> determineModelTypes(
-            IElementDefinitionAccessor element, Function<URI, Optional<TypeName>> preferredTypeMapper)
-            throws TypeLocatorException {
-        return this.locatorSupplier.get().determineModelTypes(element, preferredTypeMapper);
+    public ImmutableCollection<IMappedType> determineFrameworkTypes(Collection<ITypeSpecification> typeSpecifications) {
+        return this.locatorSupplier.get().determineFrameworkTypes(typeSpecifications);
     }
 
     @Override

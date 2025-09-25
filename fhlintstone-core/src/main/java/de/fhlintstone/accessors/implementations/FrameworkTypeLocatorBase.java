@@ -21,17 +21,16 @@ package de.fhlintstone.accessors.implementations;
 
 import ca.uhn.fhir.context.FhirContext;
 import com.google.common.collect.ImmutableCollection;
-import com.google.common.collect.ImmutableSet;
+import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
-import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
-import de.fhlintstone.accessors.model.IElementTypeRefComponentAccessor;
+import de.fhlintstone.accessors.implementations.ITypeSpecification.TypeReference;
 import de.fhlintstone.process.IContextProvider;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Optional;
-import java.util.function.Function;
 import java.util.regex.Pattern;
 import lombok.extern.slf4j.XSlf4j;
 
@@ -132,149 +131,47 @@ abstract class FrameworkTypeLocatorBase implements IFrameworkTypeLocator {
     }
 
     @Override
-    public ImmutableCollection<IMappedType> determineModelTypes(IElementDefinitionAccessor element)
-            throws TypeLocatorException {
-        logger.entry(element);
-        return logger.exit(determineModelTypes(element, uri -> Optional.empty()));
+    public ImmutableCollection<IMappedType> determineFrameworkTypes(ITypeSpecification typeSpecification) {
+        return determineFrameworkTypes(ImmutableList.of(typeSpecification));
     }
 
     @Override
-    public ImmutableCollection<IMappedType> determineModelTypes(
-            IElementDefinitionAccessor element, Function<URI, Optional<TypeName>> preferredTypeMapper)
-            throws TypeLocatorException {
-        logger.entry(element);
-        final String elementId = element.getId().orElse("(no ID)");
-        final var types = element.getType();
-        if (types.isEmpty()) {
-            // Quoting https://hl7.org/fhir/R4/elementdefinition-definitions.html#ElementDefinition.type:
-            // "The Type of the element can be left blank in a differential constraint,
-            // in which case the type is inherited from the resource."
-            // Not sure about the first part of that statement - we're seeing blank types in snapshots as
-            // well - but what's important that we have to fall back to the type of the resource.
-            // Or rather, the caller will have to do so because we don't have access to the
-            // parent resource within the accessor layer.
-            logger.debug("Element {} does not have any type information", elementId);
-            return logger.exit(ImmutableSet.of());
-        }
-        final var result = new HashSet<IMappedType>();
-        for (final var type : types) {
-            // try to get the type from the (more specific) profile first; if that
-            // fails, revert to the type code
-            if (!getModelTypesFromProfile(elementId, type, preferredTypeMapper, result)) {
-                getModelTypesFromCode(elementId, type, preferredTypeMapper, result);
-            }
-        }
-        return logger.exit(ImmutableSet.copyOf(result));
-    }
+    public ImmutableCollection<IMappedType> determineFrameworkTypes(Collection<ITypeSpecification> typeSpecifications) {
+        logger.entry(typeSpecifications);
+        final var mappedTypes = new ArrayList<IMappedType>();
+        for (final var typeSpecification : typeSpecifications) {
+            final TypeReference typeCode = typeSpecification.getTypeCode();
 
-    /**
-     * Attempts to determine the HAPI types that represent the FHIR types of an
-     * element for a non-extension element from the profiles defined in the FHIR
-     * ElementDefinition.
-     * @return <code>true</code> if a type was identified
-     * @throws URISyntaxException
-     */
-    private boolean getModelTypesFromProfile(
-            final String elementId,
-            final IElementTypeRefComponentAccessor type,
-            Function<URI, Optional<TypeName>> preferredTypeMapper,
-            final HashSet<IMappedType> result)
-            throws TypeLocatorException {
-        logger.entry(elementId);
-        final var typeCode = type.getCode().orElseThrow(); // will be refactored in the next step
-        URI typeCodeURI;
-        try {
-            typeCodeURI = makeAbsoluteStructureDefinitionReference(typeCode);
-        } catch (final URISyntaxException e) {
-            throw logger.throwing(new TypeLocatorException(e.getMessage(), e));
-        }
-
-        var typeFound = false;
-        // determine if there is a generated type for the profile
-        for (final var profile : type.getProfile()) {
-            try {
-                final URI profileURI = makeAbsoluteStructureDefinitionReference(
-                        profile.getValue().orElseThrow());
-                final var preferredType = preferredTypeMapper.apply(profileURI);
-                if (preferredType.isPresent()) {
-                    result.add(MappedType.builder()
-                            .withProfile(profile.getValue())
-                            .withProfileURI(Optional.of(profileURI))
-                            .withTypeCode(typeCode)
-                            .withTypeCodeURI(typeCodeURI)
-                            .withType(preferredType.get())
+            var typeFound = false;
+            // determine if there is a framework type for one of the profiles specified, if any
+            for (final var profile : typeSpecification.getProfiles()) {
+                final var frameworkType = determineType(profile.canonical());
+                if (frameworkType.isPresent()) {
+                    mappedTypes.add(MappedType.builder()
+                            .withTypeCode(typeCode.code())
+                            .withTypeCodeURI(typeCode.canonical())
+                            .withProfile(Optional.of(profile.code()))
+                            .withProfileURI(Optional.of(profile.canonical()))
+                            .withType(frameworkType.get())
                             .build());
                     typeFound = true;
-                } else {
-                    final var frameworkType = determineType(profileURI);
-                    if (frameworkType.isPresent()) {
-                        result.add(MappedType.builder()
-                                .withProfile(profile.getValue())
-                                .withProfileURI(Optional.of(profileURI))
-                                .withTypeCode(typeCode)
-                                .withTypeCodeURI(typeCodeURI)
-                                .withType(frameworkType.get())
-                                .build());
-                        typeFound = true;
-                    } else {
-                        logger.debug(
-                                "Type profile {} of element {} is neither a generated type nor a framework type",
-                                profile,
-                                elementId);
-                    }
                 }
-            } catch (final URISyntaxException e) {
-                throw logger.throwing(new TypeLocatorException(
-                        String.format("Element %s has an invalid type profile URI", elementId), e));
             }
-        }
-        return logger.exit(typeFound);
-    }
-
-    /**
-     * Attempts to determine the HAPI types that represent the FHIR types of an
-     * element for a non-extension element from the type code defined in the FHIR
-     * ElementDefinition.
-     * @param preferredTypeMapper
-     */
-    private void getModelTypesFromCode(
-            final String elementId,
-            final IElementTypeRefComponentAccessor type,
-            Function<URI, Optional<TypeName>> preferredTypeMapper,
-            final HashSet<IMappedType> result)
-            throws TypeLocatorException {
-        logger.entry(elementId);
-        // no type for the profile, can we find a type for the type code?
-        final var typeCode = type.getCode().orElseThrow(); // will be refactored in the next step
-        try {
-            final URI typeCodeURI = makeAbsoluteStructureDefinitionReference(typeCode);
-            final var preferredType = preferredTypeMapper.apply(typeCodeURI);
-            if (preferredType.isPresent()) {
-                // Currently, there is no known use case for this branch: We have yet to find a standard
-                // type (that can be referenced by the type code alone without specifying a
-                // profile) that is not mapped to a HAPI type and for which we have to generate
-                // our own implementation.
-                result.add(MappedType.builder()
-                        .withTypeCode(typeCode)
-                        .withTypeCodeURI(typeCodeURI)
-                        .withType(preferredType.get())
-                        .build());
-            } else {
-                final var frameworkType = determineType(typeCodeURI);
+            if (!typeFound) {
+                // no framework type found for the profiles (or no profiles specified), use the type code for lookup
+                // next
+                final var frameworkType = determineType(typeCode.canonical());
                 if (frameworkType.isPresent()) {
-                    result.add(MappedType.builder()
-                            .withTypeCode(typeCode)
-                            .withTypeCodeURI(typeCodeURI)
+                    mappedTypes.add(MappedType.builder()
+                            .withTypeCode(typeCode.code())
+                            .withTypeCodeURI(typeCode.canonical())
                             .withType(frameworkType.get())
                             .build());
                 } else {
-                    logger.warn("Type code of element {} is neither a generated type nor a framework type", elementId);
+                    logger.warn("Type {} cannot be mapped to a framework type", typeSpecification);
                 }
             }
-        } catch (final URISyntaxException e) {
-            throw logger.throwing(
-                    new TypeLocatorException(String.format("Element %s has an invalid type code URI", elementId), e));
         }
-        logger.exit();
+        return logger.exit(ImmutableList.copyOf(mappedTypes));
     }
 }

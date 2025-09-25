@@ -24,8 +24,7 @@ import ca.uhn.fhir.model.api.annotation.Child;
 import ca.uhn.fhir.model.api.annotation.Description;
 import ca.uhn.fhir.model.api.annotation.Extension;
 import com.google.common.collect.ImmutableCollection;
-import de.fhlintstone.accessors.implementations.IMappedType;
-import de.fhlintstone.fhir.ITypeSpecification;
+import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import java.util.Optional;
 
 /**
@@ -88,19 +87,6 @@ public interface ITypeAttribute {
      * @return the type specification
      */
     ImmutableCollection<ITypeSpecification> getTypes();
-
-    /**
-     * Returns the Java types that correspond to the types modeled for the
-     * attribute. For single-type elements, this is equal to
-     * TODO getAttributeType. For multi-type elements (like
-     * <code>value[x]</code>, this contains a list of the actual types. This can be
-     * used to supply {@link Child#type()}.
-     *
-     * @return the Java types that correspond to the types modeled for the attribute
-     * @deprecated replace getModelTypes() with mapping in TypeInformationConverter
-     */
-    @Deprecated(forRemoval = true)
-    ImmutableCollection<IMappedType> getModelTypes();
 
     /**
      * Returns <code>true</code> if the attribute describes an extension. Can be

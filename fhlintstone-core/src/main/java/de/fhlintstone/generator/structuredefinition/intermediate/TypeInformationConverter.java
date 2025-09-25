@@ -30,8 +30,7 @@ import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.IMappedType;
-import de.fhlintstone.fhir.ClassAnnotation;
-import de.fhlintstone.fhir.ITypeSpecification;
+import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import de.fhlintstone.generator.structuredefinition.code.AccessorGenerationMode;
@@ -68,6 +67,7 @@ public class TypeInformationConverter implements ITypeInformationConverter {
 
     private final IFrameworkTypeLocator frameworkTypeLocator;
     private final IGeneratedTypeNameRegistry generatedTypeNameRegistry;
+    private final ITypeMapper typeMapper;
 
     /**
      * Constructor for dependency injection.
@@ -75,13 +75,17 @@ public class TypeInformationConverter implements ITypeInformationConverter {
      * @param frameworkTypeLocator      the {@link IFrameworkTypeLocator} to use
      * @param generatedTypeNameRegistry the {@link IGeneratedTypeNameRegistry} to
      *                                  use
+     * @param typeMapper the {@link ITypeMapper} to use
      */
     @Inject
     public TypeInformationConverter(
-            IFrameworkTypeLocator frameworkTypeLocator, IGeneratedTypeNameRegistry generatedTypeNameRegistry) {
+            IFrameworkTypeLocator frameworkTypeLocator,
+            IGeneratedTypeNameRegistry generatedTypeNameRegistry,
+            ITypeMapper typeMapper) {
         super();
         this.frameworkTypeLocator = frameworkTypeLocator;
         this.generatedTypeNameRegistry = generatedTypeNameRegistry;
+        this.typeMapper = typeMapper;
     }
 
     @Override
@@ -117,14 +121,14 @@ public class TypeInformationConverter implements ITypeInformationConverter {
             throws GeneratorException {
         logger.entry(className);
         final var classConfig = typeInformation.getTopLevelConfiguration().orElseThrow();
-        final var isAbstract = classConfig.getInstantiation() == StructureClassInstantiation.ABSTRACT;
-        final var superClassName = determineTopLevelSuperclass(typeInformation);
+        final var superClassName = this.typeMapper.determineSuperclass(typeInformation);
         final var classData = TopLevelClass.builder()
                 .withOutputPath(configuration.getOutputPath())
                 .withClassName(className)
-                .withSuperclassName(superClassName)
-                .withAbstractClass(isAbstract)
-                .withDerivedFromPrimitiveType(this.frameworkTypeLocator.isDerivedFromPrimitiveType(superClassName))
+                .withSuperclassName(superClassName.getType())
+                .withAbstractClass(classConfig.getInstantiation() == StructureClassInstantiation.ABSTRACT)
+                .withDerivedFromPrimitiveType(
+                        this.frameworkTypeLocator.isDerivedFromPrimitiveType(superClassName.getType()))
                 .withStructureDefinitionURL(determineStructureDefintionUrl(typeInformation))
                 .withStructureDefinitionName(typeInformation.getDefinitionName())
                 .withDescription(typeInformation.getDescription())
@@ -141,23 +145,23 @@ public class TypeInformationConverter implements ITypeInformationConverter {
         logger.entry(classData);
         for (final var sourceAttribute : typeInformation.getAttributes()) {
             logger.debug("Transferring attribute {}", sourceAttribute.getFhirName());
-            final var description = getAttributeDescription(sourceAttribute);
-            final var annotations = getAttributeAnnotations(sourceAttribute);
-            final var primitiveType = getAttributePrimitiveType(sourceAttribute);
-            final var attributeType = getAttributeType(sourceAttribute.getElementId(), sourceAttribute.getModelTypes());
+            final var mappedTypes = this.typeMapper.determineAttributeTypes(typeInformation, sourceAttribute);
+            final var primitiveType = getAttributePrimitiveType(sourceAttribute, mappedTypes);
+            final var attributeType = getAttributeType(sourceAttribute.getElementId(), mappedTypes);
             final var classAttribute = ClassAttribute.builder()
                     .withName(mapFhirNameToAttributeName(sourceAttribute.getFhirName()))
                     .withFhirName(sourceAttribute.getFhirName())
                     .withElementId(sourceAttribute.getElementId())
                     .withAttributeType(attributeType)
-                    .withActualType(getActualAttributeType(sourceAttribute))
-                    .withCreationType(getAttributeCreationType(sourceAttribute))
+                    .withActualType(getActualAttributeType(sourceAttribute, mappedTypes))
+                    .withCreationType(getAttributeCreationType(sourceAttribute, mappedTypes))
                     .withPrimitiveType(primitiveType)
-                    .withModelTypes(sourceAttribute.getModelTypes())
-                    .withPropertyTypes(getPropertyTypes(sourceAttribute))
-                    .withBaseCastingMethod(getBaseCastingMethod(sourceAttribute))
-                    .withAccessorGenerationMode(getAttributeAccessorGenerationMode(sourceAttribute, primitiveType))
-                    .withDescription(description)
+                    .withMappedTypes(mappedTypes)
+                    .withPropertyTypes(getPropertyTypes(sourceAttribute, mappedTypes))
+                    .withBaseCastingMethod(getBaseCastingMethod(sourceAttribute, mappedTypes))
+                    .withAccessorGenerationMode(
+                            getAttributeAccessorGenerationMode(sourceAttribute, mappedTypes, primitiveType))
+                    .withDescription(getAttributeDescription(sourceAttribute))
                     .withDefinition(sourceAttribute.getDefinition())
                     .withMin(sourceAttribute.getMin())
                     .withMax(sourceAttribute.getMax())
@@ -165,7 +169,7 @@ public class TypeInformationConverter implements ITypeInformationConverter {
                     .withExtensionUrl(sourceAttribute.getExtensionUrl())
                     .withExtension(sourceAttribute.isExtension())
                     .withModifierExtension(sourceAttribute.isModifier())
-                    .withAnnotations(annotations)
+                    .withAnnotations(getAttributeAnnotations(sourceAttribute, mappedTypes))
                     .build();
             classData.addAttribute(classAttribute);
         }
@@ -245,12 +249,14 @@ public class TypeInformationConverter implements ITypeInformationConverter {
 
     /**
      * Determines the annotations to generate for an attribute.
+     * @param mappedTypes
      */
-    private Collection<IClassAttributeAnnotation> getAttributeAnnotations(ITypeAttribute attribute) {
+    private Collection<IClassAttributeAnnotation> getAttributeAnnotations(
+            ITypeAttribute attribute, ImmutableCollection<IMappedType> mappedTypes) {
         logger.entry(attribute);
         final var result = new ArrayList<IClassAttributeAnnotation>();
         // the @Child annotation is added unconditionally
-        result.add(generateAttributeAnnotationChild(attribute));
+        result.add(generateAttributeAnnotationChild(attribute, mappedTypes));
 
         // the @Extension attribute is added if the attribute is an extension
         if (attribute.isExtension()) {
@@ -274,8 +280,10 @@ public class TypeInformationConverter implements ITypeInformationConverter {
 
     /**
      * Generates the {@link Child} annotation for an attribute.
+     * @param mappedTypes
      */
-    private IClassAttributeAnnotation generateAttributeAnnotationChild(ITypeAttribute attribute) {
+    private IClassAttributeAnnotation generateAttributeAnnotationChild(
+            ITypeAttribute attribute, ImmutableCollection<IMappedType> mappedTypes) {
         logger.entry(attribute);
         final var childAnnotationBuilder =
                 ClassAttributeAnnotation.builder().withAnnotation(ClassName.get(Child.class));
@@ -287,11 +295,10 @@ public class TypeInformationConverter implements ITypeInformationConverter {
         if (attribute.getMax() != 1) {
             childAnnotationBuilder.withParameter("max", attribute.getMax());
         }
-        final var modelTypes = attribute.getModelTypes();
-        if (modelTypes.size() > 1) {
+        if (mappedTypes.size() > 1) {
             // for the type, see ca.uhn.fhir.model.api.annotation.Child#type
             childAnnotationBuilder.withParameter(
-                    "type", modelTypes.stream().map(t -> t.getType()).toArray(TypeName[]::new));
+                    "type", mappedTypes.stream().map(t -> t.getType()).toArray(TypeName[]::new));
         }
         if (attribute.isModifier()) {
             childAnnotationBuilder.withParameter("modifier", Boolean.TRUE);
@@ -348,15 +355,17 @@ public class TypeInformationConverter implements ITypeInformationConverter {
 
     /**
      * Determines the primitive type of an attribute, if applicable.
+     * @param mappedTypes
      * @throws GeneratorException
      */
-    private Optional<TypeName> getAttributePrimitiveType(ITypeAttribute attribute) throws GeneratorException {
+    private Optional<TypeName> getAttributePrimitiveType(
+            ITypeAttribute attribute, ImmutableCollection<IMappedType> mappedTypes) throws GeneratorException {
         logger.entry(attribute);
         if (attribute.getMax() != 1) {
             // list attributes never have a primitive type
             return logger.exit(Optional.empty());
         } else {
-            final var attributeType = getAttributeType(attribute.getElementId(), attribute.getModelTypes());
+            final var attributeType = getAttributeType(attribute.getElementId(), mappedTypes);
             return logger.exit(this.frameworkTypeLocator.determinePrimitiveType(attributeType));
         }
     }
@@ -365,26 +374,29 @@ public class TypeInformationConverter implements ITypeInformationConverter {
      * Determines the actual Java type to use when generating or exposing the attribute.
      * @throws GeneratorException
      */
-    private TypeName getActualAttributeType(final ITypeAttribute attribute) throws GeneratorException {
-        return getAttributeCollectionType(attribute, ClassName.get(List.class));
+    private TypeName getActualAttributeType(
+            final ITypeAttribute attribute, ImmutableCollection<IMappedType> mappedTypes) throws GeneratorException {
+        return getAttributeCollectionType(attribute, mappedTypes, ClassName.get(List.class));
     }
 
     /**
      * Determines the actual Java type to use when creating an instance of the attribute.
      * @throws GeneratorException
      */
-    private TypeName getAttributeCreationType(final ITypeAttribute attribute) throws GeneratorException {
-        return getAttributeCollectionType(attribute, ClassName.get(ArrayList.class));
+    private TypeName getAttributeCreationType(
+            final ITypeAttribute attribute, ImmutableCollection<IMappedType> mappedTypes) throws GeneratorException {
+        return getAttributeCollectionType(attribute, mappedTypes, ClassName.get(ArrayList.class));
     }
 
     /**
      * Determines the a type for an attribute, wrapping it in a collection type if necessary to represent a repeatable element.
      * @throws GeneratorException
      */
-    private TypeName getAttributeCollectionType(final ITypeAttribute attribute, ClassName collectionType)
+    private TypeName getAttributeCollectionType(
+            final ITypeAttribute attribute, ImmutableCollection<IMappedType> mappedTypes, ClassName collectionType)
             throws GeneratorException {
         logger.entry(attribute);
-        final var attributeType = getAttributeType(attribute.getElementId(), attribute.getModelTypes());
+        final var attributeType = getAttributeType(attribute.getElementId(), mappedTypes);
         if (attribute.getMax() != 1) {
             // generate a parameterized type (List<TheActualType>)
             if (attributeType.isPrimitive()) {
@@ -404,10 +416,9 @@ public class TypeInformationConverter implements ITypeInformationConverter {
      * @param primitiveType
      */
     private AccessorGenerationMode getAttributeAccessorGenerationMode(
-            ITypeAttribute attribute, Optional<TypeName> primitiveType) {
+            ITypeAttribute attribute, ImmutableCollection<IMappedType> mappedTypes, Optional<TypeName> primitiveType) {
         logger.entry(attribute);
-        final var modelTypes = attribute.getModelTypes();
-        if (modelTypes.size() > 1) {
+        if (mappedTypes.size() > 1) {
             // the ElementDefinition specifies multiple types
             if (attribute.getMax() != 1) {
                 // ElementDefinition.max > 1, so the attribute is a List<Type>
@@ -442,11 +453,10 @@ public class TypeInformationConverter implements ITypeInformationConverter {
     /**
      * Determines the property types of the attribute.
      */
-    private Iterable<String> getPropertyTypes(ITypeAttribute sourceAttribute) {
+    private Iterable<String> getPropertyTypes(
+            ITypeAttribute sourceAttribute, ImmutableCollection<IMappedType> mappedTypes) {
         logger.entry(sourceAttribute);
-        final var typeCodes = sourceAttribute.getModelTypes().stream()
-                .map(IMappedType::getTypeCode)
-                .toList();
+        final var typeCodes = mappedTypes.stream().map(IMappedType::getTypeCode).toList();
         return logger.exit(typeCodes);
     }
 
@@ -454,9 +464,10 @@ public class TypeInformationConverter implements ITypeInformationConverter {
      * Determines the casting method provided by the Base class for the attribute type.
      * @throws GeneratorException
      */
-    private Optional<String> getBaseCastingMethod(ITypeAttribute sourceAttribute) throws GeneratorException {
+    private Optional<String> getBaseCastingMethod(
+            ITypeAttribute sourceAttribute, ImmutableCollection<IMappedType> mappedTypes) throws GeneratorException {
         logger.entry(sourceAttribute);
-        final var attributeType = getAttributeType(sourceAttribute.getElementId(), sourceAttribute.getModelTypes());
+        final var attributeType = getAttributeType(sourceAttribute.getElementId(), mappedTypes);
         final var result = this.frameworkTypeLocator.getBaseCastingMethod(attributeType);
         return logger.exit(result);
     }
@@ -643,41 +654,15 @@ public class TypeInformationConverter implements ITypeInformationConverter {
      * @param id the element/extension ID (only used for logging purposes)
      * @oaram modelTypes the mapped model types
      */
-    private TypeName getAttributeType(String id, ImmutableCollection<IMappedType> modelTypes)
+    private TypeName getAttributeType(String id, ImmutableCollection<IMappedType> mappedTypes)
             throws GeneratorException {
         logger.entry(id);
-        if (modelTypes.isEmpty()) {
+        if (mappedTypes.isEmpty()) {
             throw logger.throwing(new GeneratorException(String.format("No type for element %s found", id)));
-        } else if (modelTypes.size() > 1) {
+        } else if (mappedTypes.size() > 1) {
             return this.frameworkTypeLocator.getGenericType();
         }
-        return modelTypes.stream().findFirst().orElseThrow().getType();
-    }
-
-    /**
-     * Determines the parent type a generated top-level class is derived from.
-     */
-    private TypeName determineTopLevelSuperclass(final ITypeInformation typeInformation) throws GeneratorException {
-        logger.entry(typeInformation);
-        final var baseDefinitionURI = typeInformation.getBaseDefinition();
-        // is there a generated type for this URI?
-        final var generatedType = this.generatedTypeNameRegistry.getClassName(baseDefinitionURI);
-        if (generatedType.isPresent()) {
-            return logger.exit(generatedType.get());
-        }
-        final var classAnnotation = typeInformation.getClassAnnotation();
-        if (classAnnotation.isPresent() && classAnnotation.get() == ClassAnnotation.BLOCK) {
-            // for @Block classes, we always have to use BackboneElement
-            return logger.exit(this.frameworkTypeLocator.getBackboneElementType());
-        } else {
-            final var frameworkType = this.frameworkTypeLocator.determineType(baseDefinitionURI);
-            if (frameworkType.isPresent()) {
-                return logger.exit(frameworkType.get());
-            }
-        }
-        throw logger.throwing(new GeneratorException(String.format(
-                "BaseDefinition %s of StructureDefinition %s is neither a framework type nor configured for class generation",
-                baseDefinitionURI, typeInformation.getResourceURI())));
+        return mappedTypes.stream().findFirst().orElseThrow().getType();
     }
 
     /**

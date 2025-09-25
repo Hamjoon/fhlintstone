@@ -55,7 +55,7 @@ class ExtensionWithChoiceFieldTest {
         //   * value[x] only string or dateTime or boolean
         SingleComplexElementAttributeTester.<ExtensionWithChoiceField, StringType>builder()
                 .withAttributeName("data")
-                .withAttributeTypeCode("boolean|string|dateTime")
+                .withAttributeTypeCodes(List.of("dateTime", "string", "boolean"))
                 .withPropertyTypeCodes(List.of("dateTime", "string", "boolean"))
                 .withPropertyNames(List.of("data", "data[x]", "dataDateTime", "dataString", "dataBoolean"))
                 .withAttributeMinCardinality(0)
@@ -71,7 +71,7 @@ class ExtensionWithChoiceFieldTest {
                 .runTests();
         SingleComplexElementAttributeTester.<ExtensionWithChoiceField, DateTimeType>builder()
                 .withAttributeName("data")
-                .withAttributeTypeCode("boolean|string|dateTime")
+                .withAttributeTypeCodes(List.of("dateTime", "string", "boolean"))
                 .withPropertyTypeCodes(List.of("dateTime", "string", "boolean"))
                 .withPropertyNames(List.of("data", "data[x]", "dataDateTime", "dataString", "dataBoolean"))
                 .withAttributeMinCardinality(0)
@@ -87,7 +87,7 @@ class ExtensionWithChoiceFieldTest {
                 .runTests();
         SingleComplexElementAttributeTester.<ExtensionWithChoiceField, BooleanType>builder()
                 .withAttributeName("data")
-                .withAttributeTypeCode("boolean|string|dateTime")
+                .withAttributeTypeCodes(List.of("dateTime", "string", "boolean"))
                 .withPropertyTypeCodes(List.of("dateTime", "string", "boolean"))
                 .withPropertyNames(List.of("data", "data[x]", "dataDateTime", "dataString", "dataBoolean"))
                 .withAttributeMinCardinality(0)

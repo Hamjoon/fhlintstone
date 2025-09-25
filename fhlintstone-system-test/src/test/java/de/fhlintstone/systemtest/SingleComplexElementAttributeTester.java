@@ -31,7 +31,9 @@ import java.util.function.Supplier;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NonNull;
+import lombok.Singular;
 import org.hl7.fhir.exceptions.FHIRException;
+import org.hl7.fhir.r4.model.Base;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.DateTimeType;
 import org.hl7.fhir.r4.model.Element;
@@ -64,35 +66,38 @@ public class SingleComplexElementAttributeTester<T1 extends Element, T2 extends 
      * If not set, the attributeName will be used.
      */
     @Getter
-    private List<String> propertyNames;
+    private final List<String> propertyNames;
 
     /**
-     * The expected type code of the attribute.
+     * The expected type codes of the attribute. If multiple type codes are given, they all have to be present separated
+     * by pipe in any order.
      */
     @Getter
+    @Singular
     @NonNull
-    private String attributeTypeCode;
+    private final List<String> attributeTypeCodes;
 
     /**
      * The expected individual type codes of the property.
      * If not set, the attributeTypeCode will be used.
      */
     @Getter
-    private List<String> propertyTypeCodes;
+    @Singular
+    private final List<String> propertyTypeCodes;
 
     /**
      * The expected minimum cardinality
      */
     @Getter
     @NonNull
-    private Integer attributeMinCardinality;
+    private final Integer attributeMinCardinality;
 
     /**
      * The expected maximum cardinality.
      */
     @Getter
     @NonNull
-    private Integer attributeMaxCardinality;
+    private final Integer attributeMaxCardinality;
 
     /**
      * Creates a new element (object under test).
@@ -175,11 +180,11 @@ public class SingleComplexElementAttributeTester<T1 extends Element, T2 extends 
      * hasAttribute, setAttribute) work correctly.
      */
     private void testHasGetSet() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         assertThat(this.hasMethod.test(element))
                 .as("result of has... before adding value")
                 .isFalse();
-        var attributeRed = attributeRedSupplier.get();
+        final var attributeRed = this.attributeRedSupplier.get();
         this.setMethod.accept(element, attributeRed);
         assertThat(this.hasMethod.test(element))
                 .as("result of has... after adding value")
@@ -195,7 +200,7 @@ public class SingleComplexElementAttributeTester<T1 extends Element, T2 extends 
      * not supported for non-repeating elements.
      */
     private void testAddChild() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         assertThatExceptionOfType(FHIRException.class).isThrownBy(() -> element.addChild(this.attributeName));
     }
 
@@ -204,16 +209,16 @@ public class SingleComplexElementAttributeTester<T1 extends Element, T2 extends 
      * returns a correct initial property object.
      */
     void testGetNamedPropertyWithoutHash() {
-        var names = propertyNames != null ? propertyNames : List.of(attributeName);
-        for (var propertyName : names) {
-            var element = this.elementSupplier.get();
-            var property = element.getNamedProperty(propertyName);
+        final var names = this.propertyNames != null ? this.propertyNames : List.of(this.attributeName);
+        for (final var propertyName : names) {
+            final var element = this.elementSupplier.get();
+            final var property = element.getNamedProperty(propertyName);
             assertThat(property.getName())
                     .as("name of property generated for attribute")
                     .isEqualTo(propertyName);
-            assertThat(property.getTypeCode())
+            assertThat(property.getTypeCode().split("\\|"))
                     .as("type code of property generated for attribute")
-                    .isEqualTo(this.attributeTypeCode);
+                    .containsAll(this.attributeTypeCodes);
             assertThat(property.getMinCardinality())
                     .as("minimum cardinality of property generated for attribute")
                     .isEqualTo(this.attributeMinCardinality);
@@ -234,16 +239,16 @@ public class SingleComplexElementAttributeTester<T1 extends Element, T2 extends 
      * returns a correct initial property object.
      */
     void testGetNamedPropertyWithHash() {
-        var names = propertyNames != null ? propertyNames : List.of(attributeName);
-        for (var propertyName : names) {
-            var element = this.elementSupplier.get();
-            var property = element.getNamedProperty(propertyName.hashCode(), propertyName, false);
+        final var names = this.propertyNames != null ? this.propertyNames : List.of(this.attributeName);
+        for (final var propertyName : names) {
+            final var element = this.elementSupplier.get();
+            final var property = element.getNamedProperty(propertyName.hashCode(), propertyName, false);
             assertThat(property.getName())
                     .as("name of property generated for attribute")
                     .isEqualTo(propertyName);
-            assertThat(property.getTypeCode())
+            assertThat(property.getTypeCode().split("\\|"))
                     .as("type code of property generated for attribute")
-                    .isEqualTo(this.attributeTypeCode);
+                    .containsAll(this.attributeTypeCodes);
             assertThat(property.getMinCardinality())
                     .as("minimum cardinality of property generated for attribute")
                     .isEqualTo(this.attributeMinCardinality);
@@ -264,9 +269,9 @@ public class SingleComplexElementAttributeTester<T1 extends Element, T2 extends 
      * correctly react to changing values.
      */
     void testGetNamedPropertyWithChanges() {
-        var names = propertyNames != null ? propertyNames : List.of(attributeName);
-        for (var propertyName : names) {
-            var element = this.elementSupplier.get();
+        final var names = this.propertyNames != null ? this.propertyNames : List.of(this.attributeName);
+        for (final var propertyName : names) {
+            final var element = this.elementSupplier.get();
             var property = element.getNamedProperty(propertyName);
             assertThat(property.hasValues())
                     .as("result of hasValues of property %s before setting a value", propertyName)
@@ -295,7 +300,7 @@ public class SingleComplexElementAttributeTester<T1 extends Element, T2 extends 
      * reacts to a write access to the attribute.
      */
     void testGetProperty() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         final var hash = this.attributeName.hashCode();
 
         var properties = element.getProperty(hash, this.attributeName, true);
@@ -316,16 +321,16 @@ public class SingleComplexElementAttributeTester<T1 extends Element, T2 extends 
      * returns the correct type information.
      */
     private void testGetTypesForProperty() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         final var hash = this.attributeName.hashCode();
-        if (propertyTypeCodes != null) {
-            assertThat(element.getTypesForProperty(hash, attributeName))
+        if (this.propertyTypeCodes != null) {
+            assertThat(element.getTypesForProperty(hash, this.attributeName))
                     .as("types reported for property")
-                    .containsAll(propertyTypeCodes);
+                    .containsAll(this.propertyTypeCodes);
         } else {
-            assertThat(element.getTypesForProperty(hash, attributeName))
+            assertThat(element.getTypesForProperty(hash, this.attributeName))
                     .as("types reported for property")
-                    .containsExactly(attributeTypeCode);
+                    .containsAll(this.attributeTypeCodes);
         }
     }
 
@@ -334,15 +339,15 @@ public class SingleComplexElementAttributeTester<T1 extends Element, T2 extends 
      * the attribute.
      */
     private void testCopy() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         final var attributeRed = this.attributeRedSupplier.get();
         this.setMethod.accept(element, attributeRed);
 
         @SuppressWarnings("unchecked")
-        T1 elementCopy = (T1) element.copy();
+        final T1 elementCopy = (T1) element.copy();
 
         // DateTimeTypes might differ in the time zone naming when cloned (Europe/Berlin vs. GMT+01:00)
-        BiPredicate<DateTimeType, DateTimeType> dateTimeComparison = (d1, d2) -> d1.equalsShallow(d2);
+        final BiPredicate<DateTimeType, DateTimeType> dateTimeComparison = Base::equalsShallow;
 
         assertThat(this.hasMethod.test(elementCopy))
                 .as("result of has... after copying element")
@@ -359,7 +364,7 @@ public class SingleComplexElementAttributeTester<T1 extends Element, T2 extends 
      * attribute under test.
      */
     private void testIsEmpty() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         assertThat(element.isEmpty()).as("result of isEmpty after creation").isTrue();
         final var attributeRed = this.attributeRedSupplier.get();
         this.setMethod.accept(element, attributeRed);
@@ -374,8 +379,8 @@ public class SingleComplexElementAttributeTester<T1 extends Element, T2 extends 
      * the attribute under test.
      */
     private void testEqualsDeep() {
-        var elementRed = this.elementSupplier.get();
-        var elementBlue = this.elementSupplier.get();
+        final var elementRed = this.elementSupplier.get();
+        final var elementBlue = this.elementSupplier.get();
         assertThat(elementRed.equalsDeep(elementBlue))
                 .as("result of equalsDeep when comparing two initial objects")
                 .isTrue();
@@ -397,8 +402,8 @@ public class SingleComplexElementAttributeTester<T1 extends Element, T2 extends 
      * the attribute under test.
      */
     private void testEqualsShallow() {
-        var elementRed = this.elementSupplier.get();
-        var elementBlue = this.elementSupplier.get();
+        final var elementRed = this.elementSupplier.get();
+        final var elementBlue = this.elementSupplier.get();
         assertThat(elementRed.equalsShallow(elementBlue))
                 .as("result of equalsDeep when comparing two initial objects")
                 .isTrue();
@@ -420,21 +425,21 @@ public class SingleComplexElementAttributeTester<T1 extends Element, T2 extends 
      * attribute under test.
      */
     private void testListChildren() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         final var attributeRed = this.attributeRedSupplier.get();
         this.setMethod.accept(element, attributeRed);
 
-        var isChoiceField = (propertyTypeCodes != null) && (!propertyTypeCodes.isEmpty());
-        var propertyName = isChoiceField ? attributeName + "[x]" : attributeName;
-        var children = element.children();
+        final var isChoiceField = (this.propertyTypeCodes != null) && (!this.propertyTypeCodes.isEmpty());
+        final var propertyName = isChoiceField ? this.attributeName + "[x]" : this.attributeName;
+        final var children = element.children();
         assertThat(children)
                 .filteredOn(c -> c.getName().equals(propertyName))
                 .as("list of child elements with attribute name %s", propertyName)
                 .singleElement()
                 .satisfies(property -> {
-                    assertThat(property.getTypeCode())
+                    assertThat(property.getTypeCode().split("\\|"))
                             .as("type code of property generated for attribute")
-                            .isEqualTo(this.attributeTypeCode);
+                            .containsAll(this.attributeTypeCodes);
                     assertThat(property.getMinCardinality())
                             .as("minimum cardinality of property generated for attribute")
                             .isEqualTo(this.attributeMinCardinality);
@@ -457,11 +462,11 @@ public class SingleComplexElementAttributeTester<T1 extends Element, T2 extends 
      * returns the representation of the attribute under test.
      */
     private void testMakeProperty() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         final var attribute = this.attributeSupplier.get();
-        var isChoiceField = (propertyTypeCodes != null) && (!propertyTypeCodes.isEmpty());
-        var propertyName = isChoiceField ? attributeName + "[x]" : attributeName;
-        var property = element.makeProperty(propertyName.hashCode(), propertyName);
+        final var isChoiceField = (this.propertyTypeCodes != null) && (!this.propertyTypeCodes.isEmpty());
+        final var propertyName = isChoiceField ? this.attributeName + "[x]" : this.attributeName;
+        final var property = element.makeProperty(propertyName.hashCode(), propertyName);
         if (isChoiceField) {
             // for choice fields, auto-creation is not possible
             assertThat(property).isNull();
@@ -476,13 +481,13 @@ public class SingleComplexElementAttributeTester<T1 extends Element, T2 extends 
      * handles the attribute under test.
      */
     private void testRemoveChild() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         final var attributeRed = this.attributeRedSupplier.get();
         this.setMethod.accept(element, attributeRed);
         assertThat(this.hasMethod.test(element))
                 .as("result of has... before removing value")
                 .isTrue();
-        element.removeChild(attributeName, null);
+        element.removeChild(this.attributeName, null);
         assertThat(this.hasMethod.test(element))
                 .as("result of has... after removing value")
                 .isFalse();
@@ -494,10 +499,10 @@ public class SingleComplexElementAttributeTester<T1 extends Element, T2 extends 
      * transfers the value of the attribute under test.
      */
     private void testSetPropertyWithoutHash() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         final var propertyRed = this.attributeRedSupplier.get();
-        element.setProperty(attributeName, propertyRed);
-        assertThat(getMethod.apply(element))
+        element.setProperty(this.attributeName, propertyRed);
+        assertThat(this.getMethod.apply(element))
                 .as("value after setting property without hash")
                 .isEqualTo(propertyRed);
     }
@@ -508,10 +513,10 @@ public class SingleComplexElementAttributeTester<T1 extends Element, T2 extends 
      * transfers the value of the attribute under test.
      */
     private void testSetPropertyWithHash() {
-        var element = this.elementSupplier.get();
+        final var element = this.elementSupplier.get();
         final var propertyBlue = this.attributeBlueSupplier.get();
-        element.setProperty(attributeName.hashCode(), attributeName, propertyBlue);
-        assertThat(getMethod.apply(element))
+        element.setProperty(this.attributeName.hashCode(), this.attributeName, propertyBlue);
+        assertThat(this.getMethod.apply(element))
                 .as("value after setting property with hash")
                 .isEqualTo(propertyBlue);
     }

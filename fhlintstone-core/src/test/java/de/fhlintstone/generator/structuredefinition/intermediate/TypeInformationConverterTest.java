@@ -32,9 +32,9 @@ import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.IMappedType;
+import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.accessors.model.StringifiedValue;
 import de.fhlintstone.fhir.ClassAnnotation;
-import de.fhlintstone.fhir.ITypeSpecification;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import de.fhlintstone.generator.structuredefinition.code.AccessorGenerationMode;
@@ -73,6 +73,9 @@ class TypeInformationConverterTest {
     @Mock
     IGeneratedTypeNameRegistry generatedTypeNameRegistry;
 
+    @Mock
+    ITypeMapper typeMapper;
+
     MockitoSession mockito;
 
     private TypeInformationConverter converter;
@@ -84,7 +87,8 @@ class TypeInformationConverterTest {
                 .strictness(Strictness.LENIENT)
                 .startMocking();
         when(this.typeInformation.getTopLevelConfiguration()).thenReturn(Optional.of(this.classConfiguration));
-        this.converter = new TypeInformationConverter(this.frameworkTypeLocator, this.generatedTypeNameRegistry);
+        this.converter = new TypeInformationConverter(
+                this.frameworkTypeLocator, this.generatedTypeNameRegistry, this.typeMapper);
     }
 
     @AfterEach
@@ -93,7 +97,7 @@ class TypeInformationConverterTest {
     }
 
     @Test
-    void test_MustTransferClassHeaderInformation_WithConfiguredBaseClass() throws GeneratorException {
+    void test_MustTransferClassHeaderInformation() throws GeneratorException {
         final var outputPath = "the/path";
         when(this.processConfiguration.getOutputPath()).thenReturn(outputPath);
 
@@ -112,44 +116,8 @@ class TypeInformationConverterTest {
         when(this.generatedTypeNameRegistry.getClassName(resourceURI)).thenReturn(Optional.of(className));
 
         final var parentClassName = mock(ClassName.class);
-        when(this.generatedTypeNameRegistry.getClassName(baseURI)).thenReturn(Optional.of(parentClassName));
-
-        when(this.typeInformation.isGenerated()).thenReturn(true);
-        when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
-        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
-        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
-        when(this.typeInformation.getVersionedResourceUrl()).thenReturn(Optional.empty());
-
-        final var classData = this.converter.buildGeneratorModel(this.processConfiguration, this.typeInformation);
-        assertThat(classData.getOutputPath()).isEqualTo(outputPath);
-        assertThat(classData.getClassName()).isEqualTo(className);
-        assertThat(classData.getSuperclassName()).isEqualTo(parentClassName);
-        assertThat(classData.getStructureDefinitionURL()).isEqualTo(uri);
-        assertThat(classData.getStructureDefinitionName()).isEqualTo(definitionName);
-        assertThat(classData.isAbstractClass()).isFalse();
-    }
-
-    @Test
-    void test_MustTransferClassHeaderInformation_WithFrameworkBaseClass() throws GeneratorException {
-        final var outputPath = "the/path";
-        when(this.processConfiguration.getOutputPath()).thenReturn(outputPath);
-
-        final var uri = "http://foo.bar";
-        final var resourceURI = URI.create(uri);
-        when(this.typeInformation.getResourceURI()).thenReturn(resourceURI);
-
-        final var base = "http://foo.base";
-        final var baseURI = URI.create(base);
-        when(this.typeInformation.getBaseDefinition()).thenReturn(baseURI);
-
-        final var definitionName = "TheDefinition";
-        when(this.typeInformation.getDefinitionName()).thenReturn(definitionName);
-
-        final var className = mock(ClassName.class);
-        when(this.generatedTypeNameRegistry.getClassName(resourceURI)).thenReturn(Optional.of(className));
-
-        final var parentClassName = mock(ClassName.class);
-        when(this.frameworkTypeLocator.determineType(baseURI)).thenReturn(Optional.of(parentClassName));
+        final var mappedParentClassName = mockMappedType("BaseTypeCode", parentClassName);
+        when(this.typeMapper.determineSuperclass(this.typeInformation)).thenReturn(mappedParentClassName);
 
         when(this.typeInformation.isGenerated()).thenReturn(true);
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
@@ -169,6 +137,7 @@ class TypeInformationConverterTest {
     @Test
     void test_MustFlagClassAsAbstract() throws GeneratorException {
         mockDefaultClassHeader();
+        mockSupertype("BaseTypeCode");
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
@@ -181,6 +150,7 @@ class TypeInformationConverterTest {
     @Test
     void test_MustTransferClassAnnotation() throws GeneratorException {
         mockDefaultClassHeader();
+        mockSupertype("BaseTypeCode");
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
@@ -194,6 +164,7 @@ class TypeInformationConverterTest {
     @CsvSource({"true, http://foo.bar|1.0.0", "false, http://foo.bar"})
     void test_MustTransferVersionedUrl(boolean useVersion, String expectedResourceUrl) throws GeneratorException {
         mockDefaultClassHeader();
+        mockSupertype("BaseTypeCode");
 
         final var uri = "http://foo.bar";
         final var versionedResourceUrl = "http://foo.bar|1.0.0";
@@ -214,13 +185,16 @@ class TypeInformationConverterTest {
     @Test
     void test_MustCreateAttribute_NonRepeating() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
-        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
         when(typeAttribute.getMax()).thenReturn(1);
 
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
+        when(this.typeMapper.determineAttributeTypes(this.typeInformation, typeAttribute))
+                .thenReturn(ImmutableList.of(modelType));
+
         mockDefaultClassHeader();
+        mockSupertype("BaseTypeCode");
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
@@ -253,13 +227,16 @@ class TypeInformationConverterTest {
     void test_MustCreateAttribute_ConvertingAttributeName(String fhirName, String attributeName)
             throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn(fhirName);
-        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
         when(typeAttribute.getMax()).thenReturn(1);
 
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
+        when(this.typeMapper.determineAttributeTypes(this.typeInformation, typeAttribute))
+                .thenReturn(ImmutableList.of(modelType));
+
         mockDefaultClassHeader();
+        mockSupertype("BaseTypeCode");
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
@@ -274,13 +251,16 @@ class TypeInformationConverterTest {
     @Test
     void test_MustCreateAttribute_Repeating() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
-        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
         when(typeAttribute.getMax()).thenReturn(42);
 
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
+        when(this.typeMapper.determineAttributeTypes(this.typeInformation, typeAttribute))
+                .thenReturn(ImmutableList.of(modelType));
+
         mockDefaultClassHeader();
+        mockSupertype("BaseTypeCode");
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
@@ -306,14 +286,17 @@ class TypeInformationConverterTest {
     @Test
     void test_MustTransferAttributeDescription() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
-        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
         when(typeAttribute.getDefinition()).thenReturn(Optional.of("defText"));
         when(typeAttribute.getShortDefinition()).thenReturn(Optional.of("shortText"));
 
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
+        when(this.typeMapper.determineAttributeTypes(this.typeInformation, typeAttribute))
+                .thenReturn(ImmutableList.of(modelType));
+
         mockDefaultClassHeader();
+        mockSupertype("BaseTypeCode");
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
@@ -331,13 +314,16 @@ class TypeInformationConverterTest {
     @Test
     void test_MustTransferAttributeDefinition() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
-        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
         when(typeAttribute.getDefinition()).thenReturn(Optional.of("defText"));
 
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
+        when(this.typeMapper.determineAttributeTypes(this.typeInformation, typeAttribute))
+                .thenReturn(ImmutableList.of(modelType));
+
         mockDefaultClassHeader();
+        mockSupertype("BaseTypeCode");
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
@@ -354,15 +340,18 @@ class TypeInformationConverterTest {
     @Test
     void test_MustTransferDerivedFromPrimitiveType() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
-        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
+
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
+        when(this.typeMapper.determineAttributeTypes(this.typeInformation, typeAttribute))
+                .thenReturn(ImmutableList.of(modelType));
 
         when(this.frameworkTypeLocator.isDerivedFromPrimitiveType(attributeType))
                 .thenReturn(true);
 
         mockDefaultClassHeader();
+        mockSupertype("BaseTypeCode");
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
@@ -379,13 +368,16 @@ class TypeInformationConverterTest {
     @Test
     void test_MustTransferAttributeFhirNameAndElementId() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getElementId()).thenReturn("elementId");
-        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
+
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
+        when(this.typeMapper.determineAttributeTypes(this.typeInformation, typeAttribute))
+                .thenReturn(ImmutableList.of(modelType));
 
         mockDefaultClassHeader();
+        mockSupertype("BaseTypeCode");
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
@@ -403,15 +395,18 @@ class TypeInformationConverterTest {
     @Test
     void test_MustTransferCardinalities() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getElementId()).thenReturn("elementId");
-        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
         when(typeAttribute.getMin()).thenReturn(1);
         when(typeAttribute.getMax()).thenReturn(42);
 
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
+        when(this.typeMapper.determineAttributeTypes(this.typeInformation, typeAttribute))
+                .thenReturn(ImmutableList.of(modelType));
+
         mockDefaultClassHeader();
+        mockSupertype("BaseTypeCode");
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
@@ -429,14 +424,17 @@ class TypeInformationConverterTest {
     @Test
     void test_MustTransferExtensionUrl() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
-        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
         when(typeAttribute.isExtension()).thenReturn(true);
         when(typeAttribute.getExtensionUrl()).thenReturn(Optional.of("FooBar"));
 
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
+        when(this.typeMapper.determineAttributeTypes(this.typeInformation, typeAttribute))
+                .thenReturn(ImmutableList.of(modelType));
+
         mockDefaultClassHeader();
+        mockSupertype("BaseTypeCode");
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
@@ -459,7 +457,13 @@ class TypeInformationConverterTest {
 
     @Test
     void test_MustCreateAttribute_WithMultipleTypes() throws GeneratorException {
-        final var genericType = this.frameworkTypeLocator.getGenericType();
+        final var genericType = mock(TypeName.class);
+        when(this.frameworkTypeLocator.getGenericType()).thenReturn(genericType);
+
+        final var typeAttribute = mock(ITypeAttribute.class);
+        when(typeAttribute.getFhirName()).thenReturn("fhirName");
+        when(typeAttribute.getMax()).thenReturn(1);
+
         final var modelType1 = mock(TypeName.class, "model type 1");
         final var modelType2 = mock(TypeName.class, "model type 2");
         final var modelType3 = mock(TypeName.class, "model type 3");
@@ -469,13 +473,12 @@ class TypeInformationConverterTest {
         when(mappedModelType1.getType()).thenReturn(modelType1);
         when(mappedModelType2.getType()).thenReturn(modelType2);
         when(mappedModelType3.getType()).thenReturn(modelType3);
-        final var typeAttribute = mock(ITypeAttribute.class);
-        when(typeAttribute.getFhirName()).thenReturn("fhirName");
-        when(typeAttribute.getModelTypes())
+
+        when(this.typeMapper.determineAttributeTypes(this.typeInformation, typeAttribute))
                 .thenReturn(ImmutableList.of(mappedModelType1, mappedModelType2, mappedModelType3));
-        when(typeAttribute.getMax()).thenReturn(1);
 
         mockDefaultClassHeader();
+        mockSupertype("BaseTypeCode");
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
@@ -508,13 +511,16 @@ class TypeInformationConverterTest {
     @Test
     void test_MustTransferMultipleAttribute() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
-        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
         when(typeAttribute.getMax()).thenReturn(42);
 
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
+        when(this.typeMapper.determineAttributeTypes(this.typeInformation, typeAttribute))
+                .thenReturn(ImmutableList.of(modelType));
+
         mockDefaultClassHeader();
+        mockSupertype("BaseTypeCode");
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
@@ -531,13 +537,16 @@ class TypeInformationConverterTest {
     @Test
     void test_MustRecognizeUnlimitedAttribute() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
-        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
         when(typeAttribute.getMax()).thenReturn(Child.MAX_UNLIMITED);
 
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
+        when(this.typeMapper.determineAttributeTypes(this.typeInformation, typeAttribute))
+                .thenReturn(ImmutableList.of(modelType));
+
         mockDefaultClassHeader();
+        mockSupertype("BaseTypeCode");
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
@@ -555,13 +564,16 @@ class TypeInformationConverterTest {
     @Test
     void test_MustSetPropertyType_ForSingleType() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
-        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
         when(typeAttribute.getMax()).thenReturn(1);
 
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
+        when(this.typeMapper.determineAttributeTypes(this.typeInformation, typeAttribute))
+                .thenReturn(ImmutableList.of(modelType));
+
         mockDefaultClassHeader();
+        mockSupertype("BaseTypeCode");
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
@@ -577,16 +589,19 @@ class TypeInformationConverterTest {
 
     @Test
     void test_MustSetPropertyType_ForMultipleTypes() throws GeneratorException {
+        final var typeAttribute = mock(ITypeAttribute.class);
+        when(typeAttribute.getFhirName()).thenReturn("fhirName");
+        when(typeAttribute.getMax()).thenReturn(1);
+
         final var attributeType1 = mock(TypeName.class);
         final var attributeType2 = mock(TypeName.class);
         final var modelType1 = mockMappedType("TheFirstTypeCode", attributeType1);
         final var modelType2 = mockMappedType("TheSecondTypeCode", attributeType2);
-        final var typeAttribute = mock(ITypeAttribute.class);
-        when(typeAttribute.getFhirName()).thenReturn("fhirName");
-        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType1, modelType2));
-        when(typeAttribute.getMax()).thenReturn(1);
+        when(this.typeMapper.determineAttributeTypes(this.typeInformation, typeAttribute))
+                .thenReturn(ImmutableList.of(modelType1, modelType2));
 
         mockDefaultClassHeader();
+        mockSupertype("BaseTypeCode");
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
@@ -601,7 +616,7 @@ class TypeInformationConverterTest {
     }
 
     @Test
-    void test_MustTransferFixedValue_ForSimpleValue_NoTypeCode() {
+    void test_MustTransferFixedValue_ForSimpleValue_NoTypeCode() throws GeneratorException {
         final var targetValue = mock(StringifiedValue.class);
         when(targetValue.getValue()).thenReturn("the value");
         when(targetValue.isLiteral()).thenReturn(true);
@@ -615,6 +630,7 @@ class TypeInformationConverterTest {
         when(simpleFixedValue.getValue()).thenReturn(Optional.of(targetValue));
 
         mockDefaultClassHeader();
+        mockSupertype("BaseTypeCode");
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of(simpleFixedValue));
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
@@ -641,6 +657,7 @@ class TypeInformationConverterTest {
         when(simpleFixedValue.getValue()).thenReturn(Optional.of(targetValue));
 
         mockDefaultClassHeader();
+        mockSupertype("BaseTypeCode");
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of(simpleFixedValue));
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
@@ -661,7 +678,7 @@ class TypeInformationConverterTest {
     }
 
     @Test
-    void test_MustTransferFixedValue_ForSimpleValue_MultipleTypeCodes() {
+    void test_MustTransferFixedValue_ForSimpleValue_MultipleTypeCodes() throws GeneratorException {
         final var targetValue = mock(StringifiedValue.class);
         when(targetValue.getValue()).thenReturn("the value");
         when(targetValue.isLiteral()).thenReturn(true);
@@ -681,6 +698,7 @@ class TypeInformationConverterTest {
         when(simpleFixedValue.getValue()).thenReturn(Optional.of(targetValue));
 
         mockDefaultClassHeader();
+        mockSupertype("BaseTypeCode");
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of(simpleFixedValue));
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
@@ -745,6 +763,7 @@ class TypeInformationConverterTest {
                 .thenReturn(ImmutableList.of(component1FixedValue, component2FixedValue));
 
         mockDefaultClassHeader();
+        mockSupertype("BaseTypeCode");
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of(complexFixedValue));
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
@@ -786,10 +805,8 @@ class TypeInformationConverterTest {
     @Test
     void test_MustTransferNestedType() throws GeneratorException {
         final var attributeType = mock(TypeName.class);
-        final var modelType = mockMappedType("TheTypeCode", attributeType);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
-        when(typeAttribute.getModelTypes()).thenReturn(ImmutableList.of(modelType));
         when(typeAttribute.getMax()).thenReturn(1);
 
         final var nestedType = mock(ITypeInformation.class);
@@ -814,7 +831,12 @@ class TypeInformationConverterTest {
         when(nestedType.getFixedValues()).thenReturn(ImmutableList.of());
         when(nestedType.getTopLevelConfiguration()).thenReturn(Optional.of(this.classConfiguration));
 
+        final var modelType = mockMappedType("TheTypeCode", attributeType);
+        when(this.typeMapper.determineAttributeTypes(nestedType, typeAttribute))
+                .thenReturn(ImmutableList.of(modelType));
+
         mockDefaultClassHeader();
+        mockSupertype("BaseTypeCode");
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of(nestedType));
@@ -854,6 +876,12 @@ class TypeInformationConverterTest {
 
         final var parentClassName = mock(ClassName.class);
         when(this.generatedTypeNameRegistry.getClassName(baseURI)).thenReturn(Optional.of(parentClassName));
+    }
+
+    private void mockSupertype(String baseTypeCode) throws GeneratorException {
+        final var supertype = mock(TypeName.class);
+        final var mappedSupertype = mockMappedType(baseTypeCode, supertype);
+        when(this.typeMapper.determineSuperclass(this.typeInformation)).thenReturn(mappedSupertype);
     }
 
     private IMappedType mockMappedType(final String typeCode, final TypeName attributeType) {

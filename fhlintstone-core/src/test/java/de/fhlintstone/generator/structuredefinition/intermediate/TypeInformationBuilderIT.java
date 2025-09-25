@@ -36,9 +36,7 @@ import de.fhlintstone.fhir.StructureDefinitionIntrospector;
 import de.fhlintstone.fhir.dependencies.DependencyNode;
 import de.fhlintstone.fhir.elements.ElementTreeBuilder;
 import de.fhlintstone.fhir.elements.IElementTreeBuilder;
-import de.fhlintstone.generator.GeneratedTypeNameRegistry;
 import de.fhlintstone.generator.GeneratorException;
-import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.packages.IPackageRegistry;
@@ -77,7 +75,6 @@ class TypeInformationBuilderIT {
     static IFrameworkTypeLocator frameworkTypeLocator;
     static IPackageRegistry packageRegistry;
 
-    IGeneratedTypeNameRegistry generatedTypeNameRegistry;
     IElementTreeBuilder elementTreeBuilder;
 
     MockitoSession mockito;
@@ -120,14 +117,12 @@ class TypeInformationBuilderIT {
                 .initMocks(this)
                 .strictness(Strictness.LENIENT)
                 .startMocking();
-        this.generatedTypeNameRegistry = new GeneratedTypeNameRegistry();
         this.elementTreeBuilder =
                 new ElementTreeBuilder(accessorProvider, structureDefinitionIntrospector, frameworkTypeLocator);
         this.builder = new TypeInformationBuilder(
                 packageRegistry,
                 accessorProvider,
                 frameworkTypeLocator,
-                this.generatedTypeNameRegistry,
                 structureDefinitionIntrospector,
                 this.elementTreeBuilder);
     }
@@ -275,8 +270,7 @@ class TypeInformationBuilderIT {
                                             .singleElement()
                                             .satisfies(p -> {
                                                 assertThat(p.code()).isEqualTo(expectedProfile);
-                                                assertThat(p.canonical().toString())
-                                                        .isEqualTo(expectedProfileURI);
+                                                assertThat(p.canonical()).hasToString(expectedProfileURI);
                                             });
                                 } else {
                                     assertThat(type.getProfiles())
@@ -284,72 +278,6 @@ class TypeInformationBuilderIT {
                                             .isEmpty();
                                 }
                             });
-                    assertThat(attribute.getModelTypes()).hasSize(1).allSatisfy(modelType -> {
-                        if (expectedProfile != null) {
-                            assertThat(modelType.getProfile())
-                                    .as("model type profile of attribute %s", attributeName)
-                                    .contains(expectedProfile);
-                        } else {
-                            assertThat(modelType.getProfile())
-                                    .as("model type profile of attribute %s", attributeName)
-                                    .isEmpty();
-                        }
-                        if (expectedProfileURI != null) {
-                            assertThat(modelType.getProfileURI())
-                                    .as("model type profile URI of attribute %s", attributeName)
-                                    .hasValueSatisfying(uri -> assertThat(uri).hasToString(expectedProfileURI));
-                        } else {
-                            assertThat(modelType.getProfileURI())
-                                    .as("model type profile URI of attribute %s", attributeName)
-                                    .isEmpty();
-                        }
-                    });
-                });
-    }
-
-    @ParameterizedTest
-    @CsvSource({
-        "pkg0008, test-model                , FieldOne   , org.hl7.fhir.r4.model.StringType      ",
-        "pkg0008, test-model                , FieldTwo   , org.hl7.fhir.r4.model.DateType        ",
-        "pkg0008, test-model                , FieldThree , org.hl7.fhir.r4.model.IntegerType     ",
-        "pkg0008, test-model                , FieldFour  , org.hl7.fhir.r4.model.BooleanType     ",
-        "pkg0008, test-model                , FieldFive  , name.space.TestModel.FieldFiveType    ",
-        "pkg0008, test-model                , FieldEight , name.space.TestSubModel               ",
-        "pkg0010, test-patient              , stringExt  , org.hl7.fhir.r4.model.StringType      ",
-        "pkg0010, test-patient              , dateExt    , org.hl7.fhir.r4.model.DateType        ",
-        "pkg0010, test-patient              , integerExt , org.hl7.fhir.r4.model.IntegerType     ",
-        "pkg0010, test-patient              , booleanExt , org.hl7.fhir.r4.model.BooleanType     ",
-        "pkg0011, test-patient              , singleExt  , name.space.TestSingleExtension        ",
-        "pkg0011, test-patient              , multipleExt, name.space.TestMultipleExtension      ",
-        "pkg0011, test-extension-single     , fieldOne   , org.hl7.fhir.r4.model.StringType      ",
-        "pkg0011, test-extension-single     , fieldTwo   , org.hl7.fhir.r4.model.DateType        ",
-        "pkg0011, test-extension-single     , fieldThree , org.hl7.fhir.r4.model.IntegerType     ",
-        "pkg0011, test-extension-single     , fieldFour  , org.hl7.fhir.r4.model.BooleanType     ",
-        "pkg0011, test-extension-multiple   , fieldFive  , org.hl7.fhir.r4.model.Period          ",
-        "pkg0011, test-extension-multiple   , fieldSix   , org.hl7.fhir.r4.model.Coding          ",
-        "pkg0011, test-extension-multiple   , fieldSeven , org.hl7.fhir.r4.model.CodeableConcept ",
-        "pkg0011, test-extension-multiple   , fieldEight , org.hl7.fhir.r4.model.Quantity        ",
-        "pkg0022, test-patient              , levelOne   , name.space.TestExtensionLevelOne      ",
-        "pkg0022, test-extension-level-one  , stringField, org.hl7.fhir.r4.model.StringType      ",
-        "pkg0022, test-extension-level-one  , levelTwo   , name.space.TestExtensionLevelTwo      ",
-        "pkg0022, test-extension-level-two  , stringField, org.hl7.fhir.r4.model.StringType      ",
-        "pkg0022, test-extension-level-two  , levelThree , name.space.TestExtensionLevelThree    ",
-        "pkg0022, test-extension-level-three, stringField, org.hl7.fhir.r4.model.StringType      ",
-    })
-    @Disabled("will be moved to TypeInformationConverter")
-    // FIXME move to TypeInformationConverter
-    void test_SingleModelType_Type(String packageName, String relativeType, String attributeName, String expectedType)
-            throws AmbiguousResourceURIException, GeneratorException {
-        final var typeInformation = buildTypeInformationFor(packageName, relativeType);
-        assertThat(typeInformation.getAttributes())
-                .filteredOn(a -> a.getFhirName().equals(attributeName))
-                .singleElement()
-                .satisfies(attribute -> {
-                    assertThat(attribute.getModelTypes()).hasSize(1).allSatisfy(modelType -> {
-                        assertThat(modelType.getType())
-                                .as("model type of attribute %s", attributeName)
-                                .hasToString(expectedType);
-                    });
                 });
     }
 
@@ -416,84 +344,6 @@ class TypeInformationBuilderIT {
                                 .anyMatch(p -> p.code().equals(expectedProfile))
                                 .anyMatch(p -> p.canonical().toString().equals(expectedProfileURI));
                     });
-                });
-    }
-
-    @ParameterizedTest
-    @CsvSource({
-        "pkg0018, test-patient          , simple , 3, typeCode, string   , http://hl7.org/fhir/StructureDefinition/string   , org.hl7.fhir.r4.model.StringType   ",
-        "pkg0018, test-patient          , simple , 3, typeCode, dateTime , http://hl7.org/fhir/StructureDefinition/dateTime , org.hl7.fhir.r4.model.DateTimeType ",
-        "pkg0018, test-patient          , simple , 3, typeCode, boolean  , http://hl7.org/fhir/StructureDefinition/boolean  , org.hl7.fhir.r4.model.BooleanType  ",
-        "pkg0018, test-extension-complex, data   , 3, typeCode, string   , http://hl7.org/fhir/StructureDefinition/string   , org.hl7.fhir.r4.model.StringType   ",
-        "pkg0018, test-extension-complex, data   , 3, typeCode, dateTime , http://hl7.org/fhir/StructureDefinition/dateTime , org.hl7.fhir.r4.model.DateTimeType ",
-        "pkg0018, test-extension-complex, data   , 3, typeCode, boolean  , http://hl7.org/fhir/StructureDefinition/boolean  , org.hl7.fhir.r4.model.BooleanType  ",
-    })
-    @Disabled("will be moved to TypeInformationConverter")
-    // FIXME move to TypeInformationConverter
-    void test_MultipleModelTypes(
-            String packageName,
-            String relativeType,
-            String attributeName,
-            int expectedTypeCount,
-            String expectedSource,
-            String expectedSourceValue,
-            String expectedSourceURI,
-            String expectedType)
-            throws AmbiguousResourceURIException, GeneratorException {
-        final var typeInformation = buildTypeInformationFor(packageName, relativeType);
-        assertThat(typeInformation.getAttributes())
-                .filteredOn(a -> a.getFhirName().equals(attributeName))
-                .singleElement()
-                .satisfies(attribute -> {
-                    // this test passes each attribute multiple times - ideally exactly as many times as there are model
-                    // types (expectedTypeCount) so that every model type is covered by one of the passes
-                    assertThat(attribute.getModelTypes())
-                            .hasSize(expectedTypeCount)
-                            .anySatisfy(modelType -> {
-                                //                                if (expectedSource.equals("profile")) {
-                                //                                    assertThat(modelType.getProfile())
-                                //                                            .as("model type profile of attribute %s",
-                                // attributeName)
-                                //                                            .contains(expectedSourceValue);
-                                //                                    assertThat(modelType.getProfileURI())
-                                //                                            .as("model type profile URI of attribute
-                                // %s", attributeName)
-                                //                                            .hasValueSatisfying(
-                                //                                                    uri ->
-                                // assertThat(uri).hasToString(expectedSourceURI));
-                                //                                    assertThat(modelType.getTypeCode())
-                                //                                            .as("model type code of attribute %s",
-                                // attributeName)
-                                //                                            .isEmpty();
-                                //                                    assertThat(modelType.getTypeCodeURI())
-                                //                                            .as("model type code URI of attribute %s",
-                                // attributeName)
-                                //                                            .isEmpty();
-                                //                                } else if (expectedSource.equals("typeCode")) {
-                                //                                    assertThat(modelType.getProfile())
-                                //                                            .as("model type profile of attribute %s",
-                                // attributeName)
-                                //                                            .isEmpty();
-                                //                                    assertThat(modelType.getProfileURI())
-                                //                                            .as("model type profile URI of attribute
-                                // %s", attributeName)
-                                //                                            .isEmpty();
-                                //                                    assertThat(modelType.getTypeCode())
-                                //                                            .as("model type code of attribute %s",
-                                // attributeName)
-                                //                                            .contains(expectedSourceValue);
-                                //                                    assertThat(modelType.getTypeCodeURI())
-                                //                                            .as("model type code URI of attribute %s",
-                                // attributeName)
-                                //                                            .hasToString(expectedSourceURI));
-                                //                                } else {
-                                //                                    throw new UnsupportedOperationException("Invalid
-                                // source in test parameters");
-                                //                                }
-                                assertThat(modelType.getType())
-                                        .as("model type of attribute %s", attributeName)
-                                        .hasToString(expectedType);
-                            });
                 });
     }
 
@@ -1257,8 +1107,6 @@ class TypeInformationBuilderIT {
                                 assertThat(attribute.getElementId()).isEqualTo("Patient.name.extension:nameExt");
                                 assertThat(attribute.getMin()).isZero();
                                 assertThat(attribute.getMax()).isOne();
-                                assertThat(attribute.getModelTypes())
-                                        .singleElement(); // no further checks at the moment
                                 assertThat(attribute.isExtension()).isTrue();
                                 assertThat(attribute.isModifier()).isFalse();
                                 assertThat(attribute.getExtensionUrl())
@@ -1291,8 +1139,6 @@ class TypeInformationBuilderIT {
                                 assertThat(attribute.getElementId()).isEqualTo("Patient.contact.extension:contactExt");
                                 assertThat(attribute.getMin()).isZero();
                                 assertThat(attribute.getMax()).isOne();
-                                assertThat(attribute.getModelTypes())
-                                        .singleElement(); // no further checks at the moment
                                 assertThat(attribute.isExtension()).isTrue();
                                 assertThat(attribute.isModifier()).isFalse();
                                 assertThat(attribute.getExtensionUrl())
@@ -1334,8 +1180,6 @@ class TypeInformationBuilderIT {
                                 assertThat(attribute.getFhirName()).isEqualTo("streetName");
                                 assertThat(attribute.getMin()).isZero();
                                 assertThat(attribute.getMax()).isOne();
-                                assertThat(attribute.getModelTypes())
-                                        .singleElement(); // no further checks at the moment
                                 assertThat(attribute.isExtension()).isTrue();
                                 assertThat(attribute.isModifier()).isFalse();
                                 assertThat(attribute.getExtensionUrl())
@@ -1348,8 +1192,6 @@ class TypeInformationBuilderIT {
                                 assertThat(attribute.getFhirName()).isEqualTo("houseNumber");
                                 assertThat(attribute.getMin()).isZero();
                                 assertThat(attribute.getMax()).isOne();
-                                assertThat(attribute.getModelTypes())
-                                        .singleElement(); // no further checks at the moment
                                 assertThat(attribute.isExtension()).isTrue();
                                 assertThat(attribute.isModifier()).isFalse();
                                 assertThat(attribute.getExtensionUrl())
@@ -1388,8 +1230,6 @@ class TypeInformationBuilderIT {
                                 assertThat(attribute.getFhirName()).isEqualTo("genderExt");
                                 assertThat(attribute.getMin()).isZero();
                                 assertThat(attribute.getMax()).isOne();
-                                assertThat(attribute.getModelTypes())
-                                        .singleElement(); // no further checks at the moment
                                 assertThat(attribute.isExtension()).isTrue();
                                 assertThat(attribute.isModifier()).isFalse();
                                 assertThat(attribute.getExtensionUrl())
@@ -1584,7 +1424,6 @@ class TypeInformationBuilderIT {
                 .withDefaultNamespace(Optional.of(namespace))
                 .withStructureDefinitionClasses(classConfigurations)
                 .build();
-        this.generatedTypeNameRegistry.setConfiguration(configuration);
 
         final var targetURI = URI.create(target);
         final var targetResource = packageRegistry.getUniqueResource(FhirResourceType.STRUCTURE_DEFINITION, targetURI);

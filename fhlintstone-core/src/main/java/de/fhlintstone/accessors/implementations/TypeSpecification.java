@@ -17,10 +17,11 @@
  * limitations under the License.
  *
  */
-package de.fhlintstone.fhir;
+package de.fhlintstone.accessors.implementations;
 
 import com.google.common.collect.ImmutableList;
 import java.net.URI;
+import java.util.stream.Collectors;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -93,5 +94,30 @@ public final class TypeSpecification implements ITypeSpecification {
         public TypeSpecificationBuilder withTargetProfile(String code, URI canonical) {
             return this.withTargetProfile(new TypeReference(code, canonical));
         }
+    }
+
+    @Override
+    public String toString() {
+        final var builder = new StringBuilder();
+        builder.append("TypeSpecification [typeCode=" + this.typeCode.code() + " (canonical="
+                + this.typeCode.canonical() + ")");
+        if (hasProfiles()) {
+            builder.append(", profiles = [");
+            builder.append(this.profiles.stream()
+                    .map(p -> p.code() + " (canonical=" + p.canonical() + ")")
+                    .collect(Collectors.joining(", ")));
+            builder.append("]");
+            ;
+        }
+        if (hasTargetProfiles()) {
+            builder.append(", profiles = [");
+            builder.append(this.targetProfiles.stream()
+                    .map(p -> p.code() + " (canonical=" + p.canonical() + ")")
+                    .collect(Collectors.joining(", ")));
+            builder.append("]");
+            ;
+        }
+        builder.append("]");
+        return builder.toString();
     }
 }

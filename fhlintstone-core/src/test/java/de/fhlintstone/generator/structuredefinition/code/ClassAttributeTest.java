@@ -51,7 +51,7 @@ class ClassAttributeTest {
     @Test
     void test_IsMultiType_ForSingleType() {
         final var attribute = ClassAttribute.builder()
-                .withModelType(mock(IMappedType.class, "type 1"))
+                .withMappedType(mock(IMappedType.class, "type 1"))
                 .build();
         assertThat(attribute.isMultiType()).isFalse();
     }
@@ -59,8 +59,8 @@ class ClassAttributeTest {
     @Test
     void test_IsMultiType_ForMultipleType() {
         final var attribute = ClassAttribute.builder()
-                .withModelType(mock(IMappedType.class, "type 1"))
-                .withModelType(mock(IMappedType.class, "type 2"))
+                .withMappedType(mock(IMappedType.class, "type 1"))
+                .withMappedType(mock(IMappedType.class, "type 2"))
                 .build();
         assertThat(attribute.isMultiType()).isTrue();
     }

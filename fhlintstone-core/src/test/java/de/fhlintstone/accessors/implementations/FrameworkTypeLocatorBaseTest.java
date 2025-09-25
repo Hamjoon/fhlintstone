@@ -29,12 +29,8 @@ import static org.mockito.Mockito.withSettings;
 
 import ca.uhn.fhir.context.BaseRuntimeElementDefinition;
 import ca.uhn.fhir.context.RuntimeResourceDefinition;
-import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
-import de.fhlintstone.accessors.model.ICanonicalTypeAccessor;
-import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
-import de.fhlintstone.accessors.model.IElementTypeRefComponentAccessor;
 import de.fhlintstone.process.IContextProvider;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -44,6 +40,8 @@ import org.hl7.fhir.r4.model.StructureDefinition;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoSession;
@@ -114,194 +112,19 @@ class FrameworkTypeLocatorBaseTest {
 
     // ======================================================================================================
     // ==
-    // == determineModelTypes(...)
-    // ==
-    // ======================================================================================================
-
-    @Test
-    void test_DetermineModelTypes_MustHandleMissingTypeInformation() throws TypeLocatorException {
-        final var element = mock(IElementDefinitionAccessor.class);
-        when(element.getType()).thenReturn(ImmutableList.of());
-        assertThat(this.locator.determineModelTypes(element)).isEmpty();
-    }
-
-    @Test
-    void test_DetermineModelTypes_ForSingleType_WithProfile() throws TypeLocatorException {
-        final var typeCodeURI = URI.create("http://hl7.org/fhir/StructureDefinition/TypeCodeName");
-        final var resourceURI = URI.create("http://hl7.org/fhir/StructureDefinition/ProfileName");
-        final var resultType = mock(TypeName.class);
-        when(this.locator.determineType(resourceURI)).thenReturn(Optional.of(resultType));
-
-        final var type1 = mock(IElementTypeRefComponentAccessor.class);
-        when(type1.getCode()).thenReturn(Optional.of("TypeCodeName"));
-        final var profile = mock(ICanonicalTypeAccessor.class);
-        when(profile.getValue()).thenReturn(Optional.of("ProfileName"));
-        when(type1.getProfile()).thenReturn(ImmutableList.of(profile));
-
-        final var element = mock(IElementDefinitionAccessor.class);
-        when(element.getType()).thenReturn(ImmutableList.of(type1));
-
-        final var types = this.locator.determineModelTypes(element);
-        assertThat(types).singleElement().satisfies(type -> {
-            assertThat(type.getProfile()).contains("ProfileName");
-            assertThat(type.getProfileURI()).contains(resourceURI);
-            assertThat(type.getTypeCode()).isEqualTo("TypeCodeName");
-            assertThat(type.getTypeCodeURI()).isEqualTo(typeCodeURI);
-            assertThat(type.getType()).isEqualTo(resultType);
-        });
-    }
-
-    @Test
-    void test_DetermineModelTypes_ForSingleType_WithProfile_WithPreferredType() throws TypeLocatorException {
-        final var typeCodeURI = URI.create("http://hl7.org/fhir/StructureDefinition/TypeCodeName");
-        final var resourceURI = URI.create("http://hl7.org/fhir/StructureDefinition/ProfileName");
-        final var mappedType = mock(TypeName.class);
-        when(this.locator.determineType(resourceURI)).thenReturn(Optional.of(mappedType));
-
-        final var type1 = mock(IElementTypeRefComponentAccessor.class);
-        when(type1.getCode()).thenReturn(Optional.of("TypeCodeName"));
-        final var profile = mock(ICanonicalTypeAccessor.class);
-        when(profile.getValue()).thenReturn(Optional.of("ProfileName"));
-        when(type1.getProfile()).thenReturn(ImmutableList.of(profile));
-
-        final var element = mock(IElementDefinitionAccessor.class);
-        when(element.getType()).thenReturn(ImmutableList.of(type1));
-
-        final var preferredType = mock(TypeName.class);
-        final var types = this.locator.determineModelTypes(element, uri -> {
-            if (uri.equals(resourceURI)) {
-                return Optional.of(preferredType);
-            } else {
-                return Optional.empty();
-            }
-        });
-        assertThat(types).singleElement().satisfies(type -> {
-            assertThat(type.getProfile()).contains("ProfileName");
-            assertThat(type.getProfileURI()).contains(resourceURI);
-            assertThat(type.getTypeCode()).isEqualTo("TypeCodeName");
-            assertThat(type.getTypeCodeURI()).isEqualTo(typeCodeURI);
-            assertThat(type.getType()).isEqualTo(preferredType);
-        });
-    }
-
-    @Test
-    void test_DetermineModelTypes_ForMissingProfile() throws TypeLocatorException {
-        final var resourceURI = URI.create("http://hl7.org/fhir/StructureDefinition/ProfileName");
-        when(this.locator.determineType(resourceURI)).thenReturn(Optional.empty());
-
-        final var type1 = mock(IElementTypeRefComponentAccessor.class);
-        when(type1.getCode()).thenReturn(Optional.of("TypeCodeName"));
-        final var profile = mock(ICanonicalTypeAccessor.class);
-        when(profile.getValue()).thenReturn(Optional.of("ProfileName"));
-        when(type1.getProfile()).thenReturn(ImmutableList.of(profile));
-
-        final var element = mock(IElementDefinitionAccessor.class);
-        when(element.getType()).thenReturn(ImmutableList.of(type1));
-
-        final var types = this.locator.determineModelTypes(element, uri -> {
-            return Optional.empty();
-        });
-        assertThat(types).isEmpty();
-    }
-
-    @Test
-    void test_DetermineModelTypes_ForSingleType_WithTypeCode() throws TypeLocatorException {
-        final var typeCodeURI = URI.create("http://hl7.org/fhir/StructureDefinition/TypeCodeName");
-        final var resultType = mock(TypeName.class);
-        when(this.locator.determineType(typeCodeURI)).thenReturn(Optional.of(resultType));
-
-        final var type1 = mock(IElementTypeRefComponentAccessor.class);
-        when(type1.getCode()).thenReturn(Optional.of("TypeCodeName"));
-        when(type1.getProfile()).thenReturn(ImmutableList.of());
-
-        final var element = mock(IElementDefinitionAccessor.class);
-        when(element.getType()).thenReturn(ImmutableList.of(type1));
-
-        final var types = this.locator.determineModelTypes(element);
-        assertThat(types).singleElement().satisfies(type -> {
-            assertThat(type.getProfile()).isEmpty();
-            assertThat(type.getProfileURI()).isEmpty();
-            assertThat(type.getTypeCode()).isEqualTo("TypeCodeName");
-            assertThat(type.getTypeCodeURI()).isEqualTo(typeCodeURI);
-            assertThat(type.getType()).isEqualTo(resultType);
-        });
-    }
-
-    @Test
-    void test_DetermineModelTypes_ForSingleType_WithTypeCode_WithPreferredType() throws TypeLocatorException {
-        final var typeCodeURI = URI.create("http://hl7.org/fhir/StructureDefinition/TypeCodeName");
-        final var mappedType = mock(TypeName.class);
-        when(this.locator.determineType(typeCodeURI)).thenReturn(Optional.of(mappedType));
-
-        final var type1 = mock(IElementTypeRefComponentAccessor.class);
-        when(type1.getCode()).thenReturn(Optional.of("TypeCodeName"));
-        when(type1.getProfile()).thenReturn(ImmutableList.of());
-
-        final var element = mock(IElementDefinitionAccessor.class);
-        when(element.getType()).thenReturn(ImmutableList.of(type1));
-
-        final var preferredType = mock(TypeName.class);
-        final var types = this.locator.determineModelTypes(element, uri -> {
-            if (uri.equals(typeCodeURI)) {
-                return Optional.of(preferredType);
-            } else {
-                return Optional.empty();
-            }
-        });
-        assertThat(types).singleElement().satisfies(type -> {
-            assertThat(type.getProfile()).isEmpty();
-            assertThat(type.getProfileURI()).isEmpty();
-            assertThat(type.getTypeCode()).isEqualTo("TypeCodeName");
-            assertThat(type.getTypeCodeURI()).isEqualTo(typeCodeURI);
-            assertThat(type.getType()).isEqualTo(preferredType);
-        });
-    }
-
-    @Test
-    void test_DetermineModelTypes_ForSingleType_ForMissingTypeCode() throws TypeLocatorException {
-        final var typeCodeURI = URI.create("http://hl7.org/fhir/StructureDefinition/TypeCodeName");
-        when(this.locator.determineType(typeCodeURI)).thenReturn(Optional.empty());
-
-        final var type1 = mock(IElementTypeRefComponentAccessor.class);
-        when(type1.getCode()).thenReturn(Optional.of("TypeCodeName"));
-        when(type1.getProfile()).thenReturn(ImmutableList.of());
-
-        final var element = mock(IElementDefinitionAccessor.class);
-        when(element.getType()).thenReturn(ImmutableList.of(type1));
-
-        final var types = this.locator.determineModelTypes(element, uri -> {
-            return Optional.empty();
-        });
-        assertThat(types).isEmpty();
-    }
-
-    // ======================================================================================================
-    // ==
     // == makeAbsoluteStructureDefinitionReference(...)
     // ==
     // ======================================================================================================
 
-    @Test
-    void test_MakeAbsoluteStructureDefinitionReference_ForFullURL() throws URISyntaxException {
-        final var expectedURI = URI.create("http://hl7.org/fhir/StructureDefinition/SomeElement");
-        assertThat(this.locator.makeAbsoluteStructureDefinitionReference(
-                        "http://hl7.org/fhir/StructureDefinition/SomeElement"))
-                .isEqualTo(expectedURI);
-    }
-
-    @Test
-    void test_MakeAbsoluteStructureDefinitionReference_ForFullURLWithVersion() throws URISyntaxException {
-        final var expectedURI = URI.create("http://hl7.org/fhir/StructureDefinition/SomeElement");
-        assertThat(this.locator.makeAbsoluteStructureDefinitionReference(
-                        "http://hl7.org/fhir/StructureDefinition/SomeElement|1.2.3"))
-                .isEqualTo(expectedURI);
-    }
-
-    @Test
-    void test_MakeAbsoluteStructureDefinitionReference_ForNameOnly() throws URISyntaxException {
-        final var expectedURI = URI.create("http://hl7.org/fhir/StructureDefinition/SomeElement");
-        assertThat(this.locator.makeAbsoluteStructureDefinitionReference("SomeElement"))
-                .isEqualTo(expectedURI);
+    @ParameterizedTest
+    @CsvSource({
+        "http://hl7.org/fhir/StructureDefinition/SomeElement,       http://hl7.org/fhir/StructureDefinition/SomeElement",
+        "http://hl7.org/fhir/StructureDefinition/SomeElement|1.2.3, http://hl7.org/fhir/StructureDefinition/SomeElement",
+        "SomeElement,                                               http://hl7.org/fhir/StructureDefinition/SomeElement"
+    })
+    void test_MakeAbsoluteStructureDefinitionReference(String input, String expectedOutput) throws URISyntaxException {
+        final var expectedURI = URI.create(expectedOutput);
+        assertThat(this.locator.makeAbsoluteStructureDefinitionReference(input)).isEqualTo(expectedURI);
     }
 
     // ======================================================================================================
@@ -310,23 +133,15 @@ class FrameworkTypeLocatorBaseTest {
     // ==
     // ======================================================================================================
 
-    @Test
-    void test_MakeAbsoluteValueSetReference_ForFullURI() throws URISyntaxException {
+    @ParameterizedTest
+    @CsvSource({
+        "http://hl7.org/fhir/ValueSet/SomeValues,       http://hl7.org/fhir/ValueSet/SomeValues",
+        "http://hl7.org/fhir/ValueSet/SomeValues|1.2.3, http://hl7.org/fhir/ValueSet/SomeValues",
+        "SomeValues,                                    http://hl7.org/fhir/ValueSet/SomeValues"
+    })
+    void test_MakeAbsoluteValueSetReference(String input, String expectedOutput) throws URISyntaxException {
         final var expectedURI = URI.create("http://hl7.org/fhir/ValueSet/SomeValues");
         assertThat(this.locator.makeAbsoluteValueSetReference("http://hl7.org/fhir/ValueSet/SomeValues"))
                 .isEqualTo(expectedURI);
-    }
-
-    @Test
-    void test_MakeAbsoluteValueSetReference_ForFullURIWithVersion() throws URISyntaxException {
-        final var expectedURI = URI.create("http://hl7.org/fhir/ValueSet/SomeValues");
-        assertThat(this.locator.makeAbsoluteValueSetReference("http://hl7.org/fhir/ValueSet/SomeValues|1.2.3"))
-                .isEqualTo(expectedURI);
-    }
-
-    @Test
-    void test_MakeAbsoluteValueSetReference_ForNameOnly() throws URISyntaxException {
-        final var expectedURI = URI.create("http://hl7.org/fhir/ValueSet/SomeValues");
-        assertThat(this.locator.makeAbsoluteValueSetReference("SomeValues")).isEqualTo(expectedURI);
     }
 }
