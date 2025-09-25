@@ -55,4 +55,9 @@ public final class FhirPackage implements IFhirPackage {
     @Getter
     @Singular
     private final ImmutableMap<String, String> dependencies;
+
+    @Override
+    public String toString() {
+        return "FHIR Package " + this.name + " version " + this.version + " (source file " + this.sourceFile + ")";
+    }
 }

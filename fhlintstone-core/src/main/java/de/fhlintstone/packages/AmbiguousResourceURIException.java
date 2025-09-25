@@ -19,7 +19,12 @@
  */
 package de.fhlintstone.packages;
 
+import com.google.common.collect.ImmutableCollection;
+import com.google.common.collect.ImmutableList;
 import java.net.URI;
+import java.util.Collection;
+import java.util.stream.Collectors;
+import lombok.Getter;
 
 /**
  * This exception is thrown if the {@link IPackageRegistry} is queried for a resource URI that is supposed to be
@@ -27,25 +32,22 @@ import java.net.URI;
  */
 public class AmbiguousResourceURIException extends Exception {
 
+    @Getter
     private final URI uri;
+
+    @Getter
+    private final ImmutableCollection<IFhirPackage> containingPackages;
 
     /**
      * Creates a new exception for the given URI.
-     * @param uri the URI that has multiple ressources assigned to it
+     * @param uri the URI that has multiple resources assigned to it
+     * @param containingPackages the packages that contain the conflicting resources
      */
-    public AmbiguousResourceURIException(URI uri) {
-        super(String.format("The URI %s is not unique within the loaded packages", uri));
+    public AmbiguousResourceURIException(URI uri, Collection<IFhirPackage> containingPackages) {
+        super(String.format(
+                "The URI %s is not unique within the loaded packages (found in the following packages: %s)",
+                uri, containingPackages.stream().map(p -> p.toString()).collect(Collectors.joining(", "))));
         this.uri = uri;
+        this.containingPackages = ImmutableList.copyOf(containingPackages);
     }
-
-    /**
-     * Returns the ambiguous URI.
-     * @return the ambiguous URI
-     */
-    public URI getURI() {
-        return this.uri;
-    }
-
-    // TODO #23 improve error handling: carry the list of conflicting source resources in this Exception
-
 }

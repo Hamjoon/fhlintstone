@@ -387,16 +387,17 @@ public class PackageRegistry implements IPackageRegistry {
     @Override
     public Optional<IBaseResource> getUniqueResource(URI resourceURI) throws AmbiguousResourceURIException {
         logger.entry(resourceURI);
-        final var result = this.resourcesByURI.get(resourceURI).stream()
-                .map(info -> info.resource)
-                .toList();
+        final var matchingResources = this.resourcesByURI.get(resourceURI);
+        final var result = matchingResources.stream().map(info -> info.resource).toList();
         switch (result.size()) {
             case 0:
                 return logger.exit(Optional.empty());
             case 1:
                 return logger.exit(Optional.of(result.getFirst()));
             default:
-                throw logger.throwing(new AmbiguousResourceURIException(resourceURI));
+                final var sourcePackages =
+                        matchingResources.stream().map(r -> r.fhirPackage()).toList();
+                throw logger.throwing(new AmbiguousResourceURIException(resourceURI, sourcePackages));
         }
     }
 
@@ -404,7 +405,8 @@ public class PackageRegistry implements IPackageRegistry {
     public Optional<IBaseResource> getUniqueResource(FhirResourceType resourceType, URI resourceURI)
             throws AmbiguousResourceURIException {
         logger.entry(resourceURI);
-        final var result = this.resourcesByURI.get(resourceURI).stream()
+        final var matchingResources = this.resourcesByURI.get(resourceURI);
+        final var result = matchingResources.stream()
                 .filter(info -> info.resourceType.equals(resourceType))
                 .map(info -> info.resource)
                 .toList();
@@ -414,7 +416,9 @@ public class PackageRegistry implements IPackageRegistry {
             case 1:
                 return logger.exit(Optional.of(result.getFirst()));
             default:
-                throw logger.throwing(new AmbiguousResourceURIException(resourceURI));
+                final var sourcePackages =
+                        matchingResources.stream().map(r -> r.fhirPackage()).toList();
+                throw logger.throwing(new AmbiguousResourceURIException(resourceURI, sourcePackages));
         }
     }
 
@@ -456,11 +460,13 @@ public class PackageRegistry implements IPackageRegistry {
     public Optional<IFhirPackage> getPackageOfResource(URI resourceURI) throws AmbiguousResourceURIException {
         logger.entry(resourceURI);
         Optional<IFhirPackage> result = Optional.empty();
-        final var info = this.resourcesByURI.get(resourceURI).stream()
-                .map(entry -> entry.fhirPackage)
-                .collect(Collectors.toSet());
+        final var matchingResources = this.resourcesByURI.get(resourceURI);
+        final var info =
+                matchingResources.stream().map(entry -> entry.fhirPackage).collect(Collectors.toSet());
         if (info.size() > 1) {
-            throw logger.throwing(new AmbiguousResourceURIException(resourceURI));
+            final var sourcePackages =
+                    matchingResources.stream().map(r -> r.fhirPackage()).toList();
+            throw logger.throwing(new AmbiguousResourceURIException(resourceURI, sourcePackages));
         } else if (info.size() == 1) {
             result = info.stream().findFirst();
         }
