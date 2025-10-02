@@ -52,4 +52,31 @@ public interface ITypeMapper {
      */
     ImmutableCollection<IMappedType> determineAttributeTypes(
             ITypeInformation typeInformation, ITypeAttribute sourceAttribute);
+
+    /**
+     * Determines the first (as in, most specialized) superclass of the type specified that is not a generated type but a
+     * HAPI framework type. If the type specified as a parameter is a framework type, it is returned and no superclass
+     * determination takes place.
+     *
+     * @param typeInformation the type to examine
+     * @return the first superclass that is not a generated type
+     * @throws GeneratorException
+     */
+    IMappedType determineFrameworkSuperclass(ITypeInformation typeInformation) throws GeneratorException;
+
+    /**
+     * Determines the first (as in, most specialized) superclass of the attribute specified that is not a generated type
+     * but a HAPI framework type. If the type of the attribute specified as a parameter is a framework type, it is
+     * returned and no superclass determination takes place.
+     *
+     * Since the attribute might be a choice attribute with multiple types or the mapper might have to revert to the
+     * type specification that can name multiple profiles, this method returns a list that may contain multiple types.
+     *
+     * @param typeInformation the type that contains the attribute
+     * @param sourceAttribute the attribute to examine
+     * @return the first superclass that is not a generated type
+     * @throws GeneratorException
+     */
+    ImmutableCollection<IMappedType> determineFrameworkSuperclass(
+            ITypeInformation typeInformation, ITypeAttribute sourceAttribute) throws GeneratorException;
 }

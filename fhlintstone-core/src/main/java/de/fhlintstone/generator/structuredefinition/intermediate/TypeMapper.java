@@ -21,6 +21,7 @@ package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
+import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.IMappedType;
 import de.fhlintstone.accessors.implementations.ITypeSpecification;
@@ -30,6 +31,8 @@ import de.fhlintstone.accessors.implementations.TypeSpecification;
 import de.fhlintstone.fhir.ClassAnnotation;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.Optional;
 import javax.inject.Inject;
@@ -43,19 +46,24 @@ import lombok.extern.slf4j.XSlf4j;
 @XSlf4j
 public class TypeMapper implements ITypeMapper {
 
+    private final IAccessorProvider accessorProvider;
     private final IFrameworkTypeLocator frameworkTypeLocator;
     private final IGeneratedTypeNameRegistry generatedTypeNameRegistry;
 
     /**
      * Constructor for dependency injection.
      *
+     * @param accessorProvider the {@link IAccessorProvider} to use
      * @param frameworkTypeLocator      the {@link IFrameworkTypeLocator} to use
      * @param generatedTypeNameRegistry the {@link IGeneratedTypeNameRegistry} to use
      */
     @Inject
     public TypeMapper(
-            IFrameworkTypeLocator frameworkTypeLocator, IGeneratedTypeNameRegistry generatedTypeNameRegistry) {
+            IAccessorProvider accessorProvider,
+            IFrameworkTypeLocator frameworkTypeLocator,
+            IGeneratedTypeNameRegistry generatedTypeNameRegistry) {
         super();
+        this.accessorProvider = accessorProvider;
         this.frameworkTypeLocator = frameworkTypeLocator;
         this.generatedTypeNameRegistry = generatedTypeNameRegistry;
     }
@@ -86,24 +94,132 @@ public class TypeMapper implements ITypeMapper {
                         .withType(this.frameworkTypeLocator.getBackboneElementType())
                         .build();
             } else {
-                final var typeSpecification = createBaseTypeSpecification(typeInformation);
-                final var frameworkTypes = this.frameworkTypeLocator.determineFrameworkTypes(typeSpecification);
-                switch (frameworkTypes.size()) {
-                    case 0:
-                        throw logger.throwing(new GeneratorException(String.format(
-                                "BaseDefinition %s of StructureDefinition %s is neither a framework type nor configured for class generation",
-                                typeInformation.getBaseDefinition(), typeInformation.getResourceURI())));
-                    case 1:
-                        result = frameworkTypes.iterator().next();
-                        break;
-                    default:
-                        throw logger.throwing(new GeneratorException(String.format(
-                                "BaseDefinition %s of StructureDefinition %s cannot be resolved to a type name unambiguously",
-                                typeInformation.getBaseDefinition(), typeInformation.getResourceURI())));
-                }
+                result = mapFrameworkType(baseDefinition);
             }
         }
         return logger.exit(result);
+    }
+
+    @Override
+    public IMappedType determineFrameworkSuperclass(ITypeInformation typeInformation) throws GeneratorException {
+        logger.entry(typeInformation);
+        final var result = determineFrameworkSuperclass(typeInformation.getResourceURI());
+        return logger.exit(result);
+    }
+
+    private IMappedType determineFrameworkSuperclass(URI canonicalURI) throws GeneratorException {
+        logger.entry(canonicalURI);
+        IMappedType result = null;
+
+        // check whether a top-level type is configured for the type
+        final var generatedType = this.generatedTypeNameRegistry.getClassName(canonicalURI);
+        if (generatedType.isPresent()) {
+            // yes - we have to follow the generated type to its supertype
+            try {
+                final var structureDefinition = this.accessorProvider.provideStructureDefinitionAccessor(canonicalURI);
+                final var baseURI = this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(
+                        structureDefinition.getBaseDefinition().orElseThrow());
+                result = determineFrameworkSuperclass(baseURI);
+            } catch (final URISyntaxException e) {
+                throw logger.throwing(
+                        new GeneratorException(String.format("The canonical URI %s is invalid", canonicalURI), e));
+            }
+        } else {
+            // no - we should be able to determine a framework type directly
+            result = mapFrameworkType(canonicalURI);
+        }
+        return logger.exit(result);
+    }
+
+    @Override
+    public ImmutableCollection<IMappedType> determineFrameworkSuperclass(
+            ITypeInformation typeInformation, ITypeAttribute sourceAttribute) throws GeneratorException {
+        logger.entry(sourceAttribute);
+        final var result = new ArrayList<IMappedType>();
+
+        // check for a nested type for this specific attribute first
+        final String elementID = sourceAttribute.getElementId();
+        final var nestedType =
+                this.generatedTypeNameRegistry.getNestedSuperclassName(typeInformation.getResourceURI(), elementID);
+        if (nestedType.isPresent()) {
+            // a (configured) nested type can never be a framework type itself, but has to have a configured supertype
+            // for which we assume that it always is a framework type
+            for (final var sourceType : sourceAttribute.getTypes()) {
+                if (sourceType.hasProfiles()) {
+                    for (final var profile : sourceType.getProfiles()) {
+                        result.add(MappedType.builder()
+                                .withTypeCode(sourceType.getTypeCode().code())
+                                .withTypeCodeURI(sourceType.getTypeCode().canonical())
+                                .withProfile(Optional.of(profile.code()))
+                                .withProfileURI(Optional.of(profile.canonical()))
+                                .withType(nestedType.get())
+                                .build());
+                    }
+                } else {
+                    result.add(MappedType.builder()
+                            .withTypeCode(sourceType.getTypeCode().code())
+                            .withTypeCodeURI(sourceType.getTypeCode().canonical())
+                            .withType(nestedType.get())
+                            .build());
+                }
+            }
+        } else {
+            // no configured type present - use the type codes to search for framework classes
+            determineFrameworkSuperclass(sourceAttribute.getTypes(), result);
+        }
+
+        return logger.exit(ImmutableList.copyOf(result));
+    }
+
+    private void determineFrameworkSuperclass(
+            ImmutableCollection<ITypeSpecification> typeSpecifications, ArrayList<IMappedType> result)
+            throws GeneratorException {
+        logger.entry(typeSpecifications);
+        // can we determine framework types from the current set of type specifications?
+        final var frameworkTypes = this.frameworkTypeLocator.determineFrameworkTypes(typeSpecifications);
+        if (!frameworkTypes.isEmpty()) {
+            result.addAll(frameworkTypes);
+        } else {
+            // no - determine the base type specifications and recurse
+            final var baseTypes = new ArrayList<ITypeSpecification>();
+            for (final var typeSpecification : typeSpecifications) {
+                var baseFound = false;
+                for (final var profile : typeSpecification.getProfiles()) {
+                    try {
+                        final var profileAccessor =
+                                this.accessorProvider.provideStructureDefinitionAccessor(profile.canonical());
+                        final var profileBaseURI = this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(
+                                profileAccessor.getBaseDefinition().orElseThrow());
+                        baseTypes.add(TypeSpecification.builder()
+                                .withType(profileBaseURI.toString(), profileBaseURI)
+                                .build());
+                        baseFound = true;
+                    } catch (final URISyntaxException e) {
+                        throw logger.throwing(new GeneratorException(
+                                String.format("The canonical URI %s is invalid", profile.canonical()), e));
+                    }
+                }
+                if (!baseFound) {
+                    try {
+                        final var typeAccessor = this.accessorProvider.provideStructureDefinitionAccessor(
+                                typeSpecification.getTypeCode().canonical());
+                        final var typeBaseURI = this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(
+                                typeAccessor.getBaseDefinition().orElseThrow());
+                        baseTypes.add(TypeSpecification.builder()
+                                .withType(typeBaseURI.toString(), typeBaseURI)
+                                .build());
+                    } catch (final URISyntaxException e) {
+                        throw logger.throwing(new GeneratorException(
+                                String.format(
+                                        "The canonical URI %s is invalid",
+                                        typeSpecification.getTypeCode().canonical()),
+                                e));
+                    }
+                }
+            }
+            determineFrameworkSuperclass(ImmutableList.copyOf(baseTypes), result);
+        }
+        logger.exit();
     }
 
     @Override
@@ -215,12 +331,27 @@ public class TypeMapper implements ITypeMapper {
         logger.exit();
     }
 
-    private ITypeSpecification createBaseTypeSpecification(ITypeInformation typeInformation) {
-        logger.entry(typeInformation);
-        final var baseDefinition = typeInformation.getBaseDefinition();
-        final var result = TypeSpecification.builder()
-                .withType(baseDefinition.toString(), baseDefinition)
+    /**
+     * Tries to determine a framework type for a canonical URI
+     * @param canonicalURI
+     * @return
+     * @throws GeneratorException
+     */
+    private IMappedType mapFrameworkType(final URI canonicalURI) throws GeneratorException {
+        final var typeSpecification = TypeSpecification.builder()
+                .withType(canonicalURI.toString(), canonicalURI)
                 .build();
-        return logger.exit(result);
+        final var frameworkTypes = this.frameworkTypeLocator.determineFrameworkTypes(typeSpecification);
+        switch (frameworkTypes.size()) {
+            case 0:
+                throw logger.throwing(new GeneratorException(String.format(
+                        "The canonical URI %s is neither a framework type nor configured for class generation",
+                        canonicalURI)));
+            case 1:
+                return logger.exit(frameworkTypes.iterator().next());
+            default:
+                throw logger.throwing(new GeneratorException(String.format(
+                        "The canonical URI %s cannot be resolved to a type name unambiguously", canonicalURI)));
+        }
     }
 }

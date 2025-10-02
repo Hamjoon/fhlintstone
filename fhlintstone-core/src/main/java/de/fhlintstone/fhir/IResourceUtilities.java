@@ -19,6 +19,7 @@
  */
 package de.fhlintstone.fhir;
 
+import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import java.net.URI;
 import java.util.Optional;
 import org.hl7.fhir.instance.model.api.IBaseResource;
@@ -75,6 +76,8 @@ public interface IResourceUtilities {
      *
      * @param typeCode
      * @return the URI determined from the type code
+     * @deprecated should be merged into {@link IFrameworkTypeLocator} methods makeAbsolute...Reference
      */
+    @Deprecated
     URI determineURIFromTypeCode(String typeCode);
 }

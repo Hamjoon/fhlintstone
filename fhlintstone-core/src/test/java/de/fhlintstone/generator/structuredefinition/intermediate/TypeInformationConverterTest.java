@@ -804,13 +804,14 @@ class TypeInformationConverterTest {
 
     @Test
     void test_MustTransferNestedType() throws GeneratorException {
+        final var resourceURI = URI.create("http://foo.bar");
         final var attributeType = mock(TypeName.class);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getMax()).thenReturn(1);
 
         final var nestedType = mock(ITypeInformation.class);
-        when(nestedType.getResourceURI()).thenReturn(URI.create("http://foo.bar"));
+        when(nestedType.getResourceURI()).thenReturn(resourceURI);
         when(nestedType.getDefinitionName()).thenReturn("TheDefinition");
         final var nestedConfiguration = mock(NestedClassConfiguration.class);
         when(nestedConfiguration.getInstantiation()).thenReturn(StructureClassInstantiation.DEFAULT);
@@ -819,12 +820,14 @@ class TypeInformationConverterTest {
         when(nestedType.getNestedConfiguration()).thenReturn(Optional.of(nestedConfiguration));
         when(nestedType.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.BLOCK));
         final var nestedTypeClassName = mock(ClassName.class, "nestedTypeClassName");
-        when(this.generatedTypeNameRegistry.getNestedClassName(URI.create("http://foo.bar"), "The.Element.Id"))
+        when(this.generatedTypeNameRegistry.getNestedClassName(resourceURI, "The.Element.Id"))
                 .thenReturn(Optional.of(nestedTypeClassName));
         final var nestedTypeBaseURI = URI.create("http://nested.base");
         when(nestedType.getBaseDefinition()).thenReturn(nestedTypeBaseURI);
         final var nestedTypeSuperclass = ClassName.bestGuess("the.package.NestedSuperclass");
         when(this.generatedTypeNameRegistry.getClassName(nestedTypeBaseURI))
+                .thenReturn(Optional.of(nestedTypeSuperclass));
+        when(this.generatedTypeNameRegistry.getNestedSuperclassName(resourceURI, "The.Element.Id"))
                 .thenReturn(Optional.of(nestedTypeSuperclass));
         when(nestedType.getElementId()).thenReturn(Optional.of("The.Element.Id"));
         when(nestedType.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));

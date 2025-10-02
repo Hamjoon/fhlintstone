@@ -23,7 +23,6 @@ import ca.uhn.fhir.model.api.annotation.Binding;
 import ca.uhn.fhir.model.api.annotation.Child;
 import ca.uhn.fhir.model.api.annotation.Description;
 import ca.uhn.fhir.model.api.annotation.Extension;
-import com.google.common.base.Strings;
 import com.google.common.collect.ImmutableCollection;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.ParameterizedTypeName;
@@ -43,7 +42,6 @@ import de.fhlintstone.generator.structuredefinition.code.IFixedValueRule;
 import de.fhlintstone.generator.structuredefinition.code.ITopLevelClass;
 import de.fhlintstone.generator.structuredefinition.code.NestedClass;
 import de.fhlintstone.generator.structuredefinition.code.TopLevelClass;
-import de.fhlintstone.process.config.NestedClassConfiguration;
 import de.fhlintstone.process.config.ProcessConfiguration;
 import de.fhlintstone.process.config.StructureClassInstantiation;
 import de.fhlintstone.utilities.StringUtilities;
@@ -206,11 +204,14 @@ public class TypeInformationConverter implements ITypeInformationConverter {
             throws GeneratorException {
         logger.entry(className);
         final var classConfig = typeInformation.getNestedConfiguration().orElseThrow();
+        final var nestedElementId = typeInformation.getElementId().orElseThrow();
         final var isAbstract = classConfig.getInstantiation() == StructureClassInstantiation.ABSTRACT;
-        final var superClassName = determineNestedTypeSuperclass(classConfig);
+        final var superClassName = this.generatedTypeNameRegistry
+                .getNestedSuperclassName(typeInformation.getResourceURI(), nestedElementId)
+                .orElseThrow();
 
         final var classData = NestedClass.builder()
-                .withElementId(typeInformation.getElementId().orElseThrow())
+                .withElementId(nestedElementId)
                 .withClassName(className)
                 .withSuperclassName(superClassName)
                 .withAbstractClass(isAbstract)
@@ -663,40 +664,5 @@ public class TypeInformationConverter implements ITypeInformationConverter {
             return this.frameworkTypeLocator.getGenericType();
         }
         return mappedTypes.stream().findFirst().orElseThrow().getType();
-    }
-
-    /**
-     * Determine the name of the superclass of the nested type. This might be a parameterized type like
-     * org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.Enumerations.AdministrativeGender>, and since
-     * the JavaPoet type system can't bestGuess it's way out of this, we have to handle this ourselves.
-     * @param nestedConfiguration the nested class configuration to evaluate
-     * @return the type name to use as the parent type
-     * @throws GeneratorException
-     */
-    private TypeName determineNestedTypeSuperclass(NestedClassConfiguration nestedConfiguration)
-            throws GeneratorException {
-        logger.entry(nestedConfiguration);
-        final var pattern = Pattern.compile("^([\\w\\.]+)(?:<([\\w\\.]+)>)?$");
-        final var matcher = pattern.matcher(nestedConfiguration.getSuperClass());
-        if (matcher.find()) {
-            // group 2 is the non-capturing group... whatever *sigh*
-            final var baseName = matcher.group(1);
-            final var paramName = matcher.group(2);
-            if (Strings.isNullOrEmpty(paramName)) {
-                final var className = matcher.group(1);
-                logger.debug("Parent type is not parameterized, class name is {}", className);
-                final var parentType = ClassName.bestGuess(className);
-                return logger.exit(parentType);
-            } else {
-                logger.debug(
-                        "Parent type is parameterized, base class name is {}, parameter is {}", baseName, paramName);
-                final var baseType = ClassName.bestGuess(baseName);
-                final var paramType = ClassName.bestGuess(paramName);
-                final var parameterizedType = ParameterizedTypeName.get(baseType, paramType);
-                return logger.exit(parameterizedType);
-            }
-        }
-        throw logger.throwing(new GeneratorException(String.format(
-                "Configured superclass name %s appears to be invalid", nestedConfiguration.getSuperClass())));
     }
 }

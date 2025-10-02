@@ -137,7 +137,7 @@ class TypeInformationConverterIT {
                 frameworkTypeLocator,
                 this.structureDefinitionIntrospector,
                 this.elementTreeBuilder);
-        this.typeMapper = new TypeMapper(frameworkTypeLocator, this.generatedTypeNameRegistry);
+        this.typeMapper = new TypeMapper(accessorProvider, frameworkTypeLocator, this.generatedTypeNameRegistry);
         this.converter =
                 new TypeInformationConverter(frameworkTypeLocator, this.generatedTypeNameRegistry, this.typeMapper);
     }

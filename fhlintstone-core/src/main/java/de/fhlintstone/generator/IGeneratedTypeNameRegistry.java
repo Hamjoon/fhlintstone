@@ -20,6 +20,7 @@
 package de.fhlintstone.generator;
 
 import com.palantir.javapoet.ClassName;
+import com.palantir.javapoet.TypeName;
 import de.fhlintstone.process.config.ProcessConfiguration;
 import java.net.URI;
 import java.util.Optional;
@@ -66,4 +67,14 @@ public interface IGeneratedTypeNameRegistry {
      * @return the name of the nested class
      */
     Optional<ClassName> getNestedClassName(URI parentURI, String elementId);
+
+    /**
+     * Returns the name of the nested superclass configured for an anonymous type within
+     * a StructureDefinition with the given URI.
+     *
+     * @param parentURI the URI of the StructureDefinition that contains the anonymous type
+     * @param elementId the ID of the element for which the nested class is generated
+     * @return the name of superclass of the nested class
+     */
+    Optional<TypeName> getNestedSuperclassName(URI parentURI, String elementId);
 }

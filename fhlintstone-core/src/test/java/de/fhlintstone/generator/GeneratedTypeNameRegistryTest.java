@@ -255,6 +255,99 @@ class GeneratedTypeNameRegistryTest {
     }
 
     @Test
+    void test_GetNestedSuperclassName_ForExistingClass() throws GeneratorException {
+        final var nestedClassConfig = mock(NestedClassConfiguration.class);
+        when(nestedClassConfig.getElementId()).thenReturn("The.Element.id");
+        when(nestedClassConfig.getClassName()).thenReturn("NestedClassName");
+        when(nestedClassConfig.getSuperClass()).thenReturn("foo.bar.SuperClass");
+
+        final var structureDefinitionURI = mock(URI.class, "structure definition");
+        final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
+        when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        when(structureDefinitionConfig.getClassName()).thenReturn("TheClassName");
+        when(structureDefinitionConfig.getTargetNamespace()).thenReturn(Optional.of("local"));
+        when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of(nestedClassConfig));
+
+        final var processConfig = mock(ProcessConfiguration.class);
+        when(processConfig.getDefaultNamespace()).thenReturn(Optional.empty());
+        when(processConfig.getValueSetEnums()).thenReturn(ImmutableList.of());
+        when(processConfig.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(structureDefinitionConfig));
+        this.registry.setConfiguration(processConfig);
+
+        final var className = this.registry.getNestedSuperclassName(structureDefinitionURI, "The.Element.id");
+        assertThat(className).contains(ClassName.get("foo.bar", "SuperClass"));
+    }
+
+    @Test
+    void test_GetNestedSuperclassName_ForMissingClass() throws GeneratorException {
+        final var structureDefinitionURI = mock(URI.class, "structure definition");
+        final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
+        when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        when(structureDefinitionConfig.getClassName()).thenReturn("TheClassName");
+        when(structureDefinitionConfig.getTargetNamespace()).thenReturn(Optional.of("local"));
+        when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of());
+
+        final var processConfig = mock(ProcessConfiguration.class);
+        when(processConfig.getDefaultNamespace()).thenReturn(Optional.empty());
+        when(processConfig.getValueSetEnums()).thenReturn(ImmutableList.of());
+        when(processConfig.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(structureDefinitionConfig));
+        this.registry.setConfiguration(processConfig);
+
+        final var className = this.registry.getNestedSuperclassName(structureDefinitionURI, "The.Element.id");
+        assertThat(className).isEmpty();
+    }
+
+    @Test
+    void test_GetNestedSuperclassName_WithParameterizedClass() throws GeneratorException {
+        final var nestedClassConfig = mock(NestedClassConfiguration.class);
+        when(nestedClassConfig.getElementId()).thenReturn("The.Element.id");
+        when(nestedClassConfig.getClassName()).thenReturn("NestedClassName");
+        when(nestedClassConfig.getSuperClass())
+                .thenReturn(
+                        "org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.Enumerations.AdministrativeGender>");
+
+        final var structureDefinitionURI = mock(URI.class, "structure definition");
+        final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
+        when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        when(structureDefinitionConfig.getClassName()).thenReturn("TheClassName");
+        when(structureDefinitionConfig.getTargetNamespace()).thenReturn(Optional.of("local"));
+        when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of(nestedClassConfig));
+
+        final var processConfig = mock(ProcessConfiguration.class);
+        when(processConfig.getDefaultNamespace()).thenReturn(Optional.empty());
+        when(processConfig.getValueSetEnums()).thenReturn(ImmutableList.of());
+        when(processConfig.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(structureDefinitionConfig));
+        this.registry.setConfiguration(processConfig);
+
+        final var className = this.registry.getNestedSuperclassName(structureDefinitionURI, "The.Element.id");
+        assertThat(className).hasValueSatisfying(name -> assertThat(name)
+                .hasToString(
+                        "org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.Enumerations.AdministrativeGender>"));
+    }
+
+    @Test
+    void test_GetNestedSuperclassName_WithInvalidName() {
+        final var nestedClassConfig = mock(NestedClassConfiguration.class);
+        when(nestedClassConfig.getElementId()).thenReturn("The.Element.id");
+        when(nestedClassConfig.getClassName()).thenReturn("NestedClassName");
+        when(nestedClassConfig.getSuperClass()).thenReturn("\"$0m2th1ng/sWr0n&\"");
+
+        final var structureDefinitionURI = mock(URI.class, "structure definition");
+        final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
+        when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        when(structureDefinitionConfig.getClassName()).thenReturn("TheClassName");
+        when(structureDefinitionConfig.getTargetNamespace()).thenReturn(Optional.of("local"));
+        when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of(nestedClassConfig));
+
+        final var processConfig = mock(ProcessConfiguration.class);
+        when(processConfig.getDefaultNamespace()).thenReturn(Optional.empty());
+        when(processConfig.getValueSetEnums()).thenReturn(ImmutableList.of());
+        when(processConfig.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(structureDefinitionConfig));
+        assertThatExceptionOfType(GeneratorException.class)
+                .isThrownBy(() -> this.registry.setConfiguration(processConfig));
+    }
+
+    @Test
     void test_GetEnumName_WithInvalidName() {
         final var valueSetURI = mock(URI.class, "structure definition");
         final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
