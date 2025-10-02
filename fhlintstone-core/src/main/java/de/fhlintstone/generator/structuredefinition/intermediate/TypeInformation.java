@@ -19,7 +19,9 @@
  */
 package de.fhlintstone.generator.structuredefinition.intermediate;
 
+import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
+import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.fhir.ClassAnnotation;
 import de.fhlintstone.process.config.NestedClassConfiguration;
 import de.fhlintstone.process.config.StructureDefinitionClassConfiguration;
@@ -30,12 +32,14 @@ import java.util.Optional;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.extern.slf4j.XSlf4j;
 
 /**
  * Default implementation of {@link ITypeInformation}.
  */
 @EqualsAndHashCode
 @Builder(setterPrefix = "with")
+@XSlf4j
 public final class TypeInformation implements ITypeInformation {
 
     @Getter
@@ -51,6 +55,10 @@ public final class TypeInformation implements ITypeInformation {
     @Getter
     @Builder.Default
     private final Optional<String> elementId = Optional.empty();
+
+    @Getter
+    @Builder.Default
+    private final ImmutableCollection<ITypeSpecification> parentTypeSpecifications = ImmutableList.of();
 
     @Getter
     private final boolean generated;

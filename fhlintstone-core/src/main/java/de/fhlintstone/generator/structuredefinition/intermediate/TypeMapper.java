@@ -135,16 +135,27 @@ public class TypeMapper implements ITypeMapper {
     public ImmutableCollection<IMappedType> determineFrameworkSuperclass(
             ITypeInformation typeInformation, ITypeAttribute sourceAttribute) throws GeneratorException {
         logger.entry(sourceAttribute);
+        final var result = determineFrameworkSuperclass(
+                typeInformation, sourceAttribute.getElementId(), sourceAttribute.getTypes());
+        return logger.exit(ImmutableList.copyOf(result));
+    }
+
+    @Override
+    public ImmutableCollection<IMappedType> determineFrameworkSuperclass(
+            ITypeInformation typeInformation,
+            String elementID,
+            ImmutableCollection<ITypeSpecification> typeSpecifications)
+            throws GeneratorException {
+        logger.entry(elementID);
         final var result = new ArrayList<IMappedType>();
 
         // check for a nested type for this specific attribute first
-        final String elementID = sourceAttribute.getElementId();
         final var nestedType =
                 this.generatedTypeNameRegistry.getNestedSuperclassName(typeInformation.getResourceURI(), elementID);
         if (nestedType.isPresent()) {
             // a (configured) nested type can never be a framework type itself, but has to have a configured supertype
             // for which we assume that it always is a framework type
-            for (final var sourceType : sourceAttribute.getTypes()) {
+            for (final var sourceType : typeSpecifications) {
                 if (sourceType.hasProfiles()) {
                     for (final var profile : sourceType.getProfiles()) {
                         result.add(MappedType.builder()
@@ -165,7 +176,7 @@ public class TypeMapper implements ITypeMapper {
             }
         } else {
             // no configured type present - use the type codes to search for framework classes
-            determineFrameworkSuperclass(sourceAttribute.getTypes(), result);
+            determineFrameworkSuperclass(typeSpecifications, result);
         }
 
         return logger.exit(ImmutableList.copyOf(result));

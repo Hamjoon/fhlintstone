@@ -19,7 +19,9 @@
  */
 package de.fhlintstone.generator.structuredefinition.intermediate;
 
+import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
+import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.fhir.ClassAnnotation;
 import de.fhlintstone.fhir.dependencies.IDependencyGraph;
 import de.fhlintstone.process.config.NestedClassConfiguration;
@@ -58,12 +60,19 @@ public interface ITypeInformation {
     URI getBaseDefinition();
 
     /**
-     * For nested types, the ID of the element in the parent type the nested type is
+     * For nested types, this method returns the ID of the element in the parent type the nested type is
      * used for.
      *
      * @return the ID of the element the type is used for
      */
     Optional<String> getElementId();
+
+    /**
+     * For nested types, this method returns the type specification of the element the nested type is configured for.
+     *
+     * @return the type specification of the element the nested type is configured for, or an empty collection for top-level types
+     */
+    ImmutableCollection<ITypeSpecification> getParentTypeSpecifications();
 
     /**
      * Returns <code>true</code> if the generator is supposed to produce code for

@@ -178,8 +178,21 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                     // Add the nested types after the top-level type has been created.
                     for (final var nestedConfiguration :
                             classConfiguration.get().getNestedClasses()) {
-                        newType.addNestedType(buildNestedType(
-                                classConfiguration.get(), nestedConfiguration, uri, accessor, elementTree));
+                        final var node = elementTree.getNode(nestedConfiguration.getElementId());
+                        if (node.isPresent()) {
+                            newType.addNestedType(buildNestedType(
+                                    classConfiguration.get(),
+                                    nestedConfiguration,
+                                    node.get(),
+                                    uri,
+                                    accessor,
+                                    elementTree));
+                        } else {
+                            logger.warn(
+                                    "Element definition for {} not found, nested type {} cannot be generated.",
+                                    nestedConfiguration.getElementId(),
+                                    nestedConfiguration.getClassName());
+                        }
                     }
                     // Distribute the fixed values between top-level and nested classes.
                     try {
@@ -199,14 +212,11 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 
     /**
      * Creates the nested type information object.
-     *
-     * @param elementTree
-     * @return
-     * @throws GeneratorException
      */
     private ITypeInformation buildNestedType(
             StructureDefinitionClassConfiguration topLevelConfiguration,
             NestedClassConfiguration nestedConfiguration,
+            IElementTreeNode elementTreeNode,
             URI uri,
             IStructureDefinitionAccessor topLevelAccessor,
             IElementTree elementTree)
@@ -228,6 +238,16 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         // Determine the type code of the element (for now we assume there's only one type code and ignore the profile).
         final var typeCode = determineNestedElementTypeCode(uri, topLevelAccessor, elementId, elementNode);
 
+        // Determine the type specifications of the element
+        ImmutableCollection<ITypeSpecification> typeSpecifications;
+        try {
+            typeSpecifications =
+                    this.structureDefinitionIntrospector.getTypeSpecifications(elementTreeNode.getSnapshotElement());
+        } catch (final FhirException e) {
+            throw logger.throwing(new GeneratorException(
+                    String.format("Unable to determine type specifications for element %s", elementId), e));
+        }
+
         // Determine the annotation to put on the nested class.
         Optional<ClassAnnotation> classAnnotation;
         URI baseDefinition;
@@ -248,6 +268,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withResourceURI(uri)
                 .withVersionedResourceUrl(topLevelAccessor.getVersionedUrl())
                 .withElementId(Optional.of(elementId))
+                .withParentTypeSpecifications(typeSpecifications)
                 .withGenerated(true)
                 .withDefinitionName(typeCode)
                 .withClassAnnotation(classAnnotation)

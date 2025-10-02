@@ -1094,6 +1094,9 @@ class TypeInformationBuilderIT {
                     assertThat(nestedNameType.getVersionedResourceUrl())
                             .isEqualTo(topLevelType.getVersionedResourceUrl());
                     assertThat(nestedNameType.isGenerated()).isTrue();
+                    assertThat(nestedNameType.getParentTypeSpecifications())
+                            .anySatisfy(
+                                    ts -> assertThat(ts.getTypeCode().code()).isEqualTo("HumanName"));
                     assertThat(nestedNameType.getDefinitionName()).isEqualTo("HumanName");
                     assertThat(nestedNameType.getDescription()).isEmpty();
                     assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
@@ -1126,6 +1129,9 @@ class TypeInformationBuilderIT {
                     assertThat(nestedContactType.getVersionedResourceUrl())
                             .isEqualTo(topLevelType.getVersionedResourceUrl());
                     assertThat(nestedContactType.isGenerated()).isTrue();
+                    assertThat(nestedContactType.getParentTypeSpecifications())
+                            .anySatisfy(
+                                    ts -> assertThat(ts.getTypeCode().code()).isEqualTo("BackboneElement"));
                     assertThat(nestedContactType.getDefinitionName()).isEqualTo("BackboneElement");
                     assertThat(nestedContactType.getDescription()).isEmpty();
                     assertThat(nestedContactType.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
@@ -1160,20 +1166,23 @@ class TypeInformationBuilderIT {
                 .filteredOn(t -> t.getElementId().orElse("").equals("Address.line"))
                 .as("generated nested type for Address.line")
                 .singleElement()
-                .satisfies(nestedNameType -> {
-                    assertThat(nestedNameType.getResourceURI()).isEqualTo(topLevelType.getResourceURI());
-                    assertThat(nestedNameType.getVersionedResourceUrl())
+                .satisfies(nestedLineType -> {
+                    assertThat(nestedLineType.getResourceURI()).isEqualTo(topLevelType.getResourceURI());
+                    assertThat(nestedLineType.getVersionedResourceUrl())
                             .isEqualTo(topLevelType.getVersionedResourceUrl());
-                    assertThat(nestedNameType.isGenerated()).isTrue();
-                    assertThat(nestedNameType.getDefinitionName()).isEqualTo("string");
-                    assertThat(nestedNameType.getDescription()).isEmpty();
-                    assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
-                    assertThat(nestedNameType.getTopLevelConfiguration()).isPresent();
-                    assertThat(nestedNameType.getNestedConfiguration()).isPresent();
-                    assertThat(nestedNameType.getAttributes())
+                    assertThat(nestedLineType.isGenerated()).isTrue();
+                    assertThat(nestedLineType.getParentTypeSpecifications())
+                            .anySatisfy(
+                                    ts -> assertThat(ts.getTypeCode().code()).isEqualTo("string"));
+                    assertThat(nestedLineType.getDefinitionName()).isEqualTo("string");
+                    assertThat(nestedLineType.getDescription()).isEmpty();
+                    assertThat(nestedLineType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
+                    assertThat(nestedLineType.getTopLevelConfiguration()).isPresent();
+                    assertThat(nestedLineType.getNestedConfiguration()).isPresent();
+                    assertThat(nestedLineType.getAttributes())
                             .as("attributes of nested type generated for Address.line")
                             .hasSize(2);
-                    assertThat(nestedNameType.getAttributes())
+                    assertThat(nestedLineType.getAttributes())
                             .filteredOn(a -> a.getElementId().equals("Address.line.extension:streetName"))
                             .singleElement()
                             .satisfies(attribute -> {
@@ -1185,7 +1194,7 @@ class TypeInformationBuilderIT {
                                 assertThat(attribute.getExtensionUrl())
                                         .contains("http://hl7.org/fhir/StructureDefinition/iso21090-ADXP-streetName");
                             });
-                    assertThat(nestedNameType.getAttributes())
+                    assertThat(nestedLineType.getAttributes())
                             .filteredOn(a -> a.getElementId().equals("Address.line.extension:houseNumber"))
                             .singleElement()
                             .satisfies(attribute -> {
@@ -1197,7 +1206,7 @@ class TypeInformationBuilderIT {
                                 assertThat(attribute.getExtensionUrl())
                                         .contains("http://hl7.org/fhir/StructureDefinition/iso21090-ADXP-houseNumber");
                             });
-                    assertThat(nestedNameType.getNestedTypes())
+                    assertThat(nestedLineType.getNestedTypes())
                             .as("nested types of nested type generated for Address.line")
                             .isEmpty();
                 });
@@ -1212,17 +1221,20 @@ class TypeInformationBuilderIT {
                 .filteredOn(t -> t.getElementId().orElse("").equals("Patient.gender"))
                 .as("generated nested type for Patient.gender")
                 .singleElement()
-                .satisfies(nestedNameType -> {
-                    assertThat(nestedNameType.getResourceURI()).isEqualTo(topLevelType.getResourceURI());
-                    assertThat(nestedNameType.getVersionedResourceUrl())
+                .satisfies(nestedGenderType -> {
+                    assertThat(nestedGenderType.getResourceURI()).isEqualTo(topLevelType.getResourceURI());
+                    assertThat(nestedGenderType.getVersionedResourceUrl())
                             .isEqualTo(topLevelType.getVersionedResourceUrl());
-                    assertThat(nestedNameType.isGenerated()).isTrue();
-                    assertThat(nestedNameType.getDefinitionName()).isEqualTo("code");
-                    assertThat(nestedNameType.getDescription()).isEmpty();
-                    assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
-                    assertThat(nestedNameType.getTopLevelConfiguration()).isPresent();
-                    assertThat(nestedNameType.getNestedConfiguration()).isPresent();
-                    assertThat(nestedNameType.getAttributes())
+                    assertThat(nestedGenderType.isGenerated()).isTrue();
+                    assertThat(nestedGenderType.getParentTypeSpecifications())
+                            .anySatisfy(
+                                    ts -> assertThat(ts.getTypeCode().code()).isEqualTo("code"));
+                    assertThat(nestedGenderType.getDefinitionName()).isEqualTo("code");
+                    assertThat(nestedGenderType.getDescription()).isEmpty();
+                    assertThat(nestedGenderType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
+                    assertThat(nestedGenderType.getTopLevelConfiguration()).isPresent();
+                    assertThat(nestedGenderType.getNestedConfiguration()).isPresent();
+                    assertThat(nestedGenderType.getAttributes())
                             .as("attributes of nested type generated for Patient.gender")
                             .singleElement()
                             .satisfies(attribute -> {
@@ -1236,7 +1248,7 @@ class TypeInformationBuilderIT {
                                         .contains(
                                                 "http://fhlintstone.de/test/pkg0025/StructureDefinition/ExtensionGenderString");
                             });
-                    assertThat(nestedNameType.getNestedTypes())
+                    assertThat(nestedGenderType.getNestedTypes())
                             .as("nested types of nested type generated for Patient.gender")
                             .isEmpty();
                 });

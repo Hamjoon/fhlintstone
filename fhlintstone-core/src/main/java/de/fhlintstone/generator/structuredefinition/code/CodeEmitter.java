@@ -95,6 +95,8 @@ public class CodeEmitter implements ICodeEmitter {
                 topLevelClass.getClassName().canonicalName(),
                 topLevelClass.getStructureDefinitionName());
         final var topLevelClassBuilder = initializeTopLevelBuilder(topLevelClass);
+        addAttributes(topLevelClassBuilder, topLevelClass);
+        generateConstructors(topLevelClassBuilder, topLevelClass);
         generateCommonMethods(topLevelClassBuilder, topLevelClass);
         generateMethodFhirType(topLevelClassBuilder, topLevelClass);
         for (final var nestedClass : topLevelClass.getNestedClasses()) {
@@ -103,6 +105,8 @@ public class CodeEmitter implements ICodeEmitter {
                     nestedClass.getClassName().canonicalName(),
                     nestedClass.getElementId());
             final var nestedClassBuilder = initializeNestedBuilder(topLevelClass, nestedClass);
+            addAttributes(nestedClassBuilder, nestedClass);
+            generateConstructors(nestedClassBuilder, nestedClass);
             generateCommonMethods(nestedClassBuilder, nestedClass);
             topLevelClassBuilder.addType(nestedClassBuilder.build());
         }
@@ -192,34 +196,6 @@ public class CodeEmitter implements ICodeEmitter {
     }
 
     /**
-     * Generates the methods that are common to top-level and nested classes.
-     */
-    private void generateCommonMethods(final Builder classBuilder, IClassData classData) throws GeneratorException {
-        addAttributes(classBuilder, classData);
-        addAccessors(classBuilder, classData);
-        generateMethodAddChild(classBuilder, classData);
-        generateMethodCopy(classBuilder, classData);
-        generateMethodEqualsDeep(classBuilder, classData);
-        generateMethodEqualsShallow(classBuilder, classData);
-        generateMethodIsEmpty(classBuilder, classData);
-        generateMethodGetNamedProperty(classBuilder, classData);
-        generateMethodGetProperty(classBuilder, classData);
-        generateMethodGetTypesForProperty(classBuilder, classData);
-        generateMethodListChildren(classBuilder, classData);
-        generateMethodMakeProperty(classBuilder, classData);
-        generateMethodRemoveChild(classBuilder, classData);
-        generateMethodSetPropertyByHash(classBuilder, classData);
-        generateMethodSetPropertyByName(classBuilder, classData);
-        if (classData.isDerivedFromPrimitiveType()) {
-            generateMethodGetExtension(classBuilder, classData);
-            generateMethodHasExtension(classBuilder, classData);
-            generateMethodGetModifierExtension(classBuilder, classData);
-            generateMethodHasModifierExtension(classBuilder, classData);
-        }
-        generateMethodCreate(classBuilder, classData);
-    }
-
-    /**
      * Generates the attributes added to the implementation class.
      */
     private void addAttributes(TypeSpec.Builder classBuilder, IClassData classData) {
@@ -252,6 +228,108 @@ public class CodeEmitter implements ICodeEmitter {
 
             classBuilder.addField(attributeBuilder.build());
         }
+        logger.exit();
+    }
+
+    /**
+     * Generates the constructors, if required.
+     */
+    private void generateConstructors(final Builder classBuilder, IClassData classData) throws GeneratorException {
+        logger.entry(classData);
+        for (final var constructor : classData.getConstructors()) {
+            final String superclassName = determineShortName(classData.getSuperclassName());
+
+            // assemble the signature with the superclass name (e.g. "Enumeration#Enumeration(EnumFactory, Enum,
+            // Element)")
+            final var superclassSignatureBuilder = new StringBuilder();
+            superclassSignatureBuilder.append(superclassName);
+            superclassSignatureBuilder.append("#");
+            superclassSignatureBuilder.append(superclassName);
+            superclassSignatureBuilder.append("(");
+            superclassSignatureBuilder.append(constructor.getParameters().stream()
+                    .map(param -> determineShortName(param.type()))
+                    .collect(Collectors.joining(", ")));
+            superclassSignatureBuilder.append(")");
+            final var signature = superclassSignatureBuilder.toString();
+            logger.debug("Generating constructor {}", signature);
+
+            // assemble the Javadoc text block
+            final var javadocBuilder = new StringBuilder();
+            javadocBuilder.append("Inherited constructor.\n");
+            javadocBuilder.append(String.format("@see %s%n", signature));
+            constructor.getParameters().stream()
+                    .forEach(p -> javadocBuilder.append(
+                            String.format("@param %s see constructor of superclass%n", p.name())));
+            if (constructor.isDeprecated()) {
+                javadocBuilder.append("@deprecated see constructor of superclass\n");
+            }
+            final var javadoc = javadocBuilder.toString();
+
+            // assemble the super-constructor call
+            final var superCallBuilder = new StringBuilder();
+            superCallBuilder.append("super(");
+            superCallBuilder.append(constructor.getParameters().stream()
+                    .map(param -> param.name())
+                    .collect(Collectors.joining(", ")));
+            superCallBuilder.append(")");
+            final var superCall = superCallBuilder.toString();
+
+            // add the constructor
+            final var constructorSpec = MethodSpec.constructorBuilder()
+                    .addModifiers(Modifier.PUBLIC)
+                    .addJavadoc(javadoc)
+                    .addStatement(superCall);
+            if (constructor.isDeprecated()) {
+                constructorSpec.addAnnotation(Deprecated.class);
+            }
+            constructor.getParameters().forEach(p -> constructorSpec.addParameter(p.type(), p.name()));
+            classBuilder.addMethod(constructorSpec.build());
+        }
+        logger.exit();
+    }
+
+    /**
+     * Determines the short name of the type (attempting to abbreviate e.g. "org.hl7.fhir.r4.model.Address" to
+     * "Address").
+     *
+     * @param typeName
+     * @return the short name of the type
+     */
+    private String determineShortName(final TypeName typeName) {
+        logger.entry(typeName);
+        String result = typeName.toString();
+        if (typeName instanceof final ClassName cn) {
+            result = cn.simpleName();
+        }
+        return logger.exit(result);
+    }
+
+    /**
+     * Generates the methods that are common to top-level and nested classes.
+     */
+    private void generateCommonMethods(final Builder classBuilder, IClassData classData) throws GeneratorException {
+        logger.entry(classData);
+        addAccessors(classBuilder, classData);
+        generateMethodAddChild(classBuilder, classData);
+        generateMethodCopy(classBuilder, classData);
+        generateMethodEqualsDeep(classBuilder, classData);
+        generateMethodEqualsShallow(classBuilder, classData);
+        generateMethodIsEmpty(classBuilder, classData);
+        generateMethodGetNamedProperty(classBuilder, classData);
+        generateMethodGetProperty(classBuilder, classData);
+        generateMethodGetTypesForProperty(classBuilder, classData);
+        generateMethodListChildren(classBuilder, classData);
+        generateMethodMakeProperty(classBuilder, classData);
+        generateMethodRemoveChild(classBuilder, classData);
+        generateMethodSetPropertyByHash(classBuilder, classData);
+        generateMethodSetPropertyByName(classBuilder, classData);
+        if (classData.isDerivedFromPrimitiveType()) {
+            generateMethodGetExtension(classBuilder, classData);
+            generateMethodHasExtension(classBuilder, classData);
+            generateMethodGetModifierExtension(classBuilder, classData);
+            generateMethodHasModifierExtension(classBuilder, classData);
+        }
+        generateMethodCreate(classBuilder, classData);
         logger.exit();
     }
 

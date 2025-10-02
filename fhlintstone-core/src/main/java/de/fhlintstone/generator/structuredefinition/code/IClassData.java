@@ -19,6 +19,7 @@
  */
 package de.fhlintstone.generator.structuredefinition.code;
 
+import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
@@ -33,14 +34,14 @@ import java.util.Optional;
 public interface IClassData {
 
     /**
-     * The name of the generated class.
+     * Determines the name of the generated class.
      *
      * @return the name of the generated class
      */
     ClassName getClassName();
 
     /**
-     * The type of the super class this class is derived from.
+     * Determines the type of the super class this class is derived from.
      *
      * @return the type the class is derived from
      */
@@ -77,7 +78,7 @@ public interface IClassData {
     boolean isDerivedFromPrimitiveType();
 
     /**
-     * The class annotation mode.
+     * Determines the class annotation mode.
      *
      * @return the class annotation mode
      * @see ClassAnnotation
@@ -85,14 +86,22 @@ public interface IClassData {
     Optional<ClassAnnotation> getClassAnnotation();
 
     /**
-     * The list of class attributes.
+     * Determines the list of constructors to generate. Note that these objects currently only describe inherited
+     * constructors, i.e. constructors that only call the constructor of the superclass with the same signature.
+     *
+     * @return the list of constructors to generate
+     */
+    ImmutableCollection<IClassConstructor> getConstructors();
+
+    /**
+     * Determines the list of class attributes.
      *
      * @return the list of attributes
      */
     ImmutableList<IClassAttribute> getAttributes();
 
     /**
-     * The list of rules to generate the fixed or pattern value supply method.
+     * Determines the list of rules to generate the fixed or pattern value supply method.
      *
      * @return the list of rules to generate the fixed or pattern value supply method
      */

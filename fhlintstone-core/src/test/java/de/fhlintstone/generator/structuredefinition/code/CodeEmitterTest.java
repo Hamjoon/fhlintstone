@@ -61,10 +61,16 @@ import org.hl7.fhir.r4.model.CodeType;
 import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.Configuration;
+import org.hl7.fhir.r4.model.Element;
+import org.hl7.fhir.r4.model.EnumFactory;
+import org.hl7.fhir.r4.model.Enumeration;
+import org.hl7.fhir.r4.model.Enumerations;
+import org.hl7.fhir.r4.model.Enumerations.AdministrativeGender;
 import org.hl7.fhir.r4.model.Extension;
 import org.hl7.fhir.r4.model.IntegerType;
 import org.hl7.fhir.r4.model.PositiveIntType;
 import org.hl7.fhir.r4.model.Property;
+import org.hl7.fhir.r4.model.Quantity.QuantityComparator;
 import org.hl7.fhir.r4.model.StringType;
 import org.hl7.fhir.r4.model.Type;
 import org.hl7.fhir.r4.model.UriType;
@@ -131,6 +137,7 @@ class CodeEmitterTest {
         when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
         when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
         when(classData.getDescription()).thenReturn(Optional.empty());
+        when(classData.getConstructors()).thenReturn(ImmutableList.of());
         when(classData.getAttributes()).thenReturn(ImmutableList.of());
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
         when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
@@ -153,6 +160,7 @@ class CodeEmitterTest {
         when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
         when(classData.getDescription()).thenReturn(Optional.empty());
         when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+        when(classData.getConstructors()).thenReturn(ImmutableList.of());
         when(classData.getAttributes()).thenReturn(ImmutableList.of());
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
         when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
@@ -175,6 +183,7 @@ class CodeEmitterTest {
         when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
         when(classData.getDescription()).thenReturn(Optional.of("The Description Of The StructureDefinition"));
         when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+        when(classData.getConstructors()).thenReturn(ImmutableList.of());
         when(classData.getAttributes()).thenReturn(ImmutableList.of());
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
         when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
@@ -197,6 +206,7 @@ class CodeEmitterTest {
         when(classData.getDescription()).thenReturn(Optional.empty());
         when(classData.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.RESOURCE));
         when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+        when(classData.getConstructors()).thenReturn(ImmutableList.of());
         when(classData.getAttributes()).thenReturn(ImmutableList.of());
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
         when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
@@ -222,6 +232,7 @@ class CodeEmitterTest {
         when(classData.getDescription()).thenReturn(Optional.empty());
         when(classData.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.DATATYPE));
         when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+        when(classData.getConstructors()).thenReturn(ImmutableList.of());
         when(classData.getAttributes()).thenReturn(ImmutableList.of());
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
         when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
@@ -246,6 +257,7 @@ class CodeEmitterTest {
         when(classData.getDescription()).thenReturn(Optional.empty());
         when(classData.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.BLOCK));
         when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+        when(classData.getConstructors()).thenReturn(ImmutableList.of());
         when(classData.getAttributes()).thenReturn(ImmutableList.of());
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
         when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
@@ -319,6 +331,7 @@ class CodeEmitterTest {
         when(inputAttribute2.getAccessorGenerationMode())
                 .thenReturn(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_PRIMITIVE);
 
+        when(classData.getConstructors()).thenReturn(ImmutableList.of());
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute1, inputAttribute2));
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
         when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
@@ -399,6 +412,7 @@ class CodeEmitterTest {
         when(inputAttribute.getAccessorGenerationMode())
                 .thenReturn(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_PRIMITIVE);
 
+        when(classData.getConstructors()).thenReturn(ImmutableList.of());
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
         when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
@@ -464,6 +478,7 @@ class CodeEmitterTest {
         when(inputAttribute2.getAccessorGenerationMode())
                 .thenReturn(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_ELEMENT);
 
+        when(classData.getConstructors()).thenReturn(ImmutableList.of());
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute1, inputAttribute2));
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
         when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
@@ -523,6 +538,7 @@ class CodeEmitterTest {
                 .thenReturn(AccessorGenerationMode.SINGLE_TYPE_REPEATING_PRIMITIVE);
         when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of());
 
+        when(classData.getConstructors()).thenReturn(ImmutableList.of());
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
         when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
@@ -581,6 +597,7 @@ class CodeEmitterTest {
                 .thenReturn(AccessorGenerationMode.SINGLE_TYPE_REPEATING_ELEMENT);
         when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of());
 
+        when(classData.getConstructors()).thenReturn(ImmutableList.of());
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
         when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
@@ -642,6 +659,7 @@ class CodeEmitterTest {
         when(inputAttribute.isMultiType()).thenReturn(true);
         when(inputAttribute.getAccessorGenerationMode()).thenReturn(AccessorGenerationMode.MULTI_TYPE_NON_REPEATING);
 
+        when(classData.getConstructors()).thenReturn(ImmutableList.of());
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
         when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
@@ -725,6 +743,7 @@ class CodeEmitterTest {
         when(inputAttribute.isMultiType()).thenReturn(true);
         when(inputAttribute.getAccessorGenerationMode()).thenReturn(AccessorGenerationMode.MULTI_TYPE_REPEATING);
 
+        when(classData.getConstructors()).thenReturn(ImmutableList.of());
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
         when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
@@ -801,6 +820,7 @@ class CodeEmitterTest {
         when(inputAttribute.isExtension()).thenReturn(true);
         when(inputAttribute.getExtensionUrl()).thenReturn(Optional.of("http://the.extension.definition"));
 
+        when(classData.getConstructors()).thenReturn(ImmutableList.of());
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
         when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
@@ -847,6 +867,7 @@ class CodeEmitterTest {
         when(inputAttribute.isExtension()).thenReturn(true);
         when(inputAttribute.getExtensionUrl()).thenReturn(Optional.of("http://the.extension.definition"));
 
+        when(classData.getConstructors()).thenReturn(ImmutableList.of());
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
         when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
@@ -893,6 +914,7 @@ class CodeEmitterTest {
         when(inputAttribute.isModifierExtension()).thenReturn(true);
         when(inputAttribute.getExtensionUrl()).thenReturn(Optional.of("http://the.extension.definition"));
 
+        when(classData.getConstructors()).thenReturn(ImmutableList.of());
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
         when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
@@ -942,6 +964,7 @@ class CodeEmitterTest {
         when(inputAttribute.isModifierExtension()).thenReturn(true);
         when(inputAttribute.getExtensionUrl()).thenReturn(Optional.of("http://the.extension.definition"));
 
+        when(classData.getConstructors()).thenReturn(ImmutableList.of());
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
         when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
@@ -954,6 +977,265 @@ class CodeEmitterTest {
                 .isNotEqualTo(generatedClass);
         assertThat(generatedClass.getMethod("getModifierExtension").getDeclaringClass())
                 .isNotEqualTo(generatedClass);
+    }
+
+    // ======================================================================================================
+    // ==
+    // == constructors
+    // ==
+    // ======================================================================================================
+
+    @Test
+    void test_ConstructorGeneration_TopLevelClass_NoParams() throws GeneratorException {
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
+        final ClassName className = ClassName.get(PACKAGE_NAME, "ConstructorGeneration_TopLevelClass_NoParams");
+        when(classData.getClassName()).thenReturn(className);
+        when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Address"));
+        when(classData.isAbstractClass()).thenReturn(false);
+        when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+        when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+        when(classData.getDescription()).thenReturn(Optional.empty());
+        when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+        final var constructor1 = mock(IClassConstructor.class);
+        when(constructor1.isDeprecated()).thenReturn(false);
+        when(constructor1.getParameters()).thenReturn(ImmutableList.of());
+
+        when(classData.getConstructors()).thenReturn(ImmutableList.of(constructor1));
+        when(classData.getAttributes()).thenReturn(ImmutableList.of());
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
+
+        this.emitter.generate(classData);
+        final var generatedClass = compileSourceFile(className);
+        assertThat(generatedClass.getConstructors())
+                .as("constructors")
+                .singleElement()
+                .satisfies(actualConstructor -> {
+                    assertThat(actualConstructor.getParameters())
+                            .as("constructor parameters")
+                            .isEmpty();
+                    assertThat(actualConstructor.getAnnotations()).isEmpty();
+                });
+    }
+
+    @Test
+    void test_ConstructorGeneration_TopLevelClass_NoParams_Deprecated() throws GeneratorException {
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
+        final ClassName className =
+                ClassName.get(PACKAGE_NAME, "ConstructorGeneration_TopLevelClass_NoParams_Deprecated");
+        when(classData.getClassName()).thenReturn(className);
+        when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Address"));
+        when(classData.isAbstractClass()).thenReturn(false);
+        when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+        when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+        when(classData.getDescription()).thenReturn(Optional.empty());
+        when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+        final var constructor1 = mock(IClassConstructor.class);
+        when(constructor1.isDeprecated()).thenReturn(true);
+        when(constructor1.getParameters()).thenReturn(ImmutableList.of());
+
+        when(classData.getConstructors()).thenReturn(ImmutableList.of(constructor1));
+        when(classData.getAttributes()).thenReturn(ImmutableList.of());
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
+
+        this.emitter.generate(classData);
+        final var generatedClass = compileSourceFile(className);
+        assertThat(generatedClass.getConstructors())
+                .as("constructors")
+                .singleElement()
+                .satisfies(actualConstructor -> {
+                    assertThat(actualConstructor.getParameters())
+                            .as("constructor parameters")
+                            .isEmpty();
+                    assertThat(actualConstructor.getAnnotations())
+                            .singleElement()
+                            .isInstanceOf(Deprecated.class);
+                });
+    }
+
+    @Test
+    void test_ConstructorGeneration_TopLevelClass_SingleParameter() throws GeneratorException {
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
+        final ClassName className = ClassName.get(PACKAGE_NAME, "ConstructorGeneration_TopLevelClass_SingleParameter");
+        when(classData.getClassName()).thenReturn(className);
+        when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Quantity"));
+        when(classData.isAbstractClass()).thenReturn(false);
+        when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+        when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+        when(classData.getDescription()).thenReturn(Optional.empty());
+        when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+        // a parameterless constructor must be present for the copy() method to work
+        final var constructor1 = mock(IClassConstructor.class);
+        when(constructor1.isDeprecated()).thenReturn(false);
+        when(constructor1.getParameters()).thenReturn(ImmutableList.of());
+
+        final var constructor2 = mock(IClassConstructor.class);
+        when(constructor2.isDeprecated()).thenReturn(false);
+        when(constructor2.getParameters())
+                .thenReturn(ImmutableList.of(new IClassConstructor.ConstructorParameter(TypeName.DOUBLE, "theValue")));
+
+        when(classData.getConstructors()).thenReturn(ImmutableList.of(constructor1, constructor2));
+        when(classData.getAttributes()).thenReturn(ImmutableList.of());
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
+
+        this.emitter.generate(classData);
+        final var generatedClass = compileSourceFile(className);
+        assertThat(generatedClass.getConstructors())
+                .as("constructors")
+                .hasSize(2)
+                .anySatisfy(actualConstructor -> {
+                    assertThat(actualConstructor.getParameters())
+                            .as("constructor parameters")
+                            .singleElement()
+                            .satisfies(actualParameter -> {
+                                assertThat(actualParameter.getType()).isEqualTo(Double.TYPE);
+                            });
+                    assertThat(actualConstructor.getAnnotations()).isEmpty();
+                });
+    }
+
+    @Test
+    void test_ConstructorGeneration_TopLevelClass_MultipleParameters() throws GeneratorException {
+        final ITopLevelClass classData = mock(ITopLevelClass.class);
+        final ClassName className =
+                ClassName.get(PACKAGE_NAME, "ConstructorGeneration_TopLevelClass_MultipleParameters");
+        when(classData.getClassName()).thenReturn(className);
+        when(classData.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Quantity"));
+        when(classData.isAbstractClass()).thenReturn(false);
+        when(classData.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+        when(classData.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+        when(classData.getDescription()).thenReturn(Optional.empty());
+        when(classData.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+        // a parameterless constructor must be present for the copy() method to work
+        final var constructor1 = mock(IClassConstructor.class);
+        when(constructor1.isDeprecated()).thenReturn(false);
+        when(constructor1.getParameters()).thenReturn(ImmutableList.of());
+
+        final var constructor2 = mock(IClassConstructor.class);
+        when(constructor2.isDeprecated()).thenReturn(false);
+        when(constructor2.getParameters())
+                .thenReturn(ImmutableList.of(
+                        new IClassConstructor.ConstructorParameter(
+                                ClassName.get(QuantityComparator.class), "theComparator"),
+                        new IClassConstructor.ConstructorParameter(TypeName.DOUBLE, "theValue"),
+                        new IClassConstructor.ConstructorParameter(ClassName.get(String.class), "theSystem"),
+                        new IClassConstructor.ConstructorParameter(ClassName.get(String.class), "theCode"),
+                        new IClassConstructor.ConstructorParameter(ClassName.get(String.class), "theUnit")));
+        when(classData.getConstructors()).thenReturn(ImmutableList.of(constructor1, constructor2));
+        when(classData.getAttributes()).thenReturn(ImmutableList.of());
+        when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
+        when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
+
+        this.emitter.generate(classData);
+        final var generatedClass = compileSourceFile(className);
+        assertThat(generatedClass.getConstructors())
+                .as("constructors")
+                .hasSize(2)
+                .anySatisfy(actualConstructor -> {
+                    assertThat(actualConstructor.getParameters())
+                            .as("constructor parameters")
+                            .hasSize(5);
+                    assertThat(actualConstructor.getAnnotations()).isEmpty();
+                });
+    }
+
+    @Test
+    void test_ConstructorGeneration_NestedClass_ForEnum() throws GeneratorException {
+        final ITopLevelClass topLevelClass = mock(ITopLevelClass.class);
+        final ClassName topLevelClassName = ClassName.get(PACKAGE_NAME, "ConstructorGeneration_NestedClass_ForEnum");
+        when(topLevelClass.getClassName()).thenReturn(topLevelClassName);
+        when(topLevelClass.getSuperclassName()).thenReturn(ClassName.get("org.hl7.fhir.r4.model", "Extension"));
+        when(topLevelClass.isAbstractClass()).thenReturn(false);
+        when(topLevelClass.getStructureDefinitionName()).thenReturn("TheStructureDefinition");
+        when(topLevelClass.getStructureDefinitionURL()).thenReturn("http://the.structure.definition");
+        when(topLevelClass.getDescription()).thenReturn(Optional.empty());
+        when(topLevelClass.getOutputPath()).thenReturn(OUTPUT_PATH);
+
+        final INestedClass nestedClass = mock(INestedClass.class);
+        final ClassName nestedClassName = topLevelClassName.nestedClass("MyNestedClass");
+        when(nestedClass.getClassName()).thenReturn(nestedClassName);
+        when(nestedClass.getSuperclassName())
+                .thenReturn(ParameterizedTypeName.get(Enumeration.class, Enumerations.AdministrativeGender.class));
+        when(nestedClass.getElementId()).thenReturn("My.Element.id");
+        when(nestedClass.isAbstractClass()).thenReturn(false);
+
+        // a parameterless constructor must be present for the copy() method to work
+        final var nestedConstructor1 = mock(IClassConstructor.class);
+        when(nestedConstructor1.isDeprecated()).thenReturn(true);
+        when(nestedConstructor1.getParameters()).thenReturn(ImmutableList.of());
+
+        final var nestedConstructor2 = mock(IClassConstructor.class);
+        when(nestedConstructor2.isDeprecated()).thenReturn(false);
+        when(nestedConstructor2.getParameters())
+                .thenReturn(ImmutableList.of(
+                        new IClassConstructor.ConstructorParameter(
+                                ParameterizedTypeName.get(EnumFactory.class, AdministrativeGender.class),
+                                "theEnumFactory"),
+                        new IClassConstructor.ConstructorParameter(
+                                ClassName.get(AdministrativeGender.class), "theValue"),
+                        new IClassConstructor.ConstructorParameter(ClassName.get(Element.class), "source")));
+
+        final var nestedConstructor3 = mock(IClassConstructor.class);
+        when(nestedConstructor3.isDeprecated()).thenReturn(false);
+        when(nestedConstructor3.getParameters())
+                .thenReturn(ImmutableList.of(
+                        new IClassConstructor.ConstructorParameter(
+                                ParameterizedTypeName.get(EnumFactory.class, AdministrativeGender.class),
+                                "theEnumFactory"),
+                        new IClassConstructor.ConstructorParameter(
+                                ClassName.get(AdministrativeGender.class), "theValue")));
+
+        final var nestedConstructor4 = mock(IClassConstructor.class);
+        when(nestedConstructor4.isDeprecated()).thenReturn(false);
+        when(nestedConstructor4.getParameters())
+                .thenReturn(ImmutableList.of(
+                        new IClassConstructor.ConstructorParameter(
+                                ParameterizedTypeName.get(EnumFactory.class, AdministrativeGender.class),
+                                "theEnumFactory"),
+                        new IClassConstructor.ConstructorParameter(ClassName.get(String.class), "theValue")));
+
+        final var nestedConstructor5 = mock(IClassConstructor.class);
+        when(nestedConstructor5.isDeprecated()).thenReturn(false);
+        when(nestedConstructor5.getParameters())
+                .thenReturn(ImmutableList.of(new IClassConstructor.ConstructorParameter(
+                        ParameterizedTypeName.get(EnumFactory.class, AdministrativeGender.class), "theEnumFactory")));
+
+        when(nestedClass.getConstructors())
+                .thenReturn(ImmutableList.of(
+                        nestedConstructor1,
+                        nestedConstructor2,
+                        nestedConstructor3,
+                        nestedConstructor4,
+                        nestedConstructor5));
+        when(nestedClass.getAttributes()).thenReturn(ImmutableList.of());
+        when(nestedClass.getFixedValueRules()).thenReturn(ImmutableList.of());
+
+        // a parameterless constructor must be present for the copy() method to work
+        final var topLevelConstructor1 = mock(IClassConstructor.class);
+        when(topLevelConstructor1.isDeprecated()).thenReturn(false);
+        when(topLevelConstructor1.getParameters()).thenReturn(ImmutableList.of());
+
+        when(topLevelClass.getConstructors()).thenReturn(ImmutableList.of(topLevelConstructor1));
+        when(topLevelClass.getAttributes()).thenReturn(ImmutableList.of());
+        when(topLevelClass.getNestedClasses()).thenReturn(ImmutableList.of(nestedClass));
+        when(topLevelClass.getFixedValueRules()).thenReturn(ImmutableList.of());
+
+        this.emitter.generate(topLevelClass);
+        final var generatedTopLevelClass = compileSourceFile(topLevelClassName);
+        assertThat(generatedTopLevelClass.getConstructors())
+                .as("top-level constructors")
+                .hasSize(1);
+        assertThat(generatedTopLevelClass.getDeclaredClasses()).singleElement().satisfies(generatedNestedClass -> {
+            assertThat(generatedNestedClass.getConstructors())
+                    .as("nested constructors")
+                    .hasSize(5);
+        });
     }
 
     // ======================================================================================================
@@ -992,6 +1274,7 @@ class CodeEmitterTest {
                 .thenReturn(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_PRIMITIVE);
         when(inputAttribute.getAnnotations()).thenReturn(ImmutableList.of());
 
+        when(classData.getConstructors()).thenReturn(ImmutableList.of());
         when(classData.getAttributes()).thenReturn(ImmutableList.of(inputAttribute));
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
         when(classData.getFixedValueRules()).thenReturn(ImmutableList.of());
@@ -1104,9 +1387,11 @@ class CodeEmitterTest {
         when(topLevelinputAttribute.getAccessorGenerationMode())
                 .thenReturn(AccessorGenerationMode.SINGLE_TYPE_NON_REPEATING_ELEMENT);
 
+        when(nestedClass.getConstructors()).thenReturn(ImmutableList.of());
         when(nestedClass.getAttributes()).thenReturn(ImmutableList.of(nestedInputAttribute));
         when(nestedClass.getFixedValueRules()).thenReturn(ImmutableList.of());
 
+        when(topLevelClass.getConstructors()).thenReturn(ImmutableList.of());
         when(topLevelClass.getAttributes()).thenReturn(ImmutableList.of(topLevelinputAttribute));
         when(topLevelClass.getNestedClasses()).thenReturn(ImmutableList.of(nestedClass));
         when(topLevelClass.getFixedValueRules()).thenReturn(ImmutableList.of());
@@ -1151,6 +1436,7 @@ class CodeEmitterTest {
         when(rule.isLiteral()).thenReturn(false);
         when(rule.getProperties()).thenReturn(ImmutableList.of());
 
+        when(classData.getConstructors()).thenReturn(ImmutableList.of());
         when(classData.getAttributes()).thenReturn(ImmutableList.of());
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
         when(classData.getFixedValueRules()).thenReturn(ImmutableList.of(rule));
@@ -1183,6 +1469,7 @@ class CodeEmitterTest {
         when(rule.isLiteral()).thenReturn(true);
         when(rule.getProperties()).thenReturn(ImmutableList.of());
 
+        when(classData.getConstructors()).thenReturn(ImmutableList.of());
         when(classData.getAttributes()).thenReturn(ImmutableList.of());
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
         when(classData.getFixedValueRules()).thenReturn(ImmutableList.of(rule));
@@ -1215,6 +1502,7 @@ class CodeEmitterTest {
         when(rule.isLiteral()).thenReturn(true);
         when(rule.getProperties()).thenReturn(ImmutableList.of());
 
+        when(classData.getConstructors()).thenReturn(ImmutableList.of());
         when(classData.getAttributes()).thenReturn(ImmutableList.of());
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
         when(classData.getFixedValueRules()).thenReturn(ImmutableList.of(rule));
@@ -1273,6 +1561,7 @@ class CodeEmitterTest {
         when(rule.getValue()).thenReturn(Optional.empty());
         when(rule.getProperties()).thenReturn(ImmutableList.of(ruleSystem, ruleCode, ruleUserSelected));
 
+        when(classData.getConstructors()).thenReturn(ImmutableList.of());
         when(classData.getAttributes()).thenReturn(ImmutableList.of());
         when(classData.getNestedClasses()).thenReturn(ImmutableList.of());
         when(classData.getFixedValueRules()).thenReturn(ImmutableList.of(rule));

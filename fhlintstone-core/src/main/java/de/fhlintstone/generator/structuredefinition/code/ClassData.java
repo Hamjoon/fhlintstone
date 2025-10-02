@@ -19,6 +19,7 @@
  */
 package de.fhlintstone.generator.structuredefinition.code;
 
+import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
@@ -58,9 +59,25 @@ public abstract class ClassData implements IClassData {
     @Getter
     private final Optional<ClassAnnotation> classAnnotation;
 
+    private final List<IClassConstructor> constructorList = new ArrayList<>();
+
     private final List<IClassAttribute> attributeList = new ArrayList<>();
 
     private final List<IFixedValueRule> fixedValueRuleList = new ArrayList<>();
+
+    @Override
+    public ImmutableCollection<IClassConstructor> getConstructors() {
+        return ImmutableList.copyOf(this.constructorList);
+    }
+
+    /**
+     * Adds an constructor to the class.
+     *
+     * @param constructor the constructor to add
+     */
+    public void addConstructor(IClassConstructor constructor) {
+        this.constructorList.add(constructor);
+    }
 
     @Override
     public ImmutableList<IClassAttribute> getAttributes() {
