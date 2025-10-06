@@ -23,6 +23,7 @@ import ca.uhn.fhir.context.FhirVersionEnum;
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
 import com.google.common.collect.ImmutableCollection;
+import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.UnsupportedFHIRVersionException;
 import de.fhlintstone.accessors.model.PrimitiveDatatype;
@@ -159,5 +160,10 @@ public class LocatorSelector implements IFrameworkTypeLocator {
     @Override
     public Optional<TypeName> determinePrimitiveType(TypeName frameworkType) {
         return this.locatorSupplier.get().determinePrimitiveType(frameworkType);
+    }
+
+    @Override
+    public ImmutableList<Constructor> determineConstructors(TypeName frameworkType) throws IllegalArgumentException {
+        return this.locatorSupplier.get().determineConstructors(frameworkType);
     }
 }

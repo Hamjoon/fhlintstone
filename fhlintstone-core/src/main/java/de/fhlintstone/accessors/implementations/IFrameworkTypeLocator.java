@@ -20,6 +20,7 @@
 package de.fhlintstone.accessors.implementations;
 
 import com.google.common.collect.ImmutableCollection;
+import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.model.PrimitiveDatatype;
 import de.fhlintstone.generator.structuredefinition.intermediate.ITypeMapper;
@@ -126,22 +127,23 @@ public interface IFrameworkTypeLocator {
 
     /**
      * Determines whether the type name provided is derived from the HAPI PrimititveType.
+     *
      * @param type the type name to check
      * @return <code>true</code> if the type name provided is derived from the HAPI PrimititveType
      */
     boolean isDerivedFromPrimitiveType(TypeName type);
 
     /**
-     * Determines the name of the method in the Base implementation that takes a Base reference,
-     * performs a type check and cast and returns the value of that type
+     * Determines the name of the method in the Base implementation that takes a Base reference, performs a type check
+     * and cast and returns the value of that type
+     *
      * @param targetType the target type to cast to
      * @return the name of the casting method, or an empty value if no method exists
      */
     Optional<String> getBaseCastingMethod(TypeName targetType);
 
     /**
-     * Creates a URI for the StructureDefinition reference, adding the prefix for
-     * FHIR default types if necessary.
+     * Creates a URI for the StructureDefinition reference, adding the prefix for FHIR default types if necessary.
      *
      * @param reference
      * @return a URI for the StructureDefinition reference
@@ -150,8 +152,7 @@ public interface IFrameworkTypeLocator {
     URI makeAbsoluteStructureDefinitionReference(String reference) throws URISyntaxException;
 
     /**
-     * Creates a URI for the ValueSet reference, adding the prefix for FHIR default
-     * ValueSets if necessary.
+     * Creates a URI for the ValueSet reference, adding the prefix for FHIR default ValueSets if necessary.
      *
      * @param reference
      * @return a URI for the ValueSet reference
@@ -160,9 +161,39 @@ public interface IFrameworkTypeLocator {
     URI makeAbsoluteValueSetReference(String reference) throws URISyntaxException;
 
     /**
-     * Determines the basic Java type (e.g. Integer, String) for a framework element type (e.g. IntegerType, StringType).
+     * Determines the basic Java type (e.g. Integer, String) for a framework element type (e.g. IntegerType,
+     * StringType).
+     *
      * @param frameworkType the framework element type to check
      * @return the matching basic Java type, if any
      */
     Optional<TypeName> determinePrimitiveType(TypeName frameworkType);
+
+    /**
+     * Describes a parameter of a constructor.
+     *
+     * @see #determineConstructors(TypeName)
+     */
+    record ConstructorParameter(String name, TypeName type) {}
+    ;
+
+    /**
+     * Describes a constructor of a framework class.
+     *
+     * @see #determineConstructors(TypeName)
+     */
+    record Constructor(ImmutableList<ConstructorParameter> parameters, boolean deprecated) {}
+    ;
+
+    /**
+     * Determines the constructors of the framework type. This method checks for some special cases (like known
+     * parameterized classes) and handles these. It will revert to a basic, reflection-based approach if no special
+     * handling is implemented.
+     *
+     * @param frameworkType the type to examine
+     * @return the constructors of the framework type
+     * @throws IllegalArgumentException if the argument does not refer to a resolvable framework class
+     *
+     */
+    ImmutableList<Constructor> determineConstructors(TypeName frameworkType) throws IllegalArgumentException;
 }

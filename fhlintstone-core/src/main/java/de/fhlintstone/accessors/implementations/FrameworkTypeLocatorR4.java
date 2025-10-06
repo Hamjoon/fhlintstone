@@ -19,6 +19,7 @@
  */
 package de.fhlintstone.accessors.implementations;
 
+import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ArrayTypeName;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.ParameterizedTypeName;
@@ -26,6 +27,7 @@ import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.model.PrimitiveDatatype;
 import de.fhlintstone.process.IContextProvider;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.Optional;
 import lombok.extern.slf4j.XSlf4j;
@@ -63,6 +65,7 @@ import org.hl7.fhir.r4.model.Dosage;
 import org.hl7.fhir.r4.model.Duration;
 import org.hl7.fhir.r4.model.Element;
 import org.hl7.fhir.r4.model.ElementDefinition;
+import org.hl7.fhir.r4.model.EnumFactory;
 import org.hl7.fhir.r4.model.Enumeration;
 import org.hl7.fhir.r4.model.Enumerations.AdministrativeGender;
 import org.hl7.fhir.r4.model.Expression;
@@ -570,5 +573,55 @@ class FrameworkTypeLocatorR4 extends FrameworkTypeLocatorBase {
         } else {
             return logger.exit(Optional.empty());
         }
+    }
+
+    @Override
+    protected boolean determineWiredConstructors(TypeName frameworkType, ArrayList<Constructor> result) {
+        logger.entry(frameworkType);
+        var wiredTypeFound = false;
+
+        if (frameworkType instanceof final ParameterizedTypeName frameworkParameterizedTypeName) {
+            // special case for implementations of org.hl7.fhir.r4.model.Enumeration<T extends Enum<?>>
+            if (frameworkParameterizedTypeName.rawType().equals(ClassName.get(Enumeration.class))) {
+                final var wrappedEnumerationType =
+                        frameworkParameterizedTypeName.typeArguments().getFirst();
+                final var factoryType =
+                        ParameterizedTypeName.get(ClassName.get(EnumFactory.class), wrappedEnumerationType);
+
+                // @Deprecated
+                // public Enumeration()
+                result.add(new Constructor(ImmutableList.of(), true));
+
+                // public Enumeration(EnumFactory<T> theEnumFactory)
+                result.add(new Constructor(
+                        ImmutableList.of(new ConstructorParameter("theEnumFactory", factoryType)), false));
+
+                // public Enumeration(EnumFactory<T> theEnumFactory, String theValue)
+                result.add(new Constructor(
+                        ImmutableList.of(
+                                new ConstructorParameter("theEnumFactory", factoryType),
+                                new ConstructorParameter("theValue", ClassName.get(String.class))),
+                        false));
+
+                // public Enumeration(EnumFactory<T> theEnumFactory, T theValue)
+                result.add(new Constructor(
+                        ImmutableList.of(
+                                new ConstructorParameter("theEnumFactory", factoryType),
+                                new ConstructorParameter("theValue", wrappedEnumerationType)),
+                        false));
+
+                // public Enumeration(EnumFactory<T> theEnumFactory, T theValue, Element source)
+                result.add(new Constructor(
+                        ImmutableList.of(
+                                new ConstructorParameter("theEnumFactory", factoryType),
+                                new ConstructorParameter("theValue", wrappedEnumerationType),
+                                new ConstructorParameter("source", ClassName.get(Element.class))),
+                        false));
+
+                wiredTypeFound = true;
+            }
+        }
+
+        return logger.exit(wiredTypeFound);
     }
 }

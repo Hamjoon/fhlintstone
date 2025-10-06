@@ -23,12 +23,14 @@ import ca.uhn.fhir.context.FhirContext;
 import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
+import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.implementations.ITypeSpecification.TypeReference;
 import de.fhlintstone.process.IContextProvider;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Optional;
 import java.util.regex.Pattern;
@@ -173,5 +175,77 @@ abstract class FrameworkTypeLocatorBase implements IFrameworkTypeLocator {
             }
         }
         return logger.exit(ImmutableList.copyOf(mappedTypes));
+    }
+
+    @Override
+    public ImmutableList<Constructor> determineConstructors(TypeName frameworkType) throws IllegalArgumentException {
+        logger.entry(frameworkType);
+        final var result = new ArrayList<Constructor>();
+        // try to find a (release-specific) hard-wired implementation
+        if (!determineWiredConstructors(frameworkType, result)) {
+            determineConstructorsUsingReflection(frameworkType, result);
+        }
+        return logger.exit(ImmutableList.copyOf(result));
+    }
+
+    /**
+     * Tries to determine the constructors of a framework type. This method is intended to provide hard-wired,
+     * release-specific implementations in the derived classes.
+     *
+     * @param frameworkType the type to examine
+     * @param result        the target list to add the constructors to
+     * @return <code>true</code> if a wired implementation was available, <code>false</code> if a generic,
+     *         reflection-based result should be used instead
+     */
+    protected abstract boolean determineWiredConstructors(TypeName frameworkType, ArrayList<Constructor> result);
+
+    /**
+     * Tries to determine the constructors of a framework type using a a generic,
+     *         reflection-based approach.
+     *
+     * @param frameworkType the type to examine
+     * @param result        the target list to add the constructors to
+     */
+    private void determineConstructorsUsingReflection(TypeName frameworkType, ArrayList<Constructor> result) {
+        logger.entry(frameworkType);
+        final var className = getRootClassName(frameworkType);
+        logger.debug("Using reflection to resolve class {}", className);
+        try {
+            final var classDescriptor = Class.forName(className);
+            for (final var constructorDescriptor : classDescriptor.getConstructors()) {
+                final var parameters = Arrays.stream(constructorDescriptor.getParameters())
+                        .map(p -> new ConstructorParameter(p.getName(), TypeName.get(p.getType())))
+                        .toList();
+                final var deprecated = constructorDescriptor.getAnnotation(Deprecated.class) != null;
+                final var constructor = new Constructor(ImmutableList.copyOf(parameters), deprecated);
+                result.add(constructor);
+            }
+        } catch (ClassNotFoundException | SecurityException e) {
+            throw logger.throwing(
+                    new IllegalArgumentException(String.format("Unable to access class %s", className), e));
+        }
+        logger.exit();
+    }
+
+    /**
+     * Determines the "root" class name (for ClassNames, the class itself; for ParameterizedClassNames, the name of the raw class);
+     * @param typeName the type to examine
+     * @return the "main" class name
+     */
+    protected String getRootClassName(TypeName typeName) {
+        String className;
+        switch (typeName) {
+            case final ClassName cn -> {
+                className = cn.canonicalName();
+            }
+            case final ParameterizedTypeName ptn -> {
+                className = ptn.rawType().canonicalName();
+            }
+            default -> {
+                throw logger.throwing(new IllegalArgumentException(
+                        String.format("Unable to process type specification %s", typeName)));
+            }
+        }
+        return className;
     }
 }
