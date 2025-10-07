@@ -46,11 +46,14 @@ public class ResourceUtilities implements IResourceUtilities {
     @Override
     public ResourceURIContents readResourceURI(IBaseResource resource) {
         logger.entry(resource);
-        final var resourceURL = readResourceURL(resource);
-        if (resourceURL.isPresent()) {
-            return logger.exit(parseResourceURI(resourceURL.get()));
-        } else {
+        final var uriString = readResourceURL(resource);
+        final var resourceVersion = readResourceVersion(resource);
+        if (uriString.isEmpty()) {
             return logger.exit(new ResourceURIContents(Optional.empty(), Optional.empty()));
+        } else {
+            final var uriStringWithoutPotentialVersion = uriString.get().split("\\|")[0];
+            final var resultUri = uriStringtoURI(uriStringWithoutPotentialVersion);
+            return logger.exit(new ResourceURIContents(Optional.of(resultUri), resourceVersion));
         }
     }
 
@@ -64,36 +67,18 @@ public class ResourceUtilities implements IResourceUtilities {
     @Override
     public Optional<String> readResourceURL(IBaseResource resource) {
         logger.entry(resource);
-        String uriString = "";
-        final FhirVersionEnum fhirVersion = resource.getStructureFhirVersionEnum();
-        if (fhirVersion == null) {
-            throw logger.throwing(new IllegalArgumentException("No FHIR version reported for resource"));
-        } else {
-            switch (fhirVersion) {
-                case R4:
-                    if (resource instanceof final org.hl7.fhir.r4.model.MetadataResource metadataResource) {
-                        uriString = metadataResource.getUrl();
-                    }
-                    break;
-                case R4B:
-                    if (resource instanceof final org.hl7.fhir.r4b.model.MetadataResource metadataResource) {
-                        uriString = metadataResource.getUrl();
-                    }
-                    break;
-                case R5:
-                    if (resource instanceof final org.hl7.fhir.r5.model.MetadataResource metadataResource) {
-                        uriString = metadataResource.getUrl();
-                    }
-                    break;
-                default:
-                    throw logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
+        return logger.exit(extractMetadataResourceProperty(resource, metadataResource -> {
+            if (metadataResource instanceof org.hl7.fhir.r4.model.MetadataResource r4Meta) {
+                return r4Meta.getUrl();
             }
-        }
-        if (Strings.isNullOrEmpty(uriString)) {
-            return logger.exit(Optional.empty());
-        } else {
-            return logger.exit(Optional.of(uriString));
-        }
+            if (metadataResource instanceof org.hl7.fhir.r4b.model.MetadataResource r4bMeta) {
+                return r4bMeta.getUrl();
+            }
+            if (metadataResource instanceof org.hl7.fhir.r5.model.MetadataResource r5Meta) {
+                return r5Meta.getUrl();
+            }
+            return null;
+        }));
     }
 
     @Override
@@ -111,13 +96,7 @@ public class ResourceUtilities implements IResourceUtilities {
 
         // parse the remaining URI
         if (!uriString.isEmpty()) {
-            try {
-                final var uri = new URI(uriString);
-                resultURI = Optional.of(uri);
-            } catch (final URISyntaxException e) {
-                throw logger.throwing(
-                        new IllegalArgumentException(String.format("Malformed resource URI: %s", uriString), e));
-            }
+            resultURI = Optional.of(uriStringtoURI(uriString));
         }
         return logger.exit(new ResourceURIContents(resultURI, resultVersion));
     }
@@ -130,31 +109,20 @@ public class ResourceUtilities implements IResourceUtilities {
         if (typeCode.startsWith("http://hl7.org/fhirpath/")) {
             // see https://build.fhir.org/fhirpath.html#types
             switch (typeCode) {
-                case "http://hl7.org/fhirpath/System.Boolean":
+                case "http://hl7.org/fhirpath/System.Boolean" ->
                     url = "http://hl7.org/fhir/StructureDefinition/boolean";
-                    break;
-                case "http://hl7.org/fhirpath/System.String":
-                    url = "http://hl7.org/fhir/StructureDefinition/string";
-                    break;
-                case "http://hl7.org/fhirpath/System.Integer":
+                case "http://hl7.org/fhirpath/System.String" -> url = "http://hl7.org/fhir/StructureDefinition/string";
+                case "http://hl7.org/fhirpath/System.Integer" ->
                     url = "http://hl7.org/fhir/StructureDefinition/integer";
-                    break;
-                case "http://hl7.org/fhirpath/System.Long":
-                    url = "http://hl7.org/fhir/StructureDefinition/integer64";
-                    break;
-                case "http://hl7.org/fhirpath/System.Decimal":
+                case "http://hl7.org/fhirpath/System.Long" -> url = "http://hl7.org/fhir/StructureDefinition/integer64";
+                case "http://hl7.org/fhirpath/System.Decimal" ->
                     url = "http://hl7.org/fhir/StructureDefinition/decimal";
-                    break;
-                case "http://hl7.org/fhirpath/System.DateTime":
+                case "http://hl7.org/fhirpath/System.DateTime" ->
                     url = "http://hl7.org/fhir/StructureDefinition/dateTime";
-                    break;
-                case "http://hl7.org/fhirpath/System.Time":
-                    url = "http://hl7.org/fhir/StructureDefinition/time";
-                    break;
-                case "http://hl7.org/fhirpath/System.Quantity":
+                case "http://hl7.org/fhirpath/System.Time" -> url = "http://hl7.org/fhir/StructureDefinition/time";
+                case "http://hl7.org/fhirpath/System.Quantity" ->
                     url = "http://hl7.org/fhir/StructureDefinition/Quantity";
-                    break;
-                default:
+                default ->
                     throw logger.throwing(
                             new IllegalArgumentException(String.format("Unknown FHIRpath type %s", typeCode)));
             }
@@ -165,5 +133,64 @@ public class ResourceUtilities implements IResourceUtilities {
         }
         final var result = URI.create(url);
         return logger.exit(result);
+    }
+
+    private Optional<String> readResourceVersion(IBaseResource resource) {
+        logger.entry(resource);
+        return logger.exit(extractMetadataResourceProperty(resource, metadataResource -> {
+            if (metadataResource instanceof org.hl7.fhir.r4.model.MetadataResource r4Meta) {
+                return r4Meta.getVersion();
+            }
+            if (metadataResource instanceof org.hl7.fhir.r4b.model.MetadataResource r4bMeta) {
+                return r4bMeta.getVersion();
+            }
+            if (metadataResource instanceof org.hl7.fhir.r5.model.MetadataResource r5Meta) {
+                return r5Meta.getVersion();
+            }
+            return null;
+        }));
+    }
+
+    private Optional<String> extractMetadataResourceProperty(
+            IBaseResource resource, java.util.function.Function<Object, String> propertyExtractor) {
+        logger.entry(resource);
+        String propertyValue = "";
+        final FhirVersionEnum fhirVersion = resource.getStructureFhirVersionEnum();
+        if (fhirVersion == null) {
+            throw logger.throwing(new IllegalArgumentException("No FHIR version reported for resource"));
+        } else {
+            switch (fhirVersion) {
+                case R4 -> {
+                    if (resource instanceof final org.hl7.fhir.r4.model.MetadataResource metadataResource) {
+                        propertyValue = propertyExtractor.apply(metadataResource);
+                    }
+                }
+                case R4B -> {
+                    if (resource instanceof final org.hl7.fhir.r4b.model.MetadataResource metadataResource) {
+                        propertyValue = propertyExtractor.apply(metadataResource);
+                    }
+                }
+                case R5 -> {
+                    if (resource instanceof final org.hl7.fhir.r5.model.MetadataResource metadataResource) {
+                        propertyValue = propertyExtractor.apply(metadataResource);
+                    }
+                }
+                default -> throw logger.throwing(new UnsupportedFHIRVersionException(fhirVersion));
+            }
+        }
+        if (Strings.isNullOrEmpty(propertyValue)) {
+            return logger.exit(Optional.empty());
+        } else {
+            return logger.exit(Optional.of(propertyValue));
+        }
+    }
+
+    private URI uriStringtoURI(String uriString) {
+        try {
+            return new URI(uriString);
+        } catch (final URISyntaxException e) {
+            throw logger.throwing(
+                    new IllegalArgumentException(String.format("Malformed resource URI: %s", uriString), e));
+        }
     }
 }

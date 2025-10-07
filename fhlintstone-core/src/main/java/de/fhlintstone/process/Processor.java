@@ -30,7 +30,6 @@ import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import de.fhlintstone.generator.structuredefinition.IStructureDefinitionGenerator;
 import de.fhlintstone.generator.valueset.IValueSetGenerator;
-import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.packages.PackageFileException;
 import de.fhlintstone.process.config.ProcessConfiguration;
@@ -280,18 +279,12 @@ public class Processor implements IProcessor {
      * Adds a resource (by URI) to the dependency graph builder.
      *
      * @param resourceURI
-     * @throws AmbiguousResourceURIException
      * @throws ProcessException
-     * @throws DependencyException
      */
     private void addResourceToDependencyGraph(final URI resourceURI) throws ProcessException {
         logger.entry(resourceURI);
         Optional<IBaseResource> resource;
-        try {
-            resource = this.packageRegistry.getUniqueResource(resourceURI);
-        } catch (final AmbiguousResourceURIException e) {
-            throw logger.throwing(new ProcessException(String.format("Unable to load Resource %s", resourceURI), e));
-        }
+        resource = this.packageRegistry.getUniqueResource(resourceURI);
         if (resource.isEmpty()) {
             throw logger.throwing(new ProcessException(String.format("Unable to load Resource %s", resourceURI)));
         }

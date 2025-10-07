@@ -43,7 +43,6 @@ import de.fhlintstone.fhir.elements.IElementTree;
 import de.fhlintstone.fhir.elements.IElementTreeBuilder;
 import de.fhlintstone.fhir.elements.IElementTreeNode;
 import de.fhlintstone.generator.GeneratorException;
-import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.process.config.NestedClassConfiguration;
@@ -130,12 +129,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         final var uri = dependencyNode.getResourceURI();
         var resource = dependencyNode.getResource();
         if (!resource.isPresent()) {
-            try {
-                resource = this.packageRegistry.getUniqueResource(uri);
-            } catch (final AmbiguousResourceURIException e) {
-                logger.warn("Unable to resolve resource {}", uri, e);
-                resource = Optional.empty();
-            }
+            resource = this.packageRegistry.getUniqueResource(uri);
         }
         if (resource.isEmpty()) {
             logger.warn("Ignoring unresolvable resource {}", uri);
@@ -531,12 +525,8 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     private IElementTree createElementTree(final IStructureDefinitionAccessor accessor) throws GeneratorException {
         logger.entry(accessor);
         Optional<IBaseResource> baseResource;
-        try {
-            baseResource = this.packageRegistry.getUniqueResource(URI.create(accessor.getBaseDefinition()
-                    .orElseThrow(() -> new GeneratorException("StructureDefinition must have a baseDefinition set"))));
-        } catch (final AmbiguousResourceURIException e) {
-            throw new GeneratorException("Resource URI is not unique", e);
-        }
+        baseResource = this.packageRegistry.getUniqueResource(URI.create(accessor.getBaseDefinition()
+                .orElseThrow(() -> new GeneratorException("StructureDefinition must have a baseDefinition set"))));
         final var baseAccessor = this.accessorProvider.provideStructureDefinitionAccessor(
                 baseResource.orElseThrow(() -> new GeneratorException("Unable to load resource")));
         final var elementTree = this.elementTreeBuilder.buildElementTree(accessor, baseAccessor);
@@ -811,15 +801,10 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     private IStructureDefinitionAccessor getExtensionAccessor(URI extensionURI) throws GeneratorException {
         logger.entry(extensionURI);
         final IBaseResource extensionResource;
-        try {
-            extensionResource = this.packageRegistry
-                    .getUniqueResource(FhirResourceType.STRUCTURE_DEFINITION, extensionURI)
-                    .orElseThrow(() -> logger.throwing(new GeneratorException(
-                            String.format("Type of extension %s could not be located", extensionURI))));
-        } catch (final AmbiguousResourceURIException e) {
-            throw logger.throwing(new GeneratorException(
-                    String.format("Type of extension %s could not be located", extensionURI), e));
-        }
+        extensionResource = this.packageRegistry
+                .getUniqueResource(FhirResourceType.STRUCTURE_DEFINITION, extensionURI)
+                .orElseThrow(() -> logger.throwing(new GeneratorException(
+                        String.format("Type of extension %s could not be located", extensionURI))));
         final var extensionAccessor = this.accessorProvider.provideStructureDefinitionAccessor(extensionResource);
         return logger.exit(extensionAccessor);
     }

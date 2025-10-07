@@ -37,7 +37,6 @@ import de.fhlintstone.fhir.dependencies.DependencyNode;
 import de.fhlintstone.fhir.elements.ElementTreeBuilder;
 import de.fhlintstone.fhir.elements.IElementTreeBuilder;
 import de.fhlintstone.generator.GeneratorException;
-import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.packages.PackageFileException;
@@ -133,8 +132,7 @@ class TypeInformationBuilderIT {
     }
 
     @Test
-    void test_CustomLogicalModel_MustTransferClassInformation()
-            throws AmbiguousResourceURIException, GeneratorException {
+    void test_CustomLogicalModel_MustTransferClassInformation() throws GeneratorException {
         final var typeInformation = buildTypeInformationFor("pkg0008", "test-model");
         assertThat(typeInformation.getClassAnnotation()).isEmpty();
         assertThat(typeInformation.getResourceURI())
@@ -145,8 +143,7 @@ class TypeInformationBuilderIT {
     }
 
     @Test
-    void test_ProfileWithoutExtensions_MustTransferClassInformation()
-            throws AmbiguousResourceURIException, GeneratorException {
+    void test_ProfileWithoutExtensions_MustTransferClassInformation() throws GeneratorException {
         final var typeInformation = buildTypeInformationFor("pkg0009", "test-patient");
         assertThat(typeInformation.getClassAnnotation()).get().isEqualTo(ClassAnnotation.RESOURCE);
         assertThat(typeInformation.getResourceURI())
@@ -157,8 +154,7 @@ class TypeInformationBuilderIT {
     }
 
     @Test
-    void test_ProfileWithoutExtensions_MustNotGenerateAttributes()
-            throws AmbiguousResourceURIException, GeneratorException {
+    void test_ProfileWithoutExtensions_MustNotGenerateAttributes() throws GeneratorException {
         final var typeInformation = buildTypeInformationFor("pkg0009", "test-patient");
         assertThat(typeInformation.getAttributes()).isEmpty();
     }
@@ -199,7 +195,7 @@ class TypeInformationBuilderIT {
             String attributeName,
             String expectedTypeCode,
             String expectedTypeCodeURI)
-            throws AmbiguousResourceURIException, GeneratorException {
+            throws GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
                 .filteredOn(a -> a.getFhirName().equals(attributeName))
@@ -253,7 +249,7 @@ class TypeInformationBuilderIT {
             String attributeName,
             String expectedProfile,
             String expectedProfileURI)
-            throws AmbiguousResourceURIException, GeneratorException {
+            throws GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
                 .filteredOn(a -> a.getFhirName().equals(attributeName))
@@ -297,7 +293,7 @@ class TypeInformationBuilderIT {
             int expectedProfileCount,
             String expectedTypeCode,
             String expectedTypeCodeURI)
-            throws AmbiguousResourceURIException, GeneratorException {
+            throws GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
                 .filteredOn(a -> a.getFhirName().equals(attributeName))
@@ -330,7 +326,7 @@ class TypeInformationBuilderIT {
             int expectedProfileCount,
             String expectedProfile,
             String expectedProfileURI)
-            throws AmbiguousResourceURIException, GeneratorException {
+            throws GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
                 .filteredOn(a -> a.getFhirName().equals(attributeName))
@@ -374,7 +370,7 @@ class TypeInformationBuilderIT {
             },
             nullValues = {"(none)"})
     void test_BindingValueSet(String packageName, String relativeType, String attributeName, String expectedValueSet)
-            throws AmbiguousResourceURIException, GeneratorException {
+            throws GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
                 .filteredOn(a -> a.getFhirName().equals(attributeName))
@@ -416,7 +412,7 @@ class TypeInformationBuilderIT {
         "pkg0011, test-extension-multiple, fieldEight , The formal definition of fieldEight.             ",
     })
     void test_Definition(String packageName, String relativeType, String attributeName, String expectedDefinition)
-            throws AmbiguousResourceURIException, GeneratorException {
+            throws GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
                 .filteredOn(a -> a.getFhirName().equals(attributeName))
@@ -458,7 +454,7 @@ class TypeInformationBuilderIT {
         "pkg0022, test-extension-level-three, stringField, Extension.extension:stringField ",
     })
     void test_ElementID(String packageName, String relativeType, String attributeName, String expectedElementID)
-            throws AmbiguousResourceURIException, GeneratorException {
+            throws GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
                 .filteredOn(a -> a.getFhirName().equals(attributeName))
@@ -502,7 +498,7 @@ class TypeInformationBuilderIT {
             },
             nullValues = {"(none)"})
     void test_ExtensionUrl(String packageName, String relativeType, String attributeName, String expectedExtensionUrl)
-            throws AmbiguousResourceURIException, GeneratorException {
+            throws GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
                 .filteredOn(a -> a.getFhirName().equals(attributeName))
@@ -547,7 +543,7 @@ class TypeInformationBuilderIT {
             nullValues = {"*"})
     void test_Cardinalities(
             String packageName, String relativeType, String attributeName, Integer expectedMin, Integer expectedMax)
-            throws AmbiguousResourceURIException, GeneratorException {
+            throws GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
                 .filteredOn(a -> a.getFhirName().equals(attributeName))
@@ -593,7 +589,7 @@ class TypeInformationBuilderIT {
     })
     void test_ShortDefinition(
             String packageName, String relativeType, String attributeName, String expectedShortDefinition)
-            throws AmbiguousResourceURIException, GeneratorException {
+            throws GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
                 .filteredOn(a -> a.getFhirName().equals(attributeName))
@@ -640,7 +636,7 @@ class TypeInformationBuilderIT {
             String attributeName,
             boolean expectedExtension,
             boolean expectedModifier)
-            throws AmbiguousResourceURIException, GeneratorException {
+            throws GeneratorException {
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
         assertThat(typeInformation.getAttributes())
                 .filteredOn(a -> a.getFhirName().equals(attributeName))
@@ -656,8 +652,7 @@ class TypeInformationBuilderIT {
     }
 
     @Test
-    void test_InInheritanceHierarchy_MustAssignExtensionsToCorrectClass_CheckParent()
-            throws AmbiguousResourceURIException, GeneratorException {
+    void test_InInheritanceHierarchy_MustAssignExtensionsToCorrectClass_CheckParent() throws GeneratorException {
         final var typeInformation = buildTypeInformationFor("pkg0019", "test-patient-parent");
         assertThat(typeInformation.getAttributes()).singleElement().satisfies(attribute -> {
             assertThat(attribute.getFhirName()).as("FHIR name of extension").isEqualTo("extParent");
@@ -665,8 +660,7 @@ class TypeInformationBuilderIT {
     }
 
     @Test
-    void test_InInheritanceHierarchy_MustAssignExtensionsToCorrectClass_CheckChild()
-            throws AmbiguousResourceURIException, GeneratorException {
+    void test_InInheritanceHierarchy_MustAssignExtensionsToCorrectClass_CheckChild() throws GeneratorException {
         final var typeInformation = buildTypeInformationFor("pkg0019", "test-patient-child");
         assertThat(typeInformation.getAttributes()).singleElement().satisfies(attribute -> {
             assertThat(attribute.getFhirName()).as("FHIR name of extension").isEqualTo("extChild");
@@ -680,7 +674,7 @@ class TypeInformationBuilderIT {
     // ======================================================================================================
 
     @Test
-    void test_FixedPatternValues_SimpleValues() throws AmbiguousResourceURIException, GeneratorException {
+    void test_FixedPatternValues_SimpleValues() throws GeneratorException {
         final var typeInformation = buildTypeInformationFor("pkg0023", "test-patient");
         final var fixedValues = typeInformation.getFixedValues();
         assertThat(fixedValues)
@@ -755,7 +749,7 @@ class TypeInformationBuilderIT {
     }
 
     @Test
-    void test_FixedPatternValues_CodeableConcept_Patient() throws AmbiguousResourceURIException, GeneratorException {
+    void test_FixedPatternValues_CodeableConcept_Patient() throws GeneratorException {
         final var typeInformation = buildTypeInformationFor("pkg0023", "test-patient");
         final var fixedValues = typeInformation.getFixedValues();
         final var codeableConceptValue = assertThat(fixedValues)
@@ -895,8 +889,7 @@ class TypeInformationBuilderIT {
     }
 
     @Test
-    void test_FixedPatternValues_CodePatternValueInNestedClass()
-            throws AmbiguousResourceURIException, GeneratorException {
+    void test_FixedPatternValues_CodePatternValueInNestedClass() throws GeneratorException {
         final var topLevelType = buildTypeInformationFor("pkg0023", "test-patient");
         final var nestedTypes = topLevelType.getNestedTypes();
         final var addressType = assertThat(nestedTypes).singleElement().actual();
@@ -927,8 +920,7 @@ class TypeInformationBuilderIT {
     }
 
     @Test
-    void test_FixedPatternValues_StringFixedValueInNestedClass()
-            throws AmbiguousResourceURIException, GeneratorException {
+    void test_FixedPatternValues_StringFixedValueInNestedClass() throws GeneratorException {
         final var topLevelType = buildTypeInformationFor("pkg0023", "test-patient");
         final var nestedTypes = topLevelType.getNestedTypes();
         final var addressType = assertThat(nestedTypes).singleElement().actual();
@@ -960,7 +952,7 @@ class TypeInformationBuilderIT {
 
     @Test
     @Disabled("not yet implemented") // TODO #148 include extensions in fixed/pattern value generation
-    void test_FixedPatternValues_FixedValuesInExtensoin() throws AmbiguousResourceURIException, GeneratorException {
+    void test_FixedPatternValues_FixedValuesInExtensoin() throws GeneratorException {
         final var typeInformation = buildTypeInformationFor("pkg0023", "test-extension-patient");
         final var fixedValues = typeInformation.getFixedValues();
         assertThat(fixedValues).hasSize(1);
@@ -988,8 +980,7 @@ class TypeInformationBuilderIT {
 
     @ParameterizedTest
     @ValueSource(strings = {"fixed-identifier", "pattern-identifier"})
-    void test_FixedPatternValues_CodeableConcept_Identifier(String typeName)
-            throws AmbiguousResourceURIException, GeneratorException {
+    void test_FixedPatternValues_CodeableConcept_Identifier(String typeName) throws GeneratorException {
         final var typeInformation = buildTypeInformationFor("pkg0023", typeName);
         final var fixedValues = typeInformation.getFixedValues();
         final var codeableConceptValue = assertThat(fixedValues)
@@ -1081,7 +1072,7 @@ class TypeInformationBuilderIT {
     }
 
     @Test
-    void test_NestedTypeGeneration_WithComplexExtensions() throws AmbiguousResourceURIException, GeneratorException {
+    void test_NestedTypeGeneration_WithComplexExtensions() throws GeneratorException {
         final var topLevelType = buildTypeInformationFor("pkg0020", "test-patient");
         final var nestedTypes = topLevelType.getNestedTypes();
         assertThat(nestedTypes).size().as("number of generated nested types").isEqualTo(2);
@@ -1157,8 +1148,7 @@ class TypeInformationBuilderIT {
     }
 
     @Test
-    void test_NestedTypeGeneration_WithExtendedPrimitiveType()
-            throws AmbiguousResourceURIException, GeneratorException {
+    void test_NestedTypeGeneration_WithExtendedPrimitiveType() throws GeneratorException {
         final var topLevelType = buildTypeInformationFor("pkg0020", "test-address");
         final var nestedTypes = topLevelType.getNestedTypes();
         assertThat(nestedTypes).size().as("number of generated nested types").isEqualTo(1);
@@ -1213,7 +1203,7 @@ class TypeInformationBuilderIT {
     }
 
     @Test
-    void test_NestedTypeGeneration_WithExtendedEnumeration() throws AmbiguousResourceURIException, GeneratorException {
+    void test_NestedTypeGeneration_WithExtendedEnumeration() throws GeneratorException {
         final var topLevelType = buildTypeInformationFor("pkg0025", "test-patient");
         final var nestedTypes = topLevelType.getNestedTypes();
         assertThat(nestedTypes).size().as("number of generated nested types").isEqualTo(1);
@@ -1261,7 +1251,7 @@ class TypeInformationBuilderIT {
     // ======================================================================================================
 
     private ITypeInformation buildTypeInformationFor(final String packageName, String relativeType)
-            throws AmbiguousResourceURIException, GeneratorException {
+            throws GeneratorException {
         Map<String, String> uriToClassNameMap;
         Optional<Consumer<StructureDefinitionClassConfiguration.StructureDefinitionClassConfigurationBuilder>>
                 classConfigurator = Optional.empty();
@@ -1418,7 +1408,7 @@ class TypeInformationBuilderIT {
             String target,
             Optional<Consumer<StructureDefinitionClassConfiguration.StructureDefinitionClassConfigurationBuilder>>
                     classConfigurator)
-            throws AmbiguousResourceURIException, GeneratorException {
+            throws GeneratorException {
         final var classConfigurations = new ArrayList<StructureDefinitionClassConfiguration>();
         for (final var entry : uriToClassNameMap.entrySet()) {
             final var structureDefinitionURI = URI.create(entry.getKey());

@@ -25,7 +25,6 @@ import com.google.common.base.Suppliers;
 import de.fhlintstone.accessors.model.ICodeSystemAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
 import de.fhlintstone.accessors.model.IValueSetAccessor;
-import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.process.IContextProvider;
 import java.net.URI;
@@ -210,16 +209,12 @@ public final class AccessorProvider implements IAccessorProvider {
 
     private IBaseResource resolveResource(URI uri) {
         logger.entry(uri);
-        try {
-            final var resource = this.packageRegistry.getUniqueResource(uri);
-            if (!resource.isPresent()) {
-                throw logger.throwing(
-                        new UnresolvableURIException(String.format("Resource URI %s cannot be resolved", uri)));
-            }
-            return logger.exit(resource.get());
-        } catch (final AmbiguousResourceURIException e) {
-            throw logger.throwing(new UnresolvableURIException(String.format("Resource URI %s is not unique", uri), e));
+        final var resource = this.packageRegistry.getUniqueResource(uri);
+        if (!resource.isPresent()) {
+            throw logger.throwing(
+                    new UnresolvableURIException(String.format("Resource URI %s cannot be resolved", uri)));
         }
+        return logger.exit(resource.get());
     }
 
     @SuppressWarnings("java:S4738") // Java supplier does not support memoization

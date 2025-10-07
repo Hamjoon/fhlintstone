@@ -39,7 +39,6 @@ import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
 import de.fhlintstone.accessors.model.IElementTypeRefComponentAccessor;
 import de.fhlintstone.accessors.model.IPropertyAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
-import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.packages.IPackageRegistry;
 import java.net.URI;
@@ -413,27 +412,19 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
                     logger.debug("StructureDefinition {} does not have a baseDefinition", structureName);
                     return logger.exit(Optional.empty());
                 } else {
-                    try {
-                        final var baseDefinitionURI = URI.create(baseDefinition.get());
-                        final var baseResource = this.packageRegistry.getUniqueResource(
-                                FhirResourceType.STRUCTURE_DEFINITION, baseDefinitionURI);
-                        if (baseResource.isPresent()) {
-                            final var baseAccessor =
-                                    this.accessorProvider.provideStructureDefinitionAccessor(baseResource.get());
-                            currentStructureDefinition = Optional.of(baseAccessor);
-                        } else {
-                            logger.warn(
-                                    "baseDefinition {} of StructureDefinition {} cannot be resolved",
-                                    baseDefinitionURI,
-                                    structureName);
-                            currentStructureDefinition = Optional.empty();
-                        }
-                    } catch (final AmbiguousResourceURIException e) {
-                        throw logger.throwing(new FhirException(
-                                String.format(
-                                        "Ambiguous resource encountered when resolving bases of StructureDefinition %s",
-                                        structureName),
-                                e));
+                    final var baseDefinitionURI = URI.create(baseDefinition.get());
+                    final var baseResource = this.packageRegistry.getUniqueResource(
+                            FhirResourceType.STRUCTURE_DEFINITION, baseDefinitionURI);
+                    if (baseResource.isPresent()) {
+                        final var baseAccessor =
+                                this.accessorProvider.provideStructureDefinitionAccessor(baseResource.get());
+                        currentStructureDefinition = Optional.of(baseAccessor);
+                    } else {
+                        logger.warn(
+                                "baseDefinition {} of StructureDefinition {} cannot be resolved",
+                                baseDefinitionURI,
+                                structureName);
+                        currentStructureDefinition = Optional.empty();
                     }
                 }
             }

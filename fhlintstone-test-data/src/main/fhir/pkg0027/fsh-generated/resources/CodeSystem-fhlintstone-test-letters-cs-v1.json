@@ -1,0 +1,26 @@
+{
+  "resourceType": "CodeSystem",
+  "status": "draft",
+  "content": "complete",
+  "name": "FhlintstoneTestLettersCSV1",
+  "id": "fhlintstone-test-letters-cs-v1",
+  "title": "First Letters according to NATO phonetic alphabet.",
+  "version": "1.0.0",
+  "url": "http://fhlintstone.de/test/pkg0027/cs/letters",
+  "concept": [
+    {
+      "code": "A",
+      "display": "Alfa"
+    },
+    {
+      "code": "B",
+      "display": "Bravo"
+    },
+    {
+      "code": "C",
+      "display": "Charlie"
+    }
+  ],
+  "caseSensitive": false,
+  "count": 3
+}

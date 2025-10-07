@@ -25,7 +25,6 @@ import de.fhlintstone.accessors.dependencies.IDependencyResourceVisitor;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.fhir.IResourceUtilities;
 import de.fhlintstone.fhir.dependencies.IDependency.Origin;
-import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.packages.IPackageRegistry;
 import java.net.URI;
@@ -211,17 +210,12 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
             if (this.dependencyNodes.containsKey(uri)) {
                 dependencyNode = this.dependencyNodes.get(uri);
             } else {
-                try {
-                    final var dependencyResource = DependencyGraphBuilder.this.packageRegistry.getUniqueResource(uri);
-                    if (dependencyResource.isEmpty()) {
-                        logger.warn("Unable to resolve resource {}", resourceURI);
-                        dependencyNode = createNode(uri);
-                    } else {
-                        dependencyNode = createNode(dependencyResource.get());
-                    }
-                } catch (final AmbiguousResourceURIException e) {
-                    logger.warn("Unable to resolve resource {} unambiguously", resourceURI, e);
+                final var dependencyResource = DependencyGraphBuilder.this.packageRegistry.getUniqueResource(uri);
+                if (dependencyResource.isEmpty()) {
+                    logger.warn("Unable to resolve resource {}", resourceURI);
                     dependencyNode = createNode(uri);
+                } else {
+                    dependencyNode = createNode(dependencyResource.get());
                 }
                 logger.debug("Created node for resource {}", uri);
                 this.dependencyNodes.put(uri, dependencyNode);

@@ -19,11 +19,8 @@
  */
 package de.fhlintstone.fhir;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -50,8 +47,7 @@ class ResourceUtilitiesTest {
         when(resource.getStructureFhirVersionEnum()).thenReturn(FhirVersionEnum.R4);
         when(resource.getUrl()).thenReturn(RESOURCE_URL);
         final var url = this.resourceUtilities.readResourceURL(resource);
-        assertTrue(url.isPresent());
-        assertEquals(RESOURCE_URL, url.get());
+        assertThat(url).isPresent().contains(RESOURCE_URL);
     }
 
     @Test
@@ -60,8 +56,7 @@ class ResourceUtilitiesTest {
         when(resource.getStructureFhirVersionEnum()).thenReturn(FhirVersionEnum.R4B);
         when(resource.getUrl()).thenReturn(RESOURCE_URL);
         final var url = this.resourceUtilities.readResourceURL(resource);
-        assertTrue(url.isPresent());
-        assertEquals(RESOURCE_URL, url.get());
+        assertThat(url).isPresent().contains(RESOURCE_URL);
     }
 
     @Test
@@ -70,8 +65,7 @@ class ResourceUtilitiesTest {
         when(resource.getStructureFhirVersionEnum()).thenReturn(FhirVersionEnum.R5);
         when(resource.getUrl()).thenReturn(RESOURCE_URL);
         final var url = this.resourceUtilities.readResourceURL(resource);
-        assertTrue(url.isPresent());
-        assertEquals(RESOURCE_URL, url.get());
+        assertThat(url).isPresent().contains(RESOURCE_URL);
     }
 
     @Test
@@ -80,7 +74,7 @@ class ResourceUtilitiesTest {
         when(resource.getStructureFhirVersionEnum()).thenReturn(FhirVersionEnum.R4);
         when(resource.getUrl()).thenReturn("");
         final var url = this.resourceUtilities.readResourceURL(resource);
-        assertFalse(url.isPresent());
+        assertThat(url).isEmpty();
     }
 
     @Test
@@ -97,31 +91,51 @@ class ResourceUtilitiesTest {
         when(resource.getStructureFhirVersionEnum()).thenReturn(FhirVersionEnum.R4);
         when(resource.getUrl()).thenReturn(RESOURCE_URL);
         final var uriContents = this.resourceUtilities.readResourceURI(resource);
-        assertTrue(uriContents.uri().isPresent());
-        assertEquals(RESOURCE_URL, uriContents.uri().get().toString());
-        assertFalse(uriContents.version().isPresent());
+        assertThat(uriContents.uri()).isPresent().get().hasToString(RESOURCE_URL);
+        assertThat(uriContents.version()).isEmpty();
     }
 
     @Test
     void test_ReadResourceURI_WithURLAndVersion() {
         final var resource = mock(org.hl7.fhir.r4.model.MetadataResource.class);
         when(resource.getStructureFhirVersionEnum()).thenReturn(FhirVersionEnum.R4);
-        when(resource.getUrl()).thenReturn(RESOURCE_URL + "|" + RESOURCE_VERSION);
+        when(resource.getUrl()).thenReturn(RESOURCE_URL);
+        when(resource.getVersion()).thenReturn(RESOURCE_VERSION);
         final var uriContents = this.resourceUtilities.readResourceURI(resource);
-        assertTrue(uriContents.uri().isPresent());
-        assertEquals(RESOURCE_URL, uriContents.uri().get().toString());
-        assertTrue(uriContents.version().isPresent());
-        assertEquals(RESOURCE_VERSION, uriContents.version().get());
+        assertThat(uriContents.uri()).isPresent().get().hasToString(RESOURCE_URL);
+        assertThat(uriContents.version()).isPresent().contains(RESOURCE_VERSION);
     }
 
     @Test
-    void test_ReadResourceURI_WithEmptyString() {
+    void test_ReadResourceURI_WithEmptyURLString() {
         final var resource = mock(org.hl7.fhir.r4.model.MetadataResource.class);
         when(resource.getStructureFhirVersionEnum()).thenReturn(FhirVersionEnum.R4);
         when(resource.getUrl()).thenReturn("");
         final var uriContents = this.resourceUtilities.readResourceURI(resource);
-        assertFalse(uriContents.uri().isPresent());
-        assertFalse(uriContents.version().isPresent());
+        assertThat(uriContents.uri()).isEmpty();
+        assertThat(uriContents.version()).isEmpty();
+    }
+
+    @Test
+    void test_ReadResourceURI_WithEmptyVersionString() {
+        final var resource = mock(org.hl7.fhir.r4.model.MetadataResource.class);
+        when(resource.getStructureFhirVersionEnum()).thenReturn(FhirVersionEnum.R4);
+        when(resource.getUrl()).thenReturn(RESOURCE_URL);
+        when(resource.getVersion()).thenReturn("");
+        final var uriContents = this.resourceUtilities.readResourceURI(resource);
+        assertThat(uriContents.uri()).isPresent().get().hasToString(RESOURCE_URL);
+        assertThat(uriContents.version()).isEmpty();
+    }
+
+    @Test
+    void test_ReadResourceURI_WithVersionedURLString() {
+        final var resource = mock(org.hl7.fhir.r4.model.MetadataResource.class);
+        when(resource.getStructureFhirVersionEnum()).thenReturn(FhirVersionEnum.R4);
+        when(resource.getUrl()).thenReturn(RESOURCE_URL + "|1.0.0");
+        when(resource.getVersion()).thenReturn(RESOURCE_VERSION);
+        final var uriContents = this.resourceUtilities.readResourceURI(resource);
+        assertThat(uriContents.uri()).isPresent().get().hasToString(RESOURCE_URL);
+        assertThat(uriContents.version()).isPresent().contains(RESOURCE_VERSION);
     }
 
     @Test
@@ -129,37 +143,34 @@ class ResourceUtilitiesTest {
         final var resource = mock(org.hl7.fhir.r4.model.MetadataResource.class);
         when(resource.getStructureFhirVersionEnum()).thenReturn(FhirVersionEnum.R4);
         when(resource.getUrl()).thenReturn("T0tAlLy-$%&$%$%&-bR0kEn");
-        assertThrows(IllegalArgumentException.class, () -> this.resourceUtilities.readResourceURI(resource));
+        assertThatExceptionOfType(IllegalArgumentException.class)
+                .isThrownBy(() -> this.resourceUtilities.readResourceURI(resource));
     }
 
     @Test
     void test_ParseResourceURI_WithURL() {
         final var uriContents = this.resourceUtilities.parseResourceURI(RESOURCE_URL);
-        assertTrue(uriContents.uri().isPresent());
-        assertEquals(RESOURCE_URL, uriContents.uri().get().toString());
-        assertFalse(uriContents.version().isPresent());
+        assertThat(uriContents.uri()).isPresent().get().hasToString(RESOURCE_URL);
+        assertThat(uriContents.version()).isEmpty();
     }
 
     @Test
     void test_ParseResourceURI_WithURLAndVersion() {
         final var uriContents = this.resourceUtilities.parseResourceURI(RESOURCE_URL + "|" + RESOURCE_VERSION);
-        assertTrue(uriContents.uri().isPresent());
-        assertEquals(RESOURCE_URL, uriContents.uri().get().toString());
-        assertTrue(uriContents.version().isPresent());
-        assertEquals(RESOURCE_VERSION, uriContents.version().get());
+        assertThat(uriContents.uri()).isPresent().get().hasToString(RESOURCE_URL);
+        assertThat(uriContents.version()).isPresent().contains(RESOURCE_VERSION);
     }
 
     @Test
     void test_ParseResourceURI_WithEmptyString() {
         final var uriContents = this.resourceUtilities.parseResourceURI("");
-        assertFalse(uriContents.uri().isPresent());
-        assertFalse(uriContents.version().isPresent());
+        assertThat(uriContents.uri()).isEmpty();
+        assertThat(uriContents.version()).isEmpty();
     }
 
     @Test
     void test_ParseResourceURI_MustThrowException_OnInvalidURL() {
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> this.resourceUtilities.parseResourceURI("T0tAlLy-$%&$%$%&-bR0kEn"));
+        assertThatExceptionOfType(IllegalArgumentException.class)
+                .isThrownBy(() -> this.resourceUtilities.parseResourceURI("T0tAlLy-$%&$%$%&-bR0kEn"));
     }
 }

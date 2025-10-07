@@ -23,14 +23,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.mockito.Mockito.CALLS_REAL_METHODS;
 import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.withSettings;
 
 import de.fhlintstone.accessors.model.ICodeSystemAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
 import de.fhlintstone.accessors.model.IValueSetAccessor;
-import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.process.IContextProvider;
 import java.net.URI;
@@ -83,7 +81,7 @@ class AccessorProviderTest {
     }
 
     @Test
-    void test_provideStructureDefinitionAccessorByURI_Success() throws AmbiguousResourceURIException {
+    void test_provideStructureDefinitionAccessorByURI_Success() {
         final var uri = URI.create("http://foo.bar");
         final var resource = mock(IBaseResource.class);
         final var accessor = mock(IStructureDefinitionAccessor.class);
@@ -96,7 +94,7 @@ class AccessorProviderTest {
     }
 
     @Test
-    void test_provideStructureDefinitionAccessorByURI_MissingResources() throws AmbiguousResourceURIException {
+    void test_provideStructureDefinitionAccessorByURI_MissingResources() {
         final var uri = URI.create("http://foo.bar");
 
         doReturn(Optional.empty()).when(this.packageRegistry).getUniqueResource(uri);
@@ -106,17 +104,7 @@ class AccessorProviderTest {
     }
 
     @Test
-    void test_provideStructureDefinitionAccessorByURI_AmbiguousURI() throws AmbiguousResourceURIException {
-        final var uri = URI.create("http://foo.bar");
-
-        doThrow(AmbiguousResourceURIException.class).when(this.packageRegistry).getUniqueResource(uri);
-
-        assertThatExceptionOfType(UnresolvableURIException.class)
-                .isThrownBy(() -> this.accessorProvider.provideStructureDefinitionAccessor(uri));
-    }
-
-    @Test
-    void test_provideValueSetAccessorByURI_Success() throws AmbiguousResourceURIException {
+    void test_provideValueSetAccessorByURI_Success() {
         final var uri = URI.create("http://foo.bar");
         final var resource = mock(IBaseResource.class);
         final var accessor = mock(IValueSetAccessor.class);
@@ -128,7 +116,7 @@ class AccessorProviderTest {
     }
 
     @Test
-    void test_provideValueSetAccessorByURI_MissingResources() throws AmbiguousResourceURIException {
+    void test_provideValueSetAccessorByURI_MissingResources() {
         final var uri = URI.create("http://foo.bar");
 
         doReturn(Optional.empty()).when(this.packageRegistry).getUniqueResource(uri);
@@ -138,17 +126,7 @@ class AccessorProviderTest {
     }
 
     @Test
-    void test_provideValueSetAccessorByURI_AmbiguousURI() throws AmbiguousResourceURIException {
-        final var uri = URI.create("http://foo.bar");
-
-        doThrow(AmbiguousResourceURIException.class).when(this.packageRegistry).getUniqueResource(uri);
-
-        assertThatExceptionOfType(UnresolvableURIException.class)
-                .isThrownBy(() -> this.accessorProvider.provideValueSetAccessor(uri));
-    }
-
-    @Test
-    void test_provideCodeSystemAccessorByURI_Success() throws AmbiguousResourceURIException {
+    void test_provideCodeSystemAccessorByURI_Success() {
         final var uri = URI.create("http://foo.bar");
         final var resource = mock(IBaseResource.class);
         final var accessor = mock(ICodeSystemAccessor.class);
@@ -160,20 +138,10 @@ class AccessorProviderTest {
     }
 
     @Test
-    void test_provideCodeSystemAccessorByURI_MissingResources() throws AmbiguousResourceURIException {
+    void test_provideCodeSystemAccessorByURI_MissingResources() {
         final var uri = URI.create("http://foo.bar");
 
         doReturn(Optional.empty()).when(this.packageRegistry).getUniqueResource(uri);
-
-        assertThatExceptionOfType(UnresolvableURIException.class)
-                .isThrownBy(() -> this.accessorProvider.provideCodeSystemAccessor(uri));
-    }
-
-    @Test
-    void test_provideCodeSystemAccessorByURI_AmbiguousURI() throws AmbiguousResourceURIException {
-        final var uri = URI.create("http://foo.bar");
-
-        doThrow(AmbiguousResourceURIException.class).when(this.packageRegistry).getUniqueResource(uri);
 
         assertThatExceptionOfType(UnresolvableURIException.class)
                 .isThrownBy(() -> this.accessorProvider.provideCodeSystemAccessor(uri));

@@ -28,6 +28,7 @@
 | pkg0024 | FSH/sushi | contains a comprehensive profile used for the system integration test                                                                               |
 | pkg0025 | FSH/sushi | contains a Patient Profile with an extended enum-based element (gender)                                                                             |
 | pkg0026 | FSH/sushi | contains a Coverage Profile with nested slices on anonymous types                                                                                   |
+| pkg0027 | FSH/sushi | contains a code system, value set and structure definition in different versions                                                                    |
 
 When using FSH/sushi, the generated package files are currently checked into the Git repository because the tooling is (not) yet integrated into the Maven build process.
 

@@ -40,7 +40,6 @@ import de.fhlintstone.generator.GeneratedTypeNameRegistry;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import de.fhlintstone.generator.structuredefinition.code.ITopLevelClass;
-import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.packages.PackageFileException;
@@ -148,8 +147,7 @@ class TypeInformationConverterIT {
     }
 
     @Test
-    void test_CustomLogicalModel_MustTransferClassInformation()
-            throws AmbiguousResourceURIException, GeneratorException {
+    void test_CustomLogicalModel_MustTransferClassInformation() throws GeneratorException {
         final var topLevelClass = buildClassFor("pkg0008", "test-model");
         assertThat(topLevelClass.getClassAnnotation()).isEmpty();
         assertThat(topLevelClass.getSuperclassName()).isEqualTo(ClassName.get(Element.class));
@@ -157,8 +155,7 @@ class TypeInformationConverterIT {
     }
 
     @Test
-    void test_ProfileWithoutExtensions_MustTransferClassInformation()
-            throws AmbiguousResourceURIException, GeneratorException {
+    void test_ProfileWithoutExtensions_MustTransferClassInformation() throws GeneratorException {
         final var topLevelClass = buildClassFor("pkg0009", "test-patient");
         assertThat(topLevelClass.getClassAnnotation()).get().isEqualTo(ClassAnnotation.RESOURCE);
         assertThat(topLevelClass.getSuperclassName()).isEqualTo(ClassName.get(Patient.class));
@@ -198,7 +195,7 @@ class TypeInformationConverterIT {
     })
     void test_AttributeType_SingleType(
             String packageName, String relativeType, String attributeName, String expectedType)
-            throws AmbiguousResourceURIException, GeneratorException {
+            throws GeneratorException {
         final var topLevelClass = buildClassFor(packageName, relativeType);
         assertThat(topLevelClass.getAttributes())
                 .filteredOn(a -> a.getFhirName().equals(attributeName))
@@ -227,7 +224,7 @@ class TypeInformationConverterIT {
             String expectedTypeCode,
             String expectedTypeCodeURI,
             String expectedType)
-            throws AmbiguousResourceURIException, GeneratorException {
+            throws GeneratorException {
         final var topLevelClass = buildClassFor(packageName, relativeType);
         assertThat(topLevelClass.getAttributes())
                 .filteredOn(a -> a.getFhirName().equals(attributeName))
@@ -258,7 +255,7 @@ class TypeInformationConverterIT {
     // ======================================================================================================
 
     @Test
-    void test_NestedTypeGeneration_UseTypeInParentClass() throws AmbiguousResourceURIException, GeneratorException {
+    void test_NestedTypeGeneration_UseTypeInParentClass() throws GeneratorException {
         final var topLevelClass = buildClassFor("pkg0008", "test-model");
         final var nestedTypeAttribute = assertThat(topLevelClass.getAttributes())
                 .filteredOn(a -> a.getElementId().equals("test-model.FieldFive"))
@@ -269,7 +266,7 @@ class TypeInformationConverterIT {
     }
 
     @Test
-    void test_NestedTypeGeneration_WithComplexExtensions() throws AmbiguousResourceURIException, GeneratorException {
+    void test_NestedTypeGeneration_WithComplexExtensions() throws GeneratorException {
         final var topLevelClass = buildClassFor("pkg0020", "test-patient");
         final var nestedTypes = topLevelClass.getNestedClasses();
         assertThat(nestedTypes).size().as("number of generated nested types").isEqualTo(2);
@@ -325,8 +322,7 @@ class TypeInformationConverterIT {
     }
 
     @Test
-    void test_NestedTypeGeneration_WithExtendedPrimitiveType()
-            throws AmbiguousResourceURIException, GeneratorException {
+    void test_NestedTypeGeneration_WithExtendedPrimitiveType() throws GeneratorException {
         final var topLevelClass = buildClassFor("pkg0020", "test-address");
         final var nestedTypes = topLevelClass.getNestedClasses();
         assertThat(nestedTypes).size().as("number of generated nested types").isEqualTo(1);
@@ -372,7 +368,7 @@ class TypeInformationConverterIT {
     }
 
     @Test
-    void test_NestedTypeGeneration_WithExtendedEnumeration() throws AmbiguousResourceURIException, GeneratorException {
+    void test_NestedTypeGeneration_WithExtendedEnumeration() throws GeneratorException {
         final var topLevelClass = buildClassFor("pkg0025", "test-patient");
         final var nestedTypes = topLevelClass.getNestedClasses();
         assertThat(nestedTypes).size().as("number of generated nested types").isEqualTo(1);
@@ -412,8 +408,7 @@ class TypeInformationConverterIT {
     // ==
     // ======================================================================================================
 
-    private ITopLevelClass buildClassFor(final String packageName, String relativeType)
-            throws AmbiguousResourceURIException, GeneratorException {
+    private ITopLevelClass buildClassFor(final String packageName, String relativeType) throws GeneratorException {
         Map<String, String> uriToClassNameMap;
         Optional<Consumer<StructureDefinitionClassConfiguration.StructureDefinitionClassConfigurationBuilder>>
                 classConfigurator = Optional.empty();
@@ -570,7 +565,7 @@ class TypeInformationConverterIT {
             String target,
             Optional<Consumer<StructureDefinitionClassConfiguration.StructureDefinitionClassConfigurationBuilder>>
                     classConfigurator)
-            throws AmbiguousResourceURIException, GeneratorException {
+            throws GeneratorException {
         final var classConfigurations = new ArrayList<StructureDefinitionClassConfiguration>();
         for (final var entry : uriToClassNameMap.entrySet()) {
             final var structureDefinitionURI = URI.create(entry.getKey());

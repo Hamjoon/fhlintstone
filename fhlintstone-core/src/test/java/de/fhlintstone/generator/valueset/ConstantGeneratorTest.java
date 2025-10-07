@@ -35,7 +35,6 @@ import de.fhlintstone.accessors.model.IConceptSetComponentAccessor;
 import de.fhlintstone.accessors.model.IValueSetAccessor;
 import de.fhlintstone.accessors.model.IValueSetComposeComponentAccessor;
 import de.fhlintstone.generator.GeneratorException;
-import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.packages.IPackageRegistry;
 import java.net.URI;
@@ -81,8 +80,7 @@ class ConstantGeneratorTest {
     }
 
     @Test
-    void test_GenerateEnumConstants_IncludeOnly_WithSelectedCodes()
-            throws GeneratorException, AmbiguousResourceURIException {
+    void test_GenerateEnumConstants_IncludeOnly_WithSelectedCodes() throws GeneratorException {
 
         final var codeSystemURI = URI.create("http://the.code.system");
         final var codeSystemResource = mock(IBaseResource.class);
@@ -166,8 +164,7 @@ class ConstantGeneratorTest {
     }
 
     @Test
-    void test_GenerateEnumConstants_IncludeOnly_WithAllCodes()
-            throws GeneratorException, AmbiguousResourceURIException {
+    void test_GenerateEnumConstants_IncludeOnly_WithAllCodes() throws GeneratorException {
 
         final var codeSystemURI = URI.create("http://the.code.system");
         final var codeSystemResource = mock(IBaseResource.class);
@@ -257,8 +254,7 @@ class ConstantGeneratorTest {
      * another ValueSet
      */
     @Test
-    void test_GenerateEnumConstants_IncludeOnly_WithOneValueSetReference()
-            throws GeneratorException, AmbiguousResourceURIException {
+    void test_GenerateEnumConstants_IncludeOnly_WithOneValueSetReference() throws GeneratorException {
         // SETUP
         // Set up the CodeSystem that is returned by the referenced ValueSet
         final var codeSystemURI = URI.create("http://the.code.system");

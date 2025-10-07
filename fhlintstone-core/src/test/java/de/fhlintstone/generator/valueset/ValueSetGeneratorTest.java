@@ -35,7 +35,6 @@ import de.fhlintstone.accessors.model.IValueSetAccessor;
 import de.fhlintstone.fhir.dependencies.IDependencyGraph;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
-import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.process.config.ProcessConfiguration;
@@ -105,7 +104,7 @@ class ValueSetGeneratorTest {
     }
 
     @Test
-    void test_Generate() throws GeneratorException, URISyntaxException, AmbiguousResourceURIException {
+    void test_Generate() throws GeneratorException, URISyntaxException {
 
         final var valueSetURI = new URI("http://the.value.set");
         final var enumName = ClassName.get("package", "TheEnum");
@@ -155,8 +154,7 @@ class ValueSetGeneratorTest {
     }
 
     @Test
-    void test_Generate_MustReportError_ForUnavailableResource()
-            throws URISyntaxException, AmbiguousResourceURIException {
+    void test_Generate_MustReportError_ForUnavailableResource() throws URISyntaxException {
 
         final var valueSetURI = new URI("http://the.value.set");
 
@@ -178,8 +176,7 @@ class ValueSetGeneratorTest {
     }
 
     @Test
-    void test_Generate_MustReportError_ForFhirVersionMismatch()
-            throws URISyntaxException, AmbiguousResourceURIException {
+    void test_Generate_MustReportError_ForFhirVersionMismatch() throws URISyntaxException {
 
         final var valueSetURI = new URI("http://the.value.set");
 
@@ -195,29 +192,6 @@ class ValueSetGeneratorTest {
         when(this.packageRegistry.getUniqueResource(FhirResourceType.VALUE_SET, valueSetURI))
                 .thenReturn(Optional.of(valueSetResource));
         when(valueSetResource.getStructureFhirVersionEnum()).thenReturn(FhirVersionEnum.R4);
-
-        final var enumName = mock(ClassName.class);
-        when(this.generatedTypeNameRegistry.getEnumName(valueSetURI)).thenReturn(Optional.of(enumName));
-
-        final var result = this.generator.generate(globalConfig, this.dependencyGraph);
-        assertThat(result).as("fail/pass result of generator call").isFalse();
-    }
-
-    @Test
-    void test_Generate_MustReportError_ForAmbiguousResource() throws URISyntaxException, AmbiguousResourceURIException {
-
-        final var valueSetURI = new URI("http://the.value.set");
-
-        final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
-        when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
-
-        final var globalConfig = mock(ProcessConfiguration.class);
-        when(globalConfig.getFhirVersion()).thenReturn(FhirVersionEnum.R5);
-        when(globalConfig.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
-
-        when(this.packageRegistry.getUniqueResource(valueSetURI)).thenThrow(AmbiguousResourceURIException.class);
-        when(this.packageRegistry.getUniqueResource(FhirResourceType.VALUE_SET, valueSetURI))
-                .thenThrow(AmbiguousResourceURIException.class);
 
         final var enumName = mock(ClassName.class);
         when(this.generatedTypeNameRegistry.getEnumName(valueSetURI)).thenReturn(Optional.of(enumName));

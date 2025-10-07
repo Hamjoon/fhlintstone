@@ -88,10 +88,10 @@ public interface IPackageRegistry {
      *
      * @param resourceURI the {@link URI} to filter for
      * @return an {@link Optional} of the resource (which may be empty if no
-     *         matching resource was found)
-     * @throws AmbiguousResourceURIException if more than one resource claim the URI
+     *         matching resource was found). If multiple resources match the criteria,
+     *         the one with the highest version is returned.
      */
-    Optional<IBaseResource> getUniqueResource(URI resourceURI) throws AmbiguousResourceURIException;
+    Optional<IBaseResource> getUniqueResource(URI resourceURI);
 
     /**
      * Retrieves a unique resource of a certain type designated with a certain URI,
@@ -100,11 +100,10 @@ public interface IPackageRegistry {
      * @param resourceType the {@link FhirResourceType} to filter for
      * @param resourceURI  the {@link URI} to filter for
      * @return an {@link Optional} of the resource (which may be empty if no
-     *         matching resource was found)
-     * @throws AmbiguousResourceURIException if more than one resource claim the URI
+     *         matching resource was found). If multiple resources match the criteria,
+     *         the one with the highest version is returned.
      */
-    Optional<IBaseResource> getUniqueResource(FhirResourceType resourceType, URI resourceURI)
-            throws AmbiguousResourceURIException;
+    Optional<IBaseResource> getUniqueResource(FhirResourceType resourceType, URI resourceURI);
 
     /**
      * Returns a list of all package dependencies that are not yet resolvable by the
@@ -118,9 +117,10 @@ public interface IPackageRegistry {
     /**
      * Determines the package that contains a resource.
      *
-     * @param resourceURI the resource URIto search for
+     * @param resourceURI the resource URI to search for
      * @return the {@link IFhirPackage} that contains the resource
      * @throws AmbiguousResourceURIException
      */
+    // TODO: Soll das die höchste Version zurückgeben?
     Optional<IFhirPackage> getPackageOfResource(URI resourceURI) throws AmbiguousResourceURIException;
 }

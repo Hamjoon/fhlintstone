@@ -46,6 +46,7 @@ import javax.inject.Inject;
 import javax.inject.Named;
 import javax.inject.Singleton;
 import lombok.extern.slf4j.XSlf4j;
+import org.apache.maven.artifact.versioning.ComparableVersion;
 import org.hl7.fhir.instance.model.api.IBaseResource;
 import org.hl7.fhir.utilities.json.model.JsonObject;
 import org.hl7.fhir.utilities.npm.NpmPackage;
@@ -63,7 +64,7 @@ public class PackageRegistry implements IPackageRegistry {
      * Structure used to keep the information extracted for a resource during the
      * package scan process.
      */
-    private record ResourceInformation(
+    protected record ResourceInformation(
             FhirResourceType resourceType,
             URI uri,
             Optional<String> version,
@@ -385,41 +386,27 @@ public class PackageRegistry implements IPackageRegistry {
     }
 
     @Override
-    public Optional<IBaseResource> getUniqueResource(URI resourceURI) throws AmbiguousResourceURIException {
-        logger.entry(resourceURI);
-        final var matchingResources = this.resourcesByURI.get(resourceURI);
-        final var result = matchingResources.stream().map(info -> info.resource).toList();
-        switch (result.size()) {
-            case 0:
-                return logger.exit(Optional.empty());
-            case 1:
-                return logger.exit(Optional.of(result.getFirst()));
-            default:
-                final var sourcePackages =
-                        matchingResources.stream().map(r -> r.fhirPackage()).toList();
-                throw logger.throwing(new AmbiguousResourceURIException(resourceURI, sourcePackages));
-        }
+    public Optional<IBaseResource> getUniqueResource(URI resourceURI) {
+        return getUniqueResource(null, resourceURI);
     }
 
     @Override
-    public Optional<IBaseResource> getUniqueResource(FhirResourceType resourceType, URI resourceURI)
-            throws AmbiguousResourceURIException {
+    public Optional<IBaseResource> getUniqueResource(FhirResourceType resourceType, URI resourceURI) {
         logger.entry(resourceURI);
         final var matchingResources = this.resourcesByURI.get(resourceURI);
         final var result = matchingResources.stream()
-                .filter(info -> info.resourceType.equals(resourceType))
-                .map(info -> info.resource)
-                .toList();
-        switch (result.size()) {
-            case 0:
-                return logger.exit(Optional.empty());
-            case 1:
-                return logger.exit(Optional.of(result.getFirst()));
-            default:
-                final var sourcePackages =
-                        matchingResources.stream().map(r -> r.fhirPackage()).toList();
-                throw logger.throwing(new AmbiguousResourceURIException(resourceURI, sourcePackages));
+                .filter(info -> {
+                    if (resourceType == null) {
+                        return true;
+                    }
+                    return info.resourceType == resourceType;
+                })
+                .max(ResourceVersionComparator::compare);
+
+        if (result.isEmpty()) {
+            return logger.exit(Optional.empty());
         }
+        return logger.exit(Optional.of(result.get().resource));
     }
 
     @Override
@@ -464,12 +451,50 @@ public class PackageRegistry implements IPackageRegistry {
         final var info =
                 matchingResources.stream().map(entry -> entry.fhirPackage).collect(Collectors.toSet());
         if (info.size() > 1) {
-            final var sourcePackages =
-                    matchingResources.stream().map(r -> r.fhirPackage()).toList();
+            final var sourcePackages = matchingResources.stream()
+                    .map(ResourceInformation::fhirPackage)
+                    .toList();
             throw logger.throwing(new AmbiguousResourceURIException(resourceURI, sourcePackages));
         } else if (info.size() == 1) {
             result = info.stream().findFirst();
         }
         return logger.exit(result);
+    }
+
+    protected static final class ResourceVersionComparator {
+
+        private ResourceVersionComparator() {}
+
+        /**
+         * Compares two ResourceInformation objects based on their version numbers.
+         *
+         * This method implements version-based comparison with the following precedence:<br>
+         * 1. If both resources have the same version (including both empty), they are considered equal<br>
+         * 2. Resources with empty versions are considered "less than" resources with versions<br>
+         * 3. Resources with versions are compared using semantic version comparison via {@link ComparableVersion}
+         *
+         * @param resource1 the first ResourceInformation object to compare
+         * @param resource2 the second ResourceInformation object to compare
+         * @return a negative integer if resource1.version &lt; resource2.version,
+         *         zero if resource1.version = resource2.version,
+         *         or a positive integer if resource1.version &gt; resource2.version
+         *
+         * @see ComparableVersion
+         */
+        public static int compare(ResourceInformation resource1, ResourceInformation resource2) {
+            logger.entry(resource1, resource2);
+            if (resource1.version.equals(resource2.version)) {
+                return logger.exit(0);
+            }
+            if (resource1.version.isEmpty()) {
+                return logger.exit(-1);
+            }
+            if (resource2.version.isEmpty()) {
+                return logger.exit(1);
+            }
+            final var resource1Version = new ComparableVersion(resource1.version.get());
+            final var resource2Version = new ComparableVersion(resource2.version.get());
+            return logger.exit(resource1Version.compareTo(resource2Version));
+        }
     }
 }

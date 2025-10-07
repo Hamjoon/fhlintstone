@@ -1,0 +1,50 @@
+[
+  {
+    "outputFile": "CodeSystem-fhlintstone-test-letters-cs-v1.json",
+    "fshName": "FhlintstoneTestLettersCSV1",
+    "fshType": "CodeSystem",
+    "fshFile": "codesystem.fsh",
+    "startLine": 1,
+    "endLine": 10
+  },
+  {
+    "outputFile": "CodeSystem-fhlintstone-test-letters-cs-v2.json",
+    "fshName": "FhlintstoneTestLettersCSV2",
+    "fshType": "CodeSystem",
+    "fshFile": "codesystem.fsh",
+    "startLine": 12,
+    "endLine": 21
+  },
+  {
+    "outputFile": "StructureDefinition-test-patient-v1.json",
+    "fshName": "TestPatientV1",
+    "fshType": "Profile",
+    "fshFile": "profile.fsh",
+    "startLine": 1,
+    "endLine": 12
+  },
+  {
+    "outputFile": "StructureDefinition-test-patient-v2.json",
+    "fshName": "TestPatientV2",
+    "fshType": "Profile",
+    "fshFile": "profile.fsh",
+    "startLine": 14,
+    "endLine": 28
+  },
+  {
+    "outputFile": "ValueSet-fhlintstone-test-letters-vs-v1-rc.json",
+    "fshName": "FhlintstoneTestLettersVSV1rc",
+    "fshType": "ValueSet",
+    "fshFile": "valueset.fsh",
+    "startLine": 1,
+    "endLine": 6
+  },
+  {
+    "outputFile": "ValueSet-fhlintstone-test-letters-vs-v1.json",
+    "fshName": "FhlintstoneTestLettersVSV1",
+    "fshType": "ValueSet",
+    "fshFile": "valueset.fsh",
+    "startLine": 8,
+    "endLine": 13
+  }
+]

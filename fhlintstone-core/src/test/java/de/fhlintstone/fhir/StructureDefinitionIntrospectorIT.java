@@ -26,7 +26,6 @@ import de.fhlintstone.accessors.AccessorProvider;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.LocatorSelector;
-import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.packages.PackageFileException;
 import de.fhlintstone.packages.PackageRegistry;
@@ -100,8 +99,7 @@ class StructureDefinitionIntrospectorIT {
         "http://fhlintstone.de/test/pkg0011/test-extension-single, COMPLEX",
         "http://fhlintstone.de/test/pkg0011/test-extension-multiple, COMPLEX"
     })
-    void test_GetExtensionType(String resourceURI, String expectedExtensionType)
-            throws AmbiguousResourceURIException, FhirException {
+    void test_GetExtensionType(String resourceURI, String expectedExtensionType) throws FhirException {
         final var resource =
                 packageRegistry.getUniqueResource(URI.create(resourceURI)).orElseThrow();
         final var accessor = accessorProvider.provideStructureDefinitionAccessor(resource);
@@ -121,8 +119,7 @@ class StructureDefinitionIntrospectorIT {
                 "http://fhlintstone.de/test/pkg0016/test-extension-complex, BLOCK"
             },
             nullValues = {"(none)"})
-    void test_GetClassAnnotation(String resourceURI, String expectedAnnotation)
-            throws AmbiguousResourceURIException, FhirException {
+    void test_GetClassAnnotation(String resourceURI, String expectedAnnotation) throws FhirException {
         final var resource =
                 packageRegistry.getUniqueResource(URI.create(resourceURI)).orElseThrow();
         final var accessor = accessorProvider.provideStructureDefinitionAccessor(resource);
@@ -143,8 +140,7 @@ class StructureDefinitionIntrospectorIT {
         "http://fhlintstone.de/test/pkg0011/test-extension-single, Extension.extension:fieldOne, false",
         "http://fhlintstone.de/test/pkg0011/test-extension-single, Extension.extension:fieldOne.value[x], true",
     })
-    void test_IsDerivedFromPrimitiveTypen(String resourceURI, String elementId, boolean expected)
-            throws AmbiguousResourceURIException, FhirException {
+    void test_IsDerivedFromPrimitiveTypen(String resourceURI, String elementId, boolean expected) throws FhirException {
         final var resource =
                 packageRegistry.getUniqueResource(URI.create(resourceURI)).orElseThrow();
         final var structureDefinition = accessorProvider.provideStructureDefinitionAccessor(resource);

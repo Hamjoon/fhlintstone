@@ -109,8 +109,7 @@ class TypeInformationBuilderTest {
     }
 
     @Test
-    void test_BuildTypeInformation_MustResolveMissingResource()
-            throws GeneratorException, AmbiguousResourceURIException, FhirException {
+    void test_BuildTypeInformation_MustResolveMissingResource() throws GeneratorException, FhirException {
         final var uri = mock(URI.class);
         final var resource = mockBaseResource(uri);
         final var node = mockDependencyNode(uri); // resource is mocked, but NOT referred to by node
@@ -125,8 +124,7 @@ class TypeInformationBuilderTest {
     }
 
     @Test
-    void test_BuildTypeInformation_MustNotResolveProvidedResource()
-            throws GeneratorException, AmbiguousResourceURIException, FhirException {
+    void test_BuildTypeInformation_MustNotResolveProvidedResource() throws GeneratorException, FhirException {
         final var uri = mock(URI.class);
         final var resource = mockBaseResource(uri);
         final var node = mockDependencyNode(uri, resource);
@@ -146,7 +144,7 @@ class TypeInformationBuilderTest {
             mode = Mode.EXCLUDE,
             names = {"STRUCTURE_DEFINITION"})
     void test_BuildTypeInformation_MustFailOnOtherResourceTypes(final FhirResourceType resourceType)
-            throws AmbiguousResourceURIException, FhirException {
+            throws FhirException {
         final var uri = mock(URI.class);
         final var resource = mockBaseResource(uri, resourceType.toString());
         final var node = mockDependencyNode(uri, resource, resourceType);
@@ -160,7 +158,7 @@ class TypeInformationBuilderTest {
     }
 
     @Test
-    void test_BuildTypeInformation_MustIFailOnUnresolvableResource() throws AmbiguousResourceURIException {
+    void test_BuildTypeInformation_MustIFailOnUnresolvableResource() {
         final var uri = mock(URI.class);
         final var node = mockDependencyNode(uri);
         when(this.packageRegistry.getUniqueResource(uri)).thenReturn(Optional.empty());
@@ -169,17 +167,7 @@ class TypeInformationBuilderTest {
     }
 
     @Test
-    void test_BuildTypeInformation_MustFailOnAmbiguousResource() throws AmbiguousResourceURIException {
-        final var uri = mock(URI.class);
-        final var node = mockDependencyNode(uri);
-        when(this.packageRegistry.getUniqueResource(uri)).thenThrow(AmbiguousResourceURIException.class);
-        assertThatExceptionOfType(GeneratorException.class)
-                .isThrownBy(() -> this.builder.buildTypeInformation(this.configuration, node));
-    }
-
-    @Test
-    void test_BuildTypeInformation_MustWrapFrameworkType()
-            throws GeneratorException, AmbiguousResourceURIException, URISyntaxException {
+    void test_BuildTypeInformation_MustWrapFrameworkType() throws GeneratorException, URISyntaxException {
         final var uri = mock(URI.class, "URI of StructureDefinition");
         final var resource = mockBaseResource(uri);
         final var node = mockDependencyNode(uri, resource);
@@ -194,8 +182,7 @@ class TypeInformationBuilderTest {
     }
 
     @Test
-    void test_BuildTypeInformation_MustThrowException_ForFrameworkTypeWithoutSnapshot()
-            throws AmbiguousResourceURIException {
+    void test_BuildTypeInformation_MustThrowException_ForFrameworkTypeWithoutSnapshot() {
         final var uri = mock(URI.class, "URI of StructureDefinition");
         final var resource = mockBaseResource(uri);
         final var node = mockDependencyNode(uri, resource);
@@ -209,8 +196,7 @@ class TypeInformationBuilderTest {
     }
 
     @Test
-    void test_BuildTypeInformation_ForSimpleExtension_IssueNotGeneratedType()
-            throws GeneratorException, AmbiguousResourceURIException, FhirException {
+    void test_BuildTypeInformation_ForSimpleExtension_IssueNotGeneratedType() throws GeneratorException, FhirException {
         final var extensionUri = mock(URI.class);
         final var extensionResource = mockBaseResource(extensionUri);
         final var extensionNode = mockDependencyNode(extensionUri, extensionResource);
@@ -303,11 +289,11 @@ class TypeInformationBuilderTest {
         assertThat(typeInformation.getClassAnnotation().orElseThrow()).isEqualTo(ClassAnnotation.RESOURCE);
     }
 
-    private IBaseResource mockBaseResource(URI uri) throws AmbiguousResourceURIException {
+    private IBaseResource mockBaseResource(URI uri) {
         return mockBaseResource(uri, "StructureDefinition");
     }
 
-    private IBaseResource mockBaseResource(URI uri, String fhirType) throws AmbiguousResourceURIException {
+    private IBaseResource mockBaseResource(URI uri, String fhirType) {
         final var resource = mock(IBaseResource.class, String.format("Mocked IBaseResource for %s", fhirType));
         when(resource.fhirType()).thenReturn(fhirType);
         when(this.packageRegistry.getUniqueResource(uri)).thenReturn(Optional.of(resource));

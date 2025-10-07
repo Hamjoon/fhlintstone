@@ -31,7 +31,6 @@ import de.fhlintstone.fhir.IResourceUtilities;
 import de.fhlintstone.fhir.IStructureDefinitionIntrospector;
 import de.fhlintstone.fhir.ResourceUtilities;
 import de.fhlintstone.fhir.StructureDefinitionIntrospector;
-import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.packages.PackageFileException;
 import de.fhlintstone.packages.PackageRegistry;
@@ -87,7 +86,7 @@ class ElementTreeBuilderIT {
     }
 
     @Test
-    void test_WithStandardStructure() throws AmbiguousResourceURIException, URISyntaxException {
+    void test_WithStandardStructure() throws URISyntaxException {
         final var baseStructure = getAccessor("http://hl7.org/fhir/StructureDefinition/Patient");
         final var tree = this.treeBuilder.buildElementTree(baseStructure);
         assertThat(tree.getStructureDefinition()).isSameAs(baseStructure);
@@ -111,7 +110,7 @@ class ElementTreeBuilderIT {
     }
 
     @Test
-    void test_WithProfile_OfPrimitiveTypeWithExtensions() throws AmbiguousResourceURIException, URISyntaxException {
+    void test_WithProfile_OfPrimitiveTypeWithExtensions() throws URISyntaxException {
         final var baseStructure = getAccessor("http://hl7.org/fhir/StructureDefinition/Address");
         final var derivedStructure = getAccessor("http://fhlintstone.de/test/pkg0020/test-address");
         final var tree = this.treeBuilder.buildElementTree(derivedStructure, baseStructure);
@@ -178,7 +177,7 @@ class ElementTreeBuilderIT {
     }
 
     @Test
-    void test_WithProfile_OfComplexType() throws AmbiguousResourceURIException, URISyntaxException {
+    void test_WithProfile_OfComplexType() throws URISyntaxException {
         final var baseStructure = getAccessor("http://hl7.org/fhir/StructureDefinition/Patient");
         final var derivedStructure = getAccessor("http://fhlintstone.de/test/pkg0009/test-patient");
         final var tree = this.treeBuilder.buildElementTree(derivedStructure, baseStructure);
@@ -251,7 +250,7 @@ class ElementTreeBuilderIT {
     }
 
     @Test
-    void test_WithLogicalModel() throws AmbiguousResourceURIException, URISyntaxException {
+    void test_WithLogicalModel() throws URISyntaxException {
         final var baseStructure = getAccessor("http://hl7.org/fhir/StructureDefinition/Element");
         final var derivedStructure = getAccessor("http://fhlintstone.de/test/pkg0008/test-model");
         final var tree = this.treeBuilder.buildElementTree(derivedStructure, baseStructure);
@@ -342,7 +341,7 @@ class ElementTreeBuilderIT {
     }
 
     @Test
-    void test_WithSimpleExtensions() throws AmbiguousResourceURIException, URISyntaxException {
+    void test_WithSimpleExtensions() throws URISyntaxException {
         final var baseStructure = getAccessor("http://hl7.org/fhir/StructureDefinition/Patient");
         final var derivedStructure = getAccessor("http://fhlintstone.de/test/pkg0010/test-patient");
         final var tree = this.treeBuilder.buildElementTree(derivedStructure, baseStructure);
@@ -405,7 +404,7 @@ class ElementTreeBuilderIT {
     }
 
     @Test
-    void test_WithComplexExtensions() throws AmbiguousResourceURIException, URISyntaxException {
+    void test_WithComplexExtensions() throws URISyntaxException {
         final var baseStructure = getAccessor("http://hl7.org/fhir/StructureDefinition/Patient");
         final var derivedStructure = getAccessor("http://fhlintstone.de/test/pkg0011/test-patient");
         final var tree = this.treeBuilder.buildElementTree(derivedStructure, baseStructure);
@@ -450,7 +449,7 @@ class ElementTreeBuilderIT {
     }
 
     @Test
-    void test_WithSlicedElement() throws AmbiguousResourceURIException, URISyntaxException {
+    void test_WithSlicedElement() throws URISyntaxException {
         final var baseStructure = getAccessor("http://hl7.org/fhir/StructureDefinition/Patient");
         final var derivedStructure = getAccessor("http://fhlintstone.de/test/pkg0013/test-patient");
         final var tree = this.treeBuilder.buildElementTree(derivedStructure, baseStructure);
@@ -502,7 +501,7 @@ class ElementTreeBuilderIT {
     }
 
     @Test
-    void test_WithSliceOnAnonymousTypeElementsChanged() throws AmbiguousResourceURIException, URISyntaxException {
+    void test_WithSliceOnAnonymousTypeElementsChanged() throws URISyntaxException {
         final var baseStructure = getAccessor("http://hl7.org/fhir/StructureDefinition/Coverage");
         final var derivedStructure = getAccessor("http://fhlintstone.de/test/pkg0026/test-coverage");
         final var tree = this.treeBuilder.buildElementTree(derivedStructure, baseStructure);
@@ -564,7 +563,7 @@ class ElementTreeBuilderIT {
     }
 
     @Test
-    void test_WithSliceOnAnonymousTypeExtensionsCorrect() throws AmbiguousResourceURIException, URISyntaxException {
+    void test_WithSliceOnAnonymousTypeExtensionsCorrect() throws URISyntaxException {
         final var baseStructure = getAccessor("http://hl7.org/fhir/StructureDefinition/Coverage");
         final var derivedStructure = getAccessor("http://fhlintstone.de/test/pkg0026/test-coverage");
         final var tree = this.treeBuilder.buildElementTree(derivedStructure, baseStructure);
@@ -612,8 +611,7 @@ class ElementTreeBuilderIT {
                 });
     }
 
-    private IStructureDefinitionAccessor getAccessor(String uri)
-            throws AmbiguousResourceURIException, URISyntaxException {
+    private IStructureDefinitionAccessor getAccessor(String uri) throws URISyntaxException {
         final var resource = packageRegistry.getUniqueResource(new URI(uri));
         return accessorProvider.provideStructureDefinitionAccessor(resource.get());
     }

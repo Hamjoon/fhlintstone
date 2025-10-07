@@ -26,7 +26,6 @@ import de.fhlintstone.accessors.model.IValueSetAccessor;
 import de.fhlintstone.fhir.dependencies.IDependencyGraph;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
-import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.process.config.ProcessConfiguration;
@@ -147,22 +146,16 @@ public class ValueSetGenerator implements IValueSetGenerator {
     private IValueSetAccessor createValueSetAccessor(FhirVersionEnum fhirVersion, URI valueSetURI)
             throws GeneratorException {
         logger.entry(fhirVersion, valueSetURI);
-        try {
-            final var valueSetResource =
-                    this.packageRegistry.getUniqueResource(FhirResourceType.VALUE_SET, valueSetURI);
-            if (valueSetResource.isEmpty()) {
-                throw logger.throwing(new GeneratorException(
-                        String.format("Unable to locate resource for ValueSet URI %s", valueSetURI)));
-            }
-            if (!fhirVersion.equals(valueSetResource.get().getStructureFhirVersionEnum())) {
-                throw logger.throwing(new GeneratorException(
-                        String.format("FHIR version mismatch for ValueSet URI %s", valueSetURI)));
-            }
-            final var result = this.accessorProvider.provideValueSetAccessor(valueSetResource.get());
-            return logger.exit(result);
-        } catch (final AmbiguousResourceURIException e) {
-            throw logger.throwing(
-                    new GeneratorException(String.format("The ValueSet URI %s is ambiguous", valueSetURI), e));
+        final var valueSetResource = this.packageRegistry.getUniqueResource(FhirResourceType.VALUE_SET, valueSetURI);
+        if (valueSetResource.isEmpty()) {
+            throw logger.throwing(new GeneratorException(
+                    String.format("Unable to locate resource for ValueSet URI %s", valueSetURI)));
         }
+        if (!fhirVersion.equals(valueSetResource.get().getStructureFhirVersionEnum())) {
+            throw logger.throwing(
+                    new GeneratorException(String.format("FHIR version mismatch for ValueSet URI %s", valueSetURI)));
+        }
+        final var result = this.accessorProvider.provideValueSetAccessor(valueSetResource.get());
+        return logger.exit(result);
     }
 }

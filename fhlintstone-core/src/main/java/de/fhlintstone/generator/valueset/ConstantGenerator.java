@@ -28,7 +28,6 @@ import de.fhlintstone.accessors.model.IConceptSetComponentAccessor;
 import de.fhlintstone.accessors.model.IValueSetAccessor;
 import de.fhlintstone.fhir.FhirUtilities;
 import de.fhlintstone.generator.GeneratorException;
-import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.packages.IPackageRegistry;
 import java.net.URI;
@@ -383,12 +382,6 @@ public class ConstantGenerator implements IConstantGenerator {
                         "The ValueSet %s references the %s %s which is not available",
                         valueSetUrl, resourceType, resourceUrl)));
             }
-        } catch (final AmbiguousResourceURIException e) {
-            throw logger.throwing(new GeneratorException(
-                    String.format(
-                            "The ValueSet %s references the %s %s which is ambiguous",
-                            valueSetUrl, resourceType, resourceUrl),
-                    e));
         } catch (final URISyntaxException e) {
             throw logger.throwing(new GeneratorException(
                     String.format(

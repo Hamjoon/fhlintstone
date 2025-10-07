@@ -35,11 +35,9 @@ import de.fhlintstone.fhir.dependencies.DependencyException;
 import de.fhlintstone.fhir.dependencies.IDependencyGraph;
 import de.fhlintstone.fhir.dependencies.IDependencyGraphBuilder;
 import de.fhlintstone.fhir.dependencies.IDependencyNode;
-import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import de.fhlintstone.generator.structuredefinition.IStructureDefinitionGenerator;
 import de.fhlintstone.generator.valueset.IValueSetGenerator;
-import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.packages.PackageFileException;
 import de.fhlintstone.process.config.PackageSourceConfiguration;
@@ -321,8 +319,7 @@ class ProcessorTest {
     // }
 
     @Test
-    void test_Execute_MustCreateDependencyGraph_WithValueSets()
-            throws ProcessException, AmbiguousResourceURIException, DependencyException {
+    void test_Execute_MustCreateDependencyGraph_WithValueSets() throws ProcessException, DependencyException {
         final var sourceFile = mock(File.class);
         final var sourcePkg1 = mock(PackageSourceConfiguration.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
@@ -356,8 +353,7 @@ class ProcessorTest {
     }
 
     @Test
-    void test_Execute_MustCreateDependencyGraph_WithStructureDefinition()
-            throws ProcessException, AmbiguousResourceURIException, DependencyException {
+    void test_Execute_MustCreateDependencyGraph_WithStructureDefinition() throws ProcessException, DependencyException {
         final var sourceFile = mock(File.class);
         final var sourcePkg1 = mock(PackageSourceConfiguration.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
@@ -392,34 +388,7 @@ class ProcessorTest {
     }
 
     @Test
-    void test_Execute_MustThrowException_ForAmbiguousResource() throws AmbiguousResourceURIException {
-        final var sourceFile = mock(File.class);
-        final var sourcePkg1 = mock(PackageSourceConfiguration.class);
-        when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
-        final var sourcePkg = sourcePkg1;
-
-        final var valueSetURI = mock(URI.class);
-        final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
-        when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
-        when(this.packageRegistry.getUniqueResource(valueSetURI)).thenThrow(AmbiguousResourceURIException.class);
-
-        final var configuration = mock(ProcessConfiguration.class);
-        when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
-        when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
-        when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
-        when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
-        when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
-
-        when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
-                .thenReturn(true);
-        when(this.structureDefinitionGenerator.generate(configuration, this.dependencyGraph))
-                .thenReturn(true);
-
-        assertThrows(ProcessException.class, () -> this.processor.execute(configuration));
-    }
-
-    @Test
-    void test_Execute_MustThrowException_ForUnavailableResource() throws AmbiguousResourceURIException {
+    void test_Execute_MustThrowException_ForUnavailableResource() {
         final var sourceFile = mock(File.class);
         final var sourcePkg1 = mock(PackageSourceConfiguration.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
@@ -446,8 +415,7 @@ class ProcessorTest {
     }
 
     @Test
-    void test_Execute_MustThrowException_WhenAddingToDependencyBuilderFails()
-            throws DependencyException, AmbiguousResourceURIException {
+    void test_Execute_MustThrowException_WhenAddingToDependencyBuilderFails() throws DependencyException {
         final var sourceFile = mock(File.class);
         final var sourcePkg1 = mock(PackageSourceConfiguration.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
@@ -501,8 +469,7 @@ class ProcessorTest {
     }
 
     @Test
-    void test_Execute_MustCallValueSetGenerator()
-            throws ProcessException, GeneratorException, AmbiguousResourceURIException, DependencyException {
+    void test_Execute_MustCallValueSetGenerator() throws ProcessException, DependencyException {
         final var sourceFile = mock(File.class);
         final var sourcePkg1 = mock(PackageSourceConfiguration.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
@@ -535,8 +502,7 @@ class ProcessorTest {
     }
 
     @Test
-    void test_Execute_MustThrowException_OnValueSetGeneratorError()
-            throws GeneratorException, AmbiguousResourceURIException, DependencyException {
+    void test_Execute_MustThrowException_OnValueSetGeneratorError() throws DependencyException {
         final var sourceFile = mock(File.class);
         final var sourcePkg1 = mock(PackageSourceConfiguration.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
@@ -567,8 +533,7 @@ class ProcessorTest {
     }
 
     @Test
-    void test_Execute_MustCallStructureDefinitionGenerator()
-            throws ProcessException, AmbiguousResourceURIException, DependencyException {
+    void test_Execute_MustCallStructureDefinitionGenerator() throws ProcessException, DependencyException {
         final var sourceFile = mock(File.class);
         final var sourcePkg1 = mock(PackageSourceConfiguration.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
@@ -602,8 +567,7 @@ class ProcessorTest {
     }
 
     @Test
-    void test_Execute_MustThrowException_OnStructureDefinitionGeneratorError()
-            throws AmbiguousResourceURIException, DependencyException {
+    void test_Execute_MustThrowException_OnStructureDefinitionGeneratorError() throws DependencyException {
         final var sourceFile = mock(File.class);
         final var sourcePkg1 = mock(PackageSourceConfiguration.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
