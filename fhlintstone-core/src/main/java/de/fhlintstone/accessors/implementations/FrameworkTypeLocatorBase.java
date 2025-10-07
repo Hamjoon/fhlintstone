@@ -236,10 +236,10 @@ abstract class FrameworkTypeLocatorBase implements IFrameworkTypeLocator {
         String className;
         switch (typeName) {
             case final ClassName cn -> {
-                className = cn.canonicalName();
+                className = cn.reflectionName();
             }
             case final ParameterizedTypeName ptn -> {
-                className = ptn.rawType().canonicalName();
+                className = ptn.rawType().reflectionName();
             }
             default -> {
                 throw logger.throwing(new IllegalArgumentException(

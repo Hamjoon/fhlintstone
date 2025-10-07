@@ -24,6 +24,7 @@ import ca.uhn.fhir.model.api.annotation.Child;
 import ca.uhn.fhir.model.api.annotation.Description;
 import ca.uhn.fhir.model.api.annotation.Extension;
 import com.google.common.collect.ImmutableCollection;
+import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
@@ -35,9 +36,11 @@ import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import de.fhlintstone.generator.structuredefinition.code.AccessorGenerationMode;
 import de.fhlintstone.generator.structuredefinition.code.ClassAttribute;
 import de.fhlintstone.generator.structuredefinition.code.ClassAttributeAnnotation;
+import de.fhlintstone.generator.structuredefinition.code.ClassConstructor;
 import de.fhlintstone.generator.structuredefinition.code.ClassData;
 import de.fhlintstone.generator.structuredefinition.code.FixedValueRule;
 import de.fhlintstone.generator.structuredefinition.code.IClassAttributeAnnotation;
+import de.fhlintstone.generator.structuredefinition.code.IClassConstructor.ConstructorParameter;
 import de.fhlintstone.generator.structuredefinition.code.IFixedValueRule;
 import de.fhlintstone.generator.structuredefinition.code.ITopLevelClass;
 import de.fhlintstone.generator.structuredefinition.code.NestedClass;
@@ -99,6 +102,7 @@ public class TypeInformationConverter implements ITypeInformationConverter {
                     typeInformation.getResourceURI(),
                     typeName);
             final var topLevelClass = createTopLevelClass(configuration, typeInformation, className);
+            createConstructors(topLevelClass, typeInformation, Optional.empty());
             createAttributes(topLevelClass, typeInformation);
             createFixedValues(topLevelClass, typeInformation);
             createNestedTypes(topLevelClass, typeInformation);
@@ -133,6 +137,69 @@ public class TypeInformationConverter implements ITypeInformationConverter {
                 .withClassAnnotation(typeInformation.getClassAnnotation())
                 .build();
         return logger.exit(classData);
+    }
+
+    /**
+     * Adds the nested types to the class data.
+     * @throws GeneratorException
+     */
+    private void createNestedTypes(TopLevelClass topLevelClass, ITypeInformation topLevelTypeInformation)
+            throws GeneratorException {
+        logger.entry(topLevelClass);
+        for (final var nestedType : topLevelTypeInformation.getNestedTypes()) {
+            final var nestedTypeName = this.generatedTypeNameRegistry
+                    .getNestedClassName(
+                            topLevelTypeInformation.getResourceURI(),
+                            nestedType.getElementId().orElseThrow())
+                    .orElseThrow();
+            logger.debug("Transferring nested type {}", nestedTypeName);
+            final var nestedClass = createNestedClass(topLevelTypeInformation, nestedType, nestedTypeName);
+            createConstructors(nestedClass, topLevelTypeInformation, Optional.of(nestedType));
+            createAttributes(nestedClass, nestedType);
+            createFixedValues(nestedClass, nestedType);
+            topLevelClass.addNestedClass(nestedClass);
+        }
+        logger.exit();
+    }
+
+    /**
+     * Adds the constructors to the class data.
+     * @throws GeneratorException
+     */
+    private void createConstructors(
+            ClassData classData,
+            ITypeInformation topLevelTypeInformation,
+            Optional<ITypeInformation> nestedTypeInformation)
+            throws GeneratorException {
+        logger.entry(classData);
+
+        // determine the framework types to examine
+        ImmutableCollection<IMappedType> frameworkSuperclasses;
+        if (nestedTypeInformation.isPresent()) {
+            final var elementID = nestedTypeInformation.get().getElementId().orElseThrow();
+            final var parentTypeSpecifications = nestedTypeInformation.get().getParentTypeSpecifications();
+            frameworkSuperclasses = this.typeMapper.determineFrameworkSuperclass(
+                    topLevelTypeInformation, elementID, parentTypeSpecifications);
+        } else {
+            frameworkSuperclasses =
+                    ImmutableList.of(this.typeMapper.determineFrameworkSuperclass(topLevelTypeInformation));
+        }
+
+        if (frameworkSuperclasses.size() != 1) {
+            logger.warn("Unable to determine framework supertype uniquely - omitting constructor generation.");
+        } else {
+            final var frameworkSuperclass =
+                    frameworkSuperclasses.iterator().next().getType();
+            logger.debug("Using framwork superclass {} used to determine constructors", frameworkSuperclass);
+            for (final var constructor : this.frameworkTypeLocator.determineConstructors(frameworkSuperclass)) {
+                final var builder = ClassConstructor.builder().withDeprecated(constructor.deprecated());
+                for (final var parameter : constructor.parameters()) {
+                    builder.withParameter(new ConstructorParameter(parameter.type(), parameter.name()));
+                }
+                classData.addConstructor(builder.build());
+            }
+        }
+        logger.exit();
     }
 
     /**
@@ -175,50 +242,29 @@ public class TypeInformationConverter implements ITypeInformationConverter {
     }
 
     /**
-     * Adds the nested types to the class data.
-     * @throws GeneratorException
-     */
-    private void createNestedTypes(TopLevelClass topLevelClass, ITypeInformation typeInformation)
-            throws GeneratorException {
-        logger.entry(topLevelClass);
-        for (final var nestedType : typeInformation.getNestedTypes()) {
-            final var nestedTypeName = this.generatedTypeNameRegistry
-                    .getNestedClassName(
-                            typeInformation.getResourceURI(),
-                            nestedType.getElementId().orElseThrow())
-                    .orElseThrow();
-            logger.debug("Transferring nested type {}", nestedTypeName);
-            final var nestedClass = createNestedClass(nestedType, nestedTypeName);
-            createAttributes(nestedClass, nestedType);
-            createFixedValues(nestedClass, nestedType);
-            topLevelClass.addNestedClass(nestedClass);
-        }
-        logger.exit();
-    }
-
-    /**
      * Creates the class header data.
+     * @param topLevelTypeInformation
      * @throws GeneratorException
      */
-    private NestedClass createNestedClass(ITypeInformation typeInformation, ClassName className)
+    private NestedClass createNestedClass(
+            ITypeInformation topLevelTypeInformation, ITypeInformation nestedTypeInformation, ClassName className)
             throws GeneratorException {
         logger.entry(className);
-        final var classConfig = typeInformation.getNestedConfiguration().orElseThrow();
-        final var nestedElementId = typeInformation.getElementId().orElseThrow();
+        final var classConfig = nestedTypeInformation.getNestedConfiguration().orElseThrow();
+        final var nestedElementId = nestedTypeInformation.getElementId().orElseThrow();
         final var isAbstract = classConfig.getInstantiation() == StructureClassInstantiation.ABSTRACT;
         final var superClassName = this.generatedTypeNameRegistry
-                .getNestedSuperclassName(typeInformation.getResourceURI(), nestedElementId)
+                .getNestedSuperclassName(nestedTypeInformation.getResourceURI(), nestedElementId)
                 .orElseThrow();
-
         final var classData = NestedClass.builder()
                 .withElementId(nestedElementId)
                 .withClassName(className)
                 .withSuperclassName(superClassName)
                 .withAbstractClass(isAbstract)
-                .withStructureDefinitionURL(determineStructureDefintionUrl(typeInformation))
-                .withStructureDefinitionName(typeInformation.getDefinitionName())
+                .withStructureDefinitionURL(determineStructureDefintionUrl(nestedTypeInformation))
+                .withStructureDefinitionName(nestedTypeInformation.getDefinitionName())
                 .withDerivedFromPrimitiveType(this.frameworkTypeLocator.isDerivedFromPrimitiveType(superClassName))
-                .withClassAnnotation(typeInformation.getClassAnnotation())
+                .withClassAnnotation(nestedTypeInformation.getClassAnnotation())
                 .build();
         return logger.exit(classData);
     }

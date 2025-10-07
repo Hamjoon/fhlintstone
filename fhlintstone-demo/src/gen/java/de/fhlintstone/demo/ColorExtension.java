@@ -25,7 +25,7 @@ import org.hl7.fhir.r4.model.Type;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-08-20T08:31:14.522795Z"
+		date = "2025-10-06T19:58:36.654758200Z"
 )
 @Block
 public class ColorExtension extends BackboneElement {
@@ -107,6 +107,14 @@ public class ColorExtension extends BackboneElement {
 			shortDefinition = "Validity period"
 	)
 	private Period validity;
+
+	/**
+	 * Inherited constructor.
+	 * @see BackboneElement#BackboneElement()
+	 */
+	public ColorExtension() {
+		super();
+	}
 
 	/**
 	 * Retrieves the value of the element Extension.extension:basicColor.

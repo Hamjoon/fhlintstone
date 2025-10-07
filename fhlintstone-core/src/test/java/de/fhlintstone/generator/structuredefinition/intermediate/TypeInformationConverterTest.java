@@ -46,6 +46,7 @@ import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.hl7.fhir.r4.model.BackboneElement;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -119,6 +120,12 @@ class TypeInformationConverterTest {
         final var mappedParentClassName = mockMappedType("BaseTypeCode", parentClassName);
         when(this.typeMapper.determineSuperclass(this.typeInformation)).thenReturn(mappedParentClassName);
 
+        final var frameworkClassName = ClassName.get(Extension.class); // must be a class resolvable for reflection
+        final var mappedFrameworkSuperclass = mockMappedType("FrameworkTypeCode", frameworkClassName);
+        when(this.typeMapper.determineFrameworkSuperclass(this.typeInformation)).thenReturn(mappedFrameworkSuperclass);
+        when(this.frameworkTypeLocator.determineConstructors(frameworkClassName))
+                .thenReturn(ImmutableList.of());
+
         when(this.typeInformation.isGenerated()).thenReturn(true);
         when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
         when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
@@ -132,6 +139,51 @@ class TypeInformationConverterTest {
         assertThat(classData.getStructureDefinitionURL()).isEqualTo(uri);
         assertThat(classData.getStructureDefinitionName()).isEqualTo(definitionName);
         assertThat(classData.isAbstractClass()).isFalse();
+    }
+
+    @Test
+    void test_MustTransferConstructor() throws GeneratorException {
+        when(this.processConfiguration.getOutputPath()).thenReturn("the/path");
+
+        final var resourceURI = URI.create("http://foo.bar");
+        when(this.typeInformation.getResourceURI()).thenReturn(resourceURI);
+        when(this.typeInformation.getBaseDefinition()).thenReturn(URI.create("http://foo.base"));
+        when(this.typeInformation.getDefinitionName()).thenReturn("TheDefinition");
+        when(this.generatedTypeNameRegistry.getClassName(resourceURI)).thenReturn(Optional.of(mock(ClassName.class)));
+
+        final var parentClassName = mock(ClassName.class);
+        final var mappedParentClassName = mockMappedType("BaseTypeCode", parentClassName);
+        when(this.typeMapper.determineSuperclass(this.typeInformation)).thenReturn(mappedParentClassName);
+
+        final var frameworkClassName = ClassName.get(Extension.class); // must be a class resolvable for reflection
+        final var mappedFrameworkSuperclass = mockMappedType("FrameworkTypeCode", frameworkClassName);
+        when(this.typeMapper.determineFrameworkSuperclass(this.typeInformation)).thenReturn(mappedFrameworkSuperclass);
+
+        final var frameworkConstructorParameterType = mock(TypeName.class, "param type");
+        final var frameworkConstructorParameter = mock(IFrameworkTypeLocator.ConstructorParameter.class);
+        when(frameworkConstructorParameter.name()).thenReturn("paramName");
+        when(frameworkConstructorParameter.type()).thenReturn(frameworkConstructorParameterType);
+        final var frameworkConstructor = mock(IFrameworkTypeLocator.Constructor.class);
+        when(frameworkConstructor.deprecated()).thenReturn(false);
+        when(frameworkConstructor.parameters()).thenReturn(ImmutableList.of(frameworkConstructorParameter));
+
+        when(this.frameworkTypeLocator.determineConstructors(frameworkClassName))
+                .thenReturn(ImmutableList.of(frameworkConstructor));
+
+        when(this.typeInformation.isGenerated()).thenReturn(true);
+        when(this.typeInformation.getAttributes()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getFixedValues()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
+        when(this.typeInformation.getVersionedResourceUrl()).thenReturn(Optional.empty());
+
+        final var classData = this.converter.buildGeneratorModel(this.processConfiguration, this.typeInformation);
+        assertThat(classData.getConstructors()).singleElement().satisfies(actualConstructor -> {
+            assertThat(actualConstructor.isDeprecated()).isFalse();
+            assertThat(actualConstructor.getParameters()).singleElement().satisfies(actualParameter -> {
+                assertThat(actualParameter.name()).isEqualTo("paramName");
+                assertThat(actualParameter.type()).isEqualTo(frameworkConstructorParameterType);
+            });
+        });
     }
 
     @Test
@@ -833,10 +885,22 @@ class TypeInformationConverterTest {
         when(nestedType.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
         when(nestedType.getFixedValues()).thenReturn(ImmutableList.of());
         when(nestedType.getTopLevelConfiguration()).thenReturn(Optional.of(this.classConfiguration));
+        final var parentTypeSpecification = mockTypeSpecification(URI.create("http://nested.parent.type"));
+        final var parentTypeSpecifications = ImmutableList.of(parentTypeSpecification);
+        when(nestedType.getParentTypeSpecifications()).thenReturn(parentTypeSpecifications);
 
         final var modelType = mockMappedType("TheTypeCode", attributeType);
         when(this.typeMapper.determineAttributeTypes(nestedType, typeAttribute))
                 .thenReturn(ImmutableList.of(modelType));
+
+        final var frameworkClassName =
+                ClassName.get(BackboneElement.class); // must be a class resolvable for reflection
+        final var mappedFrameworkSuperclass = mockMappedType("FrameworkTypeCode", frameworkClassName);
+        when(this.typeMapper.determineFrameworkSuperclass(
+                        this.typeInformation, "The.Element.Id", parentTypeSpecifications))
+                .thenReturn(ImmutableList.of(mappedFrameworkSuperclass));
+        when(this.frameworkTypeLocator.determineConstructors(frameworkClassName))
+                .thenReturn(ImmutableList.of());
 
         mockDefaultClassHeader();
         mockSupertype("BaseTypeCode");
@@ -865,7 +929,7 @@ class TypeInformationConverterTest {
         });
     }
 
-    private void mockDefaultClassHeader() {
+    private void mockDefaultClassHeader() throws GeneratorException {
         final var resourceURI = URI.create("http://foo.bar");
         when(this.typeInformation.getResourceURI()).thenReturn(resourceURI);
         final var baseURI = URI.create("http://foo.base");
@@ -879,6 +943,13 @@ class TypeInformationConverterTest {
 
         final var parentClassName = mock(ClassName.class);
         when(this.generatedTypeNameRegistry.getClassName(baseURI)).thenReturn(Optional.of(parentClassName));
+
+        final var frameworkClassName = ClassName.get(Extension.class); // must be a class resolvable for reflection
+        final var mappedFrameworkSuperclass = mockMappedType("FrameworkTypeCode", frameworkClassName);
+        when(this.typeMapper.determineFrameworkSuperclass(this.typeInformation)).thenReturn(mappedFrameworkSuperclass);
+
+        when(this.frameworkTypeLocator.determineConstructors(frameworkClassName))
+                .thenReturn(ImmutableList.of());
     }
 
     private void mockSupertype(String baseTypeCode) throws GeneratorException {

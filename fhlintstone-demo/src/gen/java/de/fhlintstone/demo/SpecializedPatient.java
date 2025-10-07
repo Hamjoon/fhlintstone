@@ -11,8 +11,10 @@ import java.util.List;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4.model.Base;
 import org.hl7.fhir.r4.model.Configuration;
+import org.hl7.fhir.r4.model.Enumeration;
 import org.hl7.fhir.r4.model.Patient;
 import org.hl7.fhir.r4.model.Property;
+import org.hl7.fhir.r4.model.Reference;
 
 /**
  * Representation of the HL7 FHIR StructureDefinition SpecializedPatient.
@@ -21,7 +23,7 @@ import org.hl7.fhir.r4.model.Property;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-09-05T07:49:05.270091100Z"
+		date = "2025-10-06T19:58:36.661758Z"
 )
 @ResourceDef(
 		profile = "http://fhlintstone.de/demo/StructureDefinition/SpecializedPatient"
@@ -43,6 +45,14 @@ public class SpecializedPatient extends GeneralPatient {
 			shortDefinition = "Color choices"
 	)
 	private ColorExtension color;
+
+	/**
+	 * Inherited constructor.
+	 * @see GeneralPatient#GeneralPatient()
+	 */
+	public SpecializedPatient() {
+		super();
+	}
 
 	/**
 	 * Retrieves the value of the element Patient.extension:color.
@@ -236,6 +246,24 @@ public class SpecializedPatient extends GeneralPatient {
 	 */
 	@Block
 	public static class DuplicateLinkComponent extends Patient.PatientLinkComponent {
+		/**
+		 * Inherited constructor.
+		 * @see PatientLinkComponent#PatientLinkComponent()
+		 */
+		public DuplicateLinkComponent() {
+			super();
+		}
+
+		/**
+		 * Inherited constructor.
+		 * @see PatientLinkComponent#PatientLinkComponent(Reference, Enumeration)
+		 * @param arg0 see constructor of superclass
+		 * @param arg1 see constructor of superclass
+		 */
+		public DuplicateLinkComponent(Reference arg0, Enumeration arg1) {
+			super(arg0, arg1);
+		}
+
 		/**
 		 * @see Patient.PatientLinkComponent#copy()
 		 */

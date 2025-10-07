@@ -162,4 +162,20 @@ class FrameworkTypeLocatorR4Test {
             assertThat(constructor.deprecated()).isFalse();
         });
     }
+
+    @Test
+    void test_DetermineConstructors_PatientContactComponent() {
+        // this actually tests functionality in the base class, but since it involves a R4 target type, it is contained
+        // in this test
+
+        final var sourceType = ClassName.get(Patient.ContactComponent.class);
+        final var constructors = this.locator.determineConstructors(sourceType);
+        assertThat(constructors).as("constructors").hasSize(1);
+
+        // public ContactComponent()
+        assertThat(constructors).anySatisfy(constructor -> {
+            assertThat(constructor.parameters()).isEmpty();
+            assertThat(constructor.deprecated()).isFalse();
+        });
+    }
 }

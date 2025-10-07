@@ -41,6 +41,7 @@ import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Coding;
 import org.hl7.fhir.r4.model.DateTimeType;
 import org.hl7.fhir.r4.model.Enumerations.AdministrativeGender;
+import org.hl7.fhir.r4.model.Enumerations.AdministrativeGenderEnumFactory;
 import org.hl7.fhir.r4.model.HumanName;
 import org.hl7.fhir.r4.model.HumanName.NameUse;
 import org.hl7.fhir.r4.model.IntegerType;
@@ -262,8 +263,8 @@ class PatientGeneralTest {
         // TODO #161 support profiles of anonymous nested types
         // context.registerCustomType(PatientGeneral.ExtendedName.class);
         // TODO #162 support using generated nested classes in the parsing process
-        context.registerCustomType(PatientGeneral.ExtendedGender.class);
-        context.registerCustomType(PatientGeneral.ExtendedContact.class);
+        // context.registerCustomType(PatientGeneral.ExtendedGender.class);
+        // context.registerCustomType(PatientGeneral.ExtendedContact.class);
 
         final var sampleResourceContents = TestUtilities.readResource("Patient-SamplePatientGeneral01.json");
         final var patient = context.newJsonParser().parseResource(PatientGeneral.class, sampleResourceContents);
@@ -278,7 +279,8 @@ class PatientGeneralTest {
         // TODO #161 support profiles of anonymous nested types
         // context.registerCustomType(PatientGeneral.ExtendedName.class);
         // TODO #162 support using generated nested classes in the parsing process
-        context.registerCustomType(PatientGeneral.ExtendedContact.class);
+        // context.registerCustomType(PatientGeneral.ExtendedGender.class);
+        // context.registerCustomType(PatientGeneral.ExtendedContact.class);
 
         final var sampleResourceContents = TestUtilities.readResource("Patient-SamplePatientGeneral01.xml");
         final var patient = context.newXmlParser().parseResource(PatientGeneral.class, sampleResourceContents);
@@ -316,7 +318,7 @@ class PatientGeneralTest {
         assertThat(patient.getGender()).isEqualTo(AdministrativeGender.MALE);
 
         //   * extension[genderExt].valueString = "GenderExtString"
-        // FIXME #178 We need constructor generation for the nested class in order to create it properly.
+        // TODO #162 we have to work with the default type for the time being
         // assertThat(patient.getGenderElement()).isInstanceOfSatisfying(PatientGeneral.ExtendedGender.class, gender ->
         // {
         //     assertThat(gender.hasGenderExt()).isTrue();
@@ -453,12 +455,10 @@ class PatientGeneralTest {
 
         // * gender = #male
         //   * extension[genderExt].valueString = "GenderExtString"
-        // FIXME #178 We need constructor generation for the nested class in order to create it properly.
-        // final var gender = new PatientGeneral.ExtendedGender(new AdministrativeGenderEnumFactory());
-        // gender.setValue(AdministrativeGender.MALE);
-        // gender.setGenderExt("GenderExtString");
-        // patient.setGenderElement(gender);
-        patient.setGender(AdministrativeGender.MALE);
+        final var gender = new PatientGeneral.ExtendedGender(new AdministrativeGenderEnumFactory());
+        gender.setValue(AdministrativeGender.MALE);
+        gender.setGenderExt("GenderExtString");
+        patient.setGenderElement(gender);
 
         // * contact[+]
         //   * relationship.coding = http://terminology.hl7.org/CodeSystem/v2-0131#C "Emergency Contact"

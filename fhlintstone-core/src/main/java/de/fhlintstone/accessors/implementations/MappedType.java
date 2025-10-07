@@ -53,4 +53,18 @@ public class MappedType implements IMappedType {
     @Getter
     @NonNull
     private final TypeName type;
+
+    @Override
+    public String toString() {
+        final var sb = new StringBuilder();
+        sb.append("MappedType [typeCode=" + this.typeCode + ", typeCodeURI=" + this.typeCodeURI);
+        if (this.profile.isPresent()) {
+            sb.append(", profile=" + this.profile);
+        }
+        if (this.profileURI.isPresent()) {
+            sb.append(", profileURI=" + this.profileURI);
+        }
+        sb.append(" --> type=" + this.type + "]");
+        return sb.toString();
+    }
 }

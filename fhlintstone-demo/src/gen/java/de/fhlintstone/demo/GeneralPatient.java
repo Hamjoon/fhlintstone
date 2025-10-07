@@ -11,6 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4.model.Base;
+import org.hl7.fhir.r4.model.CodeableConcept;
 import org.hl7.fhir.r4.model.Patient;
 import org.hl7.fhir.r4.model.Property;
 import org.hl7.fhir.r4.model.StringType;
@@ -22,7 +23,7 @@ import org.hl7.fhir.r4.model.StringType;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-09-05T07:48:58.297048300Z"
+		date = "2025-10-06T19:58:36.658852500Z"
 )
 @ResourceDef(
 		profile = "http://fhlintstone.de/demo/StructureDefinition/GeneralPatient|0.1.0"
@@ -45,6 +46,14 @@ public abstract class GeneralPatient extends Patient {
 			shortDefinition = "Phonetic Letter"
 	)
 	private List<StringType> phonetic;
+
+	/**
+	 * Inherited constructor.
+	 * @see Patient#Patient()
+	 */
+	public GeneralPatient() {
+		super();
+	}
 
 	/**
 	 * Creates a new Patient.extension:phonetic entry and adds it to the list of existing entries.
@@ -285,6 +294,23 @@ public abstract class GeneralPatient extends Patient {
 	 */
 	@Block
 	public static class PreferredCommunicationComponent extends Patient.PatientCommunicationComponent {
+		/**
+		 * Inherited constructor.
+		 * @see PatientCommunicationComponent#PatientCommunicationComponent()
+		 */
+		public PreferredCommunicationComponent() {
+			super();
+		}
+
+		/**
+		 * Inherited constructor.
+		 * @see PatientCommunicationComponent#PatientCommunicationComponent(CodeableConcept)
+		 * @param arg0 see constructor of superclass
+		 */
+		public PreferredCommunicationComponent(CodeableConcept arg0) {
+			super(arg0);
+		}
+
 		/**
 		 * @see Patient.PatientCommunicationComponent#copy()
 		 */

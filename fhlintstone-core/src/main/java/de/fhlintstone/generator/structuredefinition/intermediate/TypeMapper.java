@@ -103,11 +103,12 @@ public class TypeMapper implements ITypeMapper {
     @Override
     public IMappedType determineFrameworkSuperclass(ITypeInformation typeInformation) throws GeneratorException {
         logger.entry(typeInformation);
-        final var result = determineFrameworkSuperclass(typeInformation.getResourceURI());
+        final var result = determineFrameworkSuperclass(typeInformation, typeInformation.getResourceURI());
         return logger.exit(result);
     }
 
-    private IMappedType determineFrameworkSuperclass(URI canonicalURI) throws GeneratorException {
+    private IMappedType determineFrameworkSuperclass(ITypeInformation typeInformation, URI canonicalURI)
+            throws GeneratorException {
         logger.entry(canonicalURI);
         IMappedType result = null;
 
@@ -119,14 +120,24 @@ public class TypeMapper implements ITypeMapper {
                 final var structureDefinition = this.accessorProvider.provideStructureDefinitionAccessor(canonicalURI);
                 final var baseURI = this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(
                         structureDefinition.getBaseDefinition().orElseThrow());
-                result = determineFrameworkSuperclass(baseURI);
+                result = determineFrameworkSuperclass(typeInformation, baseURI);
             } catch (final URISyntaxException e) {
                 throw logger.throwing(
                         new GeneratorException(String.format("The canonical URI %s is invalid", canonicalURI), e));
             }
         } else {
             // no - we should be able to determine a framework type directly
-            result = mapFrameworkType(canonicalURI);
+            final var classAnnotation = typeInformation.getClassAnnotation();
+            if (classAnnotation.isPresent() && classAnnotation.get() == ClassAnnotation.BLOCK) {
+                // for @Block classes, we always have to use BackboneElement
+                result = MappedType.builder()
+                        .withTypeCode(canonicalURI.toString())
+                        .withTypeCodeURI(canonicalURI)
+                        .withType(this.frameworkTypeLocator.getBackboneElementType())
+                        .build();
+            } else {
+                result = mapFrameworkType(canonicalURI);
+            }
         }
         return logger.exit(result);
     }
