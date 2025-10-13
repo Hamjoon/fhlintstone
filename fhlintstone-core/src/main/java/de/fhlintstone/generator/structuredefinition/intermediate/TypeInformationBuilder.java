@@ -211,13 +211,16 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             StructureDefinitionClassConfiguration topLevelConfiguration,
             NestedClassConfiguration nestedConfiguration,
             IElementTreeNode elementTreeNode,
-            URI uri,
+            URI topLevelCanonicalURI,
             IStructureDefinitionAccessor topLevelAccessor,
             IElementTree elementTree)
             throws GeneratorException {
         final var elementId = nestedConfiguration.getElementId();
-        logger.entry(uri, elementId);
-        logger.info("Adding nested type information for element {} of StructureDefinition {}", elementId, uri);
+        logger.entry(topLevelCanonicalURI, elementId);
+        logger.info(
+                "Adding nested type information for element {} of StructureDefinition {}",
+                elementId,
+                topLevelCanonicalURI);
 
         // The existence of a nested type configuration means that something has to be generated.
         // Therefore we can disregard framework types here.
@@ -229,26 +232,21 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         "Unable to locate element %s in element tree of StructureDefinition %s",
                         elementId, topLevelAccessor.getName().orElse("(none)"))));
 
-        // Determine the type code of the element (for now we assume there's only one type code and ignore the profile).
-        final var typeCode = determineNestedElementTypeCode(uri, topLevelAccessor, elementId, elementNode);
-
         // Determine the type specifications of the element
-        ImmutableCollection<ITypeSpecification> typeSpecifications;
-        try {
-            typeSpecifications =
-                    this.structureDefinitionIntrospector.getTypeSpecifications(elementTreeNode.getSnapshotElement());
-        } catch (final FhirException e) {
-            throw logger.throwing(new GeneratorException(
-                    String.format("Unable to determine type specifications for element %s", elementId), e));
-        }
+        final var typeSpecifications = getTypeSpecifications(elementTreeNode.getSnapshotElement());
+
+        // Determine the type code of the element (for now we assume there's only one type code and ignore the profile).
+        final var typeCode =
+                determineNestedElementTypeCode(topLevelCanonicalURI, topLevelAccessor, elementId, elementNode);
 
         // Determine the annotation to put on the nested class.
+        URI structureDefinitionReference;
+        IStructureDefinitionAccessor structureDefinition;
         Optional<ClassAnnotation> classAnnotation;
         URI baseDefinition;
         try {
-            final var structureDefinitionReference =
-                    this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(typeCode);
-            final var structureDefinition =
+            structureDefinitionReference = this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(typeCode);
+            structureDefinition =
                     this.accessorProvider.provideStructureDefinitionAccessor(structureDefinitionReference);
             classAnnotation = this.structureDefinitionIntrospector.getClassAnnotation(structureDefinition);
             baseDefinition = determineBaseDefinition(structureDefinition);
@@ -259,10 +257,14 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         }
 
         final var newType = TypeInformation.builder()
-                .withResourceURI(uri)
-                .withVersionedResourceUrl(topLevelAccessor.getVersionedUrl())
+                .withTypeSpecifications(typeSpecifications)
+                .withCanonicalURI(structureDefinitionReference)
+                .withVersionedCanonicalURI(
+                        structureDefinition.getVersionedUrl().orElse(structureDefinitionReference.toString()))
+                .withParentCanonicalURI(Optional.of(topLevelCanonicalURI))
+                .withParentVersionedCanonicalURI(
+                        Optional.of(topLevelAccessor.getVersionedUrl().orElse(topLevelCanonicalURI.toString())))
                 .withElementId(Optional.of(elementId))
-                .withParentTypeSpecifications(typeSpecifications)
                 .withGenerated(true)
                 .withDefinitionName(typeCode)
                 .withClassAnnotation(classAnnotation)
@@ -335,18 +337,22 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * Creates the {@link ITypeInformation} for a framework type.
      */
     private TypeInformation buildTopLevelFrameworkType(
-            final URI uri, final IStructureDefinitionAccessor accessor, final TypeName frameworkType)
+            final URI canonicalURI, final IStructureDefinitionAccessor accessor, final TypeName frameworkType)
             throws GeneratorException {
-        logger.entry(uri);
+        logger.entry(canonicalURI);
         final Optional<ClassAnnotation> classAnnotation =
                 this.structureDefinitionIntrospector.getClassAnnotationForFrameworkType(frameworkType);
         if (accessor.getSnapshot().isEmpty()) {
-            throw new GeneratorException(
-                    "Unable to work with framework types where the FHIR package does not contain a snapshot.");
+            throw logger.throwing(new GeneratorException(
+                    "Unable to work with framework types where the FHIR package does not contain a snapshot."));
         }
-        logger.debug("StructureDefinition {} is a framework type that does not require a generated class", uri);
+        final var typeSpecifications = getTypeSpecifications(accessor);
+        logger.debug(
+                "StructureDefinition {} is a framework type that does not require a generated class", canonicalURI);
         final var newType = TypeInformation.builder()
-                .withResourceURI(uri)
+                .withTypeSpecifications(typeSpecifications)
+                .withCanonicalURI(canonicalURI)
+                .withVersionedCanonicalURI(accessor.getVersionedUrl().orElse(canonicalURI.toString()))
                 .withDefinitionName(accessor.getName().orElseThrow())
                 .withDescription(accessor.getDescription())
                 .withGenerated(false)
@@ -358,12 +364,18 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     /**
      * Creates the {@link ITypeInformation} for a StructureDefinition that describes
      * a simple extension.
+     * @throws GeneratorException
      */
-    private TypeInformation buildTopLevelSimpleExtension(URI uri, IStructureDefinitionAccessor accessor) {
-        logger.entry(uri);
-        logger.debug("StructureDefinition {} is a simple extension that does not require a generated class", uri);
+    private TypeInformation buildTopLevelSimpleExtension(URI canonicalURI, IStructureDefinitionAccessor accessor)
+            throws GeneratorException {
+        logger.entry(canonicalURI);
+        final var typeSpecifications = getTypeSpecifications(accessor);
+        logger.debug(
+                "StructureDefinition {} is a simple extension that does not require a generated class", canonicalURI);
         final var newType = TypeInformation.builder()
-                .withResourceURI(uri)
+                .withTypeSpecifications(typeSpecifications)
+                .withCanonicalURI(canonicalURI)
+                .withVersionedCanonicalURI(accessor.getVersionedUrl().orElse(canonicalURI.toString()))
                 .withDefinitionName(accessor.getName().orElseThrow())
                 .withDescription(accessor.getDescription())
                 .withGenerated(false)
@@ -427,22 +439,24 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      */
     private TypeInformation prepareTopLevelClassInformation(
             StructureDefinitionClassConfiguration classConfiguration,
-            final URI uri,
+            final URI canonicalURI,
             final IStructureDefinitionAccessor accessor)
             throws GeneratorException {
-        logger.entry(uri);
+        logger.entry(canonicalURI);
         Optional<ClassAnnotation> classAnnotation;
         try {
             classAnnotation = this.structureDefinitionIntrospector.getClassAnnotation(accessor);
         } catch (final FhirException e) {
             throw logger.throwing(new GeneratorException(
-                    String.format("Unable to determine class annotation for StructureDefinition %s", uri), e));
+                    String.format("Unable to determine class annotation for StructureDefinition %s", canonicalURI), e));
         }
-        ensureSnapshotExists(uri, accessor);
-        logger.debug("Building type information for StructureDefinition {}", uri);
+        ensureSnapshotExists(canonicalURI, accessor);
+        final var typeSpecifications = getTypeSpecifications(accessor);
+        logger.debug("Building type information for StructureDefinition {}", canonicalURI);
         final var newType = TypeInformation.builder()
-                .withResourceURI(uri)
-                .withVersionedResourceUrl(accessor.getVersionedUrl())
+                .withTypeSpecifications(typeSpecifications)
+                .withCanonicalURI(canonicalURI)
+                .withVersionedCanonicalURI(accessor.getVersionedUrl().orElse(canonicalURI.toString()))
                 .withDefinitionName(accessor.getName().orElseThrow())
                 .withDescription(accessor.getDescription())
                 .withGenerated(true)
@@ -1052,5 +1066,45 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             return logger.exit(Optional.of(nodeValue));
         }
         return logger.exit(Optional.empty());
+    }
+
+    /**
+     * Attempts to extract the {@link ITypeSpecification} instances describing a StructureDefinition.
+     * @param accessor the StructureDefinition to examine
+     * @return the {@link ITypeSpecification} instances describing a StructureDefinition
+     * @throws GeneratorException
+     */
+    private ImmutableCollection<ITypeSpecification> getTypeSpecifications(final IStructureDefinitionAccessor accessor)
+            throws GeneratorException {
+        final var canonicalURI = accessor.getUrl().orElse("(missing canonical URI");
+        logger.entry(canonicalURI);
+        ImmutableCollection<ITypeSpecification> typeSpecifications;
+        try {
+            typeSpecifications = this.structureDefinitionIntrospector.getTypeSpecifications(accessor);
+        } catch (final FhirException e) {
+            throw logger.throwing(new GeneratorException(
+                    String.format("Unable to determine type specifications of type %s", canonicalURI), e));
+        }
+        return logger.exit(typeSpecifications);
+    }
+
+    /**
+     * Attempts to extract the {@link ITypeSpecification} instances describing the target type of an ElementDefinition.
+     * @param snapshotElement the snapshot of the ElementDefinition to examine
+     * @return the {@link ITypeSpecification} instances describing the target type of an ElementDefinition
+     * @throws GeneratorException
+     */
+    private ImmutableCollection<ITypeSpecification> getTypeSpecifications(
+            final IElementDefinitionAccessor snapshotElement) throws GeneratorException {
+        logger.entry(snapshotElement);
+        final String elementId = snapshotElement.getId().orElse("(no ID)");
+        ImmutableCollection<ITypeSpecification> typeSpecifications;
+        try {
+            typeSpecifications = this.structureDefinitionIntrospector.getTypeSpecifications(snapshotElement);
+        } catch (final FhirException e) {
+            throw logger.throwing(new GeneratorException(
+                    String.format("Unable to determine type specifications of element1 %s", elementId), e));
+        }
+        return logger.exit(typeSpecifications);
     }
 }

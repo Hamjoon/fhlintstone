@@ -21,6 +21,7 @@ package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
+import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.IMappedType;
@@ -103,7 +104,7 @@ public class TypeMapper implements ITypeMapper {
     @Override
     public IMappedType determineFrameworkSuperclass(ITypeInformation typeInformation) throws GeneratorException {
         logger.entry(typeInformation);
-        final var result = determineFrameworkSuperclass(typeInformation, typeInformation.getResourceURI());
+        final var result = determineFrameworkSuperclass(typeInformation, typeInformation.getCanonicalURI());
         return logger.exit(result);
     }
 
@@ -161,8 +162,8 @@ public class TypeMapper implements ITypeMapper {
         final var result = new ArrayList<IMappedType>();
 
         // check for a nested type for this specific attribute first
-        final var nestedType =
-                this.generatedTypeNameRegistry.getNestedSuperclassName(typeInformation.getResourceURI(), elementID);
+        final Optional<TypeName> nestedType =
+                this.generatedTypeNameRegistry.getNestedSuperclassName(typeInformation.getCanonicalURI(), elementID);
         if (nestedType.isPresent()) {
             // a (configured) nested type can never be a framework type itself, but has to have a configured supertype
             // for which we assume that it always is a framework type
@@ -277,7 +278,7 @@ public class TypeMapper implements ITypeMapper {
         logger.entry(sourceAttribute);
         final String elementID = sourceAttribute.getElementId();
         final var nestedType =
-                this.generatedTypeNameRegistry.getNestedClassName(typeInformation.getResourceURI(), elementID);
+                this.generatedTypeNameRegistry.getNestedClassName(typeInformation.getCanonicalURI(), elementID);
         if (nestedType.isPresent()) {
             logger.debug(
                     "Using nested type {} to represent element {} as configured",

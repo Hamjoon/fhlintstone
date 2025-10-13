@@ -81,14 +81,14 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
                 try {
                     logger.info(
                             "Generating class for StructureDefinition {}",
-                            typeInformation.get().getResourceURI());
+                            typeInformation.get().getCanonicalURI());
                     final var topLevelClass = this.typeInformationConverter.buildGeneratorModel(
                             globalConfiguration, typeInformation.get());
                     this.codeEmitter.generate(topLevelClass);
                 } catch (final GeneratorException e) {
                     logger.error(
                             "Unable to generate class for StructureDefinition {}",
-                            typeInformation.get().getResourceURI(),
+                            typeInformation.get().getCanonicalURI(),
                             e);
                     result = false;
                 }

@@ -26,11 +26,13 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
+import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionSnapshotComponentAccessor;
@@ -167,17 +169,19 @@ class TypeInformationBuilderTest {
     }
 
     @Test
-    void test_BuildTypeInformation_MustWrapFrameworkType() throws GeneratorException, URISyntaxException {
+    void test_BuildTypeInformation_MustWrapFrameworkType()
+            throws GeneratorException, URISyntaxException, FhirException {
         final var uri = mock(URI.class, "URI of StructureDefinition");
         final var resource = mockBaseResource(uri);
         final var node = mockDependencyNode(uri, resource);
         final var frameworkType = mock(TypeName.class, "framework type of StructureDefinition");
         when(node.getFrameworkType()).thenReturn(Optional.of(frameworkType));
-        mockAccessorWithSnapshot(resource, "DefinitionName", "http://foo.bar|1.0.0", uri);
+        final var typeSpecifications = ImmutableList.of(mock(ITypeSpecification.class, "type specification"));
+        mockAccessorWithSnapshot(resource, "DefinitionName", "http://foo.bar|1.0.0", uri, typeSpecifications);
         final var result = this.builder.buildTypeInformation(this.configuration, node);
         assertThat(result).isPresent();
         final var typeInformation1 = result.get();
-        assertThat(typeInformation1.getResourceURI()).isEqualTo(uri);
+        assertThat(typeInformation1.getCanonicalURI()).isEqualTo(uri);
         assertThat(typeInformation1.isGenerated()).isFalse();
     }
 
@@ -203,15 +207,16 @@ class TypeInformationBuilderTest {
         when(extensionNode.getFrameworkType()).thenReturn(Optional.empty());
         final var extensionType = mock(TypeName.class);
         when(this.frameworkTypeLocator.getExtensionType()).thenReturn(extensionType);
+        final var typeSpecifications = ImmutableList.of(mock(ITypeSpecification.class, "type specification"));
 
-        final var extensionAccessor = mockAccessorWithSnapshot(extensionResource, "DefinitionName");
+        final var extensionAccessor = mockAccessorWithSnapshot(extensionResource, "DefinitionName", typeSpecifications);
         when(this.structureDefinitionIntrospector.getExtensionType(extensionAccessor))
                 .thenReturn(ExtensionType.SIMPLE);
 
         final var result = this.builder.buildTypeInformation(this.configuration, extensionNode);
         assertThat(result).isPresent();
         final var typeInformation = result.get();
-        assertThat(typeInformation.getResourceURI()).isEqualTo(extensionUri);
+        assertThat(typeInformation.getCanonicalURI()).isEqualTo(extensionUri);
         assertThat(typeInformation.isGenerated()).isFalse();
         assertThat(typeInformation.getClassAnnotation()).isNotPresent();
     }
@@ -225,14 +230,17 @@ class TypeInformationBuilderTest {
         final var baseResource = mockBaseResource(baseUri);
         final var baseNode = mockDependencyNode(baseUri, baseResource);
         mockFrameworkType(baseNode);
-        final var baseAccessor =
-                mockAccessorWithSnapshot(baseResource, "BaseDefinitionName", "https://foo.bar|1.0.0", baseUri);
+        final var baseTypeSpecifications = ImmutableList.of(mock(ITypeSpecification.class, "base type specification"));
+        final var baseAccessor = mockAccessorWithSnapshot(
+                baseResource, "BaseDefinitionName", "https://foo.bar|1.0.0", baseUri, baseTypeSpecifications);
 
         final var extensionUri = mock(URI.class);
         final var extensionResource = mockBaseResource(extensionUri);
         final var extensionNode = mockDependencyNode(extensionUri, extensionResource);
-        final var extensionAccessor =
-                mockAccessorWithSnapshot(extensionResource, "DefinitionName", "https://foo.bar|1.0.0", baseUri);
+        final var extensionTypeSpecifications =
+                ImmutableList.of(mock(ITypeSpecification.class, "extension type specification"));
+        final var extensionAccessor = mockAccessorWithSnapshot(
+                extensionResource, "DefinitionName", "https://foo.bar|1.0.0", baseUri, extensionTypeSpecifications);
         mockClassConfiguration(extensionUri);
 
         mockElementTree(baseAccessor, extensionAccessor);
@@ -247,8 +255,8 @@ class TypeInformationBuilderTest {
         final var result = this.builder.buildTypeInformation(this.configuration, extensionNode);
         assertThat(result).isPresent();
         final var typeInformation = result.get();
-        assertThat(typeInformation.getResourceURI()).isEqualTo(extensionUri);
-        assertThat(typeInformation.getVersionedResourceUrl()).isEqualTo(Optional.of("https://foo.bar|1.0.0"));
+        assertThat(typeInformation.getCanonicalURI()).isEqualTo(extensionUri);
+        assertThat(typeInformation.getVersionedCanonicalURI()).isEqualTo("https://foo.bar|1.0.0");
         assertThat(typeInformation.isGenerated()).isTrue();
         assertThat(typeInformation.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
     }
@@ -261,14 +269,17 @@ class TypeInformationBuilderTest {
         final var baseResource = mockBaseResource(baseUri);
         final var baseNode = mockDependencyNode(baseUri, baseResource);
         mockFrameworkType(baseNode);
-        final var baseAccessor =
-                mockAccessorWithSnapshot(baseResource, "BaseDefinitionName", "https://foo.bar|1.0.0", baseUri);
+        final var baseTypeSpecifications = ImmutableList.of(mock(ITypeSpecification.class, "base type specification"));
+        final var baseAccessor = mockAccessorWithSnapshot(
+                baseResource, "BaseDefinitionName", "https://foo.bar|1.0.0", baseUri, baseTypeSpecifications);
 
         final var structureUri = mock(URI.class);
         final var structureResource = mockBaseResource(structureUri);
         final var structureNode = mockDependencyNode(structureUri, structureResource);
-        final var structureAccessor =
-                mockAccessorWithSnapshot(structureResource, "DefinitionName", "https://foo.bar|1.0.0", baseUri);
+        final var extensionTypeSpecifications =
+                ImmutableList.of(mock(ITypeSpecification.class, "extension type specification"));
+        final var structureAccessor = mockAccessorWithSnapshot(
+                structureResource, "DefinitionName", "https://foo.bar|1.0.0", baseUri, extensionTypeSpecifications);
         mockClassConfiguration(structureUri);
 
         mockElementTree(baseAccessor, structureAccessor);
@@ -283,8 +294,8 @@ class TypeInformationBuilderTest {
         final var result = this.builder.buildTypeInformation(this.configuration, structureNode);
         assertThat(result).isPresent();
         final var typeInformation = result.get();
-        assertThat(typeInformation.getResourceURI()).isEqualTo(structureUri);
-        assertThat(typeInformation.getVersionedResourceUrl()).isEqualTo(Optional.of("https://foo.bar|1.0.0"));
+        assertThat(typeInformation.getCanonicalURI()).isEqualTo(structureUri);
+        assertThat(typeInformation.getVersionedCanonicalURI()).isEqualTo("https://foo.bar|1.0.0");
         assertThat(typeInformation.isGenerated()).isTrue();
         assertThat(typeInformation.getClassAnnotation().orElseThrow()).isEqualTo(ClassAnnotation.RESOURCE);
     }
@@ -326,20 +337,30 @@ class TypeInformationBuilderTest {
                 .thenReturn(Optional.of(ClassAnnotation.RESOURCE));
     }
 
-    private IStructureDefinitionAccessor mockAccessorWithSnapshot(final IBaseResource resource, String structureName) {
+    private IStructureDefinitionAccessor mockAccessorWithSnapshot(
+            final IBaseResource resource,
+            String structureName,
+            ImmutableCollection<ITypeSpecification> typeSpecifications)
+            throws FhirException {
         final var snapshot = mock(IStructureDefinitionSnapshotComponentAccessor.class);
         final var accessor = mock(IStructureDefinitionAccessor.class);
         when(accessor.getSnapshot()).thenReturn(Optional.of(snapshot));
         when(accessor.getName()).thenReturn(Optional.of(structureName));
         when(accessor.getUrl()).thenReturn(Optional.of("http://some.url"));
         when(this.accessorProvider.provideStructureDefinitionAccessor(resource)).thenReturn(accessor);
+        when(this.structureDefinitionIntrospector.getTypeSpecifications(accessor))
+                .thenReturn(typeSpecifications);
         return accessor;
     }
 
     private IStructureDefinitionAccessor mockAccessorWithSnapshot(
-            final IBaseResource resource, String structureName, String versionedUrl, URI baseResourceURI)
-            throws URISyntaxException {
-        final var accessor = mockAccessorWithSnapshot(resource, structureName);
+            final IBaseResource resource,
+            String structureName,
+            String versionedUrl,
+            URI baseResourceURI,
+            ImmutableCollection<ITypeSpecification> typeSpecifications)
+            throws URISyntaxException, FhirException {
+        final var accessor = mockAccessorWithSnapshot(resource, structureName, typeSpecifications);
         final var baseDefinition = baseResourceURI.toString();
         when(accessor.getBaseDefinition()).thenReturn(Optional.of(baseDefinition));
         when(accessor.getVersionedUrl()).thenReturn(Optional.of(versionedUrl));

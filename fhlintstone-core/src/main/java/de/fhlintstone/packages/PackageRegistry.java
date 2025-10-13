@@ -63,6 +63,12 @@ public class PackageRegistry implements IPackageRegistry {
     /**
      * Structure used to keep the information extracted for a resource during the
      * package scan process.
+     *
+     * @param resourceType the {@link FhirResourceType} of the resource
+     * @param uri the canonical URI of the resource
+     * @param version the version of the resource, if specified
+     * @param fhirPackage the {@link IFhirPackage} that contains the resource
+     * @param resource an {@link IBaseResource} object to allow for access to the resource
      */
     protected record ResourceInformation(
             FhirResourceType resourceType,
@@ -461,6 +467,11 @@ public class PackageRegistry implements IPackageRegistry {
         return logger.exit(result);
     }
 
+    /**
+     * Compares two ResourceInformation objects based on their version numbers.
+     *
+     * @see #compare(ResourceInformation, ResourceInformation)
+     */
     protected static final class ResourceVersionComparator {
 
         private ResourceVersionComparator() {}

@@ -92,14 +92,14 @@ public class TypeInformationConverter implements ITypeInformationConverter {
     @Override
     public ITopLevelClass buildGeneratorModel(ProcessConfiguration configuration, ITypeInformation typeInformation)
             throws GeneratorException {
-        logger.entry(typeInformation.getResourceURI());
-        final var typeName = this.generatedTypeNameRegistry
-                .getClassName(typeInformation.getResourceURI())
-                .orElseThrow();
+        logger.entry(typeInformation);
+        final var canonicalURI = typeInformation.getCanonicalURI();
+        final var typeName =
+                this.generatedTypeNameRegistry.getClassName(canonicalURI).orElseThrow();
         if (typeName instanceof final ClassName className) {
             logger.info(
                     "Converting type information for StructureDefinition {} into top-level class {}",
-                    typeInformation.getResourceURI(),
+                    canonicalURI,
                     typeName);
             final var topLevelClass = createTopLevelClass(configuration, typeInformation, className);
             createConstructors(topLevelClass, typeInformation, Optional.empty());
@@ -109,8 +109,7 @@ public class TypeInformationConverter implements ITypeInformationConverter {
             return logger.exit(topLevelClass);
         } else {
             throw logger.throwing(new GeneratorException(String.format(
-                    "Target type name %s for StructureDefinition %s is not a ClassName",
-                    typeName, typeInformation.getResourceURI())));
+                    "Target type name %s for StructureDefinition %s is not a ClassName", typeName, canonicalURI)));
         }
     }
 
@@ -149,7 +148,7 @@ public class TypeInformationConverter implements ITypeInformationConverter {
         for (final var nestedType : topLevelTypeInformation.getNestedTypes()) {
             final var nestedTypeName = this.generatedTypeNameRegistry
                     .getNestedClassName(
-                            topLevelTypeInformation.getResourceURI(),
+                            topLevelTypeInformation.getCanonicalURI(),
                             nestedType.getElementId().orElseThrow())
                     .orElseThrow();
             logger.debug("Transferring nested type {}", nestedTypeName);
@@ -177,9 +176,9 @@ public class TypeInformationConverter implements ITypeInformationConverter {
         ImmutableCollection<IMappedType> frameworkSuperclasses;
         if (nestedTypeInformation.isPresent()) {
             final var elementID = nestedTypeInformation.get().getElementId().orElseThrow();
-            final var parentTypeSpecifications = nestedTypeInformation.get().getParentTypeSpecifications();
+            final var typeSpecifications = nestedTypeInformation.get().getTypeSpecifications();
             frameworkSuperclasses = this.typeMapper.determineFrameworkSuperclass(
-                    topLevelTypeInformation, elementID, parentTypeSpecifications);
+                    topLevelTypeInformation, elementID, typeSpecifications);
         } else {
             frameworkSuperclasses =
                     ImmutableList.of(this.typeMapper.determineFrameworkSuperclass(topLevelTypeInformation));
@@ -254,7 +253,7 @@ public class TypeInformationConverter implements ITypeInformationConverter {
         final var nestedElementId = nestedTypeInformation.getElementId().orElseThrow();
         final var isAbstract = classConfig.getInstantiation() == StructureClassInstantiation.ABSTRACT;
         final var superClassName = this.generatedTypeNameRegistry
-                .getNestedSuperclassName(nestedTypeInformation.getResourceURI(), nestedElementId)
+                .getNestedSuperclassName(topLevelTypeInformation.getCanonicalURI(), nestedElementId)
                 .orElseThrow();
         final var classData = NestedClass.builder()
                 .withElementId(nestedElementId)
@@ -617,11 +616,10 @@ public class TypeInformationConverter implements ITypeInformationConverter {
         logger.entry(typeInformation);
         final var topLevelClassConfig =
                 typeInformation.getTopLevelConfiguration().orElseThrow();
-        if (topLevelClassConfig.useVersion()
-                && typeInformation.getVersionedResourceUrl().isPresent()) {
-            return logger.exit(typeInformation.getVersionedResourceUrl().get());
+        if (topLevelClassConfig.useVersion()) {
+            return logger.exit(typeInformation.getVersionedCanonicalURI());
         } else {
-            return logger.exit(typeInformation.getResourceURI().toString());
+            return logger.exit(typeInformation.getCanonicalURI().toString());
         }
     }
 

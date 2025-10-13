@@ -32,6 +32,7 @@ import java.util.Optional;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NonNull;
 import lombok.extern.slf4j.XSlf4j;
 
 /**
@@ -43,11 +44,24 @@ import lombok.extern.slf4j.XSlf4j;
 public final class TypeInformation implements ITypeInformation {
 
     @Getter
-    private final URI resourceURI;
+    @NonNull
+    private final ImmutableCollection<ITypeSpecification> typeSpecifications;
+
+    @Getter
+    @NonNull
+    private final URI canonicalURI;
+
+    @Getter
+    @NonNull
+    private final String versionedCanonicalURI;
 
     @Getter
     @Builder.Default
-    private final Optional<String> versionedResourceUrl = Optional.empty();
+    private final Optional<URI> parentCanonicalURI = Optional.empty();
+
+    @Getter
+    @Builder.Default
+    private final Optional<String> parentVersionedCanonicalURI = Optional.empty();
 
     @Getter
     private final URI baseDefinition;
@@ -55,10 +69,6 @@ public final class TypeInformation implements ITypeInformation {
     @Getter
     @Builder.Default
     private final Optional<String> elementId = Optional.empty();
-
-    @Getter
-    @Builder.Default
-    private final ImmutableCollection<ITypeSpecification> parentTypeSpecifications = ImmutableList.of();
 
     @Getter
     private final boolean generated;

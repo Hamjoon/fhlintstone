@@ -135,10 +135,10 @@ class TypeInformationBuilderIT {
     void test_CustomLogicalModel_MustTransferClassInformation() throws GeneratorException {
         final var typeInformation = buildTypeInformationFor("pkg0008", "test-model");
         assertThat(typeInformation.getClassAnnotation()).isEmpty();
-        assertThat(typeInformation.getResourceURI())
+        assertThat(typeInformation.getCanonicalURI())
                 .isEqualTo(URI.create("http://fhlintstone.de/test/pkg0008/test-model"));
-        assertThat(typeInformation.getVersionedResourceUrl())
-                .isEqualTo(Optional.of("http://fhlintstone.de/test/pkg0008/test-model|0.1.0"));
+        assertThat(typeInformation.getVersionedCanonicalURI())
+                .isEqualTo("http://fhlintstone.de/test/pkg0008/test-model|0.1.0");
         assertThat(typeInformation.isGenerated()).isTrue();
     }
 
@@ -146,10 +146,10 @@ class TypeInformationBuilderIT {
     void test_ProfileWithoutExtensions_MustTransferClassInformation() throws GeneratorException {
         final var typeInformation = buildTypeInformationFor("pkg0009", "test-patient");
         assertThat(typeInformation.getClassAnnotation()).get().isEqualTo(ClassAnnotation.RESOURCE);
-        assertThat(typeInformation.getResourceURI())
+        assertThat(typeInformation.getCanonicalURI())
                 .isEqualTo(URI.create("http://fhlintstone.de/test/pkg0009/test-patient"));
-        assertThat(typeInformation.getVersionedResourceUrl())
-                .isEqualTo(Optional.of("http://fhlintstone.de/test/pkg0009/test-patient|0.1.0"));
+        assertThat(typeInformation.getVersionedCanonicalURI())
+                .isEqualTo("http://fhlintstone.de/test/pkg0009/test-patient|0.1.0");
         assertThat(typeInformation.isGenerated()).isTrue();
     }
 
@@ -1081,11 +1081,15 @@ class TypeInformationBuilderIT {
                 .as("generated nested type for Patient.name")
                 .singleElement()
                 .satisfies(nestedNameType -> {
-                    assertThat(nestedNameType.getResourceURI()).isEqualTo(topLevelType.getResourceURI());
-                    assertThat(nestedNameType.getVersionedResourceUrl())
-                            .isEqualTo(topLevelType.getVersionedResourceUrl());
+                    assertThat(nestedNameType.getCanonicalURI())
+                            .hasToString("http://hl7.org/fhir/StructureDefinition/HumanName");
+                    assertThat(nestedNameType.getVersionedCanonicalURI())
+                            .isEqualTo("http://hl7.org/fhir/StructureDefinition/HumanName|4.0.1");
+                    assertThat(nestedNameType.getParentCanonicalURI()).contains(topLevelType.getCanonicalURI());
+                    assertThat(nestedNameType.getParentVersionedCanonicalURI())
+                            .contains(topLevelType.getVersionedCanonicalURI());
                     assertThat(nestedNameType.isGenerated()).isTrue();
-                    assertThat(nestedNameType.getParentTypeSpecifications())
+                    assertThat(nestedNameType.getTypeSpecifications())
                             .anySatisfy(
                                     ts -> assertThat(ts.getTypeCode().code()).isEqualTo("HumanName"));
                     assertThat(nestedNameType.getDefinitionName()).isEqualTo("HumanName");
@@ -1116,11 +1120,15 @@ class TypeInformationBuilderIT {
                 .as("generated nested type for Patient.contact")
                 .singleElement()
                 .satisfies(nestedContactType -> {
-                    assertThat(nestedContactType.getResourceURI()).isEqualTo(topLevelType.getResourceURI());
-                    assertThat(nestedContactType.getVersionedResourceUrl())
-                            .isEqualTo(topLevelType.getVersionedResourceUrl());
+                    assertThat(nestedContactType.getCanonicalURI())
+                            .hasToString("http://hl7.org/fhir/StructureDefinition/BackboneElement");
+                    assertThat(nestedContactType.getVersionedCanonicalURI())
+                            .isEqualTo("http://hl7.org/fhir/StructureDefinition/BackboneElement|4.0.1");
+                    assertThat(nestedContactType.getParentCanonicalURI()).contains(topLevelType.getCanonicalURI());
+                    assertThat(nestedContactType.getParentVersionedCanonicalURI())
+                            .contains(topLevelType.getVersionedCanonicalURI());
                     assertThat(nestedContactType.isGenerated()).isTrue();
-                    assertThat(nestedContactType.getParentTypeSpecifications())
+                    assertThat(nestedContactType.getTypeSpecifications())
                             .anySatisfy(
                                     ts -> assertThat(ts.getTypeCode().code()).isEqualTo("BackboneElement"));
                     assertThat(nestedContactType.getDefinitionName()).isEqualTo("BackboneElement");
@@ -1157,11 +1165,15 @@ class TypeInformationBuilderIT {
                 .as("generated nested type for Address.line")
                 .singleElement()
                 .satisfies(nestedLineType -> {
-                    assertThat(nestedLineType.getResourceURI()).isEqualTo(topLevelType.getResourceURI());
-                    assertThat(nestedLineType.getVersionedResourceUrl())
-                            .isEqualTo(topLevelType.getVersionedResourceUrl());
+                    assertThat(nestedLineType.getCanonicalURI())
+                            .hasToString("http://hl7.org/fhir/StructureDefinition/string");
+                    assertThat(nestedLineType.getVersionedCanonicalURI())
+                            .isEqualTo("http://hl7.org/fhir/StructureDefinition/string|4.0.1");
+                    assertThat(nestedLineType.getParentCanonicalURI()).contains(topLevelType.getCanonicalURI());
+                    assertThat(nestedLineType.getParentVersionedCanonicalURI())
+                            .contains(topLevelType.getVersionedCanonicalURI());
                     assertThat(nestedLineType.isGenerated()).isTrue();
-                    assertThat(nestedLineType.getParentTypeSpecifications())
+                    assertThat(nestedLineType.getTypeSpecifications())
                             .anySatisfy(
                                     ts -> assertThat(ts.getTypeCode().code()).isEqualTo("string"));
                     assertThat(nestedLineType.getDefinitionName()).isEqualTo("string");
@@ -1212,11 +1224,15 @@ class TypeInformationBuilderIT {
                 .as("generated nested type for Patient.gender")
                 .singleElement()
                 .satisfies(nestedGenderType -> {
-                    assertThat(nestedGenderType.getResourceURI()).isEqualTo(topLevelType.getResourceURI());
-                    assertThat(nestedGenderType.getVersionedResourceUrl())
-                            .isEqualTo(topLevelType.getVersionedResourceUrl());
+                    assertThat(nestedGenderType.getCanonicalURI())
+                            .hasToString("http://hl7.org/fhir/StructureDefinition/code");
+                    assertThat(nestedGenderType.getVersionedCanonicalURI())
+                            .isEqualTo("http://hl7.org/fhir/StructureDefinition/code|4.0.1");
+                    assertThat(nestedGenderType.getParentCanonicalURI()).contains(topLevelType.getCanonicalURI());
+                    assertThat(nestedGenderType.getParentVersionedCanonicalURI())
+                            .contains(topLevelType.getVersionedCanonicalURI());
                     assertThat(nestedGenderType.isGenerated()).isTrue();
-                    assertThat(nestedGenderType.getParentTypeSpecifications())
+                    assertThat(nestedGenderType.getTypeSpecifications())
                             .anySatisfy(
                                     ts -> assertThat(ts.getTypeCode().code()).isEqualTo("code"));
                     assertThat(nestedGenderType.getDefinitionName()).isEqualTo("code");

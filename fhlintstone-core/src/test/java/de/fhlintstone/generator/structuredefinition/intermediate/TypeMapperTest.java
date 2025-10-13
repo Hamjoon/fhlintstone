@@ -799,7 +799,8 @@ class TypeMapperTest {
     private ITypeInformation mockTypeInformation(final URI canonical) {
         final var typeInformation =
                 mock(ITypeInformation.class, String.format("type information for %s", canonical.toString()));
-        when(typeInformation.getResourceURI()).thenReturn(canonical);
+        when(typeInformation.getCanonicalURI()).thenReturn(canonical);
+        when(typeInformation.getVersionedCanonicalURI()).thenReturn(canonical.toString());
         return typeInformation;
     }
 
