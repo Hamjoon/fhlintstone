@@ -9,8 +9,9 @@ Description: "Extended Address with structured line information"
     * ^slicing.discriminator.type = #value
     * ^slicing.discriminator.path = "url"
     * ^slicing.rules = #open
-  * extension contains $iso21090-ADXP-streetName  named streetName  0..1 and
-                       $iso21090-ADXP-houseNumber named houseNumber 0..1 
+  * extension contains $iso21090-ADXP-streetName   named streetName  0..1 and
+                       $iso21090-ADXP-houseNumber  named houseNumber 0..1 and
+                       $iso21090-ADXP-houseNumber  named houseNumber2 0..1
 
 Profile: FixedIdentifier
 Parent: Identifier
@@ -112,6 +113,7 @@ Description: "Sample of PatientSpecialized"
   * line[+] = "Sample Street 42a"
     * extension[streetName].valueString  = "Sample Street"
     * extension[houseNumber].valueString = "42a"
+    * extension[houseNumber2].valueString = "44"
   * city = "Smalltown"
   * postalCode = "12345"
   * country = "NZ"

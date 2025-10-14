@@ -49,6 +49,7 @@ class ExtendedAddressTest {
                 .withAttributeTypeCode("string")
                 .withAttributeMinCardinality(0)
                 .withAttributeMaxCardinality(1)
+                .withIsExtension(true)
                 .withElementSupplier(ExtendedAddress.ExtendedLine::new)
                 .withAttributeSupplier(StringType::new)
                 .withValueRed("red")
@@ -73,6 +74,7 @@ class ExtendedAddressTest {
                 .withAttributeTypeCode("string")
                 .withAttributeMinCardinality(0)
                 .withAttributeMaxCardinality(1)
+                .withIsExtension(true)
                 .withElementSupplier(ExtendedAddress.ExtendedLine::new)
                 .withAttributeSupplier(StringType::new)
                 .withValueRed("red")
@@ -83,6 +85,31 @@ class ExtendedAddressTest {
                 .withGetElementMethod(ExtendedAddress.ExtendedLine::getHouseNumberElement)
                 .withHasElementMethod(ExtendedAddress.ExtendedLine::hasHouseNumberElement)
                 .withSetElementMethod(ExtendedAddress.ExtendedLine::setHouseNumberElement)
+                .withAttributeGetMethod(StringType::getValue)
+                .withAttributeSetMethod(StringType::setValue)
+                .build()
+                .runTests();
+    }
+
+    @Test
+    void testHouseNumber2() {
+        // * extension contains $iso21090-ADXP-houseNumber named houseNumber2 0..1
+        SinglePrimitiveElementAttributeTester.<ExtendedAddress.ExtendedLine, StringType, String>builder()
+                .withAttributeName("houseNumber2")
+                .withAttributeTypeCode("string")
+                .withAttributeMinCardinality(0)
+                .withAttributeMaxCardinality(1)
+                .withIsExtension(true)
+                .withElementSupplier(ExtendedAddress.ExtendedLine::new)
+                .withAttributeSupplier(StringType::new)
+                .withValueRed("red")
+                .withValueBlue("blue")
+                .withGetMethod(ExtendedAddress.ExtendedLine::getHouseNumber2)
+                .withHasMethod(ExtendedAddress.ExtendedLine::hasHouseNumber2)
+                .withSetMethod(ExtendedAddress.ExtendedLine::setHouseNumber2)
+                .withGetElementMethod(ExtendedAddress.ExtendedLine::getHouseNumber2Element)
+                .withHasElementMethod(ExtendedAddress.ExtendedLine::hasHouseNumber2Element)
+                .withSetElementMethod(ExtendedAddress.ExtendedLine::setHouseNumber2Element)
                 .withAttributeGetMethod(StringType::getValue)
                 .withAttributeSetMethod(StringType::setValue)
                 .build()

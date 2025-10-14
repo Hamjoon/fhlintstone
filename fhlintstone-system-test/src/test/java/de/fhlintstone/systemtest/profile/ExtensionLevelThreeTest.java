@@ -45,6 +45,7 @@ class ExtensionLevelThreeTest {
                 .withAttributeTypeCode("string")
                 .withAttributeMinCardinality(0)
                 .withAttributeMaxCardinality(1)
+                .withIsExtension(true)
                 .withElementSupplier(ExtensionLevelThree::new)
                 .withAttributeSupplier(StringType::new)
                 .withValueRed("red")

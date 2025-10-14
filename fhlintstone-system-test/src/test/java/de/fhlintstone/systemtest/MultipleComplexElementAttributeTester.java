@@ -98,6 +98,13 @@ public class MultipleComplexElementAttributeTester<T1 extends Element, T2 extend
     private final Integer attributeMaxCardinality;
 
     /**
+     * Whether the attribute is an extension attribute
+     */
+    @Getter
+    @Builder.Default
+    private final Boolean isExtension = false;
+
+    /**
      * Creates a new element (object under test).
      */
     @Getter
@@ -199,6 +206,10 @@ public class MultipleComplexElementAttributeTester<T1 extends Element, T2 extend
         testRemoveChild();
         testSetPropertyWithoutHash();
         testSetPropertyWithHash();
+        if (this.elementSupplier.get().isPrimitive()) {
+            testGetExtension();
+            testHasExtension();
+        }
     }
 
     /**
@@ -603,5 +614,49 @@ public class MultipleComplexElementAttributeTester<T1 extends Element, T2 extend
         assertThat(this.getMethod.apply(element))
                 .as("result of get... after adding second value")
                 .containsExactly(propertyRed, propertyBlue);
+    }
+
+    /**
+     * Ensures that the method {@link Element#getExtension()} returns the attribute correctly.
+     */
+    private void testGetExtension() {
+        final var element = this.elementSupplier.get();
+        assertThat(element.getExtension())
+                .as("result of getExtension before setting attribute value")
+                .isEmpty();
+        final var attribute1 = this.attributeRedSupplier.get();
+        final var attribute2 = this.attributeRedSupplier.get();
+        this.setMethod.accept(element, List.of(attribute1, attribute2));
+        if (isExtension)
+            assertThat(element.getExtension())
+                    .as("result of getExtension after setting attribute value which is an extension")
+                    .hasSize(2)
+                    .anySatisfy(extension -> assertThat(extension.getValue()).isEqualTo(attribute1))
+                    .anySatisfy(extension -> assertThat(extension.getValue()).isEqualTo(attribute2));
+        else
+            assertThat(element.getExtension())
+                    .as("result of getExtension after setting attribute value which is not an extension")
+                    .isEmpty();
+    }
+
+    /**
+     * Ensures that the method {@link Element#hasExtension()} considers the attribute correctly.
+     */
+    private void testHasExtension() {
+        final var element = this.elementSupplier.get();
+
+        assertThat(element.hasExtension())
+                .as("result of hasExtension before setting attribute value")
+                .isFalse();
+        final var attribute = this.attributeSupplier.get();
+        this.setMethod.accept(element, List.of(attribute));
+        if (isExtension)
+            assertThat(element.hasExtension())
+                    .as("result of hasExtension after setting attribute value which is an extension")
+                    .isTrue();
+        else
+            assertThat(element.hasExtension())
+                    .as("result of hasExtension after setting attribute value which is not an extension")
+                    .isFalse();
     }
 }

@@ -92,6 +92,9 @@
       <extension url="http://hl7.org/fhir/StructureDefinition/iso21090-ADXP-houseNumber">
         <valueString value="42a" />
       </extension>
+      <extension url="http://hl7.org/fhir/StructureDefinition/iso21090-ADXP-houseNumber">
+        <valueString value="44" />
+      </extension>
     </line>
     <city value="Smalltown" />
     <postalCode value="12345" />

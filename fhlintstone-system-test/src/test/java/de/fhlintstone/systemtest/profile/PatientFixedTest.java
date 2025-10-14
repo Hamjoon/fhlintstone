@@ -50,6 +50,7 @@ class PatientFixedTest {
                 .withAttributeTypeCode("Extension")
                 .withAttributeMinCardinality(0)
                 .withAttributeMaxCardinality(Child.MAX_UNLIMITED)
+                .withIsExtension(true)
                 .withDomainResourceSupplier(PatientFixed::new)
                 .withAttributeSupplier(ExtensionWithFixedValue::new)
                 .withAttributeRedSupplier(

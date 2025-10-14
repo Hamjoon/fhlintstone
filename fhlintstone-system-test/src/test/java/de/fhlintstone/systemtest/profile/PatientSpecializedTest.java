@@ -68,6 +68,7 @@ class PatientSpecializedTest {
                 .withAttributeTypeCode("Extension")
                 .withAttributeMinCardinality(0)
                 .withAttributeMaxCardinality(1)
+                .withIsExtension(true)
                 .withDomainResourceSupplier(PatientSpecialized::new)
                 .withAttributeSupplier(ExtensionLevelOne::new)
                 .withAttributeRedSupplier(() -> new ExtensionLevelOne().setStringField("red"))
@@ -87,6 +88,7 @@ class PatientSpecializedTest {
                 .withAttributeTypeCode("Extension")
                 .withAttributeMinCardinality(0)
                 .withAttributeMaxCardinality(Child.MAX_UNLIMITED)
+                .withIsExtension(true)
                 .withDomainResourceSupplier(PatientSpecialized::new)
                 .withAttributeSupplier(ExtensionWithChoiceField::new)
                 .withAttributeRedSupplier(() -> new ExtensionWithChoiceField().setData(new StringType("red")))
@@ -177,6 +179,9 @@ class PatientSpecializedTest {
                                 // TODO #162 we have to work with the default type for the time being
                                 //     * extension[houseNumber].valueString = "42a"
                                 // assertThat(line.getHouseNumber()).isEqualTo("42a");
+                                // TODO #162 we have to work with the default type for the time being
+                                //     * extension[houseNumber2].valueString = "44"
+                                // assertThat(line.getHouseNumber2()).isEqualTo("44");
                             });
                     //   * city = "Smalltown"
                     assertThat(address.getCity()).isEqualTo("Smalltown");
@@ -346,6 +351,7 @@ class PatientSpecializedTest {
         line.setValue("Sample Street 42a");
         line.setStreetName("Sample Street");
         line.setHouseNumber("42a");
+        line.setHouseNumber2("44");
         address.getLine().add(line);
 
         //   * city = "Smalltown"

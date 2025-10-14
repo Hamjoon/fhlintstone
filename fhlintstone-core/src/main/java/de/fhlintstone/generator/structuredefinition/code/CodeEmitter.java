@@ -1757,30 +1757,8 @@ public class CodeEmitter implements ICodeEmitter {
                     .returns(ParameterizedTypeName.get(ClassName.get(List.class), extensionType))
                     .addAnnotation(Override.class)
                     .addStatement("final var extensions = super.getExtension()");
-            for (final var attribute : extensionAttributes) {
-                final var url = attribute
-                        .getExtensionUrl()
-                        .orElseThrow(() -> new GeneratorException(String.format(
-                                "Attribute %s is marked as an extension but does not provide an extension URL",
-                                attribute.getName())));
-                getExtensionMethod.beginControlFlow(
-                        "if (extensions.stream().noneMatch(e -> e.getUrl().equals($1S)) && (this.$2N != null))",
-                        url,
-                        attribute.getName());
-                if (attribute.isRepeating()) {
-                    getExtensionMethod
-                            .beginControlFlow("for(var value: $N)", attribute.getName())
-                            .addStatement("extensions.add(new $T($S).setValue(value))", extensionType, url)
-                            .endControlFlow();
 
-                } else {
-                    getExtensionMethod.addStatement(
-                            "extensions.add(new $T($S).setValue(this.$N))", extensionType, url, attribute.getName());
-                }
-                getExtensionMethod.endControlFlow();
-            }
-            getExtensionMethod.addStatement("return extensions");
-            classBuilder.addMethod(getExtensionMethod.build());
+            generateGetExtensionControlFlow(classBuilder, getExtensionMethod, extensionAttributes);
         }
         logger.exit();
     }
@@ -1789,7 +1767,7 @@ public class CodeEmitter implements ICodeEmitter {
      * Generates the override of {@link IBaseHasExtensions#hasExtension()} if
      * necessary.
      */
-    private void generateMethodHasExtension(Builder classBuilder, IClassData classData) throws GeneratorException {
+    private void generateMethodHasExtension(Builder classBuilder, IClassData classData) {
         logger.entry(classBuilder, classData);
         final var extensionAttributes = classData.getAttributes().stream()
                 .filter(IClassAttribute::isExtension)
@@ -1828,29 +1806,62 @@ public class CodeEmitter implements ICodeEmitter {
                     .returns(ParameterizedTypeName.get(ClassName.get(List.class), extensionType))
                     .addAnnotation(Override.class)
                     .addStatement("final var extensions = super.getModifierExtension()");
-            for (final var attribute : extensionAttributes) {
-                final var url = attribute
-                        .getExtensionUrl()
-                        .orElseThrow(() -> new GeneratorException(String.format(
-                                "Attribute %s is marked as an extension but does not provide an extension URL",
-                                attribute.getName())));
-                getExtensionMethod.beginControlFlow(
-                        "if (extensions.stream().noneMatch(e -> e.getUrl().equals($S)))", url);
-                if (attribute.isRepeating()) {
-                    getExtensionMethod
-                            .beginControlFlow("for(var value: $N)", attribute.getName())
-                            .addStatement("extensions.add(new $T($S).setValue(value))", extensionType, url)
-                            .endControlFlow();
 
-                } else {
-                    getExtensionMethod.addStatement(
-                            "extensions.add(new $T($S).setValue(this.$N))", extensionType, url, attribute.getName());
-                }
-                getExtensionMethod.endControlFlow();
-            }
-            getExtensionMethod.addStatement("return extensions");
-            classBuilder.addMethod(getExtensionMethod.build());
+            generateGetExtensionControlFlow(classBuilder, getExtensionMethod, extensionAttributes);
         }
+        logger.exit();
+    }
+
+    private void generateGetExtensionControlFlow(
+            Builder classBuilder, MethodSpec.Builder getExtensionMethod, List<IClassAttribute> extensionAttributes)
+            throws GeneratorException {
+        logger.entry(classBuilder, getExtensionMethod, extensionAttributes);
+        final var iterator = extensionAttributes.listIterator();
+        while (iterator.hasNext()) {
+            final var attributeIndex = String.valueOf(iterator.nextIndex());
+            final var attribute = iterator.next();
+
+            if (attribute.isRepeating()) {
+                getExtensionMethod.beginControlFlow("for(var value: $N)", attribute.getName());
+                generateGetExtensionAttributeCheck(getExtensionMethod, attribute, attributeIndex);
+                getExtensionMethod.endControlFlow();
+            } else {
+                generateGetExtensionAttributeCheck(getExtensionMethod, attribute, attributeIndex);
+            }
+        }
+        getExtensionMethod.addStatement("return extensions");
+        classBuilder.addMethod(getExtensionMethod.build());
+        logger.exit();
+    }
+
+    private void generateGetExtensionAttributeCheck(
+            MethodSpec.Builder getExtensionMethod, IClassAttribute attribute, String attributeIndex)
+            throws GeneratorException {
+        logger.entry(getExtensionMethod, attribute, attributeIndex);
+        final var extensionType = this.frameworkTypeLocator.getExtensionType();
+        final var url = attribute
+                .getExtensionUrl()
+                .orElseThrow(() -> new GeneratorException(String.format(
+                        "Attribute %s is marked as an extension but does not provide an extension URL",
+                        attribute.getName())));
+
+        if (attribute.isRepeating()) {
+            getExtensionMethod.addStatement("$T e$N = new $T($S).setValue(value)", extensionType, attributeIndex, url);
+        } else {
+            getExtensionMethod.addStatement(
+                    "$1T e$2N = new $1T($3S).setValue(this.$4N)",
+                    extensionType,
+                    attributeIndex,
+                    url,
+                    attribute.getName());
+        }
+        getExtensionMethod.beginControlFlow(
+                "if ((this.$N != null) && extensions.stream().noneMatch(e -> e.equalsDeep(e$N)))",
+                attribute.getName(),
+                attributeIndex);
+
+        getExtensionMethod.addStatement("extensions.add(e$N)", attributeIndex);
+        getExtensionMethod.endControlFlow();
         logger.exit();
     }
 
@@ -1858,8 +1869,7 @@ public class CodeEmitter implements ICodeEmitter {
      * Generates the override of {@link IBaseHasModifierExtensions#hasModifierExtension()} if
      * necessary.
      */
-    private void generateMethodHasModifierExtension(Builder classBuilder, IClassData classData)
-            throws GeneratorException {
+    private void generateMethodHasModifierExtension(Builder classBuilder, IClassData classData) {
         logger.entry(classBuilder, classData);
         final var extensionAttributes = classData.getAttributes().stream()
                 .filter(IClassAttribute::isModifierExtension)

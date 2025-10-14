@@ -101,6 +101,20 @@ public class MultiplePrimitiveDomainResourceAttributeTester<T1 extends DomainRes
     private final Integer attributeMaxCardinality;
 
     /**
+     * Whether the attribute is an extension attribute
+     */
+    @Getter
+    @Builder.Default
+    private final Boolean isExtension = false;
+
+    /**
+     * Whether the attribute is a modifier extension attribute
+     */
+    @Getter
+    @Builder.Default
+    private final Boolean isModifierExtension = false;
+
+    /**
      * Creates a new domain resource (object under test).
      */
     @Getter
@@ -215,6 +229,12 @@ public class MultiplePrimitiveDomainResourceAttributeTester<T1 extends DomainRes
         testRemoveChild();
         testSetPropertyWithoutHash();
         testSetPropertyWithHash();
+        if (this.domainResourceSupplier.get().isPrimitive()) {
+            testGetExtension();
+            testHasExtension();
+            testGetModifierExtension();
+            testHasModifierExtension();
+        }
     }
 
     /**
@@ -626,5 +646,109 @@ public class MultiplePrimitiveDomainResourceAttributeTester<T1 extends DomainRes
         assertThat(this.getMethod.apply(domainResource))
                 .as("result of get... after adding second value")
                 .containsExactly(propertyRed, propertyBlue);
+    }
+
+    /**
+     * Ensures that the method {@link DomainResource#getExtension()} returns the attribute correctly.
+     */
+    private void testGetExtension() {
+        final var domainResource = this.domainResourceSupplier.get();
+        assertThat(domainResource.getExtension())
+                .as("result of getExtension before setting attribute value")
+                .isEmpty();
+        final var attribute1 = this.attributeSupplier.get();
+        this.attributeSetMethod.accept(attribute1, this.valueRed);
+        final var attribute2 = this.attributeSupplier.get();
+        this.attributeSetMethod.accept(attribute2, this.valueBlue);
+        this.setMethod.accept(domainResource, List.of(attribute1, attribute2));
+        if (isExtension)
+            assertThat(domainResource.getExtension())
+                    .as("result of getExtension after setting attribute value which is an extension")
+                    .hasSize(2)
+                    .anySatisfy(extension -> assertThat(
+                                    extension.getValueAsPrimitive().getValueAsString())
+                            .isEqualTo(String.valueOf(this.valueRed)))
+                    .anySatisfy(extension -> assertThat(
+                                    extension.getValueAsPrimitive().getValueAsString())
+                            .isEqualTo(String.valueOf(this.valueBlue)));
+        else
+            assertThat(domainResource.getExtension())
+                    .as("result of getExtension after setting attribute value which is not an extension")
+                    .isEmpty();
+    }
+
+    /**
+     * Ensures that the method {@link DomainResource#hasExtension()} considers the attribute correctly.
+     */
+    private void testHasExtension() {
+        final var domainResource = this.domainResourceSupplier.get();
+
+        assertThat(domainResource.hasExtension())
+                .as("result of hasExtension before setting attribute value")
+                .isFalse();
+        final var attribute = this.attributeSupplier.get();
+        this.attributeSetMethod.accept(attribute, this.valueRed);
+        this.setMethod.accept(domainResource, List.of(attribute));
+        if (isExtension)
+            assertThat(domainResource.hasExtension())
+                    .as("result of hasExtension after setting attribute value which is an extension")
+                    .isTrue();
+        else
+            assertThat(domainResource.hasExtension())
+                    .as("result of hasExtension after setting attribute value which is not an extension")
+                    .isFalse();
+    }
+
+    /**
+     * Ensures that the method {@link DomainResource#getModifierExtension()} returns the attribute correctly.
+     */
+    private void testGetModifierExtension() {
+        final var domainResource = this.domainResourceSupplier.get();
+        assertThat(domainResource.getModifierExtension())
+                .as("result of getModifierExtension before setting attribute value")
+                .isEmpty();
+        final var attribute1 = this.attributeSupplier.get();
+        this.attributeSetMethod.accept(attribute1, this.valueRed);
+        final var attribute2 = this.attributeSupplier.get();
+        this.attributeSetMethod.accept(attribute2, this.valueBlue);
+        this.setMethod.accept(domainResource, List.of(attribute1, attribute2));
+        if (isModifierExtension)
+            assertThat(domainResource.getModifierExtension())
+                    .as("result of getModifierExtension after setting attribute value which is a modifier extension")
+                    .hasSize(2)
+                    .anySatisfy(extension -> assertThat(
+                                    extension.getValueAsPrimitive().getValueAsString())
+                            .isEqualTo(String.valueOf(this.valueRed)))
+                    .anySatisfy(extension -> assertThat(
+                                    extension.getValueAsPrimitive().getValueAsString())
+                            .isEqualTo(String.valueOf(this.valueBlue)));
+        else
+            assertThat(domainResource.getModifierExtension())
+                    .as(
+                            "result of getModifierExtension after setting attribute value which is not a modifier extension")
+                    .isEmpty();
+    }
+
+    /**
+     * Ensures that the method {@link DomainResource#hasModifierExtension()} considers the attribute correctly.
+     */
+    private void testHasModifierExtension() {
+        final var domainResource = this.domainResourceSupplier.get();
+
+        assertThat(domainResource.hasModifierExtension())
+                .as("result of hasModifierExtension before setting attribute value")
+                .isFalse();
+        final var attribute = this.attributeSupplier.get();
+        this.attributeSetMethod.accept(attribute, this.valueRed);
+        this.setMethod.accept(domainResource, List.of(attribute));
+        if (isModifierExtension)
+            assertThat(domainResource.hasModifierExtension())
+                    .as("result of hasModifierExtension after setting attribute value which is a modifier extension")
+                    .isTrue();
+        else
+            assertThat(domainResource.hasModifierExtension())
+                    .as(
+                            "result of hasModifierExtension after setting attribute value which is not a modifier extension")
+                    .isFalse();
     }
 }
