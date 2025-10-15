@@ -100,7 +100,7 @@ public class CodeEmitter implements ICodeEmitter {
         generateCommonMethods(topLevelClassBuilder, topLevelClass);
         generateMethodFhirType(topLevelClassBuilder, topLevelClass);
         for (final var nestedClass : topLevelClass.getNestedClasses()) {
-            logger.info(
+            logger.debug(
                     "Adding nested class {} for element {}",
                     nestedClass.getClassName().canonicalName(),
                     nestedClass.getElementId());

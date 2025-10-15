@@ -139,7 +139,7 @@ public class GeneratedTypeNameRegistry implements IGeneratedTypeNameRegistry {
             if (!Strings.isNullOrEmpty(nestedSuperClass)) {
                 try {
                     final var nestedSuperclassName = determineNestedTypeSuperclass(nestedSuperClass);
-                    logger.info(
+                    logger.debug(
                             "Storing nested superclass name {} for StructureDefinition {}",
                             nestedSuperclassName,
                             nestedClassURI);

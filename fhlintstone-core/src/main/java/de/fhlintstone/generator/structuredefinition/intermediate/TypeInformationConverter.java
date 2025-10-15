@@ -97,7 +97,7 @@ public class TypeInformationConverter implements ITypeInformationConverter {
         final var typeName =
                 this.generatedTypeNameRegistry.getClassName(canonicalURI).orElseThrow();
         if (typeName instanceof final ClassName className) {
-            logger.info(
+            logger.debug(
                     "Converting type information for StructureDefinition {} into top-level class {}",
                     canonicalURI,
                     typeName);

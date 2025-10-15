@@ -259,6 +259,7 @@
 						</goals>
 						<configuration>
 							<doclint>all,-missing</doclint>
+							<detectOfflineLinks>false</detectOfflineLinks>
 						</configuration>
 					</execution>
 				</executions>

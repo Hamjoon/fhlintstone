@@ -217,7 +217,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             throws GeneratorException {
         final var elementId = nestedConfiguration.getElementId();
         logger.entry(topLevelCanonicalURI, elementId);
-        logger.info(
+        logger.debug(
                 "Adding nested type information for element {} of StructureDefinition {}",
                 elementId,
                 topLevelCanonicalURI);
@@ -878,7 +878,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             TypeInformation newType, IElementTreeNode rootNode, Map<String, TypeInformation> targetTypes)
             throws GeneratorException, FhirException {
         logger.entry(newType, rootNode);
-        logger.info("Generating fixed values for element", rootNode.getId());
+        logger.debug("Generating fixed values for element {}", rootNode.getId());
         for (final var childNode : rootNode.getChildren()) {
             generateFixedValuesForNode(childNode, targetTypes).forEach(newType::addFixedValue);
         }
