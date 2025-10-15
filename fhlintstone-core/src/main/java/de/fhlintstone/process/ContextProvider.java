@@ -73,7 +73,7 @@ public class ContextProvider implements IContextProvider {
                 throw logger.throwing(
                         new IllegalStateException("Unable to instantiate the context without a FHIR version set."));
             }
-            this.fhirContext = Optional.of(this.fhirVersion.get().newContext());
+            this.fhirContext = Optional.of(FhirContext.forVersion(this.fhirVersion.get()));
         }
         return logger.exit(this.fhirContext.get());
     }
