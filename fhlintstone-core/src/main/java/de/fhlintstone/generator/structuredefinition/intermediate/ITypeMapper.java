@@ -100,4 +100,34 @@ public interface ITypeMapper {
             String elementID,
             ImmutableCollection<ITypeSpecification> typeSpecifications)
             throws GeneratorException;
+
+    /**
+     * Determines whether the type of the element referred to will be derived from the HAPI PrimititveType. This version
+     * of the method is used for the entire (top-level or nested) class that is generated.
+     *
+     * The results of this method are used to implement the equality checks because certain methods are only available
+     * for PrimitiveTypes and Lists thereof. Note that for this reason this method has to return false for multi-type
+     * attributes.
+     *
+     * @param typeInformation the type to examine
+     * @return <code>true</code> if the type of the element will be derived from the HAPI PrimititveType
+     * @throws GeneratorException
+     */
+    boolean isDerivedFromPrimitiveType(ITypeInformation typeInformation) throws GeneratorException;
+
+    /**
+     * Determines whether the type of the element referred to will be derived from the HAPI PrimititveType. This version
+     * of the method is used for a single attribute of a generated class.
+     *
+     * The results of this method are used to implement the equality checks because certain methods are only available
+     * for PrimitiveTypes and Lists thereof. Note that for this reason this method has to return false for multi-type
+     * attributes.
+     *
+     * @param typeInformation the type that contains the attribute
+     * @param attributeInformation the attribute to examine
+     * @return <code>true</code> if the type of the element will be derived from the HAPI PrimititveType
+     * @throws GeneratorException
+     */
+    boolean isDerivedFromPrimitiveType(ITypeInformation typeInformation, ITypeAttribute attributeInformation)
+            throws GeneratorException;
 }

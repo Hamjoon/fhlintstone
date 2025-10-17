@@ -23,9 +23,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.argThat;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.withSettings;
 
 import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
@@ -43,9 +46,13 @@ import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Optional;
+import java.util.stream.Collectors;
+import lombok.extern.slf4j.XSlf4j;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.ArgumentMatcher;
 import org.mockito.Mock;
@@ -53,6 +60,7 @@ import org.mockito.Mockito;
 import org.mockito.MockitoSession;
 import org.mockito.quality.Strictness;
 
+@XSlf4j
 class TypeMapperTest {
 
     @Mock
@@ -74,7 +82,12 @@ class TypeMapperTest {
                 .initMocks(this)
                 .strictness(Strictness.LENIENT)
                 .startMocking();
-        this.mapper = new TypeMapper(this.accessorProvider, this.frameworkTypeLocator, this.generatedTypeNameRegistry);
+        this.mapper = mock(
+                TypeMapper.class,
+                withSettings()
+                        .useConstructor(
+                                this.accessorProvider, this.frameworkTypeLocator, this.generatedTypeNameRegistry)
+                        .defaultAnswer(CALLS_REAL_METHODS));
     }
 
     @AfterEach
@@ -494,7 +507,7 @@ class TypeMapperTest {
 
         // GIVEN a target type (identified by its canonical) that does not resolve to a framework type
         final var targetCanonical = createURI("http://target");
-        stubFrameworkType(targetCanonical);
+        stubNonFrameworkType(targetCanonical);
 
         // GIVEN a generated class name for the target type
         when(this.generatedTypeNameRegistry.getClassName(targetCanonical))
@@ -528,7 +541,7 @@ class TypeMapperTest {
 
         // GIVEN an intermediate supertype that does not resolve to a framework type
         final var supertypeCanonical = createURI("http://super");
-        stubFrameworkType(supertypeCanonical);
+        stubNonFrameworkType(supertypeCanonical);
 
         // GIVEN a generated class name for the intermediate supertype
         when(this.generatedTypeNameRegistry.getClassName(supertypeCanonical))
@@ -543,7 +556,7 @@ class TypeMapperTest {
 
         // GIVEN a target type (identified by its canonical) that does not resolve to a framework type
         final var targetCanonical = createURI("http://target");
-        stubFrameworkType(targetCanonical);
+        stubNonFrameworkType(targetCanonical);
 
         // GIVEN a generated class name for the target type
         when(this.generatedTypeNameRegistry.getClassName(targetCanonical))
@@ -575,7 +588,6 @@ class TypeMapperTest {
 
     @Test
     void test_determineFrameworkSuperclassForAttribute_configuredNestedClassWithTypeCode() throws GeneratorException {
-
         // GIVEN a representation of a parent StructureDefinition
         final var structureCanonical = createURI("http://structure");
         final var typeInformation = mockTypeInformation(structureCanonical);
@@ -693,7 +705,7 @@ class TypeMapperTest {
 
         // GIVEN a target type (identified by its canonical) that does not resolve to a framework type
         final var targetCanonical = createURI("http://target");
-        stubFrameworkType(targetCanonical);
+        stubNonFrameworkType(targetCanonical);
 
         // GIVEN a generated class name for the target type
         when(this.generatedTypeNameRegistry.getClassName(targetCanonical))
@@ -740,7 +752,7 @@ class TypeMapperTest {
 
         // GIVEN an intermediate supertype that does not resolve to a framework type
         final var supertypeCanonical = createURI("http://super");
-        stubFrameworkType(supertypeCanonical);
+        stubNonFrameworkType(supertypeCanonical);
 
         // GIVEN a generated class name for the intermediate supertype
         when(this.generatedTypeNameRegistry.getClassName(supertypeCanonical))
@@ -755,7 +767,7 @@ class TypeMapperTest {
 
         // GIVEN a target type (identified by its canonical) that does not resolve to a framework type
         final var targetCanonical = createURI("http://target");
-        stubFrameworkType(targetCanonical);
+        stubNonFrameworkType(targetCanonical);
 
         // GIVEN a generated class name for the target type
         when(this.generatedTypeNameRegistry.getClassName(targetCanonical))
@@ -771,8 +783,9 @@ class TypeMapperTest {
         // GIVEN an attribute that carries a single type specification with a type code only that refers to the
         // framework type
         final var typeName = "TypeCode";
-        final var typeSpecifications =
-                ImmutableList.of(mockTypeSpecification(mockTypeReference(typeName, targetCanonical)));
+        final var typeProfile = "TypeProfile";
+        final var typeSpecifications = ImmutableList.of(mockTypeSpecification(
+                mockTypeReference(typeName, targetCanonical), mockTypeReference(typeProfile, targetCanonical)));
         final var sourceAttribute = mockSourceAttribute("The.Element.ID", typeSpecifications);
 
         // WHEN the framework superclasses are determined
@@ -784,13 +797,139 @@ class TypeMapperTest {
 
     // ======================================================================================================
     // ==
+    // == tests for isDerivedFromPrimitiveType(ITypeInformation)
+    // ==
+    // ======================================================================================================
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void test_isDerivedFromPrimitiveType_ForTypeInformation(boolean isDerived) throws GeneratorException {
+        // GIVEN an arbitrary type information instance
+        final var typeCanonical = createURI("http://type");
+        final var typeInformation = mockTypeInformation(typeCanonical);
+
+        // GIVEN a mapped type with an accessible type name
+        final var typeName = mock(TypeName.class, "type name");
+        final var mappedType = mock(IMappedType.class, "mapped type");
+        when(mappedType.getType()).thenReturn(typeName);
+
+        // GIVEN that resolving the framework superclass returns the mapped type
+        doReturn(mappedType).when(this.mapper).determineFrameworkSuperclass(typeInformation);
+
+        // GIVEN that checking the type name yields the appropriate response
+        when(this.frameworkTypeLocator.isDerivedFromPrimitiveType(typeName)).thenReturn(isDerived);
+
+        // WHEN the type information ancestry is checked
+        final boolean derivedFromPrimitiveType = this.mapper.isDerivedFromPrimitiveType(typeInformation);
+
+        // THEN the result must match the expected value
+        assertThat(derivedFromPrimitiveType).isEqualTo(isDerived);
+    }
+
+    // ======================================================================================================
+    // ==
+    // == tests for isDerivedFromPrimitiveType(ITypeInformation, ITypeAttribute)
+    // ==
+    // ======================================================================================================
+
+    @Test
+    void test_isDerivedFromPrimitiveType_ForTypeAttribute_WithoutFrameworkSupertype() throws GeneratorException {
+        // GIVEN an arbitrary type information instance
+        final var typeCanonical = createURI("http://type");
+        final var typeInformation = mockTypeInformation(typeCanonical);
+
+        // GIVEN an arbitrary attribute
+        final var typeSpecifications =
+                ImmutableList.of(mockTypeSpecification(mockTypeReference("TypeCode", createURI("http://type-code"))));
+        final var typeAttribute = mockSourceAttribute("The.Element.ID", typeSpecifications);
+
+        // GIVEN that resolving the attribute does not return a mapped type
+        doReturn(ImmutableList.of()).when(this.mapper).determineFrameworkSuperclass(typeInformation, typeAttribute);
+
+        // WHEN the type information ancestry is checked
+        final boolean derivedFromPrimitiveType = this.mapper.isDerivedFromPrimitiveType(typeInformation, typeAttribute);
+
+        // THEN the result must be false
+        assertThat(derivedFromPrimitiveType).isFalse();
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void test_isDerivedFromPrimitiveType_ForTypeAttribute_WithSingleFrameworkSupertype(boolean isDerived)
+            throws GeneratorException {
+        // GIVEN an arbitrary type information instance
+        final var typeCanonical = createURI("http://type");
+        final var typeInformation = mockTypeInformation(typeCanonical);
+
+        // GIVEN a mapped type with an accessible type name
+        final var typeName = mock(TypeName.class, "type name");
+        final var mappedType = mock(IMappedType.class, "mapped type");
+        when(mappedType.getType()).thenReturn(typeName);
+
+        // GIVEN an arbitrary attribute
+        final var typeSpecifications =
+                ImmutableList.of(mockTypeSpecification(mockTypeReference("TypeCode", createURI("http://type-code"))));
+        final var typeAttribute = mockSourceAttribute("The.Element.ID", typeSpecifications);
+
+        // GIVEN that resolving the attribute only returns the mapped type
+        doReturn(ImmutableList.of(mappedType))
+                .when(this.mapper)
+                .determineFrameworkSuperclass(typeInformation, typeAttribute);
+
+        // GIVEN that checking the type name yields the appropriate response
+        when(this.frameworkTypeLocator.isDerivedFromPrimitiveType(typeName)).thenReturn(isDerived);
+
+        // WHEN the type information ancestry is checked
+        final boolean derivedFromPrimitiveType = this.mapper.isDerivedFromPrimitiveType(typeInformation, typeAttribute);
+
+        // THEN the result must match the expected value
+        assertThat(derivedFromPrimitiveType).isEqualTo(isDerived);
+    }
+
+    @Test
+    void test_isDerivedFromPrimitiveType_ForTypeAttribute_WithMultipleFrameworkSupertypes() throws GeneratorException {
+        // GIVEN an arbitrary type information instance
+        final var typeCanonical = createURI("http://type");
+        final var typeInformation = mockTypeInformation(typeCanonical);
+
+        // GIVEN two mapped types with accessible type names
+        final var typeName1 = mock(TypeName.class, "type name 1");
+        final var mappedType1 = mock(IMappedType.class, "mapped type 1");
+        when(mappedType1.getType()).thenReturn(typeName1);
+        final var typeName2 = mock(TypeName.class, "type name 2");
+        final var mappedType2 = mock(IMappedType.class, "mapped type 2");
+        when(mappedType2.getType()).thenReturn(typeName2);
+
+        // GIVEN an arbitrary attribute
+        final var typeSpecifications =
+                ImmutableList.of(mockTypeSpecification(mockTypeReference("TypeCode", createURI("http://type-code"))));
+        final var typeAttribute = mockSourceAttribute("The.Element.ID", typeSpecifications);
+
+        // GIVEN that resolving the attribute returns the mapped types
+        doReturn(ImmutableList.of(mappedType1, mappedType2))
+                .when(this.mapper)
+                .determineFrameworkSuperclass(typeInformation, typeAttribute);
+
+        // GIVEN that checking the type name yields differing response
+        when(this.frameworkTypeLocator.isDerivedFromPrimitiveType(typeName1)).thenReturn(true);
+        when(this.frameworkTypeLocator.isDerivedFromPrimitiveType(typeName2)).thenReturn(false);
+
+        // WHEN the type information ancestry is checked
+        final boolean derivedFromPrimitiveType = this.mapper.isDerivedFromPrimitiveType(typeInformation, typeAttribute);
+
+        // THEN the result must be false
+        assertThat(derivedFromPrimitiveType).isFalse();
+    }
+
+    // ======================================================================================================
+    // ==
     // == auxiliary stuff
     // ==
     // ======================================================================================================
 
     private ITypeAttribute mockSourceAttribute(
             final String elementId, final ImmutableList<ITypeSpecification> typeSpecifications) {
-        final var sourceAttribute = mock(ITypeAttribute.class);
+        final var sourceAttribute = mock(ITypeAttribute.class, String.format("attribute for element ID %s", elementId));
         when(sourceAttribute.getElementId()).thenReturn(elementId);
         when(sourceAttribute.getTypes()).thenReturn(typeSpecifications);
         return sourceAttribute;
@@ -844,7 +983,7 @@ class TypeMapperTest {
         return result;
     }
 
-    private void stubFrameworkType(URI typeCodeURI) {
+    private void stubNonFrameworkType(URI typeCodeURI) {
         when(this.frameworkTypeLocator.determineFrameworkTypes(argThat(new SingleTypeCodeURIMatcher(typeCodeURI))))
                 .thenReturn(ImmutableList.of());
         when(this.frameworkTypeLocator.determineFrameworkTypes(argThat(new CollectionTypeCodeURIMatcher(typeCodeURI))))
@@ -858,6 +997,7 @@ class TypeMapperTest {
                 .thenReturn(ImmutableList.copyOf(mappedTypes));
     }
 
+    @XSlf4j
     private static class SingleTypeCodeURIMatcher implements ArgumentMatcher<ITypeSpecification> {
 
         private final URI desiredURI;
@@ -873,10 +1013,18 @@ class TypeMapperTest {
 
         @Override
         public boolean matches(ITypeSpecification argument) {
-            return argument != null && argument.getTypeCode().canonical().equals(this.desiredURI);
+            if (argument == null) {
+                logger.info("filter {}, argument null", this.desiredURI);
+                return false;
+            } else {
+                final var typeCode = argument.getTypeCode().canonical();
+                logger.debug("filter {}, argument {}", this.desiredURI, typeCode);
+                return typeCode.equals(this.desiredURI);
+            }
         }
     }
 
+    @XSlf4j
     private static class CollectionTypeCodeURIMatcher
             implements ArgumentMatcher<ImmutableCollection<ITypeSpecification>> {
 
@@ -893,9 +1041,16 @@ class TypeMapperTest {
 
         @Override
         public boolean matches(ImmutableCollection<ITypeSpecification> argument) {
-            return argument != null
-                    && argument.stream()
-                            .anyMatch(spec -> spec.getTypeCode().canonical().equals(this.desiredURI));
+            if (argument == null) {
+                logger.info("filter {}, arguments null", this.desiredURI);
+                return false;
+            } else {
+                final var typeCodes = argument.stream()
+                        .map(spec -> spec.getTypeCode().canonical())
+                        .collect(Collectors.toSet());
+                logger.debug("filter {}, arguments {}", this.desiredURI, typeCodes);
+                return typeCodes.contains(this.desiredURI);
+            }
         }
     }
 }

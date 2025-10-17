@@ -130,25 +130,4 @@ class StructureDefinitionIntrospectorIT {
             assertThat(annotation).isEmpty();
         }
     }
-
-    @ParameterizedTest
-    @CsvSource({
-        "http://fhlintstone.de/test/pkg0010/test-patient, Patient.id, true",
-        "http://fhlintstone.de/test/pkg0010/test-patient, Patient.meta, false",
-        "http://fhlintstone.de/test/pkg0010/test-extension-string, Extension.value[x], true",
-        "http://fhlintstone.de/test/pkg0011/test-patient, Patient.extension:singleExt, false",
-        "http://fhlintstone.de/test/pkg0011/test-extension-single, Extension.extension:fieldOne, false",
-        "http://fhlintstone.de/test/pkg0011/test-extension-single, Extension.extension:fieldOne.value[x], true",
-    })
-    void test_IsDerivedFromPrimitiveTypen(String resourceURI, String elementId, boolean expected) throws FhirException {
-        final var resource =
-                packageRegistry.getUniqueResource(URI.create(resourceURI)).orElseThrow();
-        final var structureDefinition = accessorProvider.provideStructureDefinitionAccessor(resource);
-        final var elementDefinition = structureDefinition.getSnapshot().orElseThrow().getElement().stream()
-                .filter(ed -> ed.getId().orElseThrow().equals(elementId))
-                .findFirst()
-                .orElseThrow();
-        assertThat(this.introspector.isDerivedFromPrimitiveType(elementDefinition))
-                .isEqualTo(expected);
-    }
 }

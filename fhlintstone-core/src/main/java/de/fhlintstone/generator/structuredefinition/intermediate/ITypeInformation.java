@@ -94,6 +94,15 @@ public interface ITypeInformation {
     URI getBaseDefinition();
 
     /**
+     * Returns the {@link ITypeInformation} instance that describes the base definition of the StructureDefinition.
+     * May be empty for non-generated framework types.
+     *
+     * @see #getBaseDefinition()
+     * @return the type information of the base definition
+     */
+    Optional<ITypeInformation> getBaseTypeInformation();
+
+    /**
      * For nested types, this method returns the ID of the element in the parent type the nested type is used for.
      *
      * @return the ID of the element the type is used for

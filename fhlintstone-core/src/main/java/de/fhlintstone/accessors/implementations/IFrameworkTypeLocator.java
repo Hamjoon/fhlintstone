@@ -126,12 +126,14 @@ public interface IFrameworkTypeLocator {
     TypeName getPropertyType();
 
     /**
-     * Determines whether the type name provided is derived from the HAPI PrimititveType.
+     * Determines whether the type name provided is derived from the HAPI PrimititveType. Note that this method can only
+     * be used for HAPI Framework classes since the class needs to be accessible via reflection.
      *
      * @param type the type name to check
      * @return <code>true</code> if the type name provided is derived from the HAPI PrimititveType
+     * @throws IllegalArgumentException if the class is not a framework class, i.e. is not accessible via reflection
      */
-    boolean isDerivedFromPrimitiveType(TypeName type);
+    boolean isDerivedFromPrimitiveType(TypeName type) throws IllegalArgumentException;
 
     /**
      * Determines the name of the method in the Base implementation that takes a Base reference, performs a type check

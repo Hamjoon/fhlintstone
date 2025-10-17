@@ -52,6 +52,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoSession;
@@ -391,8 +392,9 @@ class TypeInformationConverterTest {
                 });
     }
 
-    @Test
-    void test_MustTransferDerivedFromPrimitiveType() throws GeneratorException {
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void test_MustTransferDerivedFromPrimitiveType(boolean isDerived) throws GeneratorException {
         final var attributeType = mock(TypeName.class);
         final var typeAttribute = mock(ITypeAttribute.class);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
@@ -400,9 +402,8 @@ class TypeInformationConverterTest {
         final var modelType = mockMappedType("TheTypeCode", attributeType);
         when(this.typeMapper.determineAttributeTypes(this.typeInformation, typeAttribute))
                 .thenReturn(ImmutableList.of(modelType));
-
-        when(this.frameworkTypeLocator.isDerivedFromPrimitiveType(attributeType))
-                .thenReturn(true);
+        when(this.typeMapper.isDerivedFromPrimitiveType(this.typeInformation, typeAttribute))
+                .thenReturn(isDerived);
 
         mockDefaultClassHeader();
         mockSupertype("BaseTypeCode");
@@ -415,7 +416,7 @@ class TypeInformationConverterTest {
                 .filteredOn(a -> a.getName().equals("fhirName"))
                 .hasSize(1)
                 .allSatisfy(classAttribute -> {
-                    assertThat(classAttribute.isDerivedFromPrimitiveType()).isTrue();
+                    assertThat(classAttribute.isDerivedFromPrimitiveType()).isEqualTo(isDerived);
                 });
     }
 

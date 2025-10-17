@@ -74,8 +74,7 @@ Description: "Sample of PatientGeneral"
   * family = "Doe"
   * given = "John"
 * gender = #male
-// TODO #178 re-enable this once the test case can handle the extension here
-// * extension[genderExt].valueString = "GenderExtString"
+  * extension[genderExt].valueString = "GenderExtString"
 // TODO #161 disabled until top-level classes for anonymous nested types are supported
 //  * extension[stringExt].valueString = "String on Name"
 * contact[+]

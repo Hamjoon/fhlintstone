@@ -128,8 +128,7 @@ public class TypeInformationConverter implements ITypeInformationConverter {
                 .withClassName(className)
                 .withSuperclassName(superClassName.getType())
                 .withAbstractClass(classConfig.getInstantiation() == StructureClassInstantiation.ABSTRACT)
-                .withDerivedFromPrimitiveType(
-                        this.frameworkTypeLocator.isDerivedFromPrimitiveType(superClassName.getType()))
+                .withDerivedFromPrimitiveType(this.typeMapper.isDerivedFromPrimitiveType(typeInformation))
                 .withStructureDefinitionURL(determineStructureDefintionUrl(typeInformation))
                 .withStructureDefinitionName(typeInformation.getDefinitionName())
                 .withDescription(typeInformation.getDescription())
@@ -171,6 +170,9 @@ public class TypeInformationConverter implements ITypeInformationConverter {
             Optional<ITypeInformation> nestedTypeInformation)
             throws GeneratorException {
         logger.entry(classData);
+        logger.debug(
+                "Creating constructor descriptors for type {}",
+                classData.getClassName().reflectionName());
 
         // determine the framework types to examine
         ImmutableCollection<IMappedType> frameworkSuperclasses;
@@ -229,7 +231,8 @@ public class TypeInformationConverter implements ITypeInformationConverter {
                     .withDefinition(sourceAttribute.getDefinition())
                     .withMin(sourceAttribute.getMin())
                     .withMax(sourceAttribute.getMax())
-                    .withDerivedFromPrimitiveType(this.frameworkTypeLocator.isDerivedFromPrimitiveType(attributeType))
+                    .withDerivedFromPrimitiveType(
+                            this.typeMapper.isDerivedFromPrimitiveType(typeInformation, sourceAttribute))
                     .withExtensionUrl(sourceAttribute.getExtensionUrl())
                     .withExtension(sourceAttribute.isExtension())
                     .withModifierExtension(sourceAttribute.isModifier())
@@ -262,7 +265,7 @@ public class TypeInformationConverter implements ITypeInformationConverter {
                 .withAbstractClass(isAbstract)
                 .withStructureDefinitionURL(determineStructureDefintionUrl(nestedTypeInformation))
                 .withStructureDefinitionName(nestedTypeInformation.getDefinitionName())
-                .withDerivedFromPrimitiveType(this.frameworkTypeLocator.isDerivedFromPrimitiveType(superClassName))
+                .withDerivedFromPrimitiveType(this.typeMapper.isDerivedFromPrimitiveType(nestedTypeInformation))
                 .withClassAnnotation(nestedTypeInformation.getClassAnnotation())
                 .build();
         return logger.exit(classData);

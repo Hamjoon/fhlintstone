@@ -91,5 +91,13 @@
     "display": "Some Organization"
   },
   "active": true,
-  "gender": "male"
+  "gender": "male",
+  "_gender": {
+    "extension": [
+      {
+        "url": "http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionGenderString",
+        "valueString": "GenderExtString"
+      }
+    ]
+  }
 }

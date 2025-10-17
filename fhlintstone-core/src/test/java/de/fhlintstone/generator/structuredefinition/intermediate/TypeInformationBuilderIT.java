@@ -20,6 +20,7 @@
 package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
 import ca.uhn.fhir.model.api.annotation.Child;
@@ -665,6 +666,38 @@ class TypeInformationBuilderIT {
         assertThat(typeInformation.getAttributes()).singleElement().satisfies(attribute -> {
             assertThat(attribute.getFhirName()).as("FHIR name of extension").isEqualTo("extChild");
         });
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+            value = {
+                "pkg0008, test-model                 , http://hl7.org/fhir/StructureDefinition/Element",
+                "pkg0010, test-patient               , http://hl7.org/fhir/StructureDefinition/Patient",
+                "pkg0011, test-patient               , http://hl7.org/fhir/StructureDefinition/Patient",
+                "pkg0011, test-extension-single      , http://hl7.org/fhir/StructureDefinition/Extension",
+                "pkg0011, test-extension-multiple    , http://hl7.org/fhir/StructureDefinition/Extension",
+                "pkg0017, test-extension             , http://hl7.org/fhir/StructureDefinition/Extension",
+                "pkg0018, test-patient               , http://hl7.org/fhir/StructureDefinition/Patient",
+                "pkg0018, test-extension-complex     , http://hl7.org/fhir/StructureDefinition/Extension",
+                "pkg0022, test-patient               , http://hl7.org/fhir/StructureDefinition/Patient",
+                "pkg0022, test-extension-level-one   , http://hl7.org/fhir/StructureDefinition/Extension",
+                "pkg0022, test-extension-level-two   , http://hl7.org/fhir/StructureDefinition/Extension",
+                "pkg0022, test-extension-level-three , http://hl7.org/fhir/StructureDefinition/Extension",
+            },
+            nullValues = {"(none)"})
+    void test_BaseTypeInformation(String packageName, String relativeType, String expectedBaseTypeURI)
+            throws GeneratorException {
+        final var typeInformation = buildTypeInformationFor(packageName, relativeType);
+        if (expectedBaseTypeURI == null) {
+            assertThat(typeInformation.getBaseTypeInformation()).isEmpty();
+        } else {
+            assertThat(typeInformation.getBaseTypeInformation()).hasValueSatisfying(base -> {
+                // base is a mock here - see buildTypeInformationFor
+                // construction: (canonical -> mock(ITypeInformation.class, String.format("base TypeInformation for
+                // canonical URI %s", canonical)))
+                assertThat(base.toString()).endsWith(expectedBaseTypeURI);
+            });
+        }
     }
 
     // ======================================================================================================
@@ -1450,6 +1483,13 @@ class TypeInformationBuilderIT {
                 .withResourceType(Optional.of(FhirResourceType.STRUCTURE_DEFINITION))
                 .withResource(targetResource)
                 .build();
-        return this.builder.buildTypeInformation(configuration, dependencyNode).orElseThrow();
+        return this.builder
+                .buildTypeInformation(
+                        configuration,
+                        (canonical -> mock(
+                                ITypeInformation.class,
+                                String.format("base TypeInformation for canonical URI %s", canonical))),
+                        dependencyNode)
+                .orElseThrow();
     }
 }

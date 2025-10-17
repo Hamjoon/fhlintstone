@@ -54,6 +54,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -101,7 +102,10 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 
     @Override
     public Optional<ITypeInformation> buildTypeInformation(
-            ProcessConfiguration configuration, IDependencyNode dependencyNode) throws GeneratorException {
+            ProcessConfiguration configuration,
+            Function<URI, ITypeInformation> baseTypeInformationSupplier,
+            IDependencyNode dependencyNode)
+            throws GeneratorException {
         logger.entry(dependencyNode);
         Optional<? extends ITypeInformation> typeInformation;
         final var resource = resolveResource(dependencyNode);
@@ -113,7 +117,8 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         "TypeInformationBuilder for Structure Definitions called for unsupported resource type %s",
                         resourceType)));
             }
-            typeInformation = buildTopLevelType(configuration, dependencyNode, resource.get());
+            typeInformation =
+                    buildTopLevelType(configuration, baseTypeInformationSupplier, dependencyNode, resource.get());
         } else {
             throw logger.throwing(new GeneratorException(
                     String.format("Resource %s can not be resolved", dependencyNode.getResourceURI())));
@@ -142,7 +147,10 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      */
     @SuppressWarnings("java:S3776") // can't be split up any more without making the intent hard to discern
     private Optional<? extends ITypeInformation> buildTopLevelType(
-            ProcessConfiguration configuration, IDependencyNode dependencyNode, IBaseResource resource)
+            ProcessConfiguration configuration,
+            Function<URI, ITypeInformation> baseTypeInformationSupplier,
+            IDependencyNode dependencyNode,
+            IBaseResource resource)
             throws GeneratorException {
         logger.entry(dependencyNode, resource);
         TypeInformation newType = null;
@@ -165,9 +173,11 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 if (classConfiguration.isPresent()) {
                     final var elementTree = createElementTree(accessor);
                     if (extensionType == ExtensionType.COMPLEX) {
-                        newType = buildTopLevelComplexExtension(classConfiguration.get(), uri, accessor, elementTree);
+                        newType = buildTopLevelComplexExtension(
+                                classConfiguration.get(), baseTypeInformationSupplier, uri, accessor, elementTree);
                     } else {
-                        newType = buildTopLevelStructure(classConfiguration.get(), uri, accessor, elementTree);
+                        newType = buildTopLevelStructure(
+                                classConfiguration.get(), baseTypeInformationSupplier, uri, accessor, elementTree);
                     }
                     // Add the nested types after the top-level type has been created.
                     for (final var nestedConfiguration :
@@ -177,6 +187,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                             newType.addNestedType(buildNestedType(
                                     classConfiguration.get(),
                                     nestedConfiguration,
+                                    baseTypeInformationSupplier,
                                     node.get(),
                                     uri,
                                     accessor,
@@ -210,6 +221,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     private ITypeInformation buildNestedType(
             StructureDefinitionClassConfiguration topLevelConfiguration,
             NestedClassConfiguration nestedConfiguration,
+            Function<URI, ITypeInformation> baseTypeInformationSupplier,
             IElementTreeNode elementTreeNode,
             URI topLevelCanonicalURI,
             IStructureDefinitionAccessor topLevelAccessor,
@@ -271,6 +283,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withTopLevelConfiguration(Optional.of(topLevelConfiguration))
                 .withNestedConfiguration(Optional.of(nestedConfiguration))
                 .withBaseDefinition(baseDefinition)
+                .withBaseTypeInformation(Optional.of(baseTypeInformationSupplier.apply(baseDefinition)))
                 .build();
         try {
             generateStructureAttributes(newType, elementNode);
@@ -393,12 +406,14 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      */
     private TypeInformation buildTopLevelComplexExtension(
             StructureDefinitionClassConfiguration classConfiguration,
+            Function<URI, ITypeInformation> baseTypeInformationSupplier,
             URI uri,
             IStructureDefinitionAccessor accessor,
             IElementTree elementTree)
             throws GeneratorException {
         logger.entry(uri);
-        final var newType = prepareTopLevelClassInformation(classConfiguration, uri, accessor);
+        final var newType =
+                prepareTopLevelClassInformation(classConfiguration, baseTypeInformationSupplier, uri, accessor);
         try {
             generateExtensionAttributes(newType, elementTree.getRootNode());
         } catch (final FhirException e) {
@@ -410,19 +425,17 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     /**
      * Creates the {@link ITypeInformation} for a StructureDefinition that describes
      * a non-extension structure
-     *
-     * @param classConfiguration
-     * @param elementTree
-     * @throws GeneratorException
      */
     private TypeInformation buildTopLevelStructure(
             StructureDefinitionClassConfiguration classConfiguration,
+            Function<URI, ITypeInformation> baseTypeInformationSupplier,
             URI uri,
             IStructureDefinitionAccessor accessor,
             IElementTree elementTree)
             throws GeneratorException {
         logger.entry(uri);
-        final var newType = prepareTopLevelClassInformation(classConfiguration, uri, accessor);
+        final var newType =
+                prepareTopLevelClassInformation(classConfiguration, baseTypeInformationSupplier, uri, accessor);
         try {
             generateStructureAttributes(newType, elementTree.getRootNode());
         } catch (final FhirException e) {
@@ -439,6 +452,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      */
     private TypeInformation prepareTopLevelClassInformation(
             StructureDefinitionClassConfiguration classConfiguration,
+            Function<URI, ITypeInformation> baseTypeInformationSupplier,
             final URI canonicalURI,
             final IStructureDefinitionAccessor accessor)
             throws GeneratorException {
@@ -452,6 +466,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         }
         ensureSnapshotExists(canonicalURI, accessor);
         final var typeSpecifications = getTypeSpecifications(accessor);
+        final var baseDefinition = determineBaseDefinition(accessor);
         logger.debug("Building type information for StructureDefinition {}", canonicalURI);
         final var newType = TypeInformation.builder()
                 .withTypeSpecifications(typeSpecifications)
@@ -461,7 +476,8 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withDescription(accessor.getDescription())
                 .withGenerated(true)
                 .withTopLevelConfiguration(Optional.of(classConfiguration))
-                .withBaseDefinition(determineBaseDefinition(accessor))
+                .withBaseDefinition(baseDefinition)
+                .withBaseTypeInformation(Optional.of(baseTypeInformationSupplier.apply(baseDefinition)))
                 .withClassAnnotation(classAnnotation)
                 .build();
         return logger.exit(newType);

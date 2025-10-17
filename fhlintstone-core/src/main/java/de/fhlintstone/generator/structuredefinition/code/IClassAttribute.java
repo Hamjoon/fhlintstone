@@ -85,26 +85,29 @@ public interface IClassAttribute {
     Optional<String> getDescription();
 
     /**
-     * The base type of the attribute. For single elements, this is the actual type of the
-     * attribute. For elements that can occur more than once, this type returned by this method has
-     * to be be wrapped into a list by the code generator.
+     * The base type of the attribute. For single elements, this is the actual type of the attribute. For elements that
+     * can occur more than once, this type returned by this method has to be be wrapped into a list by the code
+     * generator.
+     *
      * @see #isRepeating()
      * @return the attribute type
      */
     TypeName getAttributeType();
 
     /**
-     * The actual Java type to use when generating or exposing the attribute. This is the type
-     * used to generate the attribute as well as for some method return types. For elements that can
-     * occur more than once, this is the base type wrapped into a generic list type.
+     * The actual Java type to use when generating or exposing the attribute. This is the type used to generate the
+     * attribute as well as for some method return types. For elements that can occur more than once, this is the base
+     * type wrapped into a generic list type.
+     *
      * @see #isRepeating()
      * @return the actual attribute type
      */
     TypeName getActualType();
 
     /**
-     * The actual Java type to use when creating an instance of the attribute. This is similar
-     * to the actual type, but for elements that can occur more than once, it uses an instantiable list type.
+     * The actual Java type to use when creating an instance of the attribute. This is similar to the actual type, but
+     * for elements that can occur more than once, it uses an instantiable list type.
+     *
      * @see #isRepeating()
      * @see #getActualType()
      * @return the attribute creation type
@@ -112,35 +115,41 @@ public interface IClassAttribute {
     TypeName getCreationType();
 
     /**
-     * If the attribute represents a simple Element of a primitive type (i.e. a StringType, a BooleanType,
-     * an IntegerType, ...), then the primitive type returned by this method is the Java type for which a
-     * the interface methods are generated (like String, boolean, int, ...).
+     * If the attribute represents a simple Element of a primitive type (i.e. a StringType, a BooleanType, an
+     * IntegerType, ...), then the primitive type returned by this method is the Java type for which a the interface
+     * methods are generated (like String, boolean, int, ...).
+     *
      * @return the Java type that is contained in the primitive Element
      */
     Optional<TypeName> getPrimitiveType();
 
     /**
-     * For multi-typed Elements, this collection contains the types that are specified by the
-     * StructureDefinition. For other elements, it only contains the value returned by {@link #getAttributeType()}.
+     * For multi-typed Elements, this collection contains the types that are specified by the StructureDefinition. For
+     * other elements, it only contains the value returned by {@link #getAttributeType()}.
+     *
      * @return the types that are specified by the StructureDefinition
      */
     ImmutableCollection<IMappedType> getMappedTypes();
 
     /**
-     * The list of property types that are returned by the methods <code>getProperty</code> and <code>getTypesForProperty</code>.
+     * The list of property types that are returned by the methods <code>getProperty</code> and
+     * <code>getTypesForProperty</code>.
+     *
      * @return the list of property types
      */
     ImmutableCollection<String> getPropertyTypes();
 
     /**
-     * Determines the name of the method in the Base implementation that is used to perform a type-safe case
-     * of a Base reference to the attribute type.
+     * Determines the name of the method in the Base implementation that is used to perform a type-safe case of a Base
+     * reference to the attribute type.
+     *
      * @return the name of the casting method, or an empty value if no method exists
      */
     Optional<String> getBaseCastingMethod();
 
     /**
      * Determines whether this is a multi-type attribute (value[x]).
+     *
      * @see #getMappedTypes()
      * @return <code>true</code> if this is a multi-type attribute
      */
@@ -148,13 +157,14 @@ public interface IClassAttribute {
 
     /**
      * Determines whether this is a single attribute (ElementDefinition.max == 1) or if a List needs to be generated.
-     * @return <code>true</code> if a List has to be generated
      *
+     * @return <code>true</code> if a List has to be generated
      */
     boolean isRepeating();
 
     /**
      * Determines the kind of accessors that are generated for this attribute.
+     *
      * @see AccessorGenerationMode
      * @return the kind of accessors that are generated for this attribute
      */
@@ -176,9 +186,10 @@ public interface IClassAttribute {
     int getMax();
 
     /**
-     * Determines whether the type of the attribute provided is derived from the HAPI PrimititveType.
-     * This is used to implement the equality checks because certain methods are only available for PrimitiveTypes and Lists thereof.
+     * Determines whether the type of the attribute provided is derived from the HAPI PrimititveType. This is used to
+     * implement the equality checks because certain methods are only available for PrimitiveTypes and Lists thereof.
      * Note that for this reason this method has to return false for multi-type attributes.
+     *
      * @return <code>true</code> if the type of the attribute is derived from the HAPI PrimititveType
      * @see #getAttributeType()
      * @see de.fhlintstone.accessors.implementations.IFrameworkTypeLocator#isDerivedFromPrimitiveType(TypeName)

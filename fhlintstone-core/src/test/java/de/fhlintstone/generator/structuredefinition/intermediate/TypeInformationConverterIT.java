@@ -20,6 +20,7 @@
 package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
 import com.palantir.javapoet.ClassName;
@@ -164,37 +165,41 @@ class TypeInformationConverterIT {
 
     @ParameterizedTest
     @CsvSource({
-        "pkg0008, test-model                , FieldOne   , org.hl7.fhir.r4.model.StringType      ",
-        "pkg0008, test-model                , FieldTwo   , org.hl7.fhir.r4.model.DateType        ",
-        "pkg0008, test-model                , FieldThree , org.hl7.fhir.r4.model.IntegerType     ",
-        "pkg0008, test-model                , FieldFour  , org.hl7.fhir.r4.model.BooleanType     ",
-        "pkg0008, test-model                , FieldFive  , name.space.TestModel.FieldFiveType    ",
-        "pkg0008, test-model                , FieldEight , name.space.TestSubModel               ",
-        "pkg0010, test-patient              , stringExt  , org.hl7.fhir.r4.model.StringType      ",
-        "pkg0010, test-patient              , dateExt    , org.hl7.fhir.r4.model.DateType        ",
-        "pkg0010, test-patient              , integerExt , org.hl7.fhir.r4.model.IntegerType     ",
-        "pkg0010, test-patient              , booleanExt , org.hl7.fhir.r4.model.BooleanType     ",
-        "pkg0011, test-patient              , singleExt  , name.space.TestSingleExtension        ",
-        "pkg0011, test-patient              , multipleExt, name.space.TestMultipleExtension      ",
-        "pkg0011, test-extension-single     , fieldOne   , org.hl7.fhir.r4.model.StringType      ",
-        "pkg0011, test-extension-single     , fieldTwo   , org.hl7.fhir.r4.model.DateType        ",
-        "pkg0011, test-extension-single     , fieldThree , org.hl7.fhir.r4.model.IntegerType     ",
-        "pkg0011, test-extension-single     , fieldFour  , org.hl7.fhir.r4.model.BooleanType     ",
-        "pkg0011, test-extension-multiple   , fieldFive  , org.hl7.fhir.r4.model.Period          ",
-        "pkg0011, test-extension-multiple   , fieldSix   , org.hl7.fhir.r4.model.Coding          ",
-        "pkg0011, test-extension-multiple   , fieldSeven , org.hl7.fhir.r4.model.CodeableConcept ",
-        "pkg0011, test-extension-multiple   , fieldEight , org.hl7.fhir.r4.model.Quantity        ",
-        "pkg0018, test-patient              , simple     , org.hl7.fhir.r4.model.Type            ",
-        "pkg0018, test-extension-complex    , data       , org.hl7.fhir.r4.model.Type            ",
-        "pkg0022, test-patient              , levelOne   , name.space.TestExtensionLevelOne      ",
-        "pkg0022, test-extension-level-one  , stringField, org.hl7.fhir.r4.model.StringType      ",
-        "pkg0022, test-extension-level-one  , levelTwo   , name.space.TestExtensionLevelTwo      ",
-        "pkg0022, test-extension-level-two  , stringField, org.hl7.fhir.r4.model.StringType      ",
-        "pkg0022, test-extension-level-two  , levelThree , name.space.TestExtensionLevelThree    ",
-        "pkg0022, test-extension-level-three, stringField, org.hl7.fhir.r4.model.StringType      ",
+        "pkg0008, test-model                , FieldOne   , org.hl7.fhir.r4.model.StringType     , true ",
+        "pkg0008, test-model                , FieldTwo   , org.hl7.fhir.r4.model.DateType       , true ",
+        "pkg0008, test-model                , FieldThree , org.hl7.fhir.r4.model.IntegerType    , true ",
+        "pkg0008, test-model                , FieldFour  , org.hl7.fhir.r4.model.BooleanType    , true ",
+        "pkg0008, test-model                , FieldFive  , name.space.TestModel.FieldFiveType   , false",
+        "pkg0008, test-model                , FieldEight , name.space.TestSubModel              , false",
+        "pkg0010, test-patient              , stringExt  , org.hl7.fhir.r4.model.StringType     , true ",
+        "pkg0010, test-patient              , dateExt    , org.hl7.fhir.r4.model.DateType       , true ",
+        "pkg0010, test-patient              , integerExt , org.hl7.fhir.r4.model.IntegerType    , true ",
+        "pkg0010, test-patient              , booleanExt , org.hl7.fhir.r4.model.BooleanType    , true ",
+        "pkg0011, test-patient              , singleExt  , name.space.TestSingleExtension       , false",
+        "pkg0011, test-patient              , multipleExt, name.space.TestMultipleExtension     , false",
+        "pkg0011, test-extension-single     , fieldOne   , org.hl7.fhir.r4.model.StringType     , true ",
+        "pkg0011, test-extension-single     , fieldTwo   , org.hl7.fhir.r4.model.DateType       , true ",
+        "pkg0011, test-extension-single     , fieldThree , org.hl7.fhir.r4.model.IntegerType    , true ",
+        "pkg0011, test-extension-single     , fieldFour  , org.hl7.fhir.r4.model.BooleanType    , true ",
+        "pkg0011, test-extension-multiple   , fieldFive  , org.hl7.fhir.r4.model.Period         , false",
+        "pkg0011, test-extension-multiple   , fieldSix   , org.hl7.fhir.r4.model.Coding         , false",
+        "pkg0011, test-extension-multiple   , fieldSeven , org.hl7.fhir.r4.model.CodeableConcept, false",
+        "pkg0011, test-extension-multiple   , fieldEight , org.hl7.fhir.r4.model.Quantity       , false",
+        "pkg0018, test-patient              , simple     , org.hl7.fhir.r4.model.Type           , false",
+        "pkg0018, test-extension-complex    , data       , org.hl7.fhir.r4.model.Type           , false",
+        "pkg0022, test-patient              , levelOne   , name.space.TestExtensionLevelOne     , false",
+        "pkg0022, test-extension-level-one  , stringField, org.hl7.fhir.r4.model.StringType     , true ",
+        "pkg0022, test-extension-level-one  , levelTwo   , name.space.TestExtensionLevelTwo     , false",
+        "pkg0022, test-extension-level-two  , stringField, org.hl7.fhir.r4.model.StringType     , true ",
+        "pkg0022, test-extension-level-two  , levelThree , name.space.TestExtensionLevelThree   , false",
+        "pkg0022, test-extension-level-three, stringField, org.hl7.fhir.r4.model.StringType     , true ",
     })
     void test_AttributeType_SingleType(
-            String packageName, String relativeType, String attributeName, String expectedType)
+            String packageName,
+            String relativeType,
+            String attributeName,
+            String expectedType,
+            boolean expectedDerivedFromPT)
             throws GeneratorException {
         final var topLevelClass = buildClassFor(packageName, relativeType);
         assertThat(topLevelClass.getAttributes())
@@ -204,6 +209,9 @@ class TypeInformationConverterIT {
                     assertThat(attribute.getAttributeType())
                             .as("type of attribute %s", attributeName)
                             .hasToString(expectedType);
+                    assertThat(attribute.isDerivedFromPrimitiveType())
+                            .as("attribute %s derived from PrimitiveType", attributeName)
+                            .isEqualTo(expectedDerivedFromPT);
                 });
     }
 
@@ -279,6 +287,7 @@ class TypeInformationConverterIT {
                             .isEqualTo(ClassName.get("name.space", "TestPatient", "ExtendedName"));
                     assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
                     assertThat(nestedNameType.getSuperclassName()).isEqualTo(ClassName.get(HumanName.class));
+                    assertThat(nestedNameType.isDerivedFromPrimitiveType()).isFalse();
                     assertThat(nestedNameType.getAttributes())
                             .as("attributes of nested type generated for Patient.name")
                             .singleElement()
@@ -292,6 +301,8 @@ class TypeInformationConverterIT {
                                 assertThat(attribute.isExtension()).isTrue();
                                 assertThat(attribute.getExtensionUrl())
                                         .contains("http://fhlintstone.de/test/pkg0020/test-extension-name");
+                                assertThat(attribute.isDerivedFromPrimitiveType())
+                                        .isTrue();
                             });
                 });
 
@@ -304,6 +315,7 @@ class TypeInformationConverterIT {
                             .isEqualTo(ClassName.get("name.space", "TestPatient", "ExtendedContact"));
                     assertThat(nestedContactType.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
                     assertThat(nestedContactType.getSuperclassName()).isEqualTo(ClassName.get(BackboneElement.class));
+                    assertThat(nestedContactType.isDerivedFromPrimitiveType()).isFalse();
                     assertThat(nestedContactType.getAttributes())
                             .as("attributes of nested type generated for Patient.contact")
                             .singleElement()
@@ -317,6 +329,8 @@ class TypeInformationConverterIT {
                                 assertThat(attribute.isExtension()).isTrue();
                                 assertThat(attribute.getExtensionUrl())
                                         .contains("http://fhlintstone.de/test/pkg0020/test-extension-contact");
+                                assertThat(attribute.isDerivedFromPrimitiveType())
+                                        .isTrue();
                             });
                 });
     }
@@ -330,15 +344,17 @@ class TypeInformationConverterIT {
                 .filteredOn(t -> t.getElementId().equals("Address.line"))
                 .as("generated nested type for Address.line")
                 .singleElement()
-                .satisfies(nestedNameType -> {
-                    assertThat(nestedNameType.getClassName())
+                .satisfies(nestedLineType -> {
+                    assertThat(nestedLineType.getClassName())
                             .isEqualTo(ClassName.get("name.space", "TestAddress", "ExtendedLine"));
-                    assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
-                    assertThat(nestedNameType.getSuperclassName()).isEqualTo(ClassName.get(StringType.class));
-                    assertThat(nestedNameType.getAttributes())
+                    assertThat(nestedLineType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
+                    assertThat(nestedLineType.getSuperclassName()).isEqualTo(ClassName.get(StringType.class));
+                    assertThat(nestedLineType.isDerivedFromPrimitiveType()).isTrue();
+
+                    assertThat(nestedLineType.getAttributes())
                             .as("attributes of nested type generated for Address.line")
                             .hasSize(2);
-                    assertThat(nestedNameType.getAttributes())
+                    assertThat(nestedLineType.getAttributes())
                             .filteredOn(a -> a.getElementId().equals("Address.line.extension:streetName"))
                             .singleElement()
                             .satisfies(attribute -> {
@@ -350,8 +366,10 @@ class TypeInformationConverterIT {
                                 assertThat(attribute.isExtension()).isTrue();
                                 assertThat(attribute.getExtensionUrl())
                                         .contains("http://hl7.org/fhir/StructureDefinition/iso21090-ADXP-streetName");
+                                assertThat(attribute.isDerivedFromPrimitiveType())
+                                        .isTrue();
                             });
-                    assertThat(nestedNameType.getAttributes())
+                    assertThat(nestedLineType.getAttributes())
                             .filteredOn(a -> a.getElementId().equals("Address.line.extension:houseNumber"))
                             .singleElement()
                             .satisfies(attribute -> {
@@ -363,6 +381,8 @@ class TypeInformationConverterIT {
                                 assertThat(attribute.isExtension()).isTrue();
                                 assertThat(attribute.getExtensionUrl())
                                         .contains("http://hl7.org/fhir/StructureDefinition/iso21090-ADXP-houseNumber");
+                                assertThat(attribute.isDerivedFromPrimitiveType())
+                                        .isTrue();
                             });
                 });
     }
@@ -376,16 +396,17 @@ class TypeInformationConverterIT {
                 .filteredOn(t -> t.getElementId().equals("Patient.gender"))
                 .as("generated nested type for Patient.gender")
                 .singleElement()
-                .satisfies(nestedNameType -> {
-                    assertThat(nestedNameType.getClassName())
+                .satisfies(nestedGenderType -> {
+                    assertThat(nestedGenderType.getClassName())
                             .isEqualTo(ClassName.get("name.space", "TestPatient", "ExtendedGender"));
-                    assertThat(nestedNameType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
-                    assertThat(nestedNameType.getSuperclassName())
+                    assertThat(nestedGenderType.getClassAnnotation()).contains(ClassAnnotation.DATATYPE);
+                    assertThat(nestedGenderType.getSuperclassName())
                             .isEqualTo(ParameterizedTypeName.get(Enumeration.class, AdministrativeGender.class));
-                    assertThat(nestedNameType.getAttributes())
+                    assertThat(nestedGenderType.isDerivedFromPrimitiveType()).isTrue();
+                    assertThat(nestedGenderType.getAttributes())
                             .as("attributes of nested type generated for Patient.gender")
                             .hasSize(1);
-                    assertThat(nestedNameType.getAttributes())
+                    assertThat(nestedGenderType.getAttributes())
                             .filteredOn(a -> a.getElementId().equals("Patient.gender.extension:genderExt"))
                             .singleElement()
                             .satisfies(attribute -> {
@@ -398,6 +419,8 @@ class TypeInformationConverterIT {
                                 assertThat(attribute.getExtensionUrl())
                                         .contains(
                                                 "http://fhlintstone.de/test/pkg0025/StructureDefinition/ExtensionGenderString");
+                                assertThat(attribute.isDerivedFromPrimitiveType())
+                                        .isTrue();
                             });
                 });
     }
@@ -593,7 +616,12 @@ class TypeInformationConverterIT {
                 .withResource(targetResource)
                 .build();
         final var typeInformation = this.typeInformationBuilder
-                .buildTypeInformation(configuration, dependencyNode)
+                .buildTypeInformation(
+                        configuration,
+                        (canonical -> mock(
+                                ITypeInformation.class,
+                                String.format("base TypeInformation for canonical URI %s", canonical))),
+                        dependencyNode)
                 .orElseThrow();
         return this.converter.buildGeneratorModel(configuration, typeInformation);
     }

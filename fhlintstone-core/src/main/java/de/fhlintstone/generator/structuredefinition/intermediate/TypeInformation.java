@@ -68,6 +68,10 @@ public final class TypeInformation implements ITypeInformation {
 
     @Getter
     @Builder.Default
+    private final Optional<ITypeInformation> baseTypeInformation = Optional.empty();
+
+    @Getter
+    @Builder.Default
     private final Optional<String> elementId = Optional.empty();
 
     @Getter
@@ -138,5 +142,11 @@ public final class TypeInformation implements ITypeInformation {
      */
     public void addNestedType(ITypeInformation nestedType) {
         this.nestedTypeList.add(nestedType);
+    }
+
+    @Override
+    public String toString() {
+        return "TypeInformation [definitionName=" + this.definitionName + ", versionedCanonicalURI="
+                + this.versionedCanonicalURI + "]";
     }
 }

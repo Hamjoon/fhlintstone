@@ -373,25 +373,18 @@ class FrameworkTypeLocatorR4 extends FrameworkTypeLocatorBase {
     }
 
     @Override
-    public boolean isDerivedFromPrimitiveType(TypeName typeName) {
+    public boolean isDerivedFromPrimitiveType(TypeName typeName) throws IllegalArgumentException {
         logger.entry(typeName);
         if (typeName instanceof final ClassName className) {
             try {
-                // If enclosingClassName is set, it is a nested inner class
-                // Nested classes must be in the form of org.package.OuterClass$InnerClass to be found
-                // But javapoet returns org.package.OuterClass.InnerClass, so we need to adapt manually
-                String classNameToLoad;
-                if (className.enclosingClassName() != null) {
-                    classNameToLoad = className.enclosingClassName().canonicalName() + "$" + className.simpleName();
-                } else {
-                    classNameToLoad = className.canonicalName();
-                }
-
-                final Class<?> actualClass = Class.forName(classNameToLoad);
+                final Class<?> actualClass = Class.forName(className.reflectionName());
                 return logger.exit(PrimitiveType.class.isAssignableFrom(actualClass));
             } catch (final ClassNotFoundException e) {
-                logger.error("Unable to resolve class {}", className.canonicalName());
-                return logger.exit(false);
+                throw logger.throwing(new IllegalArgumentException(
+                        String.format(
+                                "Unable to load class %s to check for PrimitiveType inheritance - is this a HAPI framework class?",
+                                className.reflectionName()),
+                        e));
             }
         }
         return logger.exit(false);

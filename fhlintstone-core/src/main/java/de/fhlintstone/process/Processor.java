@@ -20,7 +20,10 @@
 package de.fhlintstone.process;
 
 import com.google.common.collect.ImmutableSet;
+import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.UnsupportedFHIRVersionException;
+import de.fhlintstone.fhir.FhirException;
+import de.fhlintstone.fhir.IStructureDefinitionIntrospector;
 import de.fhlintstone.fhir.dependencies.DependencyException;
 import de.fhlintstone.fhir.dependencies.IDependency.Origin;
 import de.fhlintstone.fhir.dependencies.IDependencyGraph;
@@ -52,7 +55,9 @@ import org.hl7.fhir.instance.model.api.IBaseResource;
 public class Processor implements IProcessor {
 
     private final IContextProvider contextProvider;
+    private final IAccessorProvider accessorProvider;
     private final IPackageRegistry packageRegistry;
+    private final IStructureDefinitionIntrospector structureDefinitionIntrospector;
     private final IDependencyGraphBuilder dependencyGraphBuilder;
     private final IGeneratedTypeNameRegistry generatedTypeNameRegistry;
     private final IValueSetGenerator valueSetGenerator;
@@ -62,7 +67,9 @@ public class Processor implements IProcessor {
      * Constructor for dependency injection.
      *
      * @param contextProvider              the {@link IContextProvider} to use
+     * @param accessorProvider the {@link IAccessorProvider} to use
      * @param packageRegistry              the {@link IPackageRegistry} to use
+     * @param structureDefinitionIntrospector the {@link IStructureDefinitionIntrospector} to use
      * @param dependencyGraphBuilder       the {@link IDependencyGraphBuilder} to
      *                                     use
      * @param generatedTypeNameRegistry    the {@link IGeneratedTypeNameRegistry} to
@@ -74,13 +81,17 @@ public class Processor implements IProcessor {
     @Inject
     public Processor(
             IContextProvider contextProvider,
+            IAccessorProvider accessorProvider,
             IPackageRegistry packageRegistry,
+            IStructureDefinitionIntrospector structureDefinitionIntrospector,
             IDependencyGraphBuilder dependencyGraphBuilder,
             IGeneratedTypeNameRegistry generatedTypeNameRegistry,
             IValueSetGenerator valueSetGenerator,
             IStructureDefinitionGenerator structureDefinitionGenerator) {
         this.contextProvider = contextProvider;
+        this.accessorProvider = accessorProvider;
         this.packageRegistry = packageRegistry;
+        this.structureDefinitionIntrospector = structureDefinitionIntrospector;
         this.dependencyGraphBuilder = dependencyGraphBuilder;
         this.generatedTypeNameRegistry = generatedTypeNameRegistry;
         this.valueSetGenerator = valueSetGenerator;
@@ -266,7 +277,23 @@ public class Processor implements IProcessor {
             addResourceToDependencyGraph(valueSetConfig.getValueSet());
         }
         for (final var structureDefinitionConfig : configuration.getStructureDefinitionClasses()) {
-            addResourceToDependencyGraph(structureDefinitionConfig.getStructureDefinition());
+            final var resource = addResourceToDependencyGraph(structureDefinitionConfig.getStructureDefinition());
+            for (final var nestedConfig : structureDefinitionConfig.getNestedClasses()) {
+                final var accessor = this.accessorProvider.provideStructureDefinitionAccessor(resource);
+                try {
+                    final var typeSpecifications = this.structureDefinitionIntrospector.getElementTypeSpecifications(
+                            accessor, nestedConfig.getElementId());
+                    for (final var typeSpecification : typeSpecifications) {
+                        for (final var profile : typeSpecification.getProfiles()) {
+                            addResourceToDependencyGraph(profile.canonical());
+                        }
+                        addResourceToDependencyGraph(
+                                typeSpecification.getTypeCode().canonical());
+                    }
+                } catch (final FhirException e) {
+                    throw new ProcessException(e.getMessage(), e);
+                }
+            }
         }
         try {
             return logger.exit(this.dependencyGraphBuilder.build());
@@ -279,21 +306,23 @@ public class Processor implements IProcessor {
      * Adds a resource (by URI) to the dependency graph builder.
      *
      * @param resourceURI
+     * @return
      * @throws ProcessException
      */
-    private void addResourceToDependencyGraph(final URI resourceURI) throws ProcessException {
+    private IBaseResource addResourceToDependencyGraph(final URI resourceURI) throws ProcessException {
         logger.entry(resourceURI);
-        Optional<IBaseResource> resource;
-        resource = this.packageRegistry.getUniqueResource(resourceURI);
+        final var resource = this.packageRegistry.getUniqueResource(resourceURI);
         if (resource.isEmpty()) {
             throw logger.throwing(new ProcessException(String.format("Unable to load Resource %s", resourceURI)));
         }
         try {
-            this.dependencyGraphBuilder.addResource(resource.get());
+            if (!this.dependencyGraphBuilder.containsResource(resourceURI)) {
+                this.dependencyGraphBuilder.addResource(resource.get());
+            }
         } catch (final DependencyException e) {
             throw logger.throwing(new ProcessException(
                     String.format("Unable to add Resource %s to the dependency graph builder", resourceURI), e));
         }
-        logger.exit();
+        return logger.exit(resource.get());
     }
 }

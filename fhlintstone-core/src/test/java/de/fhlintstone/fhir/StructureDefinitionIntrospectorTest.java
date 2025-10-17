@@ -21,8 +21,11 @@ package de.fhlintstone.fhir;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.mockito.Mockito.CALLS_REAL_METHODS;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.withSettings;
 
 import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
@@ -34,6 +37,8 @@ import de.fhlintstone.accessors.model.ICanonicalTypeAccessor;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
 import de.fhlintstone.accessors.model.IElementTypeRefComponentAccessor;
 import de.fhlintstone.accessors.model.IPropertyAccessor;
+import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
+import de.fhlintstone.accessors.model.IStructureDefinitionSnapshotComponentAccessor;
 import de.fhlintstone.packages.IPackageRegistry;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -77,8 +82,11 @@ class StructureDefinitionIntrospectorTest {
                 .initMocks(this)
                 .strictness(Strictness.LENIENT)
                 .startMocking();
-        this.introspector = new StructureDefinitionIntrospector(
-                this.accessorProvider, this.packageRegistry, this.frameworkTypeLocator);
+        this.introspector = mock(
+                StructureDefinitionIntrospector.class,
+                withSettings()
+                        .useConstructor(this.accessorProvider, this.packageRegistry, this.frameworkTypeLocator)
+                        .defaultAnswer(CALLS_REAL_METHODS));
     }
 
     @AfterEach
@@ -388,6 +396,81 @@ class StructureDefinitionIntrospectorTest {
         mockInvalidStructureDefinitionURI(typeCode);
 
         assertThatExceptionOfType(FhirException.class).isThrownBy(() -> this.introspector.getTypeSpecifications(base));
+    }
+
+    @Test
+    void test_getElemTypeSpec_forWrongAccessorType() throws FhirException {
+        // GIVEN an accessor that is NOT an IStructureDefinitionAccessor
+        final var accessor = mock(IBaseAccessor.class);
+
+        // WHEN the type specifications are determined
+        final var result = this.introspector.getElementTypeSpecifications(accessor, "Element.ID");
+
+        // THEN an empty list must be returned
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void test_getElemTypeSpec_forMissingSnapshot() throws FhirException {
+        // GIVEN an accessor that is a IStructureDefinitionAccessor
+        final var accessor = mock(IStructureDefinitionAccessor.class);
+
+        // GIVEN that the accessor does NOT return a snapshot
+        when(accessor.getSnapshot()).thenReturn(Optional.empty());
+
+        // WHEN the type specifications are determined
+        final var result = this.introspector.getElementTypeSpecifications(accessor, "Element.ID");
+
+        // THEN an empty list must be returned
+        assertThat(result).isEmpty();
+    }
+
+    @Test
+    void test_getElemTypeSpec_forMissingElement() throws FhirException {
+        // GIVEN a snapshot without any elements
+        final var snapshot = mock(IStructureDefinitionSnapshotComponentAccessor.class);
+        when(snapshot.getElement()).thenReturn(ImmutableList.of());
+
+        // GIVEN an accessor that is a IStructureDefinitionAccessor
+        final var accessor = mock(IStructureDefinitionAccessor.class);
+
+        // GIVEN that the accessor does return the snapshot
+        when(accessor.getSnapshot()).thenReturn(Optional.of(snapshot));
+
+        // WHEN the type specifications are determined
+        final var result = this.introspector.getElementTypeSpecifications(accessor, "Element.ID");
+
+        // THEN an empty list must be returned
+        assertThat(result).isEmpty();
+    }
+
+    @SuppressWarnings("unchecked")
+    @Test
+    void test_getElemTypeSpec_forExistingElement() throws FhirException {
+        // GIVEN an element with a known ID
+        final String elementID = "Element.ID";
+        final var element = mock(IElementDefinitionAccessor.class);
+        when(element.getId()).thenReturn(Optional.of(elementID));
+
+        // GIVEN a snapshot with the matching element
+        final var snapshot = mock(IStructureDefinitionSnapshotComponentAccessor.class);
+        when(snapshot.getElement()).thenReturn(ImmutableList.of(element));
+
+        // GIVEN an accessor that is a IStructureDefinitionAccessor
+        final var accessor = mock(IStructureDefinitionAccessor.class);
+
+        // GIVEN that the accessor does return the snapshot
+        when(accessor.getSnapshot()).thenReturn(Optional.of(snapshot));
+
+        // GIVEN that the introspector can determine a set of type specifications
+        final var typeSpec = mock(ITypeSpecification.class);
+        doReturn(ImmutableList.of(typeSpec)).when(this.introspector).getTypeSpecifications(element);
+
+        // WHEN the type specifications are determined
+        final var result = this.introspector.getElementTypeSpecifications(accessor, elementID);
+
+        // THEN the expected list must be returned
+        assertThat(result).containsOnly(typeSpec);
     }
 
     private IElementDefinitionAccessor mockElementDefinition(

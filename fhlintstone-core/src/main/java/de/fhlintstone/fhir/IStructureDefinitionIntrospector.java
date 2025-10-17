@@ -66,6 +66,17 @@ public interface IStructureDefinitionIntrospector {
     ImmutableCollection<ITypeSpecification> getTypeSpecifications(IBaseAccessor base) throws FhirException;
 
     /**
+     * Returns the type specifications for a specific element ID, assuming that the accessor refers to a StructureDefinition.
+     *
+     * @param accessor the accessor to examine
+     * @param elementID the element ID to extract the type for
+     * @return the type specifications for the specific element ID
+     * @throws FhirException
+     */
+    ImmutableCollection<ITypeSpecification> getElementTypeSpecifications(IBaseAccessor accessor, String elementID)
+            throws FhirException;
+
+    /**
      * Determines the {@link ExtensionType} of a StructureDefinition.
      *
      * @param structureDefinition an accessor for the StructureDefinition to examine
@@ -90,22 +101,4 @@ public interface IStructureDefinitionIntrospector {
      * @throws FhirException
      */
     Optional<ClassAnnotation> getClassAnnotation(IStructureDefinitionAccessor structureDefinition) throws FhirException;
-
-    /**
-     * Determines whether the type of the element referred to will be derived from the HAPI PrimititveType.
-     * This is used to implement the equality checks because certain methods are only available for PrimitiveTypes and Lists thereof.
-     * Note that for this reason this method has to return false for multi-type attributes.
-     * @param elementDefinition the element definition to examine
-     * @return <code>true</code> if the type of the element will be derived from the HAPI PrimititveType
-     * @throws FhirException
-     * @see de.fhlintstone.accessors.implementations.IFrameworkTypeLocator#isDerivedFromPrimitiveType(TypeName)
-     *
-     * @deprecated until further refactoring. This method is temporarily replaced by
-     * {@link de.fhlintstone.accessors.implementations.IFrameworkTypeLocator#isDerivedFromPrimitiveType(TypeName)}
-     * as the current implementation isn't handling slices correctly.
-     * @see <a href="https://codeberg.org/Fhlintstone/fhlintstone/issues/160">Deprecation issue</a>
-     * @see <a href="https://codeberg.org/Fhlintstone/fhlintstone/pulls/164">Deprecation PR</a>
-     */
-    @Deprecated
-    boolean isDerivedFromPrimitiveType(IElementDefinitionAccessor elementDefinition) throws FhirException;
 }

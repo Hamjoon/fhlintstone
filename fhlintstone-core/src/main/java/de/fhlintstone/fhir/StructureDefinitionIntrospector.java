@@ -30,13 +30,11 @@ import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.IAccessorProvider;
-import de.fhlintstone.accessors.UnresolvableURIException;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.accessors.implementations.TypeSpecification;
 import de.fhlintstone.accessors.model.IBaseAccessor;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
-import de.fhlintstone.accessors.model.IElementTypeRefComponentAccessor;
 import de.fhlintstone.accessors.model.IPropertyAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
 import de.fhlintstone.packages.FhirResourceType;
@@ -47,7 +45,6 @@ import java.util.ArrayList;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Function;
-import java.util.stream.Collectors;
 import javax.inject.Inject;
 import javax.inject.Named;
 import lombok.extern.slf4j.XSlf4j;
@@ -158,6 +155,37 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
         } else {
             return logger.exit(ImmutableList.of());
         }
+    }
+
+    @Override
+    public ImmutableCollection<ITypeSpecification> getElementTypeSpecifications(
+            IBaseAccessor accessor, String elementID) throws FhirException {
+        logger.entry(accessor, elementID);
+        if (accessor instanceof final IStructureDefinitionAccessor structureDefinition) {
+            final var snapshot = structureDefinition.getSnapshot();
+            if (snapshot.isPresent()) {
+                final Optional<IElementDefinitionAccessor> element = snapshot.get().getElement().stream()
+                        .filter(e -> e.getId().orElse("").equals(elementID))
+                        .findAny();
+                if (element.isPresent()) {
+                    return logger.exit(getTypeSpecifications(element.get()));
+                } else {
+                    logger.warn(
+                            "Element {} not found in StructureDefinition {}",
+                            elementID,
+                            structureDefinition.getUrl().orElse("?"));
+                }
+            } else {
+                logger.warn(
+                        "Missing snapshot for StructureDefinition {}",
+                        structureDefinition.getUrl().orElse("?"));
+            }
+        } else {
+            logger.warn(
+                    "Method StructureDefinitionIntrospector.getElementTypeURIs called for non-StructureDefinition accessor of type {}",
+                    accessor.getFhirType().orElse("?"));
+        }
+        return logger.exit(ImmutableList.of());
     }
 
     private final LoadingCache<IStructureDefinitionAccessor, ExtensionType> extensionTypeCache =
@@ -340,53 +368,6 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
                     }
                 });
                 return logger.exit(result);
-        }
-    }
-
-    @Override
-    public boolean isDerivedFromPrimitiveType(IElementDefinitionAccessor elementDefinition) throws FhirException {
-        logger.entry(elementDefinition);
-        final var typeCodes = elementDefinition.getType().stream()
-                .map(IElementTypeRefComponentAccessor::getCode)
-                .filter(Optional::isPresent)
-                .map(Optional::get)
-                .collect(Collectors.toSet());
-        switch (typeCodes.size()) {
-            case 0:
-                throw logger.throwing(new FhirException(String.format(
-                        "Element %s does not have a type code assigned",
-                        elementDefinition.getId().orElse("(no ID)"))));
-            case 1:
-                final var typeCode = typeCodes.iterator().next();
-                try {
-                    final var typeReference =
-                            this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(typeCode);
-                    // catch stuff like http://hl7.org/fhirpath/System.String which can't be loaded
-                    final var frameworkType = this.frameworkTypeLocator.determineType(typeReference);
-                    if (frameworkType.isPresent()) {
-                        return logger.exit(this.frameworkTypeLocator.isDerivedFromPrimitiveType(frameworkType.get()));
-                    }
-                    final var structureDefinition =
-                            this.accessorProvider.provideStructureDefinitionAccessor(typeReference);
-                    final var result = seachBaseStructureHierarchy(structureDefinition, sd -> {
-                        final var uri = URI.create(sd.getUrl().orElseThrow());
-                        final var type = this.frameworkTypeLocator.determineType(uri);
-                        return type.isPresent()
-                                ? Optional.of(this.frameworkTypeLocator.isDerivedFromPrimitiveType(type.get()))
-                                : Optional.empty();
-                    });
-                    return result.orElse(false);
-                } catch (UnresolvableURIException | URISyntaxException e) {
-                    throw logger.throwing(new FhirException(
-                            String.format(
-                                    "Unable to resolve type reference %s of element %s",
-                                    typeCode, elementDefinition.getId().orElse("(no ID)")),
-                            e));
-                }
-            default:
-                // An element with multiple types can never be derived from a single primitive type.
-                // (Even if all of the individual types are derived from PrimitiveType, the supertype Type isn't...)
-                return logger.exit(false);
         }
     }
 

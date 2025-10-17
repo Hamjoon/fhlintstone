@@ -20,6 +20,7 @@
 package de.fhlintstone.generator.structuredefinition;
 
 import de.fhlintstone.fhir.dependencies.IDependencyGraph;
+import de.fhlintstone.fhir.dependencies.IDependencyNode;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.structuredefinition.code.ICodeEmitter;
 import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformation;
@@ -27,6 +28,9 @@ import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformatio
 import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformationConverter;
 import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.process.config.ProcessConfiguration;
+import java.net.URI;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -42,6 +46,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
     private final ITypeInformationBuilder typeInformationBuilder;
     private final ITypeInformationConverter typeInformationConverter;
     private final ICodeEmitter codeEmitter;
+    private HashMap<URI, ITypeInformation> typeInformationMap;
 
     /**
      * Constructor for dependency injection.
@@ -65,35 +70,71 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
     public boolean generate(ProcessConfiguration globalConfiguration, IDependencyGraph dependencyGraph) {
         logger.entry();
         var result = true;
+
+        // We need a map to keep track of the individual TypeInformation objects so that we can
+        // provide the base definition representations when needed.
+        this.typeInformationMap = new HashMap<URI, ITypeInformation>();
+
+        final var structureDefinitionNodes = getOrderedStructureDefinitionNodes(dependencyGraph);
+        for (final var node : structureDefinitionNodes) {
+            result &= processNode(globalConfiguration, this.typeInformationMap, node);
+        }
+        return logger.exit(result);
+    }
+
+    private List<IDependencyNode> getOrderedStructureDefinitionNodes(IDependencyGraph dependencyGraph) {
+        logger.entry(dependencyGraph);
         final var structureDefinitionNodes = dependencyGraph.getOrderedNodeList().stream()
                 .filter(n -> n.getResourceType().isPresent()
                         && n.getResourceType().get().equals(FhirResourceType.STRUCTURE_DEFINITION))
                 .toList();
-        for (final var node : structureDefinitionNodes) {
-            Optional<ITypeInformation> typeInformation = Optional.empty();
-            try {
-                typeInformation = this.typeInformationBuilder.buildTypeInformation(globalConfiguration, node);
-            } catch (final GeneratorException e) {
-                logger.error("Unable to generate StructureDefinition type information", e);
-                result = false;
-            }
-            if (typeInformation.isPresent() && typeInformation.get().isGenerated()) {
+        logger.debug("Found {} StructureDefinition nodes to process", structureDefinitionNodes.size());
+        return logger.exit(structureDefinitionNodes);
+    }
+
+    private boolean processNode(
+            ProcessConfiguration globalConfiguration,
+            final HashMap<URI, ITypeInformation> typeInformationMap,
+            final IDependencyNode node) {
+        logger.entry(node);
+        logger.debug("Processing StructureDefinition node {}", node.getResourceURI());
+
+        Optional<ITypeInformation> typeInformation = Optional.empty();
+        try {
+            typeInformation =
+                    this.typeInformationBuilder.buildTypeInformation(globalConfiguration, this::getBaseType, node);
+        } catch (final GeneratorException e) {
+            logger.error("Unable to generate StructureDefinition type information", e);
+            return logger.exit(false);
+        }
+        if (typeInformation.isPresent()) {
+            // store the type information (whether it is a generated or framework type)
+            final var actualTypeInformation = typeInformation.get();
+            typeInformationMap.put(actualTypeInformation.getCanonicalURI(), actualTypeInformation);
+            if (actualTypeInformation.isGenerated()) {
                 try {
-                    logger.info(
-                            "Generating class for StructureDefinition {}",
-                            typeInformation.get().getCanonicalURI());
+                    logger.info("Generating class for StructureDefinition {}", actualTypeInformation.getCanonicalURI());
                     final var topLevelClass = this.typeInformationConverter.buildGeneratorModel(
-                            globalConfiguration, typeInformation.get());
+                            globalConfiguration, actualTypeInformation);
                     this.codeEmitter.generate(topLevelClass);
                 } catch (final GeneratorException e) {
                     logger.error(
                             "Unable to generate class for StructureDefinition {}",
-                            typeInformation.get().getCanonicalURI(),
+                            actualTypeInformation.getCanonicalURI(),
                             e);
-                    result = false;
+                    return logger.exit(false);
                 }
             }
         }
-        return logger.exit(result);
+        return logger.exit(true);
+    }
+
+    private ITypeInformation getBaseType(URI canonicalURI) {
+        logger.entry(canonicalURI);
+        if (!this.typeInformationMap.containsKey(canonicalURI)) {
+            throw new IllegalArgumentException(
+                    String.format("No TypeInformation for canonical URI %s available", canonicalURI));
+        }
+        return this.typeInformationMap.get(canonicalURI);
     }
 }

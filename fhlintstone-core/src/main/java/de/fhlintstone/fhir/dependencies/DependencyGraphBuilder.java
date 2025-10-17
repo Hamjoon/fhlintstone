@@ -93,6 +93,12 @@ public class DependencyGraphBuilder implements IDependencyGraphBuilder {
     }
 
     @Override
+    public boolean containsResource(URI canonicalURI) {
+        return this.resourceNodes.stream()
+                .anyMatch(n -> n.getResource().isPresent() && n.getResourceURI().equals(canonicalURI));
+    }
+
+    @Override
     public IDependencyGraph build() throws DependencyException {
         return new InternalDependencyGraphBuilder().build(this.resourceNodes);
     }

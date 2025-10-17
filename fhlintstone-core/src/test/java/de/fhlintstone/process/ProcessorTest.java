@@ -30,7 +30,12 @@ import static org.mockito.Mockito.when;
 import ca.uhn.fhir.context.FhirVersionEnum;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
+import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.UnsupportedFHIRVersionException;
+import de.fhlintstone.accessors.implementations.ITypeSpecification;
+import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
+import de.fhlintstone.fhir.FhirException;
+import de.fhlintstone.fhir.IStructureDefinitionIntrospector;
 import de.fhlintstone.fhir.dependencies.DependencyException;
 import de.fhlintstone.fhir.dependencies.IDependencyGraph;
 import de.fhlintstone.fhir.dependencies.IDependencyGraphBuilder;
@@ -40,6 +45,7 @@ import de.fhlintstone.generator.structuredefinition.IStructureDefinitionGenerato
 import de.fhlintstone.generator.valueset.IValueSetGenerator;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.packages.PackageFileException;
+import de.fhlintstone.process.config.NestedClassConfiguration;
 import de.fhlintstone.process.config.PackageSourceConfiguration;
 import de.fhlintstone.process.config.ProcessConfiguration;
 import de.fhlintstone.process.config.StructureDefinitionClassConfiguration;
@@ -64,7 +70,13 @@ class ProcessorTest {
     IContextProvider contextProvider;
 
     @Mock
+    IAccessorProvider accessorProvider;
+
+    @Mock
     IPackageRegistry packageRegistry;
+
+    @Mock
+    IStructureDefinitionIntrospector structureDefinitionIntrospector;
 
     @Mock
     IValueSetGenerator valueSetGenerator;
@@ -96,7 +108,9 @@ class ProcessorTest {
                 .startMocking();
         this.processor = new Processor(
                 this.contextProvider,
+                this.accessorProvider,
                 this.packageRegistry,
+                this.structureDefinitionIntrospector,
                 this.dependencyGraphBuilder,
                 this.generatedTypeNameRegistry,
                 this.valueSetGenerator,
@@ -353,7 +367,8 @@ class ProcessorTest {
     }
 
     @Test
-    void test_Execute_MustCreateDependencyGraph_WithStructureDefinition() throws ProcessException, DependencyException {
+    void test_Execute_MustCreateDependencyGraph_WithStructureDefinition()
+            throws ProcessException, DependencyException, FhirException {
         final var sourceFile = mock(File.class);
         final var sourcePkg1 = mock(PackageSourceConfiguration.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
@@ -365,6 +380,32 @@ class ProcessorTest {
         final var structureDefinition = mock(IBaseResource.class);
         when(this.packageRegistry.getUniqueResource(structureDefinitionURI))
                 .thenReturn(Optional.of(structureDefinition));
+
+        final String elementID = "Element.ID";
+        final var nestedConfig = mock(NestedClassConfiguration.class);
+        when(nestedConfig.getElementId()).thenReturn(elementID);
+        when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of(nestedConfig));
+
+        final var structureAccessor = mock(IStructureDefinitionAccessor.class);
+        when(this.accessorProvider.provideStructureDefinitionAccessor(structureDefinition))
+                .thenReturn(structureAccessor);
+
+        final var typeSpecification = mock(ITypeSpecification.class);
+        final var typeCodeURI = mock(URI.class);
+        final var typeCodeReference = mock(ITypeSpecification.TypeReference.class);
+        when(typeCodeReference.canonical()).thenReturn(typeCodeURI);
+        final var profileURI = mock(URI.class);
+        final var profileReference = mock(ITypeSpecification.TypeReference.class);
+        when(profileReference.canonical()).thenReturn(profileURI);
+        when(typeSpecification.getTypeCode()).thenReturn(typeCodeReference);
+        when(typeSpecification.getProfiles()).thenReturn(ImmutableList.of(profileReference));
+        when(this.structureDefinitionIntrospector.getElementTypeSpecifications(structureAccessor, elementID))
+                .thenReturn(ImmutableList.of(typeSpecification));
+
+        final var typeCodeResource = mock(IBaseResource.class);
+        when(this.packageRegistry.getUniqueResource(typeCodeURI)).thenReturn(Optional.of(typeCodeResource));
+        final var profileResource = mock(IBaseResource.class);
+        when(this.packageRegistry.getUniqueResource(profileURI)).thenReturn(Optional.of(profileResource));
 
         final var configuration = mock(ProcessConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
@@ -384,6 +425,8 @@ class ProcessorTest {
 
         this.processor.execute(configuration);
         verify(this.dependencyGraphBuilder).addResource(structureDefinition);
+        verify(this.dependencyGraphBuilder).addResource(typeCodeResource);
+        verify(this.dependencyGraphBuilder).addResource(profileResource);
         verify(this.dependencyGraphBuilder).build();
     }
 
@@ -542,6 +585,7 @@ class ProcessorTest {
         final var structureDefinitionURI = mock(URI.class);
         final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
         when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of());
         final var structureDefinition = mock(IBaseResource.class);
         when(this.packageRegistry.getUniqueResource(structureDefinitionURI))
                 .thenReturn(Optional.of(structureDefinition));
@@ -576,6 +620,7 @@ class ProcessorTest {
         final var structureDefinitionURI = mock(URI.class);
         final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
         when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of());
         final var structureDefinition = mock(IBaseResource.class);
         when(this.packageRegistry.getUniqueResource(structureDefinitionURI))
                 .thenReturn(Optional.of(structureDefinition));

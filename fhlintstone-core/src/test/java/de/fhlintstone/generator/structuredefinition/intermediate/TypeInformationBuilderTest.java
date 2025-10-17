@@ -121,7 +121,7 @@ class TypeInformationBuilderTest {
         when(this.structureDefinitionIntrospector.getExtensionType(accessor)).thenReturn(ExtensionType.COMPLEX);
         when(this.configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
 
-        this.builder.buildTypeInformation(this.configuration, node);
+        this.builder.buildTypeInformation(this.configuration, (canonical -> null), node);
         verify(this.packageRegistry).getUniqueResource(uri);
     }
 
@@ -136,7 +136,7 @@ class TypeInformationBuilderTest {
         when(this.structureDefinitionIntrospector.getExtensionType(accessor)).thenReturn(ExtensionType.COMPLEX);
         when(this.configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
 
-        this.builder.buildTypeInformation(this.configuration, node);
+        this.builder.buildTypeInformation(this.configuration, (canonical -> null), node);
         verify(this.packageRegistry, never()).getUniqueResource(uri);
     }
 
@@ -156,7 +156,7 @@ class TypeInformationBuilderTest {
         when(this.configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
 
         assertThatExceptionOfType(GeneratorException.class)
-                .isThrownBy(() -> this.builder.buildTypeInformation(this.configuration, node));
+                .isThrownBy(() -> this.builder.buildTypeInformation(this.configuration, (canonical -> null), node));
     }
 
     @Test
@@ -165,7 +165,7 @@ class TypeInformationBuilderTest {
         final var node = mockDependencyNode(uri);
         when(this.packageRegistry.getUniqueResource(uri)).thenReturn(Optional.empty());
         assertThatExceptionOfType(GeneratorException.class)
-                .isThrownBy(() -> this.builder.buildTypeInformation(this.configuration, node));
+                .isThrownBy(() -> this.builder.buildTypeInformation(this.configuration, (canonical -> null), node));
     }
 
     @Test
@@ -178,11 +178,12 @@ class TypeInformationBuilderTest {
         when(node.getFrameworkType()).thenReturn(Optional.of(frameworkType));
         final var typeSpecifications = ImmutableList.of(mock(ITypeSpecification.class, "type specification"));
         mockAccessorWithSnapshot(resource, "DefinitionName", "http://foo.bar|1.0.0", uri, typeSpecifications);
-        final var result = this.builder.buildTypeInformation(this.configuration, node);
+        final var result = this.builder.buildTypeInformation(this.configuration, (canonical -> null), node);
         assertThat(result).isPresent();
-        final var typeInformation1 = result.get();
-        assertThat(typeInformation1.getCanonicalURI()).isEqualTo(uri);
-        assertThat(typeInformation1.isGenerated()).isFalse();
+        final var typeInformation = result.get();
+        assertThat(typeInformation.getCanonicalURI()).isEqualTo(uri);
+        assertThat(typeInformation.isGenerated()).isFalse();
+        assertThat(typeInformation.getBaseTypeInformation()).isEmpty();
     }
 
     @Test
@@ -196,7 +197,7 @@ class TypeInformationBuilderTest {
         when(accessor.getSnapshot()).thenReturn(Optional.empty());
         when(this.accessorProvider.provideStructureDefinitionAccessor(resource)).thenReturn(accessor);
         assertThatExceptionOfType(GeneratorException.class)
-                .isThrownBy(() -> this.builder.buildTypeInformation(this.configuration, node));
+                .isThrownBy(() -> this.builder.buildTypeInformation(this.configuration, (canonical -> null), node));
     }
 
     @Test
@@ -213,11 +214,12 @@ class TypeInformationBuilderTest {
         when(this.structureDefinitionIntrospector.getExtensionType(extensionAccessor))
                 .thenReturn(ExtensionType.SIMPLE);
 
-        final var result = this.builder.buildTypeInformation(this.configuration, extensionNode);
+        final var result = this.builder.buildTypeInformation(this.configuration, (canonical -> null), extensionNode);
         assertThat(result).isPresent();
         final var typeInformation = result.get();
         assertThat(typeInformation.getCanonicalURI()).isEqualTo(extensionUri);
         assertThat(typeInformation.isGenerated()).isFalse();
+        assertThat(typeInformation.getBaseTypeInformation()).isEmpty();
         assertThat(typeInformation.getClassAnnotation()).isNotPresent();
     }
 
@@ -252,12 +254,16 @@ class TypeInformationBuilderTest {
 
         mockPackage(extensionUri, "http://some.canonical.url");
 
-        final var result = this.builder.buildTypeInformation(this.configuration, extensionNode);
+        final var baseTypeInformation = mock(ITypeInformation.class, "base TypeInformation");
+
+        final var result = this.builder.buildTypeInformation(
+                this.configuration, (canonical -> baseTypeInformation), extensionNode);
         assertThat(result).isPresent();
         final var typeInformation = result.get();
         assertThat(typeInformation.getCanonicalURI()).isEqualTo(extensionUri);
         assertThat(typeInformation.getVersionedCanonicalURI()).isEqualTo("https://foo.bar|1.0.0");
         assertThat(typeInformation.isGenerated()).isTrue();
+        assertThat(typeInformation.getBaseTypeInformation()).contains(baseTypeInformation);
         assertThat(typeInformation.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
     }
 
@@ -291,12 +297,16 @@ class TypeInformationBuilderTest {
 
         mockPackage(structureUri, "http://some.canonical.url");
 
-        final var result = this.builder.buildTypeInformation(this.configuration, structureNode);
+        final var baseTypeInformation = mock(ITypeInformation.class, "base TypeInformation");
+
+        final var result = this.builder.buildTypeInformation(
+                this.configuration, (canonical -> baseTypeInformation), structureNode);
         assertThat(result).isPresent();
         final var typeInformation = result.get();
         assertThat(typeInformation.getCanonicalURI()).isEqualTo(structureUri);
         assertThat(typeInformation.getVersionedCanonicalURI()).isEqualTo("https://foo.bar|1.0.0");
         assertThat(typeInformation.isGenerated()).isTrue();
+        assertThat(typeInformation.getBaseTypeInformation()).contains(baseTypeInformation);
         assertThat(typeInformation.getClassAnnotation().orElseThrow()).isEqualTo(ClassAnnotation.RESOURCE);
     }
 

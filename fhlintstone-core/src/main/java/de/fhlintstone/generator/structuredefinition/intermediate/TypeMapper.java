@@ -105,6 +105,7 @@ public class TypeMapper implements ITypeMapper {
     public IMappedType determineFrameworkSuperclass(ITypeInformation typeInformation) throws GeneratorException {
         logger.entry(typeInformation);
         final var result = determineFrameworkSuperclass(typeInformation, typeInformation.getCanonicalURI());
+        logger.debug("Framework superclass of type {} is {}", typeInformation, result);
         return logger.exit(result);
     }
 
@@ -149,6 +150,7 @@ public class TypeMapper implements ITypeMapper {
         logger.entry(sourceAttribute);
         final var result = determineFrameworkSuperclass(
                 typeInformation, sourceAttribute.getElementId(), sourceAttribute.getTypes());
+        logger.debug("Framework superclass of attribute {} of type {} is {}", sourceAttribute, typeInformation, result);
         return logger.exit(ImmutableList.copyOf(result));
     }
 
@@ -159,14 +161,22 @@ public class TypeMapper implements ITypeMapper {
             ImmutableCollection<ITypeSpecification> typeSpecifications)
             throws GeneratorException {
         logger.entry(elementID);
+        logger.debug("Searching for framework superclass of element {} of type {}", elementID, typeInformation);
         final var result = new ArrayList<IMappedType>();
+        var superclassesFound = false;
 
         // check for a nested type for this specific attribute first
         final Optional<TypeName> nestedType =
                 this.generatedTypeNameRegistry.getNestedSuperclassName(typeInformation.getCanonicalURI(), elementID);
         if (nestedType.isPresent()) {
             // a (configured) nested type can never be a framework type itself, but has to have a configured supertype
-            // for which we assume that it always is a framework type
+            // that may either be a framework type or a generated type itself
+            logger.debug(
+                    "Superclass of nested type configured for element {} of type {} is {}",
+                    elementID,
+                    typeInformation.getCanonicalURI(),
+                    nestedType.get());
+
             for (final var sourceType : typeSpecifications) {
                 if (sourceType.hasProfiles()) {
                     for (final var profile : sourceType.getProfiles()) {
@@ -186,11 +196,20 @@ public class TypeMapper implements ITypeMapper {
                             .build());
                 }
             }
+            superclassesFound = true;
         } else {
-            // no configured type present - use the type codes to search for framework classes
+            logger.debug(
+                    "No nested type found for element {} of StructureDefinition {}",
+                    elementID,
+                    typeInformation.getCanonicalURI());
+        }
+
+        if (!superclassesFound) {
+            // no configured nested types found - use the type codes to search for framework classes
             determineFrameworkSuperclass(typeSpecifications, result);
         }
 
+        logger.debug("Framework superclass of attribute {} of type {} is {}", elementID, typeInformation, result);
         return logger.exit(ImmutableList.copyOf(result));
     }
 
@@ -201,9 +220,11 @@ public class TypeMapper implements ITypeMapper {
         // can we determine framework types from the current set of type specifications?
         final var frameworkTypes = this.frameworkTypeLocator.determineFrameworkTypes(typeSpecifications);
         if (!frameworkTypes.isEmpty()) {
+            logger.debug("Framework types {} found for type specifications {}", frameworkTypes, typeSpecifications);
             result.addAll(frameworkTypes);
         } else {
             // no - determine the base type specifications and recurse
+            logger.debug("No framework types found for type specifications {}", typeSpecifications);
             final var baseTypes = new ArrayList<ITypeSpecification>();
             for (final var typeSpecification : typeSpecifications) {
                 var baseFound = false;
@@ -240,6 +261,7 @@ public class TypeMapper implements ITypeMapper {
                     }
                 }
             }
+            logger.debug("Recursive check for framework types of base types {}", baseTypes);
             determineFrameworkSuperclass(ImmutableList.copyOf(baseTypes), result);
         }
         logger.exit();
@@ -375,6 +397,33 @@ public class TypeMapper implements ITypeMapper {
             default:
                 throw logger.throwing(new GeneratorException(String.format(
                         "The canonical URI %s cannot be resolved to a type name unambiguously", canonicalURI)));
+        }
+    }
+
+    @Override
+    public boolean isDerivedFromPrimitiveType(ITypeInformation typeInformation) throws GeneratorException {
+        logger.entry(typeInformation);
+        final var frameworkSupertype = determineFrameworkSuperclass(typeInformation);
+        final var result = this.frameworkTypeLocator.isDerivedFromPrimitiveType(frameworkSupertype.getType());
+        return logger.exit(result);
+    }
+
+    @Override
+    public boolean isDerivedFromPrimitiveType(ITypeInformation typeInformation, ITypeAttribute attributeInformation)
+            throws GeneratorException {
+        logger.entry(attributeInformation);
+        final var frameworkSupertypes = determineFrameworkSuperclass(typeInformation, attributeInformation);
+        switch (frameworkSupertypes.size()) {
+            case 0:
+                // no supertypes should never happen, but we treat it like a non-primitive descendant
+                return logger.exit(false);
+            case 1:
+                final var frameworkSupertype = frameworkSupertypes.iterator().next();
+                final var result = this.frameworkTypeLocator.isDerivedFromPrimitiveType(frameworkSupertype.getType());
+                return logger.exit(result);
+            default:
+                // multiple supertypes will be handled using a generic Type, so not a descendant of PrimitiveType
+                return logger.exit(false);
         }
     }
 }
