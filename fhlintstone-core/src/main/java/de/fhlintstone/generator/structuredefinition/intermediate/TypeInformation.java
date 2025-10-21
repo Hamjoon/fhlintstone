@@ -21,6 +21,7 @@ package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
+import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.fhir.ClassAnnotation;
 import de.fhlintstone.process.config.NestedClassConfiguration;
@@ -76,6 +77,10 @@ public final class TypeInformation implements ITypeInformation {
 
     @Getter
     private final boolean generated;
+
+    @Getter
+    @Builder.Default
+    private final Optional<TypeName> frameworkType = Optional.empty();
 
     @Getter
     private final String definitionName;

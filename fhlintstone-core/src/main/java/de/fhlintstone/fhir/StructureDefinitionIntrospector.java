@@ -27,11 +27,15 @@ import com.google.common.cache.CacheLoader;
 import com.google.common.cache.LoadingCache;
 import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.Multimap;
+import com.google.common.collect.MultimapBuilder;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
+import de.fhlintstone.accessors.implementations.IMappedType;
 import de.fhlintstone.accessors.implementations.ITypeSpecification;
+import de.fhlintstone.accessors.implementations.MappedType;
 import de.fhlintstone.accessors.implementations.TypeSpecification;
 import de.fhlintstone.accessors.model.IBaseAccessor;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
@@ -42,6 +46,7 @@ import de.fhlintstone.packages.IPackageRegistry;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Optional;
 import java.util.concurrent.ExecutionException;
 import java.util.function.Function;
@@ -369,6 +374,68 @@ public class StructureDefinitionIntrospector implements IStructureDefinitionIntr
                 });
                 return logger.exit(result);
         }
+    }
+
+    @Override
+    public Optional<TypeName> getFrameworkSuperclass(IStructureDefinitionAccessor structureDefinition)
+            throws FhirException {
+        logger.entry(structureDefinition);
+        final var result = seachBaseStructureHierarchy(structureDefinition, sd -> {
+            final var uri = URI.create(sd.getUrl().orElseThrow());
+            return this.frameworkTypeLocator.determineType(uri);
+        });
+        return logger.exit(result);
+    }
+
+    @Override
+    public ImmutableCollection<IMappedType> getFrameworkSuperclasses(Collection<ITypeSpecification> typeSpecifications)
+            throws FhirException {
+        logger.entry(typeSpecifications);
+        final var result = new ArrayList<IMappedType>();
+
+        // check all profile and type code references
+        for (final var typeSpecification : typeSpecifications) {
+            var superclassFound = false;
+            // first check the profiles (which are ranked equally)
+            final Multimap<TypeName, ITypeSpecification.TypeReference> profilesForTargetClass =
+                    MultimapBuilder.linkedHashKeys().arrayListValues().build();
+            for (final var profile : typeSpecification.getProfiles()) {
+                final var profileAccessor =
+                        this.accessorProvider.provideStructureDefinitionAccessor(profile.canonical());
+                final var superclass = getFrameworkSuperclass(profileAccessor);
+                if (superclass.isPresent()) {
+                    logger.debug("Framework superclass {} found for profile {}", superclass.get(), profile.canonical());
+                    profilesForTargetClass.put(superclass.get(), profile);
+                    superclassFound = true;
+                }
+            }
+            if (superclassFound) {
+                for (final var superclass : profilesForTargetClass.keySet()) {
+                    final var builder = MappedType.builder()
+                            .withTypeCode(typeSpecification.getTypeCode().code())
+                            .withTypeCodeURI(typeSpecification.getTypeCode().canonical());
+                    for (final var profile : profilesForTargetClass.get(superclass)) {
+                        builder.withProfile(Optional.of(profile.code()))
+                                .withProfileURI(Optional.of(profile.canonical()));
+                    }
+                    result.add(builder.withType(superclass).build());
+                }
+
+            } else {
+                // if no type was identified using the profiles, check the type code
+                final var typeAccessor = this.accessorProvider.provideStructureDefinitionAccessor(
+                        typeSpecification.getTypeCode().canonical());
+                final var superclass = getFrameworkSuperclass(typeAccessor);
+                if (superclass.isPresent()) {
+                    logger.debug(
+                            "Framework superclass {} found for type code {}",
+                            superclass.get(),
+                            typeSpecification.getTypeCode().canonical());
+                    result.addAll(MappedType.forTypeSpecification(typeSpecification, superclass.get()));
+                }
+            }
+        }
+        return logger.exit(ImmutableList.copyOf(result));
     }
 
     /**

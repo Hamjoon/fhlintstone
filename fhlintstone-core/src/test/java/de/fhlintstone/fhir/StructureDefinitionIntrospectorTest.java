@@ -444,7 +444,6 @@ class StructureDefinitionIntrospectorTest {
         assertThat(result).isEmpty();
     }
 
-    @SuppressWarnings("unchecked")
     @Test
     void test_getElemTypeSpec_forExistingElement() throws FhirException {
         // GIVEN an element with a known ID

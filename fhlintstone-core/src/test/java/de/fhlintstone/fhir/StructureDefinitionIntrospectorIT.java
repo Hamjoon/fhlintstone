@@ -22,10 +22,12 @@ package de.fhlintstone.fhir;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
+import com.google.common.collect.ImmutableList;
 import de.fhlintstone.accessors.AccessorProvider;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.LocatorSelector;
+import de.fhlintstone.accessors.implementations.TypeSpecification;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.packages.PackageFileException;
 import de.fhlintstone.packages.PackageRegistry;
@@ -36,6 +38,7 @@ import java.net.URI;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mockito;
@@ -129,5 +132,126 @@ class StructureDefinitionIntrospectorIT {
         } else {
             assertThat(annotation).isEmpty();
         }
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+            value = {
+                "http://hl7.org/fhir/StructureDefinition/Patient,           org.hl7.fhir.r4.model.Patient",
+                "http://hl7.org/fhir/StructureDefinition/BackboneElement,   org.hl7.fhir.r4.model.BackboneElement",
+                "http://hl7.org/fhir/StructureDefinition/Reference,         org.hl7.fhir.r4.model.Reference",
+                "http://fhlintstone.de/test/pkg0016/test-patient,           org.hl7.fhir.r4.model.Patient",
+                "http://fhlintstone.de/test/pkg0016/test-sub-patient,       org.hl7.fhir.r4.model.Patient",
+                "http://fhlintstone.de/test/pkg0016/test-extension-simple,  org.hl7.fhir.r4.model.Extension",
+                "http://fhlintstone.de/test/pkg0016/test-extension-complex, org.hl7.fhir.r4.model.Extension"
+            },
+            nullValues = {"(none)"})
+    void test_GetFrameworkSuperclass(String resourceURI, String expectedName) throws FhirException {
+        final var resource =
+                packageRegistry.getUniqueResource(URI.create(resourceURI)).orElseThrow();
+        final var accessor = accessorProvider.provideStructureDefinitionAccessor(resource);
+        final var superclass = this.introspector.getFrameworkSuperclass(accessor);
+        if (expectedName != null) {
+            assertThat(superclass).hasValueSatisfying(name -> {
+                assertThat(name).hasToString(expectedName);
+            });
+        } else {
+            assertThat(superclass).isEmpty();
+        }
+    }
+
+    @Test
+    void test_GetFrameworkSuperclasses_forFrameworkClass() throws FhirException {
+        // GIVEN a type specification that points directly to a framework class
+        final var typeSpecification = TypeSpecification.builder()
+                .withType("Patient", URI.create("http://hl7.org/fhir/StructureDefinition/Patient"))
+                .build();
+
+        // WHEN the superclasses are determined
+        final var superclasses = this.introspector.getFrameworkSuperclasses(ImmutableList.of(typeSpecification));
+
+        // THEN a single mapped type pointing to the framework class must be returned
+        assertThat(superclasses).singleElement().satisfies(superclass -> {
+            assertThat(superclass.getType()).hasToString("org.hl7.fhir.r4.model.Patient");
+        });
+    }
+
+    @Test
+    void test_GetFrameworkSuperclasses_forGeneratedClass_usingTypeCode() throws FhirException {
+        // GIVEN a type specification that points directly to a framework class
+        final var typeSpecification = TypeSpecification.builder()
+                .withType("TestPatient", URI.create("http://fhlintstone.de/test/pkg0016/test-patient"))
+                .build();
+
+        // WHEN the superclasses are determined
+        final var superclasses = this.introspector.getFrameworkSuperclasses(ImmutableList.of(typeSpecification));
+
+        // THEN a single mapped type pointing to the framework class must be returned
+        assertThat(superclasses).singleElement().satisfies(superclass -> {
+            assertThat(superclass.getType()).hasToString("org.hl7.fhir.r4.model.Patient");
+        });
+    }
+
+    @Test
+    void test_GetFrameworkSuperclasses_forGeneratedClass_usingProfile() throws FhirException {
+        // GIVEN a type specification that points directly to a framework class
+        final var typeSpecification = TypeSpecification.builder()
+                .withType("Patient", URI.create("http://hl7.org/fhir/StructureDefinition/Patient"))
+                .withProfile("TestPatient", URI.create("http://fhlintstone.de/test/pkg0016/test-patient"))
+                .build();
+
+        // WHEN the superclasses are determined
+        final var superclasses = this.introspector.getFrameworkSuperclasses(ImmutableList.of(typeSpecification));
+
+        // THEN a single mapped type pointing to the framework class must be returned
+        assertThat(superclasses).singleElement().satisfies(superclass -> {
+            assertThat(superclass.getType()).hasToString("org.hl7.fhir.r4.model.Patient");
+        });
+    }
+
+    @Test
+    void test_GetFrameworkSuperclasses_forGeneratedClass_usingMultipleProfiles() throws FhirException {
+        // GIVEN a type specification that points directly to a framework class
+        final var typeSpecification = TypeSpecification.builder()
+                .withType("Patient", URI.create("http://hl7.org/fhir/StructureDefinition/Patient"))
+                .withProfile("TestPatient", URI.create("http://fhlintstone.de/test/pkg0016/test-patient"))
+                .withProfile("TestSubPatient", URI.create("http://fhlintstone.de/test/pkg0016/test-sub-patient"))
+                .build();
+
+        // WHEN the superclasses are determined
+        final var superclasses = this.introspector.getFrameworkSuperclasses(ImmutableList.of(typeSpecification));
+
+        // THEN a single mapped type pointing to the framework class must be returned
+        assertThat(superclasses).singleElement().satisfies(superclass -> {
+            assertThat(superclass.getType()).hasToString("org.hl7.fhir.r4.model.Patient");
+        });
+    }
+
+    @Test
+    void test_GetFrameworkSuperclasses_forMultipleGeneratedClasses() throws FhirException {
+        // GIVEN a type specification that points directly to a framework class
+        final var typeSpecification1 = TypeSpecification.builder()
+                .withType("Patient", URI.create("http://hl7.org/fhir/StructureDefinition/Patient"))
+                .withProfile("TestPatient", URI.create("http://fhlintstone.de/test/pkg0016/test-patient"))
+                .build();
+        final var typeSpecification2 = TypeSpecification.builder()
+                .withType("Extension", URI.create("http://hl7.org/fhir/StructureDefinition/Extension"))
+                .withProfile(
+                        "TestExtensionSimple", URI.create("http://fhlintstone.de/test/pkg0016/test-extension-simple"))
+                .build();
+
+        // WHEN the superclasses are determined
+        final var superclasses =
+                this.introspector.getFrameworkSuperclasses(ImmutableList.of(typeSpecification1, typeSpecification2));
+
+        // THEN a single mapped type pointing to the framework class must be returned
+        assertThat(superclasses)
+                .hasSize(2)
+                .anySatisfy(superclass -> {
+                    assertThat(superclass.getType()).hasToString("org.hl7.fhir.r4.model.Patient");
+                })
+                .anySatisfy(superclass -> {
+                    assertThat(superclass.getType()).hasToString("org.hl7.fhir.r4.model.Extension");
+                });
     }
 }

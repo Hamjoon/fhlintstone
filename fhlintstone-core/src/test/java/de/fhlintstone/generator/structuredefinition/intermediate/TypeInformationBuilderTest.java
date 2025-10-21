@@ -183,6 +183,7 @@ class TypeInformationBuilderTest {
         final var typeInformation = result.get();
         assertThat(typeInformation.getCanonicalURI()).isEqualTo(uri);
         assertThat(typeInformation.isGenerated()).isFalse();
+        assertThat(typeInformation.getFrameworkType()).contains(frameworkType);
         assertThat(typeInformation.getBaseTypeInformation()).isEmpty();
     }
 
@@ -219,6 +220,7 @@ class TypeInformationBuilderTest {
         final var typeInformation = result.get();
         assertThat(typeInformation.getCanonicalURI()).isEqualTo(extensionUri);
         assertThat(typeInformation.isGenerated()).isFalse();
+        assertThat(typeInformation.getFrameworkType()).isEmpty();
         assertThat(typeInformation.getBaseTypeInformation()).isEmpty();
         assertThat(typeInformation.getClassAnnotation()).isNotPresent();
     }
@@ -263,6 +265,7 @@ class TypeInformationBuilderTest {
         assertThat(typeInformation.getCanonicalURI()).isEqualTo(extensionUri);
         assertThat(typeInformation.getVersionedCanonicalURI()).isEqualTo("https://foo.bar|1.0.0");
         assertThat(typeInformation.isGenerated()).isTrue();
+        assertThat(typeInformation.getFrameworkType()).isEmpty();
         assertThat(typeInformation.getBaseTypeInformation()).contains(baseTypeInformation);
         assertThat(typeInformation.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
     }
@@ -306,6 +309,7 @@ class TypeInformationBuilderTest {
         assertThat(typeInformation.getCanonicalURI()).isEqualTo(structureUri);
         assertThat(typeInformation.getVersionedCanonicalURI()).isEqualTo("https://foo.bar|1.0.0");
         assertThat(typeInformation.isGenerated()).isTrue();
+        assertThat(typeInformation.getFrameworkType()).isEmpty();
         assertThat(typeInformation.getBaseTypeInformation()).contains(baseTypeInformation);
         assertThat(typeInformation.getClassAnnotation().orElseThrow()).isEqualTo(ClassAnnotation.RESOURCE);
     }

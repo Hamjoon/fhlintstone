@@ -21,11 +21,13 @@ package de.fhlintstone.fhir;
 
 import com.google.common.collect.ImmutableCollection;
 import com.palantir.javapoet.TypeName;
+import de.fhlintstone.accessors.implementations.IMappedType;
 import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.accessors.model.IBaseAccessor;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
 import de.fhlintstone.accessors.model.IPropertyAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
+import java.util.Collection;
 import java.util.Optional;
 
 /**
@@ -101,4 +103,29 @@ public interface IStructureDefinitionIntrospector {
      * @throws FhirException
      */
     Optional<ClassAnnotation> getClassAnnotation(IStructureDefinitionAccessor structureDefinition) throws FhirException;
+
+    /**
+     * Identifies the first (as in, most specialized) base definition that is represented by a HAPI framework type. If
+     * the StructureDefinition specified as a parameter is represented by a framework type, that type is returned and no
+     * superclass determination takes place.
+     *
+     * @param structureDefinition the StructureDefinition to examine
+     * @return the {@link TypeName} of the framework class, if identifiable
+     * @throws FhirException
+     */
+    Optional<TypeName> getFrameworkSuperclass(IStructureDefinitionAccessor structureDefinition) throws FhirException;
+
+    /**
+     * Tries to determine the possible framework superclasses from a set of type specifications. Only the first (as in,
+     * most specialized) framework classes are returned. Since the type specifications might point to different type
+     * codes, the method returns a list of mapped types. Note that the type specifications might point to generated or
+     * framework classes.
+     *
+     * @see #getFrameworkSuperclass(IStructureDefinitionAccessor)
+     * @param typeSpecifications the type specifications to examine
+     * @return the list of possible framework superclasses, if any could be found
+     * @throws FhirException
+     */
+    ImmutableCollection<IMappedType> getFrameworkSuperclasses(Collection<ITypeSpecification> typeSpecifications)
+            throws FhirException;
 }

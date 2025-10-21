@@ -369,6 +369,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withDefinitionName(accessor.getName().orElseThrow())
                 .withDescription(accessor.getDescription())
                 .withGenerated(false)
+                .withFrameworkType(Optional.of(frameworkType))
                 .withClassAnnotation(classAnnotation)
                 .build();
         return logger.exit(newType);
@@ -391,7 +392,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withVersionedCanonicalURI(accessor.getVersionedUrl().orElse(canonicalURI.toString()))
                 .withDefinitionName(accessor.getName().orElseThrow())
                 .withDescription(accessor.getDescription())
-                .withGenerated(false)
+                .withGenerated(false) // no framework type, see ITypeInformation#getFrameworkType()
                 .build();
         return logger.exit(newType);
     }

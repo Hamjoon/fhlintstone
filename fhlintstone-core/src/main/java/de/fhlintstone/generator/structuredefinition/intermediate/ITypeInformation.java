@@ -21,6 +21,7 @@ package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
+import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.fhir.ClassAnnotation;
 import de.fhlintstone.fhir.dependencies.IDependencyGraph;
@@ -117,6 +118,15 @@ public interface ITypeInformation {
      *         existing framework type
      */
     boolean isGenerated();
+
+    /**
+     * For framework (i.e. non-generated) types, this method returns the name of the HAPI FHIR type that implements the
+     * StructureDefinition. Caution: For simple extensions, no class is generated (so {@link #isGenerated()} returns
+     * <code>false</code>), but they do not have a superclass assigned either.
+     *
+     * @return the name of the HAPI FHIR type that implements the StructureDefinition, if this is a framework type
+     */
+    Optional<TypeName> getFrameworkType();
 
     /**
      * Returns the name of the underlying FHIR definition, e.g. Patient. For (anonymous) nested types, this returns the

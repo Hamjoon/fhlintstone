@@ -177,6 +177,7 @@ public class TypeMapper implements ITypeMapper {
                     typeInformation.getCanonicalURI(),
                     nestedType.get());
 
+
             for (final var sourceType : typeSpecifications) {
                 if (sourceType.hasProfiles()) {
                     for (final var profile : sourceType.getProfiles()) {
