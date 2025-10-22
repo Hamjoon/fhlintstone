@@ -28,7 +28,6 @@ import static org.mockito.Mockito.when;
 
 import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
-import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
@@ -45,13 +44,10 @@ import de.fhlintstone.fhir.elements.IElementTree;
 import de.fhlintstone.fhir.elements.IElementTreeBuilder;
 import de.fhlintstone.fhir.elements.IElementTreeNode;
 import de.fhlintstone.generator.GeneratorException;
-import de.fhlintstone.packages.AmbiguousResourceURIException;
 import de.fhlintstone.packages.FhirResourceType;
-import de.fhlintstone.packages.IFhirPackage;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.process.config.ProcessConfiguration;
 import de.fhlintstone.process.config.StructureDefinitionClassConfiguration;
-import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Optional;
@@ -85,6 +81,9 @@ class TypeInformationBuilderTest {
     IFrameworkTypeLocator frameworkTypeLocator;
 
     @Mock
+    ITypeInformationStore typeInformationStore;
+
+    @Mock
     IElementTreeBuilder elementTreeBuilder;
 
     MockitoSession mockito;
@@ -102,6 +101,7 @@ class TypeInformationBuilderTest {
                 this.accessorProvider,
                 this.frameworkTypeLocator,
                 this.structureDefinitionIntrospector,
+                this.typeInformationStore,
                 this.elementTreeBuilder);
     }
 
@@ -112,31 +112,53 @@ class TypeInformationBuilderTest {
 
     @Test
     void test_BuildTypeInformation_MustResolveMissingResource() throws GeneratorException, FhirException {
+        // GIVEN a resource with a known canonical URI
         final var uri = mock(URI.class);
         final var resource = mockBaseResource(uri);
-        final var node = mockDependencyNode(uri); // resource is mocked, but NOT referred to by node
+
+        // GIVEN a dependency node that uses the canonical, but does NOT refer to the resource directly
+        final var node = mockDependencyNode(uri);
+
+        // GIVEN an accessor that is available for the ressource
         final var accessor = mock(IStructureDefinitionAccessor.class);
         when(this.accessorProvider.provideStructureDefinitionAccessor(resource)).thenReturn(accessor);
-        // mock a complex extension because we don't need a BaseDefinition for that
+
+        // GIVEN that the resource represents a complex extension because we don't need a BaseDefinition for that
         when(this.structureDefinitionIntrospector.getExtensionType(accessor)).thenReturn(ExtensionType.COMPLEX);
+
+        // GIVEN no configured StructureDefinition class entries
         when(this.configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
 
-        this.builder.buildTypeInformation(this.configuration, (canonical -> null), node);
+        // WHEN the type information is built
+        this.builder.buildTypeInformation(this.configuration, node);
+
+        // THEN the package registry must have been called to resolve the resource
         verify(this.packageRegistry).getUniqueResource(uri);
     }
 
     @Test
     void test_BuildTypeInformation_MustNotResolveProvidedResource() throws GeneratorException, FhirException {
+        // GIVEN a resource with a known canonical URI
         final var uri = mock(URI.class);
         final var resource = mockBaseResource(uri);
+
+        // GIVEN a dependency node that uses the canonical and refers to the resource directly
         final var node = mockDependencyNode(uri, resource);
+
+        // GIVEN an accessor that is available for the ressource
         final var accessor = mock(IStructureDefinitionAccessor.class);
         when(this.accessorProvider.provideStructureDefinitionAccessor(resource)).thenReturn(accessor);
-        // mock a complex extension because we don't need a BaseDefinition for that
+
+        // GIVEN that the resource represents a complex extension because we don't need a BaseDefinition for that
         when(this.structureDefinitionIntrospector.getExtensionType(accessor)).thenReturn(ExtensionType.COMPLEX);
+
+        // GIVEN no configured StructureDefinition class entries
         when(this.configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
 
-        this.builder.buildTypeInformation(this.configuration, (canonical -> null), node);
+        // WHEN the type information is built
+        this.builder.buildTypeInformation(this.configuration, node);
+
+        // THEN the package registry may not have been called to resolve the resource
         verify(this.packageRegistry, never()).getUniqueResource(uri);
     }
 
@@ -145,173 +167,331 @@ class TypeInformationBuilderTest {
             value = FhirResourceType.class,
             mode = Mode.EXCLUDE,
             names = {"STRUCTURE_DEFINITION"})
-    void test_BuildTypeInformation_MustFailOnOtherResourceTypes(final FhirResourceType resourceType)
-            throws FhirException {
+    void test_BuildTypeInformation_MustFailOnOtherResourceTypes(final FhirResourceType resourceType) {
+        // GIVEN a resource with a known canonical URI and the resource type to check
         final var uri = mock(URI.class);
         final var resource = mockBaseResource(uri, resourceType.toString());
-        final var node = mockDependencyNode(uri, resource, resourceType);
-        final var accessor = mock(IStructureDefinitionAccessor.class);
-        when(this.accessorProvider.provideStructureDefinitionAccessor(resource)).thenReturn(accessor);
-        when(this.structureDefinitionIntrospector.getExtensionType(accessor)).thenReturn(ExtensionType.NONE);
-        when(this.configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
 
+        // GIVEN a dependency node that uses the canonical and refers to the resource directly
+        final var node = mockDependencyNode(uri, resource, resourceType);
+
+        // WHEN the type information is built
+        // THEN an exception must be thrown
         assertThatExceptionOfType(GeneratorException.class)
-                .isThrownBy(() -> this.builder.buildTypeInformation(this.configuration, (canonical -> null), node));
+                .isThrownBy(() -> this.builder.buildTypeInformation(this.configuration, node));
     }
 
     @Test
     void test_BuildTypeInformation_MustIFailOnUnresolvableResource() {
+        // GIVEN a dependency node with a known canonical URI
         final var uri = mock(URI.class);
         final var node = mockDependencyNode(uri);
+
+        // GIVEN that the resource can not be resolved by the package registry
         when(this.packageRegistry.getUniqueResource(uri)).thenReturn(Optional.empty());
+
+        // WHEN the type information is built
+        // THEN an exception must be thrown
         assertThatExceptionOfType(GeneratorException.class)
-                .isThrownBy(() -> this.builder.buildTypeInformation(this.configuration, (canonical -> null), node));
+                .isThrownBy(() -> this.builder.buildTypeInformation(this.configuration, node));
     }
 
     @Test
     void test_BuildTypeInformation_MustWrapFrameworkType()
             throws GeneratorException, URISyntaxException, FhirException {
+        // GIVEN a resource with a known canonical URI
         final var uri = mock(URI.class, "URI of StructureDefinition");
         final var resource = mockBaseResource(uri);
+
+        // GIVEN a dependency node that uses the canonical and refers to the resource directly
         final var node = mockDependencyNode(uri, resource);
+
+        // GIVEN a framework type that is referred to by the dependency node
         final var frameworkType = mock(TypeName.class, "framework type of StructureDefinition");
         when(node.getFrameworkType()).thenReturn(Optional.of(frameworkType));
-        final var typeSpecifications = ImmutableList.of(mock(ITypeSpecification.class, "type specification"));
-        mockAccessorWithSnapshot(resource, "DefinitionName", "http://foo.bar|1.0.0", uri, typeSpecifications);
-        final var result = this.builder.buildTypeInformation(this.configuration, (canonical -> null), node);
-        assertThat(result).isPresent();
-        final var typeInformation = result.get();
-        assertThat(typeInformation.getCanonicalURI()).isEqualTo(uri);
-        assertThat(typeInformation.isGenerated()).isFalse();
-        assertThat(typeInformation.getFrameworkType()).contains(frameworkType);
-        assertThat(typeInformation.getBaseTypeInformation()).isEmpty();
+
+        // GIVEN a type specification list for the type
+        final var typeSpecification = mock(ITypeSpecification.class, "type specification");
+        final var typeSpecifications = ImmutableList.of(typeSpecification);
+
+        // GIVEN an accessor that is available for the ressource
+        final var versionedUrl = "http://foo.bar|1.0.0";
+        final var structureName = "DefinitionName";
+        mockAccessorWithSnapshot(resource, structureName, versionedUrl, uri, typeSpecifications);
+
+        // WHEN the type information is built
+        final var result = this.builder.buildTypeInformation(this.configuration, node);
+
+        // THEN the correct contents must be set
+        assertThat(result).hasValueSatisfying(typeInformation -> {
+            assertThat(typeInformation.getTypeSpecifications()).containsOnly(typeSpecification);
+            assertThat(typeInformation.getCanonicalURI()).isEqualTo(uri);
+            assertThat(typeInformation.getVersionedCanonicalURI()).isEqualTo(versionedUrl);
+            assertThat(typeInformation.getParentCanonicalURI()).isEmpty();
+            assertThat(typeInformation.getParentVersionedCanonicalURI()).isEmpty();
+            // assertThat(typeInformation.getBaseDefinition()) - not used for framework types
+            assertThat(typeInformation.getBaseTypeInformation()).isEmpty();
+            assertThat(typeInformation.getElementId()).isEmpty();
+            assertThat(typeInformation.isGenerated()).isFalse();
+            assertThat(typeInformation.getFrameworkType()).contains(frameworkType);
+            assertThat(typeInformation.getDefinitionName()).isEqualTo(structureName);
+            // assertThat(typeInformation.getDescription()) - text only, no checks
+            assertThat(typeInformation.getClassAnnotation()).isEmpty();
+            assertThat(typeInformation.getTopLevelConfiguration()).isEmpty();
+            assertThat(typeInformation.getNestedConfiguration()).isEmpty();
+            assertThat(typeInformation.getAttributes()).isEmpty();
+            assertThat(typeInformation.getFixedValues()).isEmpty();
+            assertThat(typeInformation.getNestedTypes()).isEmpty();
+        });
     }
 
     @Test
     void test_BuildTypeInformation_MustThrowException_ForFrameworkTypeWithoutSnapshot() {
+        // GIVEN a resource with a known canonical URI
         final var uri = mock(URI.class, "URI of StructureDefinition");
         final var resource = mockBaseResource(uri);
+
+        // GIVEN a dependency node that uses the canonical and refers to the resource directly
         final var node = mockDependencyNode(uri, resource);
+
+        // GIVEN a framework type that is referred to by the dependency node
         final var frameworkType = mock(TypeName.class, "framework type of StructureDefinition");
         when(node.getFrameworkType()).thenReturn(Optional.of(frameworkType));
+
+        // GIVEN an accessor that is available for the ressource but does NOT contain a snapshot
         final var accessor = mock(IStructureDefinitionAccessor.class);
         when(accessor.getSnapshot()).thenReturn(Optional.empty());
         when(this.accessorProvider.provideStructureDefinitionAccessor(resource)).thenReturn(accessor);
+
+        // WHEN the type information is built
+        // THEN an exception must be thrown
         assertThatExceptionOfType(GeneratorException.class)
-                .isThrownBy(() -> this.builder.buildTypeInformation(this.configuration, (canonical -> null), node));
+                .isThrownBy(() -> this.builder.buildTypeInformation(this.configuration, node));
     }
 
     @Test
-    void test_BuildTypeInformation_ForSimpleExtension_IssueNotGeneratedType() throws GeneratorException, FhirException {
+    void test_BuildTypeInformation_ForSimpleExtension_IssueNotGeneratedType()
+            throws GeneratorException, FhirException, URISyntaxException {
+        // GIVEN a resource with a known canonical URI
         final var extensionUri = mock(URI.class);
         final var extensionResource = mockBaseResource(extensionUri);
-        final var extensionNode = mockDependencyNode(extensionUri, extensionResource);
-        when(extensionNode.getFrameworkType()).thenReturn(Optional.empty());
-        final var extensionType = mock(TypeName.class);
-        when(this.frameworkTypeLocator.getExtensionType()).thenReturn(extensionType);
-        final var typeSpecifications = ImmutableList.of(mock(ITypeSpecification.class, "type specification"));
 
-        final var extensionAccessor = mockAccessorWithSnapshot(extensionResource, "DefinitionName", typeSpecifications);
+        // GIVEN a dependency node that uses the canonical and refers to the resource directly
+        final var extensionNode = mockDependencyNode(extensionUri, extensionResource);
+
+        // GIVEN a type specification list for the type
+        final var typeSpecification = mock(ITypeSpecification.class, "type specification");
+        final var typeSpecifications = ImmutableList.of(typeSpecification);
+
+        // GIVEN an accessor that is available for the ressource
+        final var versionedUrl = "http://foo.bar|1.0.0";
+        final var structureName = "DefinitionName";
+        final var extensionAccessor = mockAccessorWithSnapshot(
+                extensionResource, structureName, versionedUrl, extensionUri, typeSpecifications);
+
+        // GIVEN a base definition that can be converted by the framework type locator
+        final var extensionBaseDefinitionText = "Element";
+        final var extensionBaseDefinitionURI = mock(URI.class, "extension base definition");
+        when(extensionAccessor.getBaseDefinition()).thenReturn(Optional.of(extensionBaseDefinitionText));
+        when(this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(extensionBaseDefinitionText))
+                .thenReturn(extensionBaseDefinitionURI);
+
+        // GIVEN that the introspector determines this to be a simple extension
         when(this.structureDefinitionIntrospector.getExtensionType(extensionAccessor))
                 .thenReturn(ExtensionType.SIMPLE);
 
-        final var result = this.builder.buildTypeInformation(this.configuration, (canonical -> null), extensionNode);
-        assertThat(result).isPresent();
-        final var typeInformation = result.get();
-        assertThat(typeInformation.getCanonicalURI()).isEqualTo(extensionUri);
-        assertThat(typeInformation.isGenerated()).isFalse();
-        assertThat(typeInformation.getFrameworkType()).isEmpty();
-        assertThat(typeInformation.getBaseTypeInformation()).isEmpty();
-        assertThat(typeInformation.getClassAnnotation()).isNotPresent();
+        // WHEN the type information is built
+        final var result = this.builder.buildTypeInformation(this.configuration, extensionNode);
+
+        // THEN the correct contents must be set
+        assertThat(result).hasValueSatisfying(typeInformation -> {
+            assertThat(typeInformation.getTypeSpecifications()).containsOnly(typeSpecification);
+            assertThat(typeInformation.getCanonicalURI()).isEqualTo(extensionUri);
+            assertThat(typeInformation.getVersionedCanonicalURI()).isEqualTo(versionedUrl);
+            assertThat(typeInformation.getParentCanonicalURI()).isEmpty();
+            assertThat(typeInformation.getParentVersionedCanonicalURI()).isEmpty();
+            assertThat(typeInformation.getBaseDefinition()).isEqualTo(extensionBaseDefinitionURI);
+            assertThat(typeInformation.getBaseTypeInformation()).isEmpty();
+            assertThat(typeInformation.getElementId()).isEmpty();
+            assertThat(typeInformation.isGenerated()).isFalse();
+            assertThat(typeInformation.getFrameworkType()).isEmpty();
+            assertThat(typeInformation.getDefinitionName()).isEqualTo(structureName);
+            // assertThat(typeInformation.getDescription()) - text only, no check
+            assertThat(typeInformation.getClassAnnotation()).isNotPresent();
+            assertThat(typeInformation.getTopLevelConfiguration()).isEmpty();
+            assertThat(typeInformation.getNestedConfiguration()).isEmpty();
+            assertThat(typeInformation.getAttributes()).isEmpty();
+            assertThat(typeInformation.getFixedValues()).isEmpty();
+            assertThat(typeInformation.getNestedTypes()).isEmpty();
+        });
     }
 
     @Test
     void test_BuildTypeInformation_ForComplexExtension_IssueGeneratedType()
-            throws GeneratorException, AmbiguousResourceURIException, MalformedURLException, URISyntaxException,
-                    FhirException {
-
+            throws GeneratorException, URISyntaxException, FhirException {
+        // GIVEN a base resource with a known URI
         final var baseUri = URI.create("Element");
         final var baseResource = mockBaseResource(baseUri);
+
+        // GIVEN a dependency tree node for the base resource
         final var baseNode = mockDependencyNode(baseUri, baseResource);
+
+        // GIVEN a framework type for the base node exists
         mockFrameworkType(baseNode);
+
+        // GIVEN a type specification for the base resource is available
         final var baseTypeSpecifications = ImmutableList.of(mock(ITypeSpecification.class, "base type specification"));
+
+        // GIVEN an accessor for the base resource is available
+        final var baseVersionedUrl = "https://element|1.0.0";
         final var baseAccessor = mockAccessorWithSnapshot(
-                baseResource, "BaseDefinitionName", "https://foo.bar|1.0.0", baseUri, baseTypeSpecifications);
+                baseResource, "BaseDefinitionName", baseVersionedUrl, baseUri, baseTypeSpecifications);
 
-        final var extensionUri = mock(URI.class);
+        // GIVEN an extension with a known URI
+        final var extensionUri = mock(URI.class, "URI of extension");
         final var extensionResource = mockBaseResource(extensionUri);
-        final var extensionNode = mockDependencyNode(extensionUri, extensionResource);
-        final var extensionTypeSpecifications =
-                ImmutableList.of(mock(ITypeSpecification.class, "extension type specification"));
-        final var extensionAccessor = mockAccessorWithSnapshot(
-                extensionResource, "DefinitionName", "https://foo.bar|1.0.0", baseUri, extensionTypeSpecifications);
-        mockClassConfiguration(extensionUri);
 
+        // GIVEN a dependency tree node for the extension resource
+        final var extensionNode = mockDependencyNode(extensionUri, extensionResource);
+
+        // GIVEN a type specification for the extension resource is available
+        final var extensionTypeSpecification = mock(ITypeSpecification.class, "extension type specification");
+        final var extensionTypeSpecifications = ImmutableList.of(extensionTypeSpecification);
+
+        // GIVEN an accessor for the extension resource is available
+        final var extensionVersionedUrl = "https://extension|1.0.0";
+        final var extensionStructureName = "DefinitionName";
+        final var extensionAccessor = mockAccessorWithSnapshot(
+                extensionResource, extensionStructureName, extensionVersionedUrl, baseUri, extensionTypeSpecifications);
+
+        // GIVEN a base definition that can be converted by the framework type locator
+        final var extensionBaseDefinitionText = "Element";
+        final var extensionBaseDefinitionURI = mock(URI.class, "extension base definition");
+        when(extensionAccessor.getBaseDefinition()).thenReturn(Optional.of(extensionBaseDefinitionText));
+        when(this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(extensionBaseDefinitionText))
+                .thenReturn(extensionBaseDefinitionURI);
+
+        // GIVEN a class configuration for the extension exists
+        final var extensionConfiguration = mockClassConfiguration(extensionUri);
+
+        // GIVEN an element tree for the base and extension accessors can be built
         mockElementTree(baseAccessor, extensionAccessor);
 
+        // GIVEN that the introspector determines the extension type to be a complex extension and require a @Block
+        // annotation
         when(this.structureDefinitionIntrospector.getExtensionType(extensionAccessor))
                 .thenReturn(ExtensionType.COMPLEX);
         when(this.structureDefinitionIntrospector.getClassAnnotation(extensionAccessor))
                 .thenReturn(Optional.of(ClassAnnotation.BLOCK));
 
-        mockPackage(extensionUri, "http://some.canonical.url");
+        // WHEN the type information is built
+        final var result = this.builder.buildTypeInformation(this.configuration, extensionNode);
 
-        final var baseTypeInformation = mock(ITypeInformation.class, "base TypeInformation");
-
-        final var result = this.builder.buildTypeInformation(
-                this.configuration, (canonical -> baseTypeInformation), extensionNode);
-        assertThat(result).isPresent();
-        final var typeInformation = result.get();
-        assertThat(typeInformation.getCanonicalURI()).isEqualTo(extensionUri);
-        assertThat(typeInformation.getVersionedCanonicalURI()).isEqualTo("https://foo.bar|1.0.0");
-        assertThat(typeInformation.isGenerated()).isTrue();
-        assertThat(typeInformation.getFrameworkType()).isEmpty();
-        assertThat(typeInformation.getBaseTypeInformation()).contains(baseTypeInformation);
-        assertThat(typeInformation.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
+        // THEN the correct contents must be set
+        assertThat(result).hasValueSatisfying(typeInformation -> {
+            assertThat(typeInformation.getTypeSpecifications()).containsOnly(extensionTypeSpecification);
+            assertThat(typeInformation.getCanonicalURI()).isEqualTo(extensionUri);
+            assertThat(typeInformation.getVersionedCanonicalURI()).isEqualTo(extensionVersionedUrl);
+            assertThat(typeInformation.getParentCanonicalURI()).isEmpty();
+            assertThat(typeInformation.getParentVersionedCanonicalURI()).isEmpty();
+            assertThat(typeInformation.getBaseDefinition()).isEqualTo(extensionBaseDefinitionURI);
+            assertThat(typeInformation.getBaseTypeInformation()).isEmpty();
+            assertThat(typeInformation.getElementId()).isEmpty();
+            assertThat(typeInformation.isGenerated()).isTrue();
+            assertThat(typeInformation.getFrameworkType()).isEmpty();
+            assertThat(typeInformation.getDefinitionName()).isEqualTo(extensionStructureName);
+            // assertThat(typeInformation.getDescription()) - text only, no check
+            assertThat(typeInformation.getClassAnnotation()).contains(ClassAnnotation.BLOCK);
+            assertThat(typeInformation.getTopLevelConfiguration()).contains(extensionConfiguration);
+            assertThat(typeInformation.getNestedConfiguration()).isEmpty();
+            assertThat(typeInformation.getAttributes()).isEmpty();
+            assertThat(typeInformation.getFixedValues()).isEmpty();
+            assertThat(typeInformation.getNestedTypes()).isEmpty();
+        });
     }
 
     @Test
     void test_BuildTypeInformation_ForStructure_IssueGeneratedType()
-            throws GeneratorException, AmbiguousResourceURIException, MalformedURLException, URISyntaxException,
-                    FhirException {
+            throws GeneratorException, URISyntaxException, FhirException {
+        // GIVEN a base resource with a known URI
         final var baseUri = URI.create("Element");
         final var baseResource = mockBaseResource(baseUri);
-        final var baseNode = mockDependencyNode(baseUri, baseResource);
-        mockFrameworkType(baseNode);
-        final var baseTypeSpecifications = ImmutableList.of(mock(ITypeSpecification.class, "base type specification"));
-        final var baseAccessor = mockAccessorWithSnapshot(
-                baseResource, "BaseDefinitionName", "https://foo.bar|1.0.0", baseUri, baseTypeSpecifications);
 
+        // GIVEN a dependency tree node for the base resource
+        final var baseNode = mockDependencyNode(baseUri, baseResource);
+
+        // GIVEN a framework type for the base node exists
+        mockFrameworkType(baseNode);
+
+        // GIVEN a type specification for the base resource is available
+        final var baseTypeSpecifications = ImmutableList.of(mock(ITypeSpecification.class, "base type specification"));
+
+        // GIVEN an accessor for the base resource is available
+        final var baseVersionedUrl = "https://element|1.0.0";
+        final var baseAccessor = mockAccessorWithSnapshot(
+                baseResource, "BaseDefinitionName", baseVersionedUrl, baseUri, baseTypeSpecifications);
+
+        // GIVEN a structure with a known URI
         final var structureUri = mock(URI.class);
         final var structureResource = mockBaseResource(structureUri);
-        final var structureNode = mockDependencyNode(structureUri, structureResource);
-        final var extensionTypeSpecifications =
-                ImmutableList.of(mock(ITypeSpecification.class, "extension type specification"));
-        final var structureAccessor = mockAccessorWithSnapshot(
-                structureResource, "DefinitionName", "https://foo.bar|1.0.0", baseUri, extensionTypeSpecifications);
-        mockClassConfiguration(structureUri);
 
+        // GIVEN a dependency tree node for the structure resource
+        final var structureNode = mockDependencyNode(structureUri, structureResource);
+
+        // GIVEN a type specification for the extension resource is available
+        final var structureTypeSpecification = mock(ITypeSpecification.class, "structure type specification");
+        final var structureTypeSpecifications = ImmutableList.of(structureTypeSpecification);
+
+        // GIVEN an accessor for the extension resource is available
+        final var structureVersionedUrl = "https://extension|1.0.0";
+        final var structureName = "DefinitionName";
+        final var structureAccessor = mockAccessorWithSnapshot(
+                structureResource, structureName, structureVersionedUrl, baseUri, structureTypeSpecifications);
+
+        // GIVEN a base definition that can be converted by the framework type locator
+        final var structureBaseDefinitionText = "Element";
+        final var structureBaseDefinitionURI = mock(URI.class, "structure base definition");
+        when(structureAccessor.getBaseDefinition()).thenReturn(Optional.of(structureBaseDefinitionText));
+        when(this.frameworkTypeLocator.makeAbsoluteStructureDefinitionReference(structureBaseDefinitionText))
+                .thenReturn(structureBaseDefinitionURI);
+
+        // GIVEN a class configuration for the extension exists
+        final var structureConfiguration = mockClassConfiguration(structureUri);
+
+        // GIVEN an element tree for the base and structure accessors can be built
         mockElementTree(baseAccessor, structureAccessor);
 
+        // GIVEN that the introspector determines the structure not to be an extension and require a @Resource
+        // annotation
         when(this.structureDefinitionIntrospector.getExtensionType(structureAccessor))
                 .thenReturn(ExtensionType.NONE);
         when(this.structureDefinitionIntrospector.getClassAnnotation(structureAccessor))
                 .thenReturn(Optional.of(ClassAnnotation.RESOURCE));
 
-        mockPackage(structureUri, "http://some.canonical.url");
+        // WHEN the type information is built
+        final var result = this.builder.buildTypeInformation(this.configuration, structureNode);
 
-        final var baseTypeInformation = mock(ITypeInformation.class, "base TypeInformation");
-
-        final var result = this.builder.buildTypeInformation(
-                this.configuration, (canonical -> baseTypeInformation), structureNode);
-        assertThat(result).isPresent();
-        final var typeInformation = result.get();
-        assertThat(typeInformation.getCanonicalURI()).isEqualTo(structureUri);
-        assertThat(typeInformation.getVersionedCanonicalURI()).isEqualTo("https://foo.bar|1.0.0");
-        assertThat(typeInformation.isGenerated()).isTrue();
-        assertThat(typeInformation.getFrameworkType()).isEmpty();
-        assertThat(typeInformation.getBaseTypeInformation()).contains(baseTypeInformation);
-        assertThat(typeInformation.getClassAnnotation().orElseThrow()).isEqualTo(ClassAnnotation.RESOURCE);
+        // THEN the correct contents must be set
+        assertThat(result).hasValueSatisfying(typeInformation -> {
+            assertThat(typeInformation.getTypeSpecifications()).containsOnly(structureTypeSpecification);
+            assertThat(typeInformation.getCanonicalURI()).isEqualTo(structureUri);
+            assertThat(typeInformation.getVersionedCanonicalURI()).isEqualTo(structureVersionedUrl);
+            assertThat(typeInformation.getParentCanonicalURI()).isEmpty();
+            assertThat(typeInformation.getParentVersionedCanonicalURI()).isEmpty();
+            assertThat(typeInformation.getBaseDefinition()).isEqualTo(structureBaseDefinitionURI);
+            assertThat(typeInformation.getBaseTypeInformation()).isEmpty();
+            assertThat(typeInformation.getElementId()).isEmpty();
+            assertThat(typeInformation.isGenerated()).isTrue();
+            assertThat(typeInformation.getFrameworkType()).isEmpty();
+            assertThat(typeInformation.getDefinitionName()).isEqualTo(structureName);
+            // assertThat(typeInformation.getDescription()) - text only, no check
+            assertThat(typeInformation.getClassAnnotation()).contains(ClassAnnotation.RESOURCE);
+            assertThat(typeInformation.getTopLevelConfiguration()).contains(structureConfiguration);
+            assertThat(typeInformation.getNestedConfiguration()).isEmpty();
+            assertThat(typeInformation.getAttributes()).isEmpty();
+            assertThat(typeInformation.getFixedValues()).isEmpty();
+            assertThat(typeInformation.getNestedTypes()).isEmpty();
+        });
     }
 
     private IBaseResource mockBaseResource(URI uri) {
@@ -383,15 +563,7 @@ class TypeInformationBuilderTest {
         return accessor;
     }
 
-    private void mockPackage(final URI resourceURI, final String packageURL)
-            throws MalformedURLException, URISyntaxException, AmbiguousResourceURIException {
-        final var package2 = mock(IFhirPackage.class);
-        when(package2.getCanonicalURL()).thenReturn(Optional.of(new URI(packageURL).toURL()));
-        when(this.packageRegistry.getPackageOfResource(resourceURI)).thenReturn(Optional.of(package2));
-    }
-
-    private ClassName mockClassConfiguration(final URI structureDefinitionURI) {
-        final var className = mock(ClassName.class, "class of " + structureDefinitionURI);
+    private StructureDefinitionClassConfiguration mockClassConfiguration(final URI structureDefinitionURI) {
         final var classConfiguration =
                 mock(StructureDefinitionClassConfiguration.class, "config of " + structureDefinitionURI);
         when(classConfiguration.getStructureDefinition()).thenReturn(structureDefinitionURI);
@@ -399,7 +571,7 @@ class TypeInformationBuilderTest {
         when(this.configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(classConfiguration));
         when(this.configuration.getStructureDefinition(structureDefinitionURI))
                 .thenReturn(Optional.of(classConfiguration));
-        return className;
+        return classConfiguration;
     }
 
     private void mockElementTree(

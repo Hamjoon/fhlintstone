@@ -20,7 +20,6 @@
 package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.mock;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
 import com.palantir.javapoet.ClassName;
@@ -86,6 +85,7 @@ class TypeInformationConverterIT {
     IGeneratedTypeNameRegistry generatedTypeNameRegistry;
     ITypeMapper typeMapper;
     IElementTreeBuilder elementTreeBuilder;
+    ITypeInformationStore typeInformationStore;
     ITypeInformationBuilder typeInformationBuilder;
 
     MockitoSession mockito;
@@ -131,11 +131,13 @@ class TypeInformationConverterIT {
         this.generatedTypeNameRegistry = new GeneratedTypeNameRegistry();
         this.elementTreeBuilder =
                 new ElementTreeBuilder(accessorProvider, this.structureDefinitionIntrospector, frameworkTypeLocator);
+        this.typeInformationStore = new TypeInformationStore(this.generatedTypeNameRegistry);
         this.typeInformationBuilder = new TypeInformationBuilder(
                 packageRegistry,
                 accessorProvider,
                 frameworkTypeLocator,
                 this.structureDefinitionIntrospector,
+                this.typeInformationStore,
                 this.elementTreeBuilder);
         this.typeMapper = new TypeMapper(accessorProvider, frameworkTypeLocator, this.generatedTypeNameRegistry);
         this.converter =
@@ -616,12 +618,7 @@ class TypeInformationConverterIT {
                 .withResource(targetResource)
                 .build();
         final var typeInformation = this.typeInformationBuilder
-                .buildTypeInformation(
-                        configuration,
-                        (canonical -> mock(
-                                ITypeInformation.class,
-                                String.format("base TypeInformation for canonical URI %s", canonical))),
-                        dependencyNode)
+                .buildTypeInformation(configuration, dependencyNode)
                 .orElseThrow();
         return this.converter.buildGeneratorModel(configuration, typeInformation);
     }

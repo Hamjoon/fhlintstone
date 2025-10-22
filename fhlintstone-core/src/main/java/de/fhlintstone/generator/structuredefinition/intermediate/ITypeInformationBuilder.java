@@ -23,9 +23,7 @@ import de.fhlintstone.fhir.dependencies.IDependencyGraph;
 import de.fhlintstone.fhir.dependencies.IDependencyNode;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.process.config.ProcessConfiguration;
-import java.net.URI;
 import java.util.Optional;
-import java.util.function.Function;
 
 /**
  * Component that takes a node of an {@link IDependencyGraph} and turns it into an instance of {@link ITypeInformation}s
@@ -38,15 +36,10 @@ public interface ITypeInformationBuilder {
      * May return an empty object if no type needs to be generated.
      *
      * @param configuration               the {@link ProcessConfiguration} to use
-     * @param baseTypeInformationSupplier a function that is able to supply an {@link ITypeInformation} object that was
-     *                                    previously generated to represent a base definition with a known canonical URI
      * @param dependencyNode              the {@link IDependencyNode} representing the structure definition
      * @return the {@link ITypeInformation} corresponding to the node
      * @throws GeneratorException
      */
-    Optional<ITypeInformation> buildTypeInformation(
-            ProcessConfiguration configuration,
-            Function<URI, ITypeInformation> baseTypeInformationSupplier,
-            IDependencyNode dependencyNode)
+    Optional<ITypeInformation> buildTypeInformation(ProcessConfiguration configuration, IDependencyNode dependencyNode)
             throws GeneratorException;
 }

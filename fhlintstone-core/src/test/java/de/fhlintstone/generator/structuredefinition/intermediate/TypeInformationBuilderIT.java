@@ -21,9 +21,11 @@ package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
 import ca.uhn.fhir.model.api.annotation.Child;
+import com.google.common.collect.ImmutableList;
 import de.fhlintstone.accessors.AccessorProvider;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
@@ -37,7 +39,9 @@ import de.fhlintstone.fhir.StructureDefinitionIntrospector;
 import de.fhlintstone.fhir.dependencies.DependencyNode;
 import de.fhlintstone.fhir.elements.ElementTreeBuilder;
 import de.fhlintstone.fhir.elements.IElementTreeBuilder;
+import de.fhlintstone.generator.GeneratedTypeNameRegistry;
 import de.fhlintstone.generator.GeneratorException;
+import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.packages.PackageFileException;
@@ -76,6 +80,8 @@ class TypeInformationBuilderIT {
     static IPackageRegistry packageRegistry;
 
     IElementTreeBuilder elementTreeBuilder;
+    IGeneratedTypeNameRegistry generatedTypeNameRegistry;
+    ITypeInformationStore typeInformationStore;
 
     MockitoSession mockito;
 
@@ -119,11 +125,14 @@ class TypeInformationBuilderIT {
                 .startMocking();
         this.elementTreeBuilder =
                 new ElementTreeBuilder(accessorProvider, structureDefinitionIntrospector, frameworkTypeLocator);
+        this.generatedTypeNameRegistry = new GeneratedTypeNameRegistry();
+        this.typeInformationStore = new TypeInformationStore(this.generatedTypeNameRegistry);
         this.builder = new TypeInformationBuilder(
                 packageRegistry,
                 accessorProvider,
                 frameworkTypeLocator,
                 structureDefinitionIntrospector,
+                this.typeInformationStore,
                 this.elementTreeBuilder);
     }
 
@@ -685,19 +694,17 @@ class TypeInformationBuilderIT {
                 "pkg0022, test-extension-level-three , http://hl7.org/fhir/StructureDefinition/Extension",
             },
             nullValues = {"(none)"})
-    void test_BaseTypeInformation(String packageName, String relativeType, String expectedBaseTypeURI)
+    void test_BaseTypeInformation(String packageName, String relativeType, String baseCanonical)
             throws GeneratorException {
+        final var baseCanonicalURI = URI.create(baseCanonical);
+        final var baseTypeInformation = mock(ITypeInformation.class, "base type information");
+        when(baseTypeInformation.getCanonicalURI()).thenReturn(baseCanonicalURI);
+        when(baseTypeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
+
+        this.typeInformationStore.add(baseTypeInformation);
+
         final var typeInformation = buildTypeInformationFor(packageName, relativeType);
-        if (expectedBaseTypeURI == null) {
-            assertThat(typeInformation.getBaseTypeInformation()).isEmpty();
-        } else {
-            assertThat(typeInformation.getBaseTypeInformation()).hasValueSatisfying(base -> {
-                // base is a mock here - see buildTypeInformationFor
-                // construction: (canonical -> mock(ITypeInformation.class, String.format("base TypeInformation for
-                // canonical URI %s", canonical)))
-                assertThat(base.toString()).endsWith(expectedBaseTypeURI);
-            });
-        }
+        assertThat(typeInformation.getBaseTypeInformation()).contains(baseTypeInformation);
     }
 
     // ======================================================================================================
@@ -988,7 +995,6 @@ class TypeInformationBuilderIT {
     void test_FixedPatternValues_FixedValuesInExtensoin() throws GeneratorException {
         final var typeInformation = buildTypeInformationFor("pkg0023", "test-extension-patient");
         final var fixedValues = typeInformation.getFixedValues();
-        assertThat(fixedValues).hasSize(1);
         assertThat(fixedValues).singleElement().satisfies(fixedValue -> {
             assertThat(fixedValue.getElementId()).isEqualTo("Extension.extension:fixedStringField.value[x]");
             assertThat(fixedValue.isComplex()).isFalse();
@@ -1483,13 +1489,6 @@ class TypeInformationBuilderIT {
                 .withResourceType(Optional.of(FhirResourceType.STRUCTURE_DEFINITION))
                 .withResource(targetResource)
                 .build();
-        return this.builder
-                .buildTypeInformation(
-                        configuration,
-                        (canonical -> mock(
-                                ITypeInformation.class,
-                                String.format("base TypeInformation for canonical URI %s", canonical))),
-                        dependencyNode)
-                .orElseThrow();
+        return this.builder.buildTypeInformation(configuration, dependencyNode).orElseThrow();
     }
 }

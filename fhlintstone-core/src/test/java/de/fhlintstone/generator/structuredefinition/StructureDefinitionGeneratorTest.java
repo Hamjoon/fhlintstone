@@ -20,7 +20,6 @@
 package de.fhlintstone.generator.structuredefinition;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -35,6 +34,7 @@ import de.fhlintstone.generator.structuredefinition.code.ITopLevelClass;
 import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformation;
 import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformationBuilder;
 import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformationConverter;
+import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformationStore;
 import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.process.config.ProcessConfiguration;
 import java.util.Optional;
@@ -52,6 +52,9 @@ class StructureDefinitionGeneratorTest {
     ITypeInformationBuilder typeInformationBuilder;
 
     @Mock
+    ITypeInformationStore typeInformationStore;
+
+    @Mock
     ITypeInformationConverter typeInformationConverter;
 
     @Mock
@@ -65,13 +68,16 @@ class StructureDefinitionGeneratorTest {
     private StructureDefinitionGenerator generator;
 
     @BeforeEach
-    void setup() throws GeneratorException {
+    void setup() {
         this.mockito = Mockito.mockitoSession()
                 .initMocks(this)
                 .strictness(Strictness.LENIENT)
                 .startMocking();
         this.generator = new StructureDefinitionGenerator(
-                this.typeInformationBuilder, this.typeInformationConverter, this.codeEmitter);
+                this.typeInformationBuilder,
+                this.typeInformationStore,
+                this.typeInformationConverter,
+                this.codeEmitter);
     }
 
     @AfterEach
@@ -86,7 +92,7 @@ class StructureDefinitionGeneratorTest {
         final var dependencyGraph = mockDependencyGraph(valueSetNode);
 
         this.generator.generate(this.processConfiguration, dependencyGraph);
-        verify(this.typeInformationBuilder, never()).buildTypeInformation(any(), any(), any());
+        verify(this.typeInformationBuilder, never()).buildTypeInformation(any(), any());
         verify(this.typeInformationConverter, never()).buildGeneratorModel(any(), any());
         verify(this.codeEmitter, never()).generate(any());
     }
@@ -99,8 +105,7 @@ class StructureDefinitionGeneratorTest {
 
         final var typeInformation = mock(ITypeInformation.class);
         when(typeInformation.isGenerated()).thenReturn(true);
-        when(this.typeInformationBuilder.buildTypeInformation(
-                        eq(this.processConfiguration), any(), eq(structureDefinitionNode)))
+        when(this.typeInformationBuilder.buildTypeInformation(this.processConfiguration, structureDefinitionNode))
                 .thenReturn(Optional.of(typeInformation));
 
         final var topLevelClass = mock(ITopLevelClass.class);
@@ -108,8 +113,7 @@ class StructureDefinitionGeneratorTest {
                 .thenReturn(topLevelClass);
 
         this.generator.generate(this.processConfiguration, dependencyGraph);
-        verify(this.typeInformationBuilder)
-                .buildTypeInformation(eq(this.processConfiguration), any(), eq(structureDefinitionNode));
+        verify(this.typeInformationBuilder).buildTypeInformation(this.processConfiguration, structureDefinitionNode);
         verify(this.typeInformationConverter).buildGeneratorModel(this.processConfiguration, typeInformation);
         verify(this.codeEmitter).generate(topLevelClass);
     }
@@ -122,8 +126,7 @@ class StructureDefinitionGeneratorTest {
 
         final var typeInformation = mock(ITypeInformation.class);
         when(typeInformation.isGenerated()).thenReturn(false);
-        when(this.typeInformationBuilder.buildTypeInformation(
-                        eq(this.processConfiguration), any(), eq(structureDefinitionNode)))
+        when(this.typeInformationBuilder.buildTypeInformation(this.processConfiguration, structureDefinitionNode))
                 .thenReturn(Optional.of(typeInformation));
 
         final var topLevelClass = mock(ITopLevelClass.class);
@@ -131,8 +134,7 @@ class StructureDefinitionGeneratorTest {
                 .thenReturn(topLevelClass);
 
         this.generator.generate(this.processConfiguration, dependencyGraph);
-        verify(this.typeInformationBuilder)
-                .buildTypeInformation(eq(this.processConfiguration), any(), eq(structureDefinitionNode));
+        verify(this.typeInformationBuilder).buildTypeInformation(this.processConfiguration, structureDefinitionNode);
         verify(this.typeInformationConverter, never()).buildGeneratorModel(any(), any());
         verify(this.codeEmitter, never()).generate(any());
     }
@@ -143,13 +145,11 @@ class StructureDefinitionGeneratorTest {
         when(structureDefinitionNode.getResourceType()).thenReturn(Optional.of(FhirResourceType.STRUCTURE_DEFINITION));
         final var dependencyGraph = mockDependencyGraph(structureDefinitionNode);
 
-        when(this.typeInformationBuilder.buildTypeInformation(
-                        eq(this.processConfiguration), any(), eq(structureDefinitionNode)))
+        when(this.typeInformationBuilder.buildTypeInformation(this.processConfiguration, structureDefinitionNode))
                 .thenReturn(Optional.empty());
 
         this.generator.generate(this.processConfiguration, dependencyGraph);
-        verify(this.typeInformationBuilder)
-                .buildTypeInformation(eq(this.processConfiguration), any(), eq(structureDefinitionNode));
+        verify(this.typeInformationBuilder).buildTypeInformation(this.processConfiguration, structureDefinitionNode);
         verify(this.typeInformationConverter, never()).buildGeneratorModel(any(), any());
         verify(this.codeEmitter, never()).generate(any());
     }
