@@ -43,6 +43,14 @@ public interface IFrameworkTypeLocator {
     Optional<TypeName> determineType(URI resourceURI);
 
     /**
+     * Determines whether the type name given represents a HAPI FHIR framework-supplied type.
+     *
+     * @param type the name of the type to examine
+     * @return <code>true</code> if the type name given represents a HAPI FHIR framework-supplied type
+     */
+    boolean isFrameworkType(TypeName type);
+
+    /**
      * Determines the HAPI types that represent the FHIR types specified as an argument. Note that this method might
      * return multiple types (if the specification lists multiple profiles) or an empty collection if no matching type
      * was found.
@@ -177,7 +185,6 @@ public interface IFrameworkTypeLocator {
      * @see #determineConstructors(TypeName)
      */
     record ConstructorParameter(String name, TypeName type) {}
-    ;
 
     /**
      * Describes a constructor of a framework class.
@@ -185,7 +192,6 @@ public interface IFrameworkTypeLocator {
      * @see #determineConstructors(TypeName)
      */
     record Constructor(ImmutableList<ConstructorParameter> parameters, boolean deprecated) {}
-    ;
 
     /**
      * Determines the constructors of the framework type. This method checks for some special cases (like known

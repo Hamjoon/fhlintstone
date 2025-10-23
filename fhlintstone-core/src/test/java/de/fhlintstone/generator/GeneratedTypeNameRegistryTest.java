@@ -26,12 +26,15 @@ import static org.mockito.Mockito.when;
 
 import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
+import com.palantir.javapoet.ParameterizedTypeName;
 import de.fhlintstone.process.config.NestedClassConfiguration;
 import de.fhlintstone.process.config.ProcessConfiguration;
 import de.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 import de.fhlintstone.process.config.ValueSetEnumConfiguration;
 import java.net.URI;
 import java.util.Optional;
+import org.hl7.fhir.r4.model.Enumeration;
+import org.hl7.fhir.r4.model.Enumerations;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -260,6 +263,7 @@ class GeneratedTypeNameRegistryTest {
         when(nestedClassConfig.getElementId()).thenReturn("The.Element.id");
         when(nestedClassConfig.getClassName()).thenReturn("NestedClassName");
         when(nestedClassConfig.getSuperClass()).thenReturn("foo.bar.SuperClass");
+        when(nestedClassConfig.getSuperTypeName()).thenReturn(Optional.of(ClassName.get("foo.bar", "SuperClass")));
 
         final var structureDefinitionURI = mock(URI.class, "structure definition");
         final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
@@ -305,6 +309,9 @@ class GeneratedTypeNameRegistryTest {
         when(nestedClassConfig.getSuperClass())
                 .thenReturn(
                         "org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.Enumerations.AdministrativeGender>");
+        when(nestedClassConfig.getSuperTypeName())
+                .thenReturn(Optional.of(
+                        ParameterizedTypeName.get(Enumeration.class, Enumerations.AdministrativeGender.class)));
 
         final var structureDefinitionURI = mock(URI.class, "structure definition");
         final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
@@ -323,28 +330,6 @@ class GeneratedTypeNameRegistryTest {
         assertThat(className).hasValueSatisfying(name -> assertThat(name)
                 .hasToString(
                         "org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.Enumerations.AdministrativeGender>"));
-    }
-
-    @Test
-    void test_GetNestedSuperclassName_WithInvalidName() {
-        final var nestedClassConfig = mock(NestedClassConfiguration.class);
-        when(nestedClassConfig.getElementId()).thenReturn("The.Element.id");
-        when(nestedClassConfig.getClassName()).thenReturn("NestedClassName");
-        when(nestedClassConfig.getSuperClass()).thenReturn("\"$0m2th1ng/sWr0n&\"");
-
-        final var structureDefinitionURI = mock(URI.class, "structure definition");
-        final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
-        when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
-        when(structureDefinitionConfig.getClassName()).thenReturn("TheClassName");
-        when(structureDefinitionConfig.getTargetNamespace()).thenReturn(Optional.of("local"));
-        when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of(nestedClassConfig));
-
-        final var processConfig = mock(ProcessConfiguration.class);
-        when(processConfig.getDefaultNamespace()).thenReturn(Optional.empty());
-        when(processConfig.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(processConfig.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(structureDefinitionConfig));
-        assertThatExceptionOfType(GeneratorException.class)
-                .isThrownBy(() -> this.registry.setConfiguration(processConfig));
     }
 
     @Test

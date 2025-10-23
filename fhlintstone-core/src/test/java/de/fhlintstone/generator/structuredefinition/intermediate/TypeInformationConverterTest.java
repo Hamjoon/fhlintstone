@@ -863,6 +863,8 @@ class TypeInformationConverterTest {
         final var resourceURI = URI.create(uri);
         final var attributeType = mock(TypeName.class);
         final var typeAttribute = mock(ITypeAttribute.class);
+        final String elementId = "The.Element.Id";
+        when(typeAttribute.getElementId()).thenReturn(elementId);
         when(typeAttribute.getFhirName()).thenReturn("fhirName");
         when(typeAttribute.getMax()).thenReturn(1);
 
@@ -878,16 +880,16 @@ class TypeInformationConverterTest {
         when(nestedType.getNestedConfiguration()).thenReturn(Optional.of(nestedConfiguration));
         when(nestedType.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.BLOCK));
         final var nestedTypeClassName = mock(ClassName.class, "nestedTypeClassName");
-        when(this.generatedTypeNameRegistry.getNestedClassName(resourceURI, "The.Element.Id"))
+        when(this.generatedTypeNameRegistry.getNestedClassName(resourceURI, elementId))
                 .thenReturn(Optional.of(nestedTypeClassName));
         final var nestedTypeBaseURI = URI.create("http://nested.base");
         when(nestedType.getBaseDefinition()).thenReturn(nestedTypeBaseURI);
         final var nestedTypeSuperclass = ClassName.bestGuess("the.package.NestedSuperclass");
         when(this.generatedTypeNameRegistry.getClassName(nestedTypeBaseURI))
                 .thenReturn(Optional.of(nestedTypeSuperclass));
-        when(this.generatedTypeNameRegistry.getNestedSuperclassName(resourceURI, "The.Element.Id"))
+        when(this.generatedTypeNameRegistry.getNestedSuperclassName(resourceURI, elementId))
                 .thenReturn(Optional.of(nestedTypeSuperclass));
-        when(nestedType.getElementId()).thenReturn(Optional.of("The.Element.Id"));
+        when(nestedType.getElementId()).thenReturn(Optional.of(elementId));
         when(nestedType.getAttributes()).thenReturn(ImmutableList.of(typeAttribute));
         when(nestedType.getFixedValues()).thenReturn(ImmutableList.of());
         when(nestedType.getTopLevelConfiguration()).thenReturn(Optional.of(this.classConfiguration));
@@ -902,9 +904,9 @@ class TypeInformationConverterTest {
         final var frameworkClassName =
                 ClassName.get(BackboneElement.class); // must be a class resolvable for reflection
         final var mappedFrameworkSuperclass = mockMappedType("FrameworkTypeCode", frameworkClassName);
-        when(this.typeMapper.determineFrameworkSuperclass(
-                        this.typeInformation, "The.Element.Id", parentTypeSpecifications))
+        when(this.typeMapper.determineFrameworkSuperclasses(this.typeInformation, typeAttribute))
                 .thenReturn(ImmutableList.of(mappedFrameworkSuperclass));
+        when(this.typeMapper.determineFrameworkSuperclass(nestedType)).thenReturn(mappedFrameworkSuperclass);
         when(this.frameworkTypeLocator.determineConstructors(frameworkClassName))
                 .thenReturn(ImmutableList.of());
 
@@ -916,7 +918,7 @@ class TypeInformationConverterTest {
 
         final var classData = this.converter.buildGeneratorModel(this.processConfiguration, this.typeInformation);
         assertThat(classData.getNestedClasses()).singleElement().satisfies(nestedClass -> {
-            assertThat(nestedClass.getElementId()).contains("The.Element.Id");
+            assertThat(nestedClass.getElementId()).contains(elementId);
             assertThat(nestedClass.getClassName()).isEqualTo(nestedTypeClassName);
             assertThat(nestedClass.getSuperclassName()).isEqualTo(nestedTypeSuperclass);
             assertThat(nestedClass.isAbstractClass()).isFalse();

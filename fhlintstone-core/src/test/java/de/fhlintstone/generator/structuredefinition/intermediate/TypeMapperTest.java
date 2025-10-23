@@ -20,6 +20,7 @@
 package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.fail;
 import static org.mockito.ArgumentMatchers.anyCollection;
 import static org.mockito.ArgumentMatchers.argThat;
@@ -39,8 +40,9 @@ import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.IMappedType;
 import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.accessors.implementations.ITypeSpecification.TypeReference;
-import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
 import de.fhlintstone.fhir.ClassAnnotation;
+import de.fhlintstone.fhir.FhirException;
+import de.fhlintstone.fhir.IStructureDefinitionIntrospector;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import java.net.URI;
@@ -72,6 +74,12 @@ class TypeMapperTest {
     @Mock
     IGeneratedTypeNameRegistry generatedTypeNameRegistry;
 
+    @Mock
+    ITypeInformationStore typeInformationStore;
+
+    @Mock
+    IStructureDefinitionIntrospector structureDefinitionIntrospector;
+
     MockitoSession mockito;
 
     ITypeMapper mapper;
@@ -86,7 +94,10 @@ class TypeMapperTest {
                 TypeMapper.class,
                 withSettings()
                         .useConstructor(
-                                this.accessorProvider, this.frameworkTypeLocator, this.generatedTypeNameRegistry)
+                                this.frameworkTypeLocator,
+                                this.generatedTypeNameRegistry,
+                                this.typeInformationStore,
+                                this.structureDefinitionIntrospector)
                         .defaultAnswer(CALLS_REAL_METHODS));
     }
 
@@ -95,15 +106,17 @@ class TypeMapperTest {
         this.mockito.finishMocking();
     }
 
-    // ======================================================================================================
+    // ================================================================================================================
     // ==
     // == tests for determineAttributeTypes(ITypeInformation typeInformation, ITypeAttribute sourceAttribute)
     // ==
-    // ======================================================================================================
+    // ================================================================================================================
 
     @Test
     void test_determineAttributeTypes_noTypes() {
+        // GIVEN some type information with a know canonical URI
         final var structureCanonical = createURI("http://structure");
+        final var structureTypeInformation = mockTypeInformation(structureCanonical);
 
         // GIVEN an attribute that carries an empty list of type specifications
         final ImmutableList<ITypeSpecification> typeSpecifications = ImmutableList.of();
@@ -119,18 +132,19 @@ class TypeMapperTest {
                 .thenReturn(ImmutableList.of());
 
         // WHEN the attribute type is mapped
-        final var typeInformation = mockTypeInformation(structureCanonical);
-        final var mappedTypes = this.mapper.determineAttributeTypes(typeInformation, sourceAttribute);
+        final var mappedTypes = this.mapper.determineAttributeTypes(structureTypeInformation, sourceAttribute);
 
         // THEN an empty list is expected
         assertThat(mappedTypes).isEmpty();
     }
 
     @Test
-    void test_determineAttributeTypes_singleFrameworkType() {
+    void test_determineAttributeTypes_singleFrameworkType_withTypeCodeOnly() {
+        // GIVEN some type information with a know canonical URI
         final var structureCanonical = createURI("http://structure");
+        final var structureTypeInformation = mockTypeInformation(structureCanonical);
 
-        // GIVEN an attribute that carries a single type specification
+        // GIVEN an attribute that carries a single type specification with a type code only
         final var typeCode = mockTypeReference("TypeCode", createURI("http://type-code"));
         final var typeSpecifications = ImmutableList.of(mockTypeSpecification(typeCode));
         final var sourceAttribute = mockSourceAttribute("The.Element.ID", typeSpecifications);
@@ -144,10 +158,12 @@ class TypeMapperTest {
         final var frameworkType = mock(IMappedType.class, "framework type");
         when(this.frameworkTypeLocator.determineFrameworkTypes(typeSpecifications))
                 .thenReturn(ImmutableList.of(frameworkType));
+        // NOTE: Since the distinction between type code and profile canonicalURI is handled by the
+        // (mocked) IFrameworkTypeLocator here, a separate test case that includes a profile URI
+        // is not necessary.
 
         // WHEN the attribute type is mapped
-        final var typeInformation = mockTypeInformation(structureCanonical);
-        final var mappedTypes = this.mapper.determineAttributeTypes(typeInformation, sourceAttribute);
+        final var mappedTypes = this.mapper.determineAttributeTypes(structureTypeInformation, sourceAttribute);
 
         // THEN the framework type is expected as the single result
         assertThat(mappedTypes).singleElement().isEqualTo(frameworkType);
@@ -155,7 +171,9 @@ class TypeMapperTest {
 
     @Test
     void test_determineAttributeTypes_multipleFrameworkTypes() {
+        // GIVEN some type information with a know canonical URI
         final var structureCanonical = createURI("http://structure");
+        final var structureTypeInformation = mockTypeInformation(structureCanonical);
 
         // GIVEN an attribute that carries a single type specification
         final var typeCode = mockTypeReference("TypeCode", createURI("http://type-code"));
@@ -174,8 +192,7 @@ class TypeMapperTest {
                 .thenReturn(ImmutableList.of(frameworkType1, frameworkType2));
 
         // WHEN the attribute type is mapped
-        final var typeInformation = mockTypeInformation(structureCanonical);
-        final var mappedTypes = this.mapper.determineAttributeTypes(typeInformation, sourceAttribute);
+        final var mappedTypes = this.mapper.determineAttributeTypes(structureTypeInformation, sourceAttribute);
 
         // THEN the two framework types are expected as result
         assertThat(mappedTypes).containsOnly(frameworkType1, frameworkType2);
@@ -183,7 +200,9 @@ class TypeMapperTest {
 
     @Test
     void test_determineAttributeTypes_singleTopLevelType_withTypeCodeOnly() {
+        // GIVEN some type information with a know canonical URI
         final var structureCanonical = createURI("http://structure");
+        final var structureTypeInformation = mockTypeInformation(structureCanonical);
 
         // GIVEN an attribute that carries a single type specification with a type code only
         final var typeCodeURI = createURI("http://type-code");
@@ -209,8 +228,7 @@ class TypeMapperTest {
                 .thenReturn(ImmutableList.of());
 
         // WHEN the attribute type is mapped
-        final var typeInformation = mockTypeInformation(structureCanonical);
-        final var mappedTypes = this.mapper.determineAttributeTypes(typeInformation, sourceAttribute);
+        final var mappedTypes = this.mapper.determineAttributeTypes(structureTypeInformation, sourceAttribute);
 
         // THEN the single result must contain the correct information
         assertThat(mappedTypes).singleElement().satisfies(mappedType -> {
@@ -224,7 +242,9 @@ class TypeMapperTest {
 
     @Test
     void test_determineAttributeTypes_singleTopLevelType_withProfile() {
+        // GIVEN some type information with a know canonical URI
         final var structureCanonical = createURI("http://structure");
+        final var structureTypeInformation = mockTypeInformation(structureCanonical);
 
         // GIVEN an attribute that carries a single type specification with a type code and a profile
         final var typeCodeURI = createURI("http://type-code");
@@ -256,8 +276,7 @@ class TypeMapperTest {
                 .thenReturn(ImmutableList.of());
 
         // WHEN the attribute type is mapped
-        final var typeInformation = mockTypeInformation(structureCanonical);
-        final var mappedTypes = this.mapper.determineAttributeTypes(typeInformation, sourceAttribute);
+        final var mappedTypes = this.mapper.determineAttributeTypes(structureTypeInformation, sourceAttribute);
 
         // THEN the single result must contain the correct information
         assertThat(mappedTypes).singleElement().satisfies(mappedType -> {
@@ -271,7 +290,9 @@ class TypeMapperTest {
 
     @Test
     void test_determineAttributeTypes_singleNestedType_withTypeCodeOnly() {
+        // GIVEN some type information with a know canonical URI
         final var structureCanonical = createURI("http://structure");
+        final var structureTypeInformation = mockTypeInformation(structureCanonical);
 
         // GIVEN an attribute that carries a single type specification with a type code only
         final var typeCodeURI = createURI("http://type-code");
@@ -294,8 +315,7 @@ class TypeMapperTest {
                 .thenReturn(ImmutableList.of());
 
         // WHEN the attribute type is mapped
-        final var typeInformation = mockTypeInformation(structureCanonical);
-        final var mappedTypes = this.mapper.determineAttributeTypes(typeInformation, sourceAttribute);
+        final var mappedTypes = this.mapper.determineAttributeTypes(structureTypeInformation, sourceAttribute);
 
         // THEN the single result must contain the correct information
         assertThat(mappedTypes).singleElement().satisfies(mappedType -> {
@@ -309,7 +329,9 @@ class TypeMapperTest {
 
     @Test
     void test_determineAttributeTypes_singleNestedType_withProfile() {
+        // GIVEN some type information with a know canonical URI
         final var structureCanonical = createURI("http://structure");
+        final var structureTypeInformation = mockTypeInformation(structureCanonical);
 
         // GIVEN an attribute that carries a single type specification with a type code and a profile
         final var typeCodeURI = createURI("http://type-code");
@@ -334,8 +356,7 @@ class TypeMapperTest {
                 .thenReturn(ImmutableList.of());
 
         // WHEN the attribute type is mapped
-        final var typeInformation = mockTypeInformation(structureCanonical);
-        final var mappedTypes = this.mapper.determineAttributeTypes(typeInformation, sourceAttribute);
+        final var mappedTypes = this.mapper.determineAttributeTypes(structureTypeInformation, sourceAttribute);
 
         // THEN the single result must contain the correct information
         assertThat(mappedTypes).singleElement().satisfies(mappedType -> {
@@ -347,15 +368,14 @@ class TypeMapperTest {
         });
     }
 
-    // ======================================================================================================
+    // ================================================================================================================
     // ==
     // == tests for determineSuperclass(ITypeInformation typeInformation)
     // ==
-    // ======================================================================================================
+    // ================================================================================================================
 
     @Test
     void test_determineSuperclass_singleFrameworkType_forResource() throws GeneratorException {
-
         // GIVEN a resource that refers to a base definition
         final var typeInformation = mockTypeInformation(createURI("http://structure"));
         final var baseCanonical = createURI("http://base");
@@ -388,7 +408,6 @@ class TypeMapperTest {
 
     @Test
     void test_determineSuperclass_singleFrameworkType_forDatatype() throws GeneratorException {
-
         // GIVEN a datatype that refers to a base definition
         final var typeInformation = mockTypeInformation(createURI("http://structure"));
         final var baseCanonical = createURI("http://base");
@@ -421,7 +440,6 @@ class TypeMapperTest {
 
     @Test
     void test_determineSuperclass_singleFrameworkType_forBlock() throws GeneratorException {
-
         // GIVEN a block type that refers to a base definition
         final var typeInformation = mockTypeInformation(createURI("http://structure"));
         final var baseCanonical = createURI("http://base");
@@ -448,7 +466,6 @@ class TypeMapperTest {
 
     @Test
     void test_determineSuperclass_singleTopLevelType() throws GeneratorException {
-
         // GIVEN a structure that refers to a base definition
         final var typeInformation = mockTypeInformation(createURI("http://structure"));
         final var baseCanonical = createURI("http://base");
@@ -472,334 +489,368 @@ class TypeMapperTest {
         assertThat(mappedType.getType()).isEqualTo(baseClassName);
     }
 
-    // ======================================================================================================
+    @Test
+    void test_determineSuperclass_missingFrameworkType() {
+        // GIVEN a resource that refers to a base definition
+        final var typeInformation = mockTypeInformation(createURI("http://structure"));
+        final var baseCanonical = createURI("http://base");
+        when(typeInformation.getBaseDefinition()).thenReturn(baseCanonical);
+        when(typeInformation.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.RESOURCE));
+
+        // GIVEN that no generated type is configured for the base definition
+        stubNonFrameworkType(baseCanonical);
+
+        // GIVEN that no framework type is available for the base definition
+        when(this.frameworkTypeLocator.determineFrameworkTypes(anyCollection())).thenReturn(ImmutableList.of());
+
+        // WHEN the superclass is determined
+        // THEN an error must be thrown
+        assertThatExceptionOfType(GeneratorException.class)
+                .isThrownBy(() -> this.mapper.determineSuperclass(typeInformation));
+    }
+
+    @Test
+    void test_determineSuperclass_multipleFrameworkTypes() {
+        // GIVEN a resource that refers to a base definition
+        final var typeInformation = mockTypeInformation(createURI("http://structure"));
+        final var baseCanonical = createURI("http://base");
+        when(typeInformation.getBaseDefinition()).thenReturn(baseCanonical);
+        when(typeInformation.getClassAnnotation()).thenReturn(Optional.of(ClassAnnotation.RESOURCE));
+
+        // GIVEN that no generated type is configured for the base definition
+        when(this.generatedTypeNameRegistry.getClassName(baseCanonical)).thenReturn(Optional.empty());
+
+        // GIVEN that TWO framework types that are available for the base definition
+        final var frameworkType1 = mock(IMappedType.class, "framework type 1");
+        final var frameworkType2 = mock(IMappedType.class, "framework type 2");
+        stubFrameworkType(baseCanonical, frameworkType1, frameworkType2);
+
+        // WHEN the superclass is determined
+        // THEN an error must be thrown
+        assertThatExceptionOfType(GeneratorException.class)
+                .isThrownBy(() -> this.mapper.determineSuperclass(typeInformation));
+    }
+
+    // ================================================================================================================
     // ==
     // == tests for determineFrameworkSuperclass(ITypeInformation typeInformation)
     // ==
-    // ======================================================================================================
+    // ================================================================================================================
 
     @Test
     void test_determineFrameworkSuperclassForType_frameworkType() throws GeneratorException {
+        // GIVEN a framework type
+        final var frameworkTypeCanonical = createURI("http://target");
+        final var frameworkTypeName = mock(TypeName.class, "framework type");
 
-        // GIVEN a canonical that directly resolves to a framework type
-        final var typeCanonical = createURI("http://target");
-        final var frameworkType = mock(IMappedType.class, "framework type");
-        stubFrameworkType(typeCanonical, frameworkType);
+        // GIVEN a known type code
+        final var typeCodeText = "TypeCode";
+        final var typeCodeCanonical = mock(URI.class, "type code canonical");
+        final var typeCode = mock(ITypeSpecification.TypeReference.class, "type code reference");
+        when(typeCode.code()).thenReturn(typeCodeText);
+        when(typeCode.canonical()).thenReturn(typeCodeCanonical);
 
-        // GIVEN a type information for the target type
-        final var typeInformation = mockTypeInformation(typeCanonical);
+        // GIVEN a type specification with a known type code and without profiles
+        final var typeSpecification = mock(ITypeSpecification.class, "source type specification");
+        when(typeSpecification.getTypeCode()).thenReturn(typeCode);
+        when(typeSpecification.hasProfiles()).thenReturn(false);
+        when(typeSpecification.getProfiles()).thenReturn(ImmutableList.of());
+
+        // GIVEN a type information that refers to the framework type and carries the type specification
+        final var frameworkTypeInformation = mockTypeInformation(frameworkTypeCanonical);
+        when(frameworkTypeInformation.isGenerated()).thenReturn(false);
+        when(frameworkTypeInformation.getFrameworkType()).thenReturn(Optional.of(frameworkTypeName));
+        when(frameworkTypeInformation.getTypeSpecifications()).thenReturn(ImmutableList.of(typeSpecification));
 
         // WHEN the framework superclass is determined
-        final var superclass = this.mapper.determineFrameworkSuperclass(typeInformation);
+        final var mappedType = this.mapper.determineFrameworkSuperclass(frameworkTypeInformation);
 
         // THEN it must match the supplied type
-        assertThat(superclass).isEqualTo(frameworkType);
+        assertThat(mappedType.getTypeCode()).isEqualTo(typeCodeText);
+        assertThat(mappedType.getTypeCodeURI()).isEqualTo(typeCodeCanonical);
+        assertThat(mappedType.getProfile()).isEmpty();
+        assertThat(mappedType.getProfileURI()).isEmpty();
+        assertThat(mappedType.getType()).isEqualTo(frameworkTypeName);
+    }
+
+    @Test
+    void test_determineFrameworkSuperclassForType_extensionType() throws GeneratorException {
+        // GIVEN a framework type
+        final var frameworkTypeCanonical = createURI("http://target");
+
+        // GIVEN the extension and bacbone element types known to the framework type locator
+        final var extensionTypeName = mock(TypeName.class, "extension type");
+        final var backboneElementTypeName = mock(TypeName.class, "backbone element type");
+        when(this.frameworkTypeLocator.getBackboneElementType()).thenReturn(backboneElementTypeName);
+        when(this.frameworkTypeLocator.getExtensionType()).thenReturn(extensionTypeName);
+
+        // GIVEN a known type code
+        final var typeCodeText = "TypeCode";
+        final var typeCodeCanonical = mock(URI.class, "type code canonical");
+        final var typeCode = mock(ITypeSpecification.TypeReference.class, "type code reference");
+        when(typeCode.code()).thenReturn(typeCodeText);
+        when(typeCode.canonical()).thenReturn(typeCodeCanonical);
+
+        // GIVEN a type specification with a known type code and without profiles
+        final var typeSpecification = mock(ITypeSpecification.class, "source type specification");
+        when(typeSpecification.getTypeCode()).thenReturn(typeCode);
+        when(typeSpecification.hasProfiles()).thenReturn(false);
+        when(typeSpecification.getProfiles()).thenReturn(ImmutableList.of());
+
+        // GIVEN a type information that refers to the framework type and carries the type specification
+        final var frameworkTypeInformation = mockTypeInformation(frameworkTypeCanonical);
+        when(frameworkTypeInformation.isGenerated()).thenReturn(false);
+        when(frameworkTypeInformation.getFrameworkType()).thenReturn(Optional.of(extensionTypeName));
+        when(frameworkTypeInformation.getTypeSpecifications()).thenReturn(ImmutableList.of(typeSpecification));
+
+        // WHEN the framework superclass is determined
+        final var mappedType = this.mapper.determineFrameworkSuperclass(frameworkTypeInformation);
+
+        // THEN it must match the supplied type
+        assertThat(mappedType.getTypeCode()).isEqualTo(typeCodeText);
+        assertThat(mappedType.getTypeCodeURI()).isEqualTo(typeCodeCanonical);
+        assertThat(mappedType.getProfile()).isEmpty();
+        assertThat(mappedType.getProfileURI()).isEmpty();
+        assertThat(mappedType.getType()).isEqualTo(backboneElementTypeName);
+    }
+
+    @Test
+    void test_determineFrameworkSuperclassForType_frameworkType_withMissingTypeSpecification() {
+        // GIVEN a framework type
+        final var frameworkTypeCanonical = createURI("http://target");
+        final var frameworkTypeName = mock(TypeName.class, "framework type");
+
+        // GIVEN a type information that refers to the framework type and carries the type specification
+        final var frameworkTypeInformation = mockTypeInformation(frameworkTypeCanonical);
+        when(frameworkTypeInformation.isGenerated()).thenReturn(false);
+        when(frameworkTypeInformation.getFrameworkType()).thenReturn(Optional.of(frameworkTypeName));
+        when(frameworkTypeInformation.getTypeSpecifications()).thenReturn(ImmutableList.of());
+
+        // WHEN the framework superclass is determined
+        // THEN an exception must be thrown
+        assertThatExceptionOfType(GeneratorException.class)
+                .isThrownBy(() -> this.mapper.determineFrameworkSuperclass(frameworkTypeInformation));
+    }
+
+    @Test
+    void test_determineFrameworkSuperclassForType_frameworkType_withMultipleProfiles() {
+        // GIVEN a framework type
+        final var frameworkTypeCanonical = createURI("http://target");
+        final var frameworkTypeName = mock(TypeName.class, "framework type");
+
+        // GIVEN a known type code
+        final var typeCodeText = "TypeCode";
+        final var typeCodeCanonical = mock(URI.class, "type code canonical");
+        final var typeCode = mock(ITypeSpecification.TypeReference.class, "type code reference");
+        when(typeCode.code()).thenReturn(typeCodeText);
+        when(typeCode.canonical()).thenReturn(typeCodeCanonical);
+
+        // GIVEN two profile references
+        final var profile1 = mockTypeReference("profile1", createURI("http://profile1"));
+        final var profile2 = mockTypeReference("profile2", createURI("http://profile2"));
+
+        // GIVEN a type specification with a known type code and with multiple profiles
+        final var typeSpecification = mock(ITypeSpecification.class, "source type specification");
+        when(typeSpecification.getTypeCode()).thenReturn(typeCode);
+        when(typeSpecification.hasProfiles()).thenReturn(true);
+        when(typeSpecification.getProfiles()).thenReturn(ImmutableList.of(profile1, profile2));
+
+        // GIVEN a type information that refers to the framework type and carries the type specification
+        final var frameworkTypeInformation = mockTypeInformation(frameworkTypeCanonical);
+        when(frameworkTypeInformation.isGenerated()).thenReturn(false);
+        when(frameworkTypeInformation.getFrameworkType()).thenReturn(Optional.of(frameworkTypeName));
+        when(frameworkTypeInformation.getTypeSpecifications()).thenReturn(ImmutableList.of(typeSpecification));
+
+        // WHEN the framework superclass is determined
+        // THEN an exception must be thrown
+        assertThatExceptionOfType(GeneratorException.class)
+                .isThrownBy(() -> this.mapper.determineFrameworkSuperclass(frameworkTypeInformation));
     }
 
     @Test
     void test_determineFrameworkSuperclassForType_directSupertype() throws GeneratorException {
-        final var frameworkType = mock(IMappedType.class, "framework type");
+        // GIVEN a framework type
+        final var frameworkTypeCanonical = createURI("http://target");
+        final var frameworkTypeName = mock(TypeName.class, "framework type");
 
-        // GIVEN a base canonical that resolves to a framework type
-        final String baseURI = "http://base";
-        final var baseCanonical = createURI(baseURI);
-        stubFrameworkType(baseCanonical, frameworkType);
+        // GIVEN a known type code
+        final var typeCodeText = "TypeCode";
+        final var typeCodeCanonical = mock(URI.class, "type code canonical");
+        final var typeCode = mock(ITypeSpecification.TypeReference.class, "type code reference");
+        when(typeCode.code()).thenReturn(typeCodeText);
+        when(typeCode.canonical()).thenReturn(typeCodeCanonical);
 
-        // GIVEN a target type (identified by its canonical) that does not resolve to a framework type
-        final var targetCanonical = createURI("http://target");
-        stubNonFrameworkType(targetCanonical);
+        // GIVEN a type specification with a known type code and without profiles
+        final var typeSpecification = mock(ITypeSpecification.class, "source type specification");
+        when(typeSpecification.getTypeCode()).thenReturn(typeCode);
+        when(typeSpecification.hasProfiles()).thenReturn(false);
+        when(typeSpecification.getProfiles()).thenReturn(ImmutableList.of());
 
-        // GIVEN a generated class name for the target type
-        when(this.generatedTypeNameRegistry.getClassName(targetCanonical))
-                .thenReturn(Optional.of(mock(ClassName.class, "class name of type")));
+        // GIVEN a type information that refers to the framework type and carries the type specification
+        final var frameworkTypeInformation = mockTypeInformation(frameworkTypeCanonical);
+        when(frameworkTypeInformation.isGenerated()).thenReturn(false);
+        when(frameworkTypeInformation.getFrameworkType()).thenReturn(Optional.of(frameworkTypeName));
+        when(frameworkTypeInformation.getTypeSpecifications()).thenReturn(ImmutableList.of(typeSpecification));
 
-        // GIVEN a StructureDefinition accessor for the target type that returns the base canonical as base definition
-        final var targetAccessor = mock(IStructureDefinitionAccessor.class, "accessor for type");
-        when(targetAccessor.getBaseDefinition()).thenReturn(Optional.of(baseURI));
-        when(this.accessorProvider.provideStructureDefinitionAccessor(targetCanonical))
-                .thenReturn(targetAccessor);
-
-        // GIVEN a type information for the target type that returns the base canonical as base definition
-        final var targetTypeInformation = mockTypeInformation(targetCanonical);
-        when(targetTypeInformation.getBaseDefinition()).thenReturn(baseCanonical);
+        // GIVEN a subtype of the framework type that refers to the parent type
+        final var subtypeCanonical = createURI("http://subtype");
+        final var subtypeInformation = mockTypeInformation(subtypeCanonical);
+        when(subtypeInformation.isGenerated()).thenReturn(true);
+        when(subtypeInformation.getBaseTypeInformation()).thenReturn(Optional.of(frameworkTypeInformation));
 
         // WHEN the framework superclass is determined
-        final var superclass = this.mapper.determineFrameworkSuperclass(targetTypeInformation);
+        final var mappedType = this.mapper.determineFrameworkSuperclass(subtypeInformation);
 
         // THEN it must match the supplied type
-        assertThat(superclass).isEqualTo(frameworkType);
+        assertThat(mappedType.getTypeCode()).isEqualTo(typeCodeText);
+        assertThat(mappedType.getTypeCodeURI()).isEqualTo(typeCodeCanonical);
+        assertThat(mappedType.getProfile()).isEmpty();
+        assertThat(mappedType.getProfileURI()).isEmpty();
+        assertThat(mappedType.getType()).isEqualTo(frameworkTypeName);
+    }
+
+    @Test
+    void test_determineFrameworkSuperclassForType_directSupertype_withMissingBaseType() {
+        // GIVEN a type information that is missing a base type
+        final var typeInformationCanonical = createURI("http://subtype");
+        final var typeInformationInformation = mockTypeInformation(typeInformationCanonical);
+        when(typeInformationInformation.isGenerated()).thenReturn(true);
+        when(typeInformationInformation.getBaseTypeInformation()).thenReturn(Optional.empty());
+
+        // WHEN the framework superclass is determined
+        // THEN an exception must be thrown
+        assertThatExceptionOfType(GeneratorException.class)
+                .isThrownBy(() -> this.mapper.determineFrameworkSuperclass(typeInformationInformation));
     }
 
     @Test
     void test_determineFrameworkSuperclassForType_indirectSupertype() throws GeneratorException {
-        final var frameworkType = mock(IMappedType.class, "framework type");
+        // GIVEN a framework type
+        final var frameworkTypeCanonical = createURI("http://target");
+        final var frameworkTypeName = mock(TypeName.class, "framework type");
 
-        // GIVEN a base canonical that resolves to a framework type
-        final String baseURI = "http://base";
-        final var baseCanonical = createURI(baseURI);
-        stubFrameworkType(baseCanonical, frameworkType);
+        // GIVEN a known type code
+        final var typeCodeText = "TypeCode";
+        final var typeCodeCanonical = mock(URI.class, "type code canonical");
+        final var typeCode = mock(ITypeSpecification.TypeReference.class, "type code reference");
+        when(typeCode.code()).thenReturn(typeCodeText);
+        when(typeCode.canonical()).thenReturn(typeCodeCanonical);
 
-        // GIVEN an intermediate supertype that does not resolve to a framework type
-        final var supertypeCanonical = createURI("http://super");
-        stubNonFrameworkType(supertypeCanonical);
+        // GIVEN a type specification with a known type code and without profiles
+        final var typeSpecification = mock(ITypeSpecification.class, "source type specification");
+        when(typeSpecification.getTypeCode()).thenReturn(typeCode);
+        when(typeSpecification.hasProfiles()).thenReturn(false);
+        when(typeSpecification.getProfiles()).thenReturn(ImmutableList.of());
 
-        // GIVEN a generated class name for the intermediate supertype
-        when(this.generatedTypeNameRegistry.getClassName(supertypeCanonical))
-                .thenReturn(Optional.of(mock(ClassName.class, "class name of supertype")));
+        // GIVEN a type information that refers to the framework type and carries the type specification
+        final var frameworkTypeInformation = mockTypeInformation(frameworkTypeCanonical);
+        when(frameworkTypeInformation.isGenerated()).thenReturn(false);
+        when(frameworkTypeInformation.getFrameworkType()).thenReturn(Optional.of(frameworkTypeName));
+        when(frameworkTypeInformation.getTypeSpecifications()).thenReturn(ImmutableList.of(typeSpecification));
 
-        // GIVEN a StructureDefinition accessor for the intermediate supertype that returns the base canonical as base
-        // definition
-        final var supertypeAccessor = mock(IStructureDefinitionAccessor.class, "accessor for supertype");
-        when(supertypeAccessor.getBaseDefinition()).thenReturn(Optional.of(baseURI));
-        when(this.accessorProvider.provideStructureDefinitionAccessor(supertypeCanonical))
-                .thenReturn(supertypeAccessor);
+        // GIVEN an intermediate type as subtype of the framework type that refers to the parent type
+        final var intermediateTypeCanonical = createURI("http://intermediate");
+        final var intermediateTypeInformation = mockTypeInformation(intermediateTypeCanonical);
+        when(intermediateTypeInformation.isGenerated()).thenReturn(true);
+        when(intermediateTypeInformation.getBaseTypeInformation()).thenReturn(Optional.of(frameworkTypeInformation));
 
-        // GIVEN a target type (identified by its canonical) that does not resolve to a framework type
-        final var targetCanonical = createURI("http://target");
-        stubNonFrameworkType(targetCanonical);
-
-        // GIVEN a generated class name for the target type
-        when(this.generatedTypeNameRegistry.getClassName(targetCanonical))
-                .thenReturn(Optional.of(mock(ClassName.class, "class name of type")));
-
-        // GIVEN a StructureDefinition accessor for the target type that returns the supertype canonical as base
-        // definition
-        final var targetAccessor = mock(IStructureDefinitionAccessor.class, "accessor for type");
-        when(targetAccessor.getBaseDefinition()).thenReturn(Optional.of("http://super"));
-        when(this.accessorProvider.provideStructureDefinitionAccessor(targetCanonical))
-                .thenReturn(targetAccessor);
-
-        // GIVEN a type information for the target type that returns the supertype canonical as base definition
-        final var targetTypeInformation = mockTypeInformation(targetCanonical);
-        when(targetTypeInformation.getBaseDefinition()).thenReturn(supertypeCanonical);
+        // GIVEN a subtype that refers to the intermediate type
+        final var subtypeCanonical = createURI("http://subtype");
+        final var subtypeInformation = mockTypeInformation(subtypeCanonical);
+        when(subtypeInformation.isGenerated()).thenReturn(true);
+        when(subtypeInformation.getBaseTypeInformation()).thenReturn(Optional.of(intermediateTypeInformation));
 
         // WHEN the framework superclass is determined
-        final var superclass = this.mapper.determineFrameworkSuperclass(targetTypeInformation);
+        final var mappedType = this.mapper.determineFrameworkSuperclass(subtypeInformation);
 
         // THEN it must match the supplied type
-        assertThat(superclass).isEqualTo(frameworkType);
+        assertThat(mappedType.getTypeCode()).isEqualTo(typeCodeText);
+        assertThat(mappedType.getTypeCodeURI()).isEqualTo(typeCodeCanonical);
+        assertThat(mappedType.getProfile()).isEmpty();
+        assertThat(mappedType.getProfileURI()).isEmpty();
+        assertThat(mappedType.getType()).isEqualTo(frameworkTypeName);
     }
 
-    // ======================================================================================================
+    // ================================================================================================================
     // ==
-    // == tests for determineFrameworkSuperclass(ITypeInformation typeInformation, ITypeAttribute sourceAttribute)
+    // == tests for determineFrameworkSuperclasses(ITypeInformation typeInformation, ITypeAttribute sourceAttribute)
     // ==
-    // ======================================================================================================
+    // ================================================================================================================
 
     @Test
-    void test_determineFrameworkSuperclassForAttribute_configuredNestedClassWithTypeCode() throws GeneratorException {
+    void test_determineFrameworkSuperclassForAttribute_configuredNestedClass() throws GeneratorException {
         // GIVEN a representation of a parent StructureDefinition
         final var structureCanonical = createURI("http://structure");
         final var typeInformation = mockTypeInformation(structureCanonical);
 
         // GIVEN an attribute that carries a single type specification with a type code only
         final var typeCodeURI = createURI("http://type-code");
-        final var typeName = "TypeCode";
+        final var typeCodeName = "TypeCode";
         final var typeSpecifications =
-                ImmutableList.of(mockTypeSpecification(mockTypeReference(typeName, typeCodeURI)));
-        final var sourceAttribute = mockSourceAttribute("The.Element.ID", typeSpecifications);
+                ImmutableList.of(mockTypeSpecification(mockTypeReference(typeCodeName, typeCodeURI)));
+        final var elementId = "The.Element.ID";
+        final var sourceAttribute = mockSourceAttribute(elementId, typeSpecifications);
 
-        // GIVEN a nested type and supertype is configured for the element
-        final var nestedType = mock(ClassName.class, "nested type");
-        when(this.generatedTypeNameRegistry.getNestedClassName(structureCanonical, "The.Element.ID"))
-                .thenReturn(Optional.of(nestedType));
-        final var nestedSupertype = mock(ClassName.class, "nested supertype");
-        when(this.generatedTypeNameRegistry.getNestedSuperclassName(structureCanonical, "The.Element.ID"))
-                .thenReturn(Optional.of(nestedSupertype));
+        // GIVEN a mapped type with an accessible type name
+        final var typeName = mock(TypeName.class, "type name");
+        final var mappedType = mock(IMappedType.class, "mapped type");
+        when(mappedType.getType()).thenReturn(typeName);
+
+        // GIVEN a nested type is configured for the element
+        final var nestedTypeInformation = mockTypeInformation(createURI("http://nested"));
+        when(nestedTypeInformation.getElementId()).thenReturn(Optional.of(elementId));
+        when(typeInformation.getNestedTypes()).thenReturn(ImmutableList.of(nestedTypeInformation));
+
+        // GIVEN that resolving the framework superclass returns the mapped type
+        doReturn(mappedType).when(this.mapper).determineFrameworkSuperclass(nestedTypeInformation);
 
         // WHEN the framework superclasses are determined
-        final var superclasses = this.mapper.determineFrameworkSuperclass(typeInformation, sourceAttribute);
+        final var superclasses = this.mapper.determineFrameworkSuperclasses(typeInformation, sourceAttribute);
 
         // THEN they must only contain the configured type
-        assertThat(superclasses).singleElement().satisfies(mappedType -> {
-            assertThat(mappedType.getTypeCode()).isEqualTo(typeName);
-            assertThat(mappedType.getTypeCodeURI()).isEqualTo(typeCodeURI);
-            assertThat(mappedType.getProfile()).isEmpty();
-            assertThat(mappedType.getProfileURI()).isEmpty();
-            assertThat(mappedType.getType()).isEqualTo(nestedSupertype);
-        });
+        assertThat(superclasses).containsOnly(mappedType);
     }
 
     @Test
-    void test_determineFrameworkSuperclassForAttribute_configuredNestedClassWithProfile() throws GeneratorException {
-
-        // GIVEN a representation of a parent StructureDefinition
-        final var structureCanonical = createURI("http://structure");
-        final var typeInformation = mockTypeInformation(structureCanonical);
-
-        // GIVEN an attribute that carries a single type specification with a type code and a profile
-        final var typeCodeURI = createURI("http://type-code");
-        final var typeName = "TypeCode";
-        final var profileURI = createURI("http://profile");
-        final var profileName = "Profile";
-        final var typeSpecifications = ImmutableList.of(mockTypeSpecification(
-                mockTypeReference(typeName, typeCodeURI), mockTypeReference(profileName, profileURI)));
-        final var sourceAttribute = mockSourceAttribute("The.Element.ID", typeSpecifications);
-
-        // GIVEN a nested type and supertype is configured for the element
-        final var nestedType = mock(ClassName.class, "nested type");
-        when(this.generatedTypeNameRegistry.getNestedClassName(structureCanonical, "The.Element.ID"))
-                .thenReturn(Optional.of(nestedType));
-        final var nestedSupertype = mock(ClassName.class, "nested supertype");
-        when(this.generatedTypeNameRegistry.getNestedSuperclassName(structureCanonical, "The.Element.ID"))
-                .thenReturn(Optional.of(nestedSupertype));
-
-        // WHEN the framework superclasses are determined
-        final var superclasses = this.mapper.determineFrameworkSuperclass(typeInformation, sourceAttribute);
-
-        // THEN they must only contain the configured type
-        assertThat(superclasses).singleElement().satisfies(mappedType -> {
-            assertThat(mappedType.getTypeCode()).isEqualTo(typeName);
-            assertThat(mappedType.getTypeCodeURI()).isEqualTo(typeCodeURI);
-            assertThat(mappedType.getProfile()).contains(profileName);
-            assertThat(mappedType.getProfileURI()).contains(profileURI);
-            assertThat(mappedType.getType()).isEqualTo(nestedSupertype);
-        });
-    }
-
-    @Test
-    void test_determineFrameworkSuperclassForAttribute_frameworkType() throws GeneratorException {
+    void test_determineFrameworkSuperclassForAttribute_usingTypeSpecifications()
+            throws GeneratorException, FhirException {
         final var frameworkType = mock(IMappedType.class, "framework type");
 
         // GIVEN a representation of a parent StructureDefinition
         final var structureCanonical = createURI("http://structure");
         final var typeInformation = mockTypeInformation(structureCanonical);
 
-        // GIVEN a canonical that directly resolves to a framework type
+        // GIVEN an attribute that carries a single type specification with only a type code
         final var typeCanonical = createURI("http://target");
-        stubFrameworkType(typeCanonical, frameworkType);
-
-        // GIVEN an attribute that carries a single type specification with only a type code that refers to the
-        // framework type
         final var typeName = "TypeCode";
         final var typeSpecifications =
                 ImmutableList.of(mockTypeSpecification(mockTypeReference(typeName, typeCanonical)));
         final var sourceAttribute = mockSourceAttribute("The.Element.ID", typeSpecifications);
 
+        // GIVEN that the framework superclasses of the type specifications can be resolved
+        when(this.structureDefinitionIntrospector.getFrameworkSuperclasses(typeSpecifications))
+                .thenReturn(ImmutableList.of(frameworkType));
+
         // GIVEN that no class or nested class is configured for the attribute
         when(this.generatedTypeNameRegistry.getClassName(typeCanonical)).thenReturn(Optional.empty());
+        when(typeInformation.getNestedTypes()).thenReturn(ImmutableList.of());
         when(this.generatedTypeNameRegistry.getNestedClassName(structureCanonical, "The.Element.ID"))
                 .thenReturn(Optional.empty());
         when(this.generatedTypeNameRegistry.getNestedSuperclassName(structureCanonical, "The.Element.ID"))
                 .thenReturn(Optional.empty());
 
         // WHEN the framework superclasses are determined
-        final var superclasses = this.mapper.determineFrameworkSuperclass(typeInformation, sourceAttribute);
+        final var superclasses = this.mapper.determineFrameworkSuperclasses(typeInformation, sourceAttribute);
 
         // THEN they must only contain the configured type
         assertThat(superclasses).singleElement().isEqualTo(frameworkType);
     }
 
-    @Test
-    void test_determineFrameworkSuperclassForAttribute_directSupertype() throws GeneratorException {
-        final var frameworkType = mock(IMappedType.class, "framework type");
-
-        // GIVEN a representation of a parent StructureDefinition
-        final var structureCanonical = createURI("http://structure");
-        final var typeInformation = mockTypeInformation(structureCanonical);
-
-        // GIVEN a base canonical that resolves to a framework type
-        final String baseURI = "http://base";
-        final var baseCanonical = createURI(baseURI);
-        stubFrameworkType(baseCanonical, frameworkType);
-
-        // GIVEN a target type (identified by its canonical) that does not resolve to a framework type
-        final var targetCanonical = createURI("http://target");
-        stubNonFrameworkType(targetCanonical);
-
-        // GIVEN a generated class name for the target type
-        when(this.generatedTypeNameRegistry.getClassName(targetCanonical))
-                .thenReturn(Optional.of(mock(ClassName.class, "class name of type")));
-
-        // GIVEN a StructureDefinition accessor for the target type that returns the base canonical as base definition
-        final var targetAccessor = mock(IStructureDefinitionAccessor.class, "accessor for type");
-        when(targetAccessor.getBaseDefinition()).thenReturn(Optional.of(baseURI));
-        when(this.accessorProvider.provideStructureDefinitionAccessor(targetCanonical))
-                .thenReturn(targetAccessor);
-
-        // GIVEN an attribute that carries a single type specification with a type code only that refers to the
-        // framework type
-        final var typeName = "TypeCode";
-        final var typeSpecifications =
-                ImmutableList.of(mockTypeSpecification(mockTypeReference(typeName, targetCanonical)));
-        final var sourceAttribute = mockSourceAttribute("The.Element.ID", typeSpecifications);
-
-        // GIVEN that no class or nested class is configured for the attribute
-        when(this.generatedTypeNameRegistry.getNestedClassName(structureCanonical, "The.Element.ID"))
-                .thenReturn(Optional.empty());
-        when(this.generatedTypeNameRegistry.getNestedSuperclassName(structureCanonical, "The.Element.ID"))
-                .thenReturn(Optional.empty());
-
-        // WHEN the framework superclasses are determined
-        final var superclasses = this.mapper.determineFrameworkSuperclass(typeInformation, sourceAttribute);
-
-        // THEN they must only contain the configured type
-        assertThat(superclasses).singleElement().isEqualTo(frameworkType);
-    }
-
-    @Test
-    void test_determineFrameworkSuperclassForAttribute_indirectSupertype() throws GeneratorException {
-        final var frameworkType = mock(IMappedType.class, "framework type");
-
-        // GIVEN a representation of a parent StructureDefinition
-        final var structureCanonical = createURI("http://structure");
-        final var typeInformation = mockTypeInformation(structureCanonical);
-
-        // GIVEN a base canonical that resolves to a framework type
-        final String baseURI = "http://base";
-        final var baseCanonical = createURI(baseURI);
-        stubFrameworkType(baseCanonical, frameworkType);
-
-        // GIVEN an intermediate supertype that does not resolve to a framework type
-        final var supertypeCanonical = createURI("http://super");
-        stubNonFrameworkType(supertypeCanonical);
-
-        // GIVEN a generated class name for the intermediate supertype
-        when(this.generatedTypeNameRegistry.getClassName(supertypeCanonical))
-                .thenReturn(Optional.of(mock(ClassName.class, "class name of supertype")));
-
-        // GIVEN a StructureDefinition accessor for the intermediate supertype that returns the base canonical as base
-        // definition
-        final var supertypeAccessor = mock(IStructureDefinitionAccessor.class, "accessor for supertype");
-        when(supertypeAccessor.getBaseDefinition()).thenReturn(Optional.of(baseURI));
-        when(this.accessorProvider.provideStructureDefinitionAccessor(supertypeCanonical))
-                .thenReturn(supertypeAccessor);
-
-        // GIVEN a target type (identified by its canonical) that does not resolve to a framework type
-        final var targetCanonical = createURI("http://target");
-        stubNonFrameworkType(targetCanonical);
-
-        // GIVEN a generated class name for the target type
-        when(this.generatedTypeNameRegistry.getClassName(targetCanonical))
-                .thenReturn(Optional.of(mock(ClassName.class, "class name of type")));
-
-        // GIVEN a StructureDefinition accessor for the target type that returns the supertype canonical as base
-        // definition
-        final var targetAccessor = mock(IStructureDefinitionAccessor.class, "accessor for type");
-        when(targetAccessor.getBaseDefinition()).thenReturn(Optional.of("http://super"));
-        when(this.accessorProvider.provideStructureDefinitionAccessor(targetCanonical))
-                .thenReturn(targetAccessor);
-
-        // GIVEN an attribute that carries a single type specification with a type code only that refers to the
-        // framework type
-        final var typeName = "TypeCode";
-        final var typeProfile = "TypeProfile";
-        final var typeSpecifications = ImmutableList.of(mockTypeSpecification(
-                mockTypeReference(typeName, targetCanonical), mockTypeReference(typeProfile, targetCanonical)));
-        final var sourceAttribute = mockSourceAttribute("The.Element.ID", typeSpecifications);
-
-        // WHEN the framework superclasses are determined
-        final var superclasses = this.mapper.determineFrameworkSuperclass(typeInformation, sourceAttribute);
-
-        // THEN they must only contain the configured type
-        assertThat(superclasses).singleElement().isEqualTo(frameworkType);
-    }
-
-    // ======================================================================================================
+    // ================================================================================================================
     // ==
     // == tests for isDerivedFromPrimitiveType(ITypeInformation)
     // ==
-    // ======================================================================================================
+    // ================================================================================================================
 
     @ParameterizedTest
     @ValueSource(booleans = {true, false})
@@ -826,11 +877,11 @@ class TypeMapperTest {
         assertThat(derivedFromPrimitiveType).isEqualTo(isDerived);
     }
 
-    // ======================================================================================================
+    // ================================================================================================================
     // ==
     // == tests for isDerivedFromPrimitiveType(ITypeInformation, ITypeAttribute)
     // ==
-    // ======================================================================================================
+    // ================================================================================================================
 
     @Test
     void test_isDerivedFromPrimitiveType_ForTypeAttribute_WithoutFrameworkSupertype() throws GeneratorException {
@@ -844,7 +895,7 @@ class TypeMapperTest {
         final var typeAttribute = mockSourceAttribute("The.Element.ID", typeSpecifications);
 
         // GIVEN that resolving the attribute does not return a mapped type
-        doReturn(ImmutableList.of()).when(this.mapper).determineFrameworkSuperclass(typeInformation, typeAttribute);
+        doReturn(ImmutableList.of()).when(this.mapper).determineFrameworkSuperclasses(typeInformation, typeAttribute);
 
         // WHEN the type information ancestry is checked
         final boolean derivedFromPrimitiveType = this.mapper.isDerivedFromPrimitiveType(typeInformation, typeAttribute);
@@ -874,7 +925,7 @@ class TypeMapperTest {
         // GIVEN that resolving the attribute only returns the mapped type
         doReturn(ImmutableList.of(mappedType))
                 .when(this.mapper)
-                .determineFrameworkSuperclass(typeInformation, typeAttribute);
+                .determineFrameworkSuperclasses(typeInformation, typeAttribute);
 
         // GIVEN that checking the type name yields the appropriate response
         when(this.frameworkTypeLocator.isDerivedFromPrimitiveType(typeName)).thenReturn(isDerived);
@@ -908,7 +959,7 @@ class TypeMapperTest {
         // GIVEN that resolving the attribute returns the mapped types
         doReturn(ImmutableList.of(mappedType1, mappedType2))
                 .when(this.mapper)
-                .determineFrameworkSuperclass(typeInformation, typeAttribute);
+                .determineFrameworkSuperclasses(typeInformation, typeAttribute);
 
         // GIVEN that checking the type name yields differing response
         when(this.frameworkTypeLocator.isDerivedFromPrimitiveType(typeName1)).thenReturn(true);
@@ -921,11 +972,11 @@ class TypeMapperTest {
         assertThat(derivedFromPrimitiveType).isFalse();
     }
 
-    // ======================================================================================================
+    // ================================================================================================================
     // ==
     // == auxiliary stuff
     // ==
-    // ======================================================================================================
+    // ================================================================================================================
 
     private ITypeAttribute mockSourceAttribute(
             final String elementId, final ImmutableList<ITypeSpecification> typeSpecifications) {

@@ -76,7 +76,7 @@ public class TypeInformationStore implements ITypeInformationStore {
         // only record the type via canonical URI if it is not a nested type
         if (typeInformation.getNestedConfiguration().isEmpty()) {
             final var canonicalURI = typeInformation.getCanonicalURI();
-            logger.info("Recorded canonical URI is {}", canonicalURI);
+            logger.debug("Recorded canonical URI is {}", canonicalURI);
             if (this.canonicalIndex.containsKey(canonicalURI)) {
                 throw new IllegalArgumentException(String.format(
                         "A type information object with the canonical URI %s has already been stored.", canonicalURI));
@@ -87,7 +87,7 @@ public class TypeInformationStore implements ITypeInformationStore {
 
         // always record the type name
         final var typeName = getTypeName(typeInformation);
-        logger.info("Recorded type name is {}", typeName);
+        logger.debug("Recorded type name is {}", typeName);
         if (typeName.isPresent()) {
             if (this.typeNameIndex.containsKey(typeName.get())) {
                 throw new IllegalArgumentException(String.format(

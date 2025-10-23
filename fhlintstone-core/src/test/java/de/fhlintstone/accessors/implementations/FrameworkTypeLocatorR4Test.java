@@ -34,6 +34,8 @@ import org.hl7.fhir.r4.model.Patient;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoSession;
@@ -78,6 +80,37 @@ class FrameworkTypeLocatorR4Test {
     void test_IsDerivedFromPrimitiveType_NonSubclass() {
         assertThat(this.locator.isDerivedFromPrimitiveType(ClassName.get(Patient.class)))
                 .isFalse();
+    }
+
+    @Test
+    void test_IsDerivedFromPrimitiveType_ParameterizedEnumeration() {
+        assertThat(this.locator.isDerivedFromPrimitiveType(ParameterizedTypeName.get(
+                        ClassName.get(Enumeration.class), ClassName.get(Enumerations.AdministrativeGender.class))))
+                .isTrue();
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "org.hl7.fhir.r4.model.Patient, true",
+        "org.hl7.fhir.r4.model.Element, true",
+        "java.lang.String, false",
+        "foo.bar.Baz, false"
+    })
+    void test_IsFrameworkType_ForSimpleClass(String className, boolean isFramework) {
+        assertThat(this.locator.isFrameworkType(ClassName.bestGuess(className))).isEqualTo(isFramework);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "org.hl7.fhir.r4.model.Enumeration, org.hl7.fhir.r4.model.Enumerations.BindingStrength, true",
+        "org.hl7.fhir.r4.model.Enumeration, my.custom.Type, false",
+        "java.util.Set, org.hl7.fhir.r4.model.Enumerations.BindingStrength, false",
+        "java.util.List, foo.bar.Baz, false"
+    })
+    void test_IsFrameworkType_ForParameterizedClass(String rawName, String paramName, boolean isFramework) {
+        assertThat(this.locator.isFrameworkType(
+                        ParameterizedTypeName.get(ClassName.bestGuess(rawName), ClassName.bestGuess(paramName))))
+                .isEqualTo(isFramework);
     }
 
     // ======================================================================================================

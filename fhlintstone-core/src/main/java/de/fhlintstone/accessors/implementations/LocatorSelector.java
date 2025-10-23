@@ -88,6 +88,11 @@ public class LocatorSelector implements IFrameworkTypeLocator {
     }
 
     @Override
+    public boolean isFrameworkType(TypeName type) {
+        return this.locatorSupplier.get().isFrameworkType(type);
+    }
+
+    @Override
     public ImmutableCollection<IMappedType> determineFrameworkTypes(ITypeSpecification typeSpecification) {
         return this.locatorSupplier.get().determineFrameworkTypes(typeSpecification);
     }

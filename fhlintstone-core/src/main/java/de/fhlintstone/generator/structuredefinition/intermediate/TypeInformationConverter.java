@@ -24,7 +24,6 @@ import ca.uhn.fhir.model.api.annotation.Child;
 import ca.uhn.fhir.model.api.annotation.Description;
 import ca.uhn.fhir.model.api.annotation.Extension;
 import com.google.common.collect.ImmutableCollection;
-import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
@@ -174,31 +173,21 @@ public class TypeInformationConverter implements ITypeInformationConverter {
                 "Creating constructor descriptors for type {}",
                 classData.getClassName().reflectionName());
 
-        // determine the framework types to examine
-        ImmutableCollection<IMappedType> frameworkSuperclasses;
+        // determine the framework types to derive the constructor signatures from
+        IMappedType frameworkSuperclass;
         if (nestedTypeInformation.isPresent()) {
-            final var elementID = nestedTypeInformation.get().getElementId().orElseThrow();
-            final var typeSpecifications = nestedTypeInformation.get().getTypeSpecifications();
-            frameworkSuperclasses = this.typeMapper.determineFrameworkSuperclass(
-                    topLevelTypeInformation, elementID, typeSpecifications);
+            frameworkSuperclass = this.typeMapper.determineFrameworkSuperclass(nestedTypeInformation.get());
         } else {
-            frameworkSuperclasses =
-                    ImmutableList.of(this.typeMapper.determineFrameworkSuperclass(topLevelTypeInformation));
+            frameworkSuperclass = this.typeMapper.determineFrameworkSuperclass(topLevelTypeInformation);
         }
+        logger.debug("Using framwork superclass {} used to determine constructors", frameworkSuperclass.getType());
 
-        if (frameworkSuperclasses.size() != 1) {
-            logger.warn("Unable to determine framework supertype uniquely - omitting constructor generation.");
-        } else {
-            final var frameworkSuperclass =
-                    frameworkSuperclasses.iterator().next().getType();
-            logger.debug("Using framwork superclass {} used to determine constructors", frameworkSuperclass);
-            for (final var constructor : this.frameworkTypeLocator.determineConstructors(frameworkSuperclass)) {
-                final var builder = ClassConstructor.builder().withDeprecated(constructor.deprecated());
-                for (final var parameter : constructor.parameters()) {
-                    builder.withParameter(new ConstructorParameter(parameter.type(), parameter.name()));
-                }
-                classData.addConstructor(builder.build());
+        for (final var constructor : this.frameworkTypeLocator.determineConstructors(frameworkSuperclass.getType())) {
+            final var builder = ClassConstructor.builder().withDeprecated(constructor.deprecated());
+            for (final var parameter : constructor.parameters()) {
+                builder.withParameter(new ConstructorParameter(parameter.type(), parameter.name()));
             }
+            classData.addConstructor(builder.build());
         }
         logger.exit();
     }

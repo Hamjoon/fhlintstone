@@ -99,6 +99,32 @@ abstract class FrameworkTypeLocatorBase implements IFrameworkTypeLocator {
     protected abstract Optional<TypeName> getWiredImplementation(String resourceURI);
 
     @Override
+    public boolean isFrameworkType(TypeName type) {
+        logger.entry(type);
+        switch (type) {
+            case final ClassName className -> {
+                return logger.exit(isFrameworkClass(className));
+            }
+            case final ParameterizedTypeName parameterizedType -> {
+                return logger.exit(isFrameworkClass(parameterizedType.rawType())
+                        && parameterizedType.typeArguments().stream().allMatch(this::isFrameworkType));
+            }
+            default ->
+                throw logger.throwing(new IllegalArgumentException(
+                        "Unsupported parameter type " + type.getClass().getCanonicalName()));
+        }
+    }
+
+    /**
+     * Determines whether the class is a framework class.
+     *
+     * @param className the class to check
+     * @return <code>true</code> if the class is a framework class
+     * @see #isFrameworkType(TypeName)
+     */
+    protected abstract boolean isFrameworkClass(ClassName className);
+
+    @Override
     public URI makeAbsoluteStructureDefinitionReference(String reference) throws URISyntaxException {
         logger.entry(reference);
         final var canonicalWithoutVersion = removeVersion(reference);

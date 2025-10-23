@@ -31,7 +31,6 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.Optional;
 import lombok.extern.slf4j.XSlf4j;
-import org.hl7.fhir.dstu2.model.PositiveIntType;
 import org.hl7.fhir.r4.model.Address;
 import org.hl7.fhir.r4.model.Annotation;
 import org.hl7.fhir.r4.model.Attachment;
@@ -87,6 +86,7 @@ import org.hl7.fhir.r4.model.ParameterDefinition;
 import org.hl7.fhir.r4.model.Patient.LinkType;
 import org.hl7.fhir.r4.model.Period;
 import org.hl7.fhir.r4.model.Population;
+import org.hl7.fhir.r4.model.PositiveIntType;
 import org.hl7.fhir.r4.model.PrimitiveType;
 import org.hl7.fhir.r4.model.ProdCharacteristic;
 import org.hl7.fhir.r4.model.ProductShelfLife;
@@ -192,6 +192,20 @@ class FrameworkTypeLocatorR4 extends FrameworkTypeLocatorBase {
      */
     public FrameworkTypeLocatorR4(IContextProvider contextProvider) {
         super(contextProvider);
+    }
+
+    @Override
+    protected boolean isFrameworkClass(ClassName className) {
+        logger.entry(className);
+        if (!className.packageName().startsWith("org.hl7.fhir.r4.model")) {
+            return logger.exit(false);
+        }
+        try {
+            Class.forName(className.reflectionName());
+        } catch (final ClassNotFoundException e) {
+            return logger.exit(false);
+        }
+        return logger.exit(true);
     }
 
     @Override
@@ -375,19 +389,25 @@ class FrameworkTypeLocatorR4 extends FrameworkTypeLocatorBase {
     @Override
     public boolean isDerivedFromPrimitiveType(TypeName typeName) throws IllegalArgumentException {
         logger.entry(typeName);
-        if (typeName instanceof final ClassName className) {
-            try {
-                final Class<?> actualClass = Class.forName(className.reflectionName());
-                return logger.exit(PrimitiveType.class.isAssignableFrom(actualClass));
-            } catch (final ClassNotFoundException e) {
-                throw logger.throwing(new IllegalArgumentException(
-                        String.format(
-                                "Unable to load class %s to check for PrimitiveType inheritance - is this a HAPI framework class?",
-                                className.reflectionName()),
-                        e));
-            }
+        final ClassName classNameToCheck =
+                switch (typeName) {
+                    case final ClassName className -> className;
+                    case final ParameterizedTypeName parameterizedTypeName -> parameterizedTypeName.rawType();
+                    default ->
+                        throw logger.throwing(new IllegalArgumentException(String.format(
+                                "Invalid parameter type %s", typeName.getClass().getCanonicalName())));
+                };
+
+        try {
+            final Class<?> actualClass = Class.forName(classNameToCheck.reflectionName());
+            return logger.exit(PrimitiveType.class.isAssignableFrom(actualClass));
+        } catch (final ClassNotFoundException e) {
+            throw logger.throwing(new IllegalArgumentException(
+                    String.format(
+                            "Unable to load class %s to check for PrimitiveType inheritance - is this a HAPI framework class?",
+                            classNameToCheck.reflectionName()),
+                    e));
         }
-        return logger.exit(false);
     }
 
     @Override

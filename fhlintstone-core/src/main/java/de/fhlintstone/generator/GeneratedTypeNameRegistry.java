@@ -21,7 +21,6 @@ package de.fhlintstone.generator;
 
 import com.google.common.base.Strings;
 import com.palantir.javapoet.ClassName;
-import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.process.config.ProcessConfiguration;
 import de.fhlintstone.process.config.StructureDefinitionClassConfiguration;
@@ -31,7 +30,6 @@ import java.net.URISyntaxException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
-import java.util.regex.Pattern;
 import javax.inject.Named;
 import javax.inject.Singleton;
 import javax.lang.model.SourceVersion;
@@ -135,15 +133,14 @@ public class GeneratedTypeNameRegistry implements IGeneratedTypeNameRegistry {
             final var nestedClassName = className.nestedClass(nestedClass.getClassName());
             logger.debug("Storing nested class name {} for StructureDefinition {}", nestedClassName, nestedClassURI);
             this.classNames.put(nestedClassURI, nestedClassName);
-            final var nestedSuperClass = nestedClass.getSuperClass();
-            if (!Strings.isNullOrEmpty(nestedSuperClass)) {
+            final var nestedSuperClass = nestedClass.getSuperTypeName();
+            if (nestedSuperClass.isPresent()) {
                 try {
-                    final var nestedSuperclassName = determineNestedTypeSuperclass(nestedSuperClass);
                     logger.debug(
                             "Storing nested superclass name {} for StructureDefinition {}",
-                            nestedSuperclassName,
+                            nestedSuperClass.get(),
                             nestedClassURI);
-                    this.superclassNames.put(nestedClassURI, nestedSuperclassName);
+                    this.superclassNames.put(nestedClassURI, nestedSuperClass.get());
                 } catch (final IllegalArgumentException e) {
                     throw logger.throwing(
                             new GeneratorException(String.format("Invalid superclass name %s", nestedSuperClass), e));
@@ -154,39 +151,6 @@ public class GeneratedTypeNameRegistry implements IGeneratedTypeNameRegistry {
         logger.exit();
     }
 
-    /**
-     * Determine the name of the superclass of the nested type. This might be a parameterized type like
-     * org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.Enumerations.AdministrativeGender>, and since
-     * the JavaPoet type system can't bestGuess it's way out of this, we have to handle this ourselves.
-     * @param nestedConfiguration the nested class configuration to evaluate
-     * @return the type name to use as the parent type
-     * @throws GeneratorException
-     */
-    private TypeName determineNestedTypeSuperclass(String configuredSuperclass) throws GeneratorException {
-        logger.entry(configuredSuperclass);
-        final var pattern = Pattern.compile("^([\\w\\.]+)(?:<([\\w\\.]+)>)?$");
-        final var matcher = pattern.matcher(configuredSuperclass);
-        if (matcher.find()) {
-            // group 2 is the non-capturing group... whatever *sigh*
-            final var baseName = matcher.group(1);
-            final var paramName = matcher.group(2);
-            if (Strings.isNullOrEmpty(paramName)) {
-                final var className = matcher.group(1);
-                logger.debug("Parent type is not parameterized, class name is {}", className);
-                final var parentType = ClassName.bestGuess(className);
-                return logger.exit(parentType);
-            } else {
-                logger.debug(
-                        "Parent type is parameterized, base class name is {}, parameter is {}", baseName, paramName);
-                final var baseType = ClassName.bestGuess(baseName);
-                final var paramType = ClassName.bestGuess(paramName);
-                final var parameterizedType = ParameterizedTypeName.get(baseType, paramType);
-                return logger.exit(parameterizedType);
-            }
-        }
-        throw logger.throwing(new GeneratorException(
-                String.format("Configured superclass name %s appears to be invalid", configuredSuperclass)));
-    }
     /**
      * Determines the namespace (either configured locally or from the global configuration default).
      */

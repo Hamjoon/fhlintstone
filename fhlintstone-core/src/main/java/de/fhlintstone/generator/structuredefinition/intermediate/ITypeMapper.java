@@ -21,7 +21,6 @@ package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import com.google.common.collect.ImmutableCollection;
 import de.fhlintstone.accessors.implementations.IMappedType;
-import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.generator.GeneratorException;
 
 /**
@@ -57,7 +56,7 @@ public interface ITypeMapper {
     /**
      * Determines the first (as in, most specialized) superclass of the type specified that is not a generated type but a
      * HAPI framework type. If the type specified as a parameter is a framework type, it is returned and no superclass
-     * determination takes place.
+     * determination takes place. The type may refer to either a top-level or a nested class.
      *
      * @param typeInformation the type to examine
      * @return the first superclass that is not a generated type
@@ -78,28 +77,8 @@ public interface ITypeMapper {
      * @return the first superclass that is not a generated type
      * @throws GeneratorException
      */
-    ImmutableCollection<IMappedType> determineFrameworkSuperclass(
+    ImmutableCollection<IMappedType> determineFrameworkSuperclasses(
             ITypeInformation typeInformation, ITypeAttribute sourceAttribute) throws GeneratorException;
-
-    /**
-     * Determines the first (as in, most specialized) superclass of the attribute specified that is not a generated type
-     * but a HAPI framework type. If the type of the attribute specified as a parameter is a framework type, it is
-     * returned and no superclass determination takes place.
-     *
-     * Since the attribute might be a choice attribute with multiple types or the mapper might have to revert to the
-     * type specification that can name multiple profiles, this method returns a list that may contain multiple types.
-     *
-     * @param typeInformation the type that contains the attribute
-     * @param elementID the ID of the attribute to examine
-     * @param typeSpecifications the type specifications of the attribute
-     * @return the first superclass that is not a generated type
-     * @throws GeneratorException
-     */
-    ImmutableCollection<IMappedType> determineFrameworkSuperclass(
-            ITypeInformation typeInformation,
-            String elementID,
-            ImmutableCollection<ITypeSpecification> typeSpecifications)
-            throws GeneratorException;
 
     /**
      * Determines whether the type of the element referred to will be derived from the HAPI PrimititveType. This version
