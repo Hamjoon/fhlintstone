@@ -561,6 +561,7 @@
 					<autoVersionSubmodules>true</autoVersionSubmodules>
 					<releaseProfiles>release</releaseProfiles>
 					<scmShallowClone>false</scmShallowClone>
+					<tagNameFormat>release/@{project.version}</tagNameFormat>
 				</configuration>
 			</plugin>
 
