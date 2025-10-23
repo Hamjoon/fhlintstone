@@ -52,6 +52,7 @@ import java.util.stream.Collectors;
 import lombok.extern.slf4j.XSlf4j;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -63,6 +64,7 @@ import org.mockito.MockitoSession;
 import org.mockito.quality.Strictness;
 
 @XSlf4j
+@Tag("UnitTest")
 class TypeMapperTest {
 
     @Mock

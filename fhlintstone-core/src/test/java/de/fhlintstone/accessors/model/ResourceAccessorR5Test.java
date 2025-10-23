@@ -28,8 +28,10 @@ import nl.jqno.equalsverifier.EqualsVerifier;
 import org.hl7.fhir.r5.model.Base;
 import org.hl7.fhir.r5.model.Bundle;
 import org.hl7.fhir.r5.model.Resource;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class ResourceAccessorR5Test {
 
     @Test

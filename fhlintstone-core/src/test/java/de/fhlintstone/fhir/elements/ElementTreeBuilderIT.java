@@ -41,8 +41,10 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("IntegrationTest")
 class ElementTreeBuilderIT {
 
     static IContextProvider contextProvider;

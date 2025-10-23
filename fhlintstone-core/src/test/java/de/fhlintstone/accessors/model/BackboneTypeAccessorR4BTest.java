@@ -25,8 +25,10 @@ import org.hl7.fhir.r4b.model.DataType;
 import org.hl7.fhir.r4b.model.Element;
 import org.hl7.fhir.r4b.model.StringType;
 import org.hl7.fhir.r4b.model.Timing;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class BackboneTypeAccessorR4BTest {
 
     @Test

@@ -27,8 +27,10 @@ import de.fhlintstone.accessors.IAccessorCache;
 import nl.jqno.equalsverifier.EqualsVerifier;
 import org.hl7.fhir.r4b.model.Bundle;
 import org.hl7.fhir.r4b.model.Resource;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class ResourceAccessorR4BTest {
 
     @Test

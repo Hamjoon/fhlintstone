@@ -27,8 +27,10 @@ import static org.mockito.Mockito.when;
 import ca.uhn.fhir.context.FhirVersionEnum;
 import de.fhlintstone.accessors.UnsupportedFHIRVersionException;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class ResourceUtilitiesTest {
 
     private static final String RESOURCE_URL = "http://foo.bar/baz";

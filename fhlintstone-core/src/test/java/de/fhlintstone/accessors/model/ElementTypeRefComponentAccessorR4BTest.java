@@ -30,8 +30,10 @@ import org.hl7.fhir.r4b.model.CanonicalType;
 import org.hl7.fhir.r4b.model.Element;
 import org.hl7.fhir.r4b.model.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.r4b.model.StringType;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class ElementTypeRefComponentAccessorR4BTest {
 
     @Test

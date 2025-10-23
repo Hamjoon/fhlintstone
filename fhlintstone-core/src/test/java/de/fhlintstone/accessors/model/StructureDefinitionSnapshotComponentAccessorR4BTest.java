@@ -31,8 +31,10 @@ import org.hl7.fhir.r4b.model.CodeSystem.ConceptPropertyComponent;
 import org.hl7.fhir.r4b.model.ElementDefinition;
 import org.hl7.fhir.r4b.model.StructureDefinition;
 import org.hl7.fhir.r4b.model.StructureDefinition.StructureDefinitionSnapshotComponent;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class StructureDefinitionSnapshotComponentAccessorR4BTest {
 
     @Test

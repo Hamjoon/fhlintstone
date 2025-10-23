@@ -22,8 +22,10 @@ package de.fhlintstone.systemtest.profile;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import de.fhlintstone.systemtest.AttributeIndependentElementTester;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("SystemTest")
 class FixedIdentifierTest {
 
     @Test

@@ -34,8 +34,10 @@ import org.hl7.fhir.r4b.model.ElementDefinition.ElementDefinitionBindingComponen
 import org.hl7.fhir.r4b.model.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.r4b.model.StringType;
 import org.hl7.fhir.r4b.model.Timing;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class ElementDefinitionAccessorR4BTest {
 
     @Test

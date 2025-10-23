@@ -27,8 +27,10 @@ import org.hl7.fhir.r5.model.Organization;
 import org.hl7.fhir.r5.model.Person;
 import org.hl7.fhir.r5.model.Resource;
 import org.hl7.fhir.r5.model.StringType;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class DomainResourceAccessorR5Test {
 
     @Test

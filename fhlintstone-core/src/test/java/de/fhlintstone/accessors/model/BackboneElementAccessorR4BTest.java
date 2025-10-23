@@ -22,8 +22,10 @@ package de.fhlintstone.accessors.model;
 import nl.jqno.equalsverifier.EqualsVerifier;
 import org.hl7.fhir.r4b.model.Element;
 import org.hl7.fhir.r4b.model.ValueSet.ValueSetComposeComponent;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class BackboneElementAccessorR4BTest {
 
     @Test

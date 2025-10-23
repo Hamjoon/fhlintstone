@@ -31,8 +31,10 @@ import org.hl7.fhir.r4b.model.CanonicalType;
 import org.hl7.fhir.r4b.model.ValueSet.ConceptReferenceComponent;
 import org.hl7.fhir.r4b.model.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.r4b.model.ValueSet.ConceptSetFilterComponent;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class ConceptSetComponentAccessorR4BTest {
 
     @Test

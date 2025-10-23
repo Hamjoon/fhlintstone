@@ -45,8 +45,10 @@ import javax.tools.ToolProvider;
 import org.hl7.fhir.r4.model.Coding;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class CodeEmitterTest {
 
     private static final String PACKAGE_NAME = "unit.test.valueset";

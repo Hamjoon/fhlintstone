@@ -29,9 +29,11 @@ import lombok.extern.slf4j.XSlf4j;
 import org.hl7.fhir.r4.model.Address.AddressType;
 import org.hl7.fhir.r4.model.IntegerType;
 import org.hl7.fhir.r4.model.StringType;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 @XSlf4j
+@Tag("SystemTest")
 class PatientFixedTest {
 
     @Test

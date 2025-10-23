@@ -31,8 +31,10 @@ import org.hl7.fhir.r4.model.Element;
 import org.hl7.fhir.r4.model.ElementDefinition.TypeRefComponent;
 import org.hl7.fhir.r4.model.StringType;
 import org.hl7.fhir.r4.model.UriType;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class ElementTypeRefComponentAccessorR4Test {
 
     @Test

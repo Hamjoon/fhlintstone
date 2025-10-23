@@ -21,8 +21,10 @@ package de.fhlintstone.generator.structuredefinition.intermediate;
 
 import com.palantir.javapoet.TypeName;
 import nl.jqno.equalsverifier.EqualsVerifier;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class TypeAttributeTest {
 
     @Test

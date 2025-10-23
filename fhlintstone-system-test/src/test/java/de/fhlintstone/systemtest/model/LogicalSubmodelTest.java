@@ -28,8 +28,10 @@ import java.text.ParseException;
 import java.util.Date;
 import org.hl7.fhir.r4.model.DateType;
 import org.hl7.fhir.r4.model.StringType;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("SystemTest")
 class LogicalSubmodelTest {
 
     // ======================================================================================================

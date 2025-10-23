@@ -25,8 +25,10 @@ import static org.mockito.Mockito.mock;
 import de.fhlintstone.accessors.implementations.TypeSpecification;
 import java.net.URI;
 import nl.jqno.equalsverifier.EqualsVerifier;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class TypeSpecificationTest {
 
     @Test

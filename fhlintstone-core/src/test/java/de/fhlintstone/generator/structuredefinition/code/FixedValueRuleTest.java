@@ -21,8 +21,10 @@ package de.fhlintstone.generator.structuredefinition.code;
 
 import com.palantir.javapoet.TypeName;
 import nl.jqno.equalsverifier.EqualsVerifier;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class FixedValueRuleTest {
 
     @Test

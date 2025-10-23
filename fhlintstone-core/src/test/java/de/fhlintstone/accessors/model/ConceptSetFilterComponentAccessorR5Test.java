@@ -30,10 +30,12 @@ import org.hl7.fhir.r5.model.Base;
 import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.r5.model.StringType;
 import org.hl7.fhir.r5.model.ValueSet.ConceptSetFilterComponent;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+@Tag("UnitTest")
 class ConceptSetFilterComponentAccessorR5Test {
 
     @Test

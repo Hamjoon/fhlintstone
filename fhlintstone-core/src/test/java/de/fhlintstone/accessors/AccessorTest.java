@@ -21,8 +21,10 @@ package de.fhlintstone.accessors;
 
 import de.fhlintstone.accessors.model.PropertyAccessorR4;
 import nl.jqno.equalsverifier.EqualsVerifier;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class AccessorTest {
 
     @Test

@@ -30,8 +30,10 @@ import de.fhlintstone.accessors.UnsupportedFHIRVersionException;
 import de.fhlintstone.process.IContextProvider;
 import java.util.Optional;
 import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class LocatorSelectorTest {
 
     @Test

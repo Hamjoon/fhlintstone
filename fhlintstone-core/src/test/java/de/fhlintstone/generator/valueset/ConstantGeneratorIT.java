@@ -35,8 +35,10 @@ import java.io.File;
 import java.net.URI;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("IntegrationTest")
 class ConstantGeneratorIT {
 
     static IContextProvider contextProvider;

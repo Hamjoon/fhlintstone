@@ -34,8 +34,10 @@ import org.hl7.fhir.r4b.model.Resource;
 import org.hl7.fhir.r4b.model.StructureDefinition;
 import org.hl7.fhir.r4b.model.StructureDefinition.StructureDefinitionDifferentialComponent;
 import org.hl7.fhir.r4b.model.StructureDefinition.StructureDefinitionSnapshotComponent;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class StructureDefinitionAccessorR4BTest {
 
     @Test

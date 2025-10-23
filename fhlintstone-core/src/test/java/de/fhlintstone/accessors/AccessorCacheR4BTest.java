@@ -76,11 +76,13 @@ import org.hl7.fhir.r4b.model.ValueSet.ConceptReferenceComponent;
 import org.hl7.fhir.r4b.model.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.r4b.model.ValueSet.ConceptSetFilterComponent;
 import org.hl7.fhir.r4b.model.ValueSet.ValueSetComposeComponent;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 
+@Tag("UnitTest")
 class AccessorCacheR4BTest {
 
     @Test

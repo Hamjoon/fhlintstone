@@ -28,8 +28,10 @@ import nl.jqno.equalsverifier.EqualsVerifier;
 import org.hl7.fhir.r4.model.BackboneElement;
 import org.hl7.fhir.r4.model.CodeSystem.ConceptPropertyComponent;
 import org.hl7.fhir.r4.model.ValueSet.ConceptReferenceComponent;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class ConceptReferenceComponentAccessorR4Test {
 
     @Test

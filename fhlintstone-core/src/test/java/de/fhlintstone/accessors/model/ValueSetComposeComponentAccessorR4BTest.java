@@ -30,8 +30,10 @@ import org.hl7.fhir.r4b.model.BackboneElement;
 import org.hl7.fhir.r4b.model.CodeSystem.ConceptPropertyComponent;
 import org.hl7.fhir.r4b.model.ValueSet.ConceptSetComponent;
 import org.hl7.fhir.r4b.model.ValueSet.ValueSetComposeComponent;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class ValueSetComposeComponentAccessorR4BTest {
 
     @Test

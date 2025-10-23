@@ -31,8 +31,10 @@ import org.hl7.fhir.r4b.model.NamingSystem;
 import org.hl7.fhir.r4b.model.Resource;
 import org.hl7.fhir.r4b.model.ValueSet;
 import org.hl7.fhir.r4b.model.ValueSet.ValueSetComposeComponent;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class ValueSetAccessorR4BTest {
 
     @Test

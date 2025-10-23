@@ -23,13 +23,15 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 
 import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class FHIRArchitectureTest {
 
     @Test
     void classesNamedR4ShouldNotAccessR4BAndR5() {
-        JavaClasses classes = new ClassFileImporter().importPackages("de.fhlintstone");
+        final JavaClasses classes = new ClassFileImporter().importPackages("de.fhlintstone");
 
         noClasses()
                 .that()
@@ -42,7 +44,7 @@ class FHIRArchitectureTest {
 
     @Test
     void classesNamedR4BShouldNotAccessR4AndR5() {
-        JavaClasses classes = new ClassFileImporter().importPackages("de.fhlintstone");
+        final JavaClasses classes = new ClassFileImporter().importPackages("de.fhlintstone");
 
         noClasses()
                 .that()
@@ -55,7 +57,7 @@ class FHIRArchitectureTest {
 
     @Test
     void classesNamedR5ShouldNotAccessR4AndR4B() {
-        JavaClasses classes = new ClassFileImporter().importPackages("de.fhlintstone");
+        final JavaClasses classes = new ClassFileImporter().importPackages("de.fhlintstone");
 
         noClasses()
                 .that()

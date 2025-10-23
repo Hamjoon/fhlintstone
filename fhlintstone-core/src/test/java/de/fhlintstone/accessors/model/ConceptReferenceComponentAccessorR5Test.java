@@ -30,8 +30,10 @@ import org.hl7.fhir.r5.model.Base;
 import org.hl7.fhir.r5.model.CodeSystem.ConceptDefinitionComponent;
 import org.hl7.fhir.r5.model.StringType;
 import org.hl7.fhir.r5.model.ValueSet.ConceptReferenceComponent;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class ConceptReferenceComponentAccessorR5Test {
 
     @Test

@@ -29,8 +29,10 @@ import nl.jqno.equalsverifier.EqualsVerifier;
 import org.hl7.fhir.r4b.model.Base;
 import org.hl7.fhir.r4b.model.Property;
 import org.hl7.fhir.r4b.model.StringType;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class PropertyAccessorR4BTest {
 
     @Test

@@ -28,10 +28,12 @@ import de.fhlintstone.process.config.StructureClassInstantiation;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
+@Tag("UnitTest")
 class GeneratorConfigurationTest {
 
     @ParameterizedTest

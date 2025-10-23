@@ -23,8 +23,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Optional;
 import nl.jqno.equalsverifier.EqualsVerifier;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class EnumConstantTest {
 
     @Test
@@ -34,9 +36,9 @@ class EnumConstantTest {
 
     @Test
     void test_EqualsOnSystemAndCode() {
-        EnumConstant constant1 =
+        final EnumConstant constant1 =
                 new EnumConstant("constant1", "code1", "http://the.code.sytem", Optional.of("my display 1"));
-        EnumConstant constant2 =
+        final EnumConstant constant2 =
                 new EnumConstant("constant2", "code1", "http://the.code.sytem", Optional.of("my display 2"));
 
         assertThat(constant1.equalsOnSystemAndCode(constant2)).isTrue();
@@ -44,9 +46,9 @@ class EnumConstantTest {
 
     @Test
     void test_DoesNotEqualOnSystemAndCode() {
-        EnumConstant constant1 =
+        final EnumConstant constant1 =
                 new EnumConstant("constant1", "code1", "http://the.code.sytem", Optional.of("my display 1"));
-        EnumConstant constant2 =
+        final EnumConstant constant2 =
                 new EnumConstant("constant2", "code2", "http://the.code.sytem", Optional.of("my display 2"));
 
         assertThat(constant1.equalsOnSystemAndCode(constant2)).isFalse();

@@ -1,0 +1,37 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-test-tagging]]
+=== Tagging JUnit Tests
+
+Fhlintstone is covered using a rather large number of tests. These can be split into three categories, as described in the architectural documentation:
+
+Unit Tests::
+
+Unit tests represent the lowest level of testing and check individual classes in isolation from their environment. 
+The environment is usually simulated using a mocking framework (<<g-mockito>>).
+
+Integration Tests::
+
+Integration tests check the behavior of a class in conjunction with the implementations with which it will be used in the final product. 
+Specially created test data sets are used for this purpose.
+
+Background: It has become apparent that for many tests it is not feasible to adequately mock the entire environment of a class. 
+This is especially true for classes that interact directly or indirectly with the (very complex) HAPI FHIR framework. 
+Here, the effort required to create mocks that faithfully reproduce the behavior of the framework is very high. 
+At the same time, the probability of errors in the mocks is high, which means that a lot of time is lost searching for phantom errors.
+
+System Test::
+
+The integration tests extend the other tests by testing the entire application in context and also testing the generated code.
+This ensures that not only the code generator runs without errors, but also that the generated code behaves as expected.
+
+To make it possible to execute the test categories separately (i.e. run all unit tests, but exclude the integration and system tests), all test classes should be tagged with one of the following tags:
+
+```java
+@Tag("UnitTest")
+@Tag("IntegrationTest")
+@Tag("SystemTest")
+```
+
+Among other things, this makes it possible to distinguish the test coverage by test category.
+ 

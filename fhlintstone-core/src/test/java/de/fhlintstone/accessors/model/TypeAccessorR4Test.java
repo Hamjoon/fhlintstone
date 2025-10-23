@@ -23,8 +23,10 @@ import nl.jqno.equalsverifier.EqualsVerifier;
 import org.hl7.fhir.r4.model.Element;
 import org.hl7.fhir.r4.model.StringType;
 import org.hl7.fhir.r4.model.Type;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class TypeAccessorR4Test {
 
     @Test

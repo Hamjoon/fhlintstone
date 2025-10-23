@@ -22,8 +22,10 @@ package de.fhlintstone.systemtest.profile;
 import de.fhlintstone.systemtest.AttributeIndependentElementTester;
 import de.fhlintstone.systemtest.SinglePrimitiveElementAttributeTester;
 import org.hl7.fhir.r4.model.StringType;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("SystemTest")
 class ExtendedAddressTest {
 
     @Test

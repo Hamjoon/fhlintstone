@@ -30,8 +30,10 @@ import org.hl7.fhir.r4b.model.DataType;
 import org.hl7.fhir.r4b.model.Element;
 import org.hl7.fhir.r4b.model.StringType;
 import org.hl7.fhir.r4b.model.UriType;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class CanonicalTypeAccessorR4BTest {
 
     @Test

@@ -25,10 +25,12 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import ca.uhn.fhir.context.FhirVersionEnum;
 import jakarta.xml.bind.JAXBException;
 import java.io.File;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+@Tag("UnitTest")
 class ConfigurationParserTest {
 
     @Test

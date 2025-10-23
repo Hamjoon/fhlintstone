@@ -26,9 +26,11 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Optional;
 import org.hl7.fhir.instance.model.api.IBaseResource;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+@Tag("UnitTest")
 class ResourceVersionComparatorTest {
 
     @ParameterizedTest
@@ -46,8 +48,8 @@ class ResourceVersionComparatorTest {
             },
             nullValues = {"(none)"})
     void testCompareDifferent(String lowerVersion, String higherVersion) throws URISyntaxException {
-        PackageRegistry.ResourceInformation resource1 = createResourceInformationWithVersion(lowerVersion);
-        PackageRegistry.ResourceInformation resource2 = createResourceInformationWithVersion(higherVersion);
+        final PackageRegistry.ResourceInformation resource1 = createResourceInformationWithVersion(lowerVersion);
+        final PackageRegistry.ResourceInformation resource2 = createResourceInformationWithVersion(higherVersion);
         assertThat(PackageRegistry.ResourceVersionComparator.compare(resource1, resource2))
                 .isNegative();
         assertThat(PackageRegistry.ResourceVersionComparator.compare(resource2, resource1))
@@ -59,8 +61,8 @@ class ResourceVersionComparatorTest {
             value = {"1.0.0,1.0.0", "20241212,20241212", "(none),(none)"},
             nullValues = {"(none)"})
     void testCompareEqual(String version1, String version2) throws URISyntaxException {
-        PackageRegistry.ResourceInformation resource1 = createResourceInformationWithVersion(version1);
-        PackageRegistry.ResourceInformation resource2 = createResourceInformationWithVersion(version2);
+        final PackageRegistry.ResourceInformation resource1 = createResourceInformationWithVersion(version1);
+        final PackageRegistry.ResourceInformation resource2 = createResourceInformationWithVersion(version2);
         assertThat(PackageRegistry.ResourceVersionComparator.compare(resource1, resource2))
                 .isZero();
     }

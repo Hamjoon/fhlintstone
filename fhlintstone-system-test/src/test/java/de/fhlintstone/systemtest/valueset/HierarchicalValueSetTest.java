@@ -24,10 +24,12 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
 import org.hl7.fhir.exceptions.FHIRException;
 import org.hl7.fhir.r4.model.Coding;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
+@Tag("SystemTest")
 class HierarchicalValueSetTest {
 
     @Test

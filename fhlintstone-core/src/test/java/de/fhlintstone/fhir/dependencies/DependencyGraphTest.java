@@ -30,8 +30,10 @@ import static org.mockito.Mockito.when;
 import java.net.URI;
 import java.util.List;
 import nl.jqno.equalsverifier.EqualsVerifier;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class DependencyGraphTest {
 
     @Test

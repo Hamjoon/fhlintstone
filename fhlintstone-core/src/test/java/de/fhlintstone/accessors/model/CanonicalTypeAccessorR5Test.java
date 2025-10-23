@@ -32,8 +32,10 @@ import org.hl7.fhir.r5.model.Element;
 import org.hl7.fhir.r5.model.PrimitiveType;
 import org.hl7.fhir.r5.model.StringType;
 import org.hl7.fhir.r5.model.UriType;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+@Tag("UnitTest")
 class CanonicalTypeAccessorR5Test {
 
     @Test
