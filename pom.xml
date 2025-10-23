@@ -74,7 +74,7 @@
 		<maven.compiler.source>21</maven.compiler.source>
 		<maven.compiler.target>21</maven.compiler.target>
 		<maven.compiler.release>21</maven.compiler.release>
-		<maven.version>3.9.9</maven.version>
+		<maven.version>3.9.11</maven.version>
 		<main.basedir>${project.basedir}</main.basedir>
 
 		<!--
@@ -83,32 +83,32 @@
 		    Exception: plug-ins that have to use the same version as a dependency (e.g. Sisu).
 			Use mvn versions:display-dependency-updates to check for updates.
 		-->
-		<ca.uhn.hapi.fhir.version>8.2.0</ca.uhn.hapi.fhir.version>
-		<com.fasterxml.jackson.databind.version>2.19.1</com.fasterxml.jackson.databind.version>
+		<ca.uhn.hapi.fhir.version>8.4.0</ca.uhn.hapi.fhir.version>
+		<com.fasterxml.jackson.databind.version>2.20.0</com.fasterxml.jackson.databind.version>
 		<com.github.java-json-tools.patch.version>1.13</com.github.java-json-tools.patch.version>
-		<com.google.guava.version>33.4.8-jre</com.google.guava.version>
+		<com.google.guava.version>33.5.0-jre</com.google.guava.version>
 		<!-- We have to stay on Guice < 7.0.0 because 7.0.0 does not support the javax.* elements any longer, which causes an issue for Eclipse Sisu.- -->
 		<com.google.inject.version>6.0.0</com.google.inject.version>
 		<com.palantir.javapoet.version>0.7.0</com.palantir.javapoet.version>
-		<com.sun.xml.bind.version>4.0.5</com.sun.xml.bind.version>
+		<com.sun.xml.bind.version>4.0.6</com.sun.xml.bind.version>
 		<com.tngtech.archunit.version>1.4.1</com.tngtech.archunit.version>
-		<commons.io.version>2.19.0</commons.io.version>
+		<commons.io.version>2.20.0</commons.io.version>
 		<info.picocli.version>4.7.7</info.picocli.version>
 		<jakarta.inject.version>2.0.1</jakarta.inject.version>
-		<jakarta.xml.bind.version>4.0.2</jakarta.xml.bind.version>
-		<lombok.version>1.18.38</lombok.version>
-		<nl.jqno.equalsverifier.version>4.0.5</nl.jqno.equalsverifier.version>
-		<org.apache.commons.compress.version>1.27.1</org.apache.commons.compress.version>
-		<org.apache.maven.version>3.6.3</org.apache.maven.version>
-		<org.assertj.version>3.27.3</org.assertj.version>
+		<jakarta.xml.bind.version>4.0.4</jakarta.xml.bind.version>
+		<lombok.version>1.18.42</lombok.version>
+		<nl.jqno.equalsverifier.version>4.2</nl.jqno.equalsverifier.version>
+		<org.apache.commons.compress.version>1.28.0</org.apache.commons.compress.version>
+		<org.apache.maven.version>3.9.11</org.apache.maven.version>
+		<org.assertj.version>3.27.6</org.assertj.version>
 		<org.eclipse.sisu.version>0.9.0.M4</org.eclipse.sisu.version>
 		<org.fhir.ucum.version>1.0.10</org.fhir.ucum.version>
-		<org.hl7.fhir.version>6.5.27</org.hl7.fhir.version>
-		<org.junit.version>5.13.3</org.junit.version>
-		<org.mockito.version>5.18.0</org.mockito.version>
+		<org.hl7.fhir.version>6.7.4</org.hl7.fhir.version>
+		<org.junit.version>6.0.0</org.junit.version>
+		<org.mockito.version>5.20.0</org.mockito.version>
 		<org.skyscreamer.jsonassert.version>2.0-rc1</org.skyscreamer.jsonassert.version>
 		<org.slf4j.version>2.0.17</org.slf4j.version>
-		<org.xmlunit.version>2.10.3</org.xmlunit.version>
+		<org.xmlunit.version>2.10.4</org.xmlunit.version>
 	</properties>
 
 	<dependencyManagement>
@@ -349,7 +349,7 @@
 				</plugin>
 				<plugin>
 					<artifactId>maven-compiler-plugin</artifactId>
-					<version>3.14.0</version>
+					<version>3.14.1</version>
 				</plugin>
 				<plugin>
 					<artifactId>maven-deploy-plugin</artifactId>
@@ -357,16 +357,16 @@
 				</plugin>
 				<plugin>
 					<artifactId>maven-dependency-plugin</artifactId>
-					<version>3.8.1</version>
+					<version>3.9.0</version>
 				</plugin>
 				<plugin>
 					<groupId>org.apache.maven.plugins</groupId>
 					<artifactId>maven-enforcer-plugin</artifactId>
-					<version>3.6.0</version>
+					<version>3.6.2</version>
 				</plugin>
 				<plugin>
 					<artifactId>maven-failsafe-plugin</artifactId>
-					<version>3.5.3</version>
+					<version>3.5.4</version>
 				</plugin>
 				<plugin>
 					<artifactId>maven-gpg-plugin</artifactId>
@@ -386,7 +386,7 @@
 				</plugin>
 				<plugin>
 					<artifactId>maven-javadoc-plugin</artifactId>
-					<version>3.11.2</version>
+					<version>3.12.0</version>
 				</plugin>
 				<plugin>
 					<artifactId>maven-plugin-plugin</artifactId>
@@ -410,7 +410,7 @@
 				</plugin>
 				<plugin>
 					<artifactId>maven-surefire-plugin</artifactId>
-					<version>3.5.3</version>
+					<version>3.5.4</version>
 				</plugin>
 				<!-- Codehaus plug-ins (keep in alphabetical order) -->
 				<plugin>
@@ -433,7 +433,7 @@
 				<plugin>
 					<groupId>org.spdx</groupId>
 					<artifactId>spdx-maven-plugin</artifactId>
-					<version>1.0.2</version>
+					<version>1.0.3</version>
 				</plugin>
 				<plugin>
 					<groupId>org.cyclonedx</groupId>
@@ -444,7 +444,7 @@
 				<plugin>
 					<groupId>com.diffplug.spotless</groupId>
 					<artifactId>spotless-maven-plugin</artifactId>
-					<version>2.45.0</version>
+					<version>3.0.0</version>
 				</plugin>
 				<!-- documentation -->
 				<plugin>
@@ -483,7 +483,7 @@
 				<plugin>
 					<groupId>org.sonatype.central</groupId>
 					<artifactId>central-publishing-maven-plugin</artifactId>
-					<version>0.8.0</version>
+					<version>0.9.0</version>
 					<extensions>true</extensions>
 				</plugin>
 			</plugins>
