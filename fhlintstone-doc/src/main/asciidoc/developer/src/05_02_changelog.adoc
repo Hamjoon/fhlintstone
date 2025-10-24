@@ -1,0 +1,10 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-changelog]]
+=== Changelog
+
+Fhlintstone keeps a record of all relevant changes using the format proposed by the https://keepachangelog.com/en/1.1.0/[Keep a Changelog] project.
+A contribution (pull request) that resolves an issue and leads to a change that is externally visible should include a short description of the change in the changelog.
+Changelog entries are collected in the "Unreleased" section, which is then renamed when a release is completed.
+Internal changes (like infrastructure changes, code cleanup or refactoring) that do not affect the users of the tool do not need to be recorded.
+

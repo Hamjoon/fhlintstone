@@ -172,7 +172,7 @@ These are commonly used when a FHIR StructureDefinition contains an anonymous ty
 |Option |Description |Required |Values
 
 |`elementId` 
-| The full ID of the element for which the nested class is generated (e.g. `Patient.name`).
+|The full ID of the element for which the nested class is generated (e.g. `Patient.name`).
 |yes
 |
 
@@ -183,6 +183,7 @@ These are commonly used when a FHIR StructureDefinition contains an anonymous ty
 
 |`superClass`
 |The name of the superclass the nested class is derived from.
+ Note that this may be a parameterized class, e.g. `org.hl7.fhir.r4.model.Enumeration&lt;org.hl7.fhir.r4.model.Enumerations.AdministrativeGender&gt;`.
 |yes
 |
 

@@ -1,0 +1,9 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-best-practices]]
+== Best Practices
+
+This section documents a number of established routines that should be followed when contributing to Fhlintstone.
+
+include::05_01_test_tagging.adoc[]
+include::05_02_changelog.adoc[]

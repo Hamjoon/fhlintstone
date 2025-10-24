@@ -1,0 +1,93 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+### Added
+
+### Changed
+
+### Deprecated
+
+### Removed
+
+### Fixed
+
+### Security
+
+## [0.2.0]
+
+### Added
+
+ - It is now possible to generate subclasses of parameterized classes. 
+   For example, assume `Patient.gender` has been extended with an extension. 
+   `Patient.gender` is represented as `org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.Enumerations.AdministrativeGender>` in the HAPI `Patient` class. 
+   To generate a nested subclass, it is now possible to specify a parameterized class as superclass in the configuration.
+   (Issue [#178](https://codeberg.org/Fhlintstone/fhlintstone/issues/178))
+
+ - It is now possible to add the resource version to the canonical URL by adding the `useVersion` parameter to the configuration.
+   (Issue [#223](https://codeberg.org/Fhlintstone/fhlintstone/issues/223))
+
+ - It is now possible to have multiple resources with the same canonical URI within the set of configured source packages.
+   The generator will attempt to select the resource with the latest version in this case.
+   (Issue [#181](https://codeberg.org/Fhlintstone/fhlintstone/issues/181))
+
+### Changed
+
+ - When the canonical URI of a resource is not unique within the configured packages, the error message reported now includes a list of the packages and resource files that cause the ambiguity.
+   Note that the error message will occur much less frequently due to the changes introduced with Issue [#223](https://codeberg.org/Fhlintstone/fhlintstone/issues/223)
+   (Issues [#23](https://codeberg.org/Fhlintstone/fhlintstone/issues/23), [#177](https://codeberg.org/Fhlintstone/fhlintstone/issues/177))
+
+ - The versions of dependencies and used tooling was updated to the latest stable versions available.
+   (Issue [#240](https://codeberg.org/Fhlintstone/fhlintstone/issues/240))
+
+### Deprecated
+
+(no entries)
+
+### Removed
+
+(no entries)
+
+### Fixed
+
+ - When a StructureDefinition made use of a single extension for multiple slices, only a single attribute was generated in the target class.
+   This issue has been fixed.
+   (Issue [#230](https://codeberg.org/Fhlintstone/fhlintstone/issues/230))
+
+ - When generating an implementation class for a StructureDefinition with named slices, too many attributes were generated. 
+   For example, in the demo project, for the `SpecializedPatient` element `Patient.link:duplicate`, a class with a type attribute was generated even though that attribute is already present in the parent class.
+   This issue has been fixed.
+   (Issue [#127](https://codeberg.org/Fhlintstone/fhlintstone/issues/127))
+
+ - When an ElementDefinition profile reference contains a canonical URI that includes a version number, the code generation failrd with an error message stating that the URI was invalid.
+   This issue has been fixed.
+   (Issue [#219](https://codeberg.org/Fhlintstone/fhlintstone/issues/219))
+
+ - When generating code for a StructureDefinition with a `coding` element that has a pattern or fixed value assigned to it, a warning was issued and the pattern value was omitted from the `create` method.
+   This issue has been fixed.
+   (Issue [#189](https://codeberg.org/Fhlintstone/fhlintstone/issues/189))
+
+ - Several warnings in the generated StructureDefinition classes were removed.
+   (Issue [#157](https://codeberg.org/Fhlintstone/fhlintstone/issues/157))
+
+ - During a normal (and otherwise successful) code generation run, a number of warnings ("Unable to resolve class ...") were issued. 
+   This issue has been fixed.
+   (Issue [#190](https://codeberg.org/Fhlintstone/fhlintstone/issues/190))
+
+### Security
+
+(no entries)
+
+## [0.1.0] - 2025-07-21
+
+Initial release. Note that the release entry was created much later than the actual release.
+
+[Unreleased]: https://codeberg.org/Fhlintstone/fhlintstone/milestones
+[0.1.0]: https://codeberg.org/Fhlintstone/fhlintstone/releases/tag/release/0.1.0
+[0.2.0]: https://codeberg.org/Fhlintstone/fhlintstone/releases/tag/release/0.2.0
+

@@ -8,4 +8,3 @@ This section contains descriptions of individual tasks that may become relevant 
 include::04_01_sushi_setup.adoc[]
 include::04_02_firely_terminal_setup.adoc[]
 include::04_03_test_package.adoc[]
-include::04_04_test_tagging.adoc[]

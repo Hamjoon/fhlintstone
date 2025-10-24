@@ -24,6 +24,9 @@ include::src/03_toolkit.adoc[]
 include::src/04_how_to.adoc[]
 
 <<<<
+include::src/05_best_practices.adoc[]
+
+<<<<
 include::../common/glossary.adoc[]
 
 

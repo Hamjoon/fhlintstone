@@ -15,11 +15,6 @@ Integration Tests::
 Integration tests check the behavior of a class in conjunction with the implementations with which it will be used in the final product. 
 Specially created test data sets are used for this purpose.
 
-Background: It has become apparent that for many tests it is not feasible to adequately mock the entire environment of a class. 
-This is especially true for classes that interact directly or indirectly with the (very complex) HAPI FHIR framework. 
-Here, the effort required to create mocks that faithfully reproduce the behavior of the framework is very high. 
-At the same time, the probability of errors in the mocks is high, which means that a lot of time is lost searching for phantom errors.
-
 System Test::
 
 The integration tests extend the other tests by testing the entire application in context and also testing the generated code.
