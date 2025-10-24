@@ -6,7 +6,7 @@
 	<parent>
 		<artifactId>fhlintstone</artifactId>
 		<groupId>de.fhlintstone</groupId>
-		<version>0.2.0</version>
+		<version>0.2.1-SNAPSHOT</version>
 	</parent>
 
 	<artifactId>fhlintstone-maven-plugin</artifactId>
@@ -80,13 +80,13 @@
 		<dependency>
 			<groupId>de.fhlintstone</groupId>
 			<artifactId>hl7-fhir-core-data</artifactId>
-			<version>0.2.0</version>
+			<version>0.2.1-SNAPSHOT</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>de.fhlintstone</groupId>
 			<artifactId>fhlintstone-test-data</artifactId>
-			<version>0.2.0</version>
+			<version>0.2.1-SNAPSHOT</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
