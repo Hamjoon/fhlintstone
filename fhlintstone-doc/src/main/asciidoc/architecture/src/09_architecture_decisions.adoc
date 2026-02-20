@@ -4,3 +4,4 @@ ifndef::imagesdir[:imagesdir: ../images]
 == Architecture Decisions
 
 include::09_01_config_file_format.adoc[]
+include::09_02_yaml_library.adoc[]

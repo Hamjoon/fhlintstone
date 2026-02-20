@@ -3,9 +3,9 @@ ifndef::imagesdir[:imagesdir: ../images]
 [[section-adr-01]]
 === ADR01: Configuration File Format
 
-* Status: proposed
-* Deciders: 
-* Date: 
+* Status: decided
+* Deciders: Daniel Käfer, Rene Klemm, Volker Wegert
+* Date: 2025-07-25
 
 Technical Story: https://codeberg.org/Fhlintstone/fhlintstone/issues/87[Issue 87]
 

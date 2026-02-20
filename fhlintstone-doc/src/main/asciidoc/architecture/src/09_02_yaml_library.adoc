@@ -1,0 +1,189 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-adr-02]]
+=== ADR02: YAML Processing Library
+
+* Status: proposed
+* Deciders: 
+* Date: 
+
+Technical Story: https://codeberg.org/Fhlintstone/fhlintstone/issues/87[Issue 87]
+
+==== Context and Problem Statement
+
+Fhlintstone is a Java-based code generation tool that uses YAML as the format for its configuration files, as defined in <<section-adr-01>>.
+The tool must be able to read these configuration files, map them to a Java configuration model, and validate them as part of the startup process.
+In addition, Fhlintstone shall be able to generate configuration files, as well as programmatically modify and rewrite existing configuration files while preserving layout and comments as far as reasonably possible.
+
+To support this, a YAML processing library is required that provides full roundtrip support, including reading, manipulating, and writing YAML while supporting comments.
+The library will be included in an Apache-2.0-licensed project and must therefore be compatible with this license and avoid viral (copyleft) effects such as GPL-style license inheritance.
+Given past experience with YAML security issues, the library must also have a responsible stance towards security and support a secure-by-default usage pattern as far as possible.
+
+==== Decision Drivers
+
+[options="header",cols="1,2,8"]
+|===
+| ID  | Description
+      | Explanation
+| D01 | License compatibility
+      | The library must be under a non-viral Open Source license (e.g. Apache-2.0, BSD, MIT, EPL, MPL) and must be compatible with the Apache-2.0 license of Fhlintstone.
+| D02 | Comment and roundtrip support
+      | The library must support reading, processing, and writing comments and should preserve YAML structure and formatting where feasible.
+| D03 | Security posture
+      | The library must have a track record and documented stance for security, including a willingness to fix vulnerabilities and to support safe defaults or patterns for configuration parsing.
+| D04 | Maintenance and activity
+      | The library should be actively maintained with recent releases, open issue triage, and responsiveness to bug and security reports.
+| D05 | Dependency footprint
+      | The library should bring in as few transitive dependencies as possible to reduce attack surface and simplify dependency management.
+| D06 | Data binding and API usability
+      | The library should provide an API suited for mapping YAML to Java objects and for manipulating configuration trees without excessive boilerplate.
+|===
+
+==== Considered Options
+
+[options="header",cols="2,1,1,1,1,1,1"]
+|===
+| Option                                      | D01   | D02   | D03   | D04   | D05   | D06
+| <<section-adr-02-option-o01-snakeyaml>>     | Pro   | Pro   | Con   | Pro   | Pro   | Pro
+| <<section-adr-02-option-o02-jackson-yaml>>  | Pro   | Con   | Pro   | Pro   | Con   | Pro
+| <<section-adr-02-option-o03-eo-yaml>>       | Pro   | Pro   | Undec | Con   | Pro   | Undec
+| <<section-adr-02-option-o04-yamlbeans>>     | Pro   | Con   | Undec | Con   | Pro   | Con
+| <<section-adr-02-option-o05-yamlstar>>      | Pro   | Pro   | Undec | Undec | Undec | Undec
+|===
+
+==== Decision Outcome
+
+Preferred: <<section-adr-02-option-o01-snakeyaml>>.
+
+The SnakeYAML library is selected as the primary YAML processing library for Fhlintstone based on its non-viral license, explicit comment and roundtrip support, limited dependency footprint, and an acceptable maintenance state at the time of this decision.
+The risk originating from the poor security posture of the primary maintainer can be reduced by exercising care when integrating the library; it is already relatively low since the library is only used to read static configuration that is not subject to external inputs.
+
+==== Pros and Cons of the Options
+
+[[section-adr-02-option-o01-snakeyaml]]
+===== O01: SnakeYAML
+
+https://bitbucket.org/snakeyaml/snakeyaml[project home]
+
+SnakeYAML is one of the most widely used YAML libraries for Java and has been the de-facto standard in many projects.
+
+[options="header",cols="1,2,8"]
+|===
+| ID  | Description
+      | Pro/Con/Undec
+| D01 | License compatibility
+      | Pro: SnakeYAML is released under the Apache License 2.0, which is fully compatible with the Apache-2.0 license of Fhlintstone and does not introduce any viral (copyleft) effects.
+| D02 | Comment and roundtrip support
+      | Pro: SnakeYAML parses YAML into an in-memory representation that preserves comments and allows custom emitters to write YAML with comments, and there are examples and third-party integrations showing comment-preserving roundtrips.
+| D03 | Security posture
+      | Con: The maintainers have a history of downplaying or delaying the handling of security reports by referring to "low quality tools" and have refused to adopt a secure-by-default stance, in particular around features like arbitrary type deserialization, which is a concern for configuration parsing.
+| D04 | Maintenance and activity
+      | Pro: SnakeYAML is actively maintained with a long history of releases and a large user base, and issues and pull requests are processed regularly.
+| D05 | Dependency footprint
+      | Pro: SnakeYAML is essentially self-contained, adding no significant transitive dependencies beyond the Java standard library.
+| D06 | Data binding and API usability
+      | Pro: SnakeYAML supports mapping YAML to Java via its object mapping features and also provides a lower-level event and node API that enables flexible configuration handling for code generation.
+|===
+
+[[section-adr-02-option-o02-jackson-yaml]]
+===== O02: Jackson YAML
+
+https://github.com/FasterXML/jackson-dataformats-text/tree/master/yaml[project home]
+
+Jackson YAML is the YAML dataformat module for the Jackson JSON framework and integrates YAML handling into the Jackson data binding ecosystem.
+
+[options="header",cols="1,2,8"]
+|===
+| ID  | Description
+      | Pro/Con/Undec
+| D01 | License compatibility
+      | Pro: Jackson and its YAML module are released under the Apache License 2.0, which is compatible with the Fhlintstone license and non-viral.
+| D02 | Comment and roundtrip support
+      | Con: Jackson YAML focuses on mapping YAML to and from Java objects and typically discards comments and some formatting information, which prevents comment-preserving roundtrips on configuration files.
+| D03 | Security posture
+      | Pro: Jackson has a long track record of handling CVEs, deprecating unsafe features such as polymorphic typing defaults, and providing guidance for secure configuration of deserialization features.
+| D04 | Maintenance and activity
+      | Pro: The Jackson project is very actively maintained, and the YAML module benefits from the same release cycle and community support as the core JSON components.
+| D05 | Dependency footprint
+      | Con: Using Jackson YAML requires jackson-databind and related Jackson modules, which together form a non-trivial dependency tree and increase the overall attack surface for Fhlintstone.
+| D06 | Data binding and API usability
+      | Pro: Jackson provides powerful data binding and annotation-based mapping, which can reduce boilerplate when mapping configuration files to Java classes and vice versa.
+|===
+
+According to the https://github.com/FasterXML/jackson-dataformats-text/tree/3.x/yaml#readme[README], Jackson YAML uses SnakeYAML / SnakeYAML Engine for the low-level parsing. 
+Whether this might change the evaluation of the security posture (D03) has not yet been evaluated.
+
+[[section-adr-02-option-o03-eo-yaml]]
+===== O03: eo-yaml
+
+https://github.com/decorators-squad/eo-yaml[project home]
+
+eo-yaml is a Java YAML library focusing on composable, object-oriented APIs and on preserving document structure, including comments.
+
+[options="header",cols="1,2,8"]
+|===
+| ID  | Description
+      | Pro/Con/Undec
+| D01 | License compatibility
+      | Pro: eo-yaml is released under the BSD 3-Clause License, which is permissive, non-viral, and compatible with Apache-2.0, making it suitable for use in Fhlintstone.
+| D02 | Comment and roundtrip support
+      | Pro: eo-yaml supports reading YAML while preserving comments and allows modifying the document model and writing it back, including comments and structure, which fulfills the requirement for editable configuration files.
+| D03 | Security posture
+      | Undec: eo-yaml does not expose complex type-deserialization features by default, which reduces some common YAML-related security risks, but there is limited publicly documented process for handling security advisories compared to higher-profile libraries.
+| D04 | Maintenance and activity
+      | Con: The project has not seen code changes or new release since end of 2024 (although this might indicate a stable code base). The project appears to be centered around one single core developer.
+| D05 | Dependency footprint
+      | Pro: eo-yaml has a very small dependency footprint, essentially only requiring the Java runtime and avoiding heavy transitive dependency trees.
+| D06 | Data binding and API usability
+      | Undec: eo-yaml focuses on a document-centric API rather than full-featured bean mapping, which is flexible for configuration manipulation but may require additional glue code compared to Jackson-style data binding.
+|===
+
+[[section-adr-02-option-o04-yamlbeans]]
+===== O04: YamlBeans
+
+https://github.com/EsotericSoftware/yamlbeans[project home]
+
+YamlBeans is an older Java library that maps YAML to Java Beans and vice versa.
+
+[options="header",cols="1,2,8"]
+|===
+| ID  | Description
+      | Pro/Con/Undec
+| D01 | License compatibility
+      | Pro: YamlBeans is released under a MIT license, which is non-viral and compatible with Apache-2.0.
+| D02 | Comment and roundtrip support
+      | Con: YamlBeans primarily focuses on bean mapping and does not provide robust support for preserving comments or arbitrary YAML document structure across a read–modify–write cycle.
+| D03 | Security posture
+      | Undec: The project predates many of the modern discussions around YAML deserialization security, and there is limited information on how security issues are tracked or addressed, which makes its security posture difficult to assess.
+| D04 | Maintenance and activity
+      | Con: YamlBeans has seen limited activity in recent years, with infrequent releases and a backlog of open issues, suggesting that ongoing maintenance cannot be reliably assumed.
+| D05 | Dependency footprint
+      | Pro: YamlBeans is self-contained and does not bring in additional large dependencies beyond the Java standard library.
+| D06 | Data binding and API usability
+      | Con: Although the bean-mapping API is straightforward, the lack of support for configuration-specific needs such as comment preservation and flexible document editing makes it less suitable for Fhlintstone’s use cases.
+|===
+
+[[section-adr-02-option-o05-yamlstar]]
+===== O05: YAMLStar
+
+https://github.com/yaml/yamlstar[project home]
+
+YAMLStar is a newer YAML-related project that aims at providing tooling around advanced YAML features and transformations.
+
+[options="header",cols="1,2,8"]
+|===
+| ID  | Description
+      | Pro/Con/Undec
+| D01 | License compatibility
+      | Pro: YAMLStar is released under a permissive, non-viral MIT license compatible with Apache-2.0, which satisfies the licensing constraints for Fhlintstone.
+| D02 | Comment and roundtrip support
+      | Pro: YAMLStar is designed around YAML document transformations and supports working with comments and structure in a way that can enable comment-preserving editing workflows.
+| D03 | Security posture
+      | Undec: As a relatively young project with a smaller user base, YAMLStar has limited published information on its security processes and track record, so its long-term security posture is not yet clear.
+| D04 | Maintenance and activity
+      | Undec: YAMLStar shows signs of active development, but the release history and community size are smaller than for more established libraries, making long-term maintenance less certain.
+| D05 | Dependency footprint
+      | Undec: YAMLStar builds on top of existing YAML-related components and may require additional dependencies compared to minimalist libraries, but the exact footprint depends on the chosen integration.
+| D06 | Data binding and API usability
+      | Undec: YAMLStar focuses on transformation and advanced YAML capabilities and does not primarily target simple Java bean binding, which may require extra integration work for Fhlintstone’s configuration model.
+|===
