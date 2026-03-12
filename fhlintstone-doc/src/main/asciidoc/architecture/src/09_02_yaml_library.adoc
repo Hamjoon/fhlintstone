@@ -3,9 +3,9 @@ ifndef::imagesdir[:imagesdir: ../images]
 [[section-adr-02]]
 === ADR02: YAML Processing Library
 
-* Status: proposed
-* Deciders: 
-* Date: 
+* Status: decided
+* Deciders: Daniel Käfer, Rene Klemm, Volker Wegert
+* Date: 2026-02-20
 
 Technical Story: https://codeberg.org/Fhlintstone/fhlintstone/issues/87[Issue 87]
 
