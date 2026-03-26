@@ -1,8 +1,8 @@
 Output File                                                     Name                                   Type        FSH File        Lines
 CodeSystem-fhlintstone-test-hierarchy-cs.json                   FhlintstoneTestHierarchyCS             CodeSystem  codesystem.fsh  34 - 48
 CodeSystem-fhlintstone-test-letters-cs.json                     FhlintstoneTestLettersCS               CodeSystem  codesystem.fsh  1 - 32
-Patient-SamplePatientGeneral01.json                             SamplePatientGeneral01                 Instance    profile.fsh     67 - 100
-Patient-SamplePatientSpecialized01.json                         SamplePatientSpecialized01             Instance    profile.fsh     102 - 149
+Patient-SamplePatientGeneral01.json                             SamplePatientGeneral01                 Instance    profile.fsh     68 - 101
+Patient-SamplePatientSpecialized01.json                         SamplePatientSpecialized01             Instance    profile.fsh     103 - 150
 StructureDefinition-ExtendedAddress.json                        ExtendedAddress                        Profile     profile.fsh     3 - 14
 StructureDefinition-ExtensionContactInteger.json                ExtensionContactInteger                Extension   extension.fsh   43 - 48
 StructureDefinition-ExtensionGenderString.json                  ExtensionGenderString                  Extension   extension.fsh   29 - 34
@@ -18,7 +18,8 @@ StructureDefinition-ExtensionSpecializedPatientLevelTwo.json    ExtensionSpecial
 StructureDefinition-ExtensionWithChoiceField.json               ExtensionWithChoiceField               Extension   extension.fsh   79 - 90
 StructureDefinition-ExtensionWithFixedValue.json                ExtensionWithFixedValue                Extension   extension.fsh   92 - 103
 StructureDefinition-FixedIdentifier.json                        FixedIdentifier                        Profile     profile.fsh     16 - 20
-StructureDefinition-PatientFixed.json                           PatientFixed                           Profile     profile.fsh     51 - 63
+StructureDefinition-ModifierExtensionWithFixedValue.json        ModifierExtensionWithFixedValue        Extension   extension.fsh   112 - 125
+StructureDefinition-PatientFixed.json                           PatientFixed                           Profile     profile.fsh     51 - 64
 StructureDefinition-PatientGeneral.json                         PatientGeneral                         Profile     profile.fsh     28 - 41
 StructureDefinition-PatientSpecialized.json                     PatientSpecialized                     Profile     profile.fsh     43 - 49
 StructureDefinition-PatternIdentifier.json                      PatternIdentifier                      Profile     profile.fsh     22 - 26

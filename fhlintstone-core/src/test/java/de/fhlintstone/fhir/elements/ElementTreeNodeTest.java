@@ -127,6 +127,89 @@ class ElementTreeNodeTest {
         assertSame(slice3, node.getSlice("slice3").orElseThrow());
     }
 
+    @Test
+    void test_IsExtensionElement() {
+        final var extensionNode =
+                ElementTreeNode.builder().withLocalName("extension").build();
+        assertTrue(extensionNode.isExtensionElement());
+        assertFalse(extensionNode.isModifierExtensionElement());
+    }
+
+    @Test
+    void test_IsModifierExtensionElement() {
+        final var modifierExtensionNode =
+                ElementTreeNode.builder().withLocalName("modifierExtension").build();
+        assertFalse(modifierExtensionNode.isExtensionElement());
+        assertTrue(modifierExtensionNode.isModifierExtensionElement());
+    }
+
+    @Test
+    void test_IsExtensionElement_RegularElement() {
+        final var regularNode = ElementTreeNode.builder().withLocalName("name").build();
+        assertFalse(regularNode.isExtensionElement());
+        assertFalse(regularNode.isModifierExtensionElement());
+    }
+
+    @Test
+    void test_IsExtensionUrlElement_ExtensionRootUrl() {
+        final var extensionRoot =
+                ElementTreeNode.builder().withLocalName("Extension").build();
+        final var urlNode = ElementTreeNode.builder()
+                .withLocalName("url")
+                .withParent(Optional.of(extensionRoot))
+                .build();
+        assertTrue(urlNode.isExtensionUrlElement());
+    }
+
+    @Test
+    void test_IsExtensionUrlElement_ExtensionSliceUrl() {
+        final var extensionSlice = ElementTreeNode.builder()
+                .withLocalName("extension")
+                .withSliceName(Optional.of("myExt"))
+                .build();
+        final var urlNode = ElementTreeNode.builder()
+                .withLocalName("url")
+                .withParent(Optional.of(extensionSlice))
+                .build();
+        assertTrue(urlNode.isExtensionUrlElement());
+    }
+
+    @Test
+    void test_IsExtensionUrlElement_ModifierExtensionSliceUrl() {
+        final var modifierExtensionSlice = ElementTreeNode.builder()
+                .withLocalName("modifierExtension")
+                .withSliceName(Optional.of("myModExt"))
+                .build();
+        final var urlNode = ElementTreeNode.builder()
+                .withLocalName("url")
+                .withParent(Optional.of(modifierExtensionSlice))
+                .build();
+        assertTrue(urlNode.isExtensionUrlElement());
+    }
+
+    @Test
+    void test_IsExtensionUrlElement_NonExtensionUrl() {
+        final var bundleLink = ElementTreeNode.builder().withLocalName("link").build();
+        final var urlNode = ElementTreeNode.builder()
+                .withLocalName("url")
+                .withParent(Optional.of(bundleLink))
+                .build();
+        assertFalse(urlNode.isExtensionUrlElement());
+    }
+
+    @Test
+    void test_IsExtensionUrlElement_NonUrlElement() {
+        final var extensionSlice = ElementTreeNode.builder()
+                .withLocalName("extension")
+                .withSliceName(Optional.of("myExt"))
+                .build();
+        final var valueNode = ElementTreeNode.builder()
+                .withLocalName("value")
+                .withParent(Optional.of(extensionSlice))
+                .build();
+        assertFalse(valueNode.isExtensionUrlElement());
+    }
+
     private IElementTreeNode mockNode(String mockDescription, String localName) {
         final var result = mock(IElementTreeNode.class, mockDescription);
         when(result.getLocalName()).thenReturn(localName);

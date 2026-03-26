@@ -272,6 +272,11 @@
 							<className>ExtensionWithFixedValue</className>
 						</structureDefinitionClass>
 						<structureDefinitionClass>
+							<structureDefinition>http://fhlintstone.de/test/pkg0024/StructureDefinition/ModifierExtensionWithFixedValue</structureDefinition>
+							<targetNamespace>de.fhlintstone.systemtest.profile</targetNamespace>
+							<className>ModifierExtensionWithFixedValue</className>
+						</structureDefinitionClass>
+						<structureDefinitionClass>
 							<structureDefinition>http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtendedAddress</structureDefinition>
 							<targetNamespace>de.fhlintstone.systemtest.profile</targetNamespace>
 							<className>ExtendedAddress</className>

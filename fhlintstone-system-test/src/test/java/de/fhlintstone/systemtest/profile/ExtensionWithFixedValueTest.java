@@ -19,6 +19,8 @@
  */
 package de.fhlintstone.systemtest.profile;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import ca.uhn.fhir.model.api.annotation.Child;
 import de.fhlintstone.systemtest.AttributeIndependentElementTester;
 import de.fhlintstone.systemtest.MultiplePrimitiveElementAttributeTester;
@@ -92,5 +94,13 @@ class ExtensionWithFixedValueTest {
                 .withAttributeSetMethod(StringType::setValue)
                 .build()
                 .runTests();
+    }
+
+    @Test
+    void testFixedValues() {
+        final var extension = ExtensionWithFixedValue.create();
+        // * extension[fixedStringField]
+        //   * valueString = "Fixed Value" (exactly)
+        assertThat(extension.getFixedStringField()).isEqualTo("Fixed Value");
     }
 }

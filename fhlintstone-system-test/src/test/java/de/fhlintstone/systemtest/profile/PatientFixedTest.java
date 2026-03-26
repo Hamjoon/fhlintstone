@@ -70,6 +70,31 @@ class PatientFixedTest {
     }
 
     @Test
+    void testModifierExtension() {
+        MultipleComplexDomainResourceAttributeTester.<PatientFixed, ModifierExtensionWithFixedValue>builder()
+                .withAttributeName("modifierFixedExt")
+                .withAttributeTypeCode("Extension")
+                .withAttributeMinCardinality(0)
+                .withAttributeMaxCardinality(Child.MAX_UNLIMITED)
+                .withIsExtension(true)
+                .withIsModifierExtension(true)
+                .withDomainResourceSupplier(PatientFixed::new)
+                .withAttributeSupplier(ModifierExtensionWithFixedValue::new)
+                .withAttributeRedSupplier(
+                        () -> new ModifierExtensionWithFixedValue().setStringField(List.of(new StringType("red"))))
+                .withAttributeBlueSupplier(
+                        () -> new ModifierExtensionWithFixedValue().setStringField(List.of(new StringType("blue"))))
+                .withAddInitialMethod(PatientFixed::addModifierFixedExt)
+                .withAddWithValueMethod(PatientFixed::addModifierFixedExt)
+                .withGetMethod(PatientFixed::getModifierFixedExt)
+                .withGetFirstRepMethod(PatientFixed::getModifierFixedExtFirstRep)
+                .withHasMethod(PatientFixed::hasModifierFixedExt)
+                .withSetMethod(PatientFixed::setModifierFixedExt)
+                .build()
+                .runTests();
+    }
+
+    @Test
     void testFixedValues() {
         final var patient = PatientFixed.create();
         // * language = #en-NZ (exactly)

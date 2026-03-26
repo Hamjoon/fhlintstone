@@ -108,3 +108,18 @@ Title: "Integer Extension of Patient.managingOrganization"
 Description: "Extension of Patient.managingOrganization with a non-repeating integer field"
 * value[x] 1..1
 * value[x] only integer
+
+Extension: ModifierExtensionWithFixedValue
+Context: Patient
+Title: "Complex Modifier Extension with fixed values"
+Description: "Complex Modifier Extension of Patient with fixed values"
+* . ?!
+* . ^isModifierReason = "Test modifier extension for fixed value generation"
+* extension contains 
+    stringField      0..* and
+    fixedStringField 1..1
+* extension[stringField]
+  * value[x] only string
+* extension[fixedStringField]
+  * value[x] only string
+  * valueString = "Fixed Modifier Value" (exactly)

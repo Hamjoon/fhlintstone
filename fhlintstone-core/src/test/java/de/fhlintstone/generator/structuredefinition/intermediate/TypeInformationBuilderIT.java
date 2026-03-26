@@ -61,7 +61,6 @@ import java.util.function.Consumer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -993,12 +992,12 @@ class TypeInformationBuilderIT {
     }
 
     @Test
-    @Disabled("not yet implemented") // TODO #148 include extensions in fixed/pattern value generation
     void test_FixedPatternValues_FixedValuesInExtensoin() throws GeneratorException {
         final var typeInformation = buildTypeInformationFor("pkg0023", "test-extension-patient");
         final var fixedValues = typeInformation.getFixedValues();
         assertThat(fixedValues).singleElement().satisfies(fixedValue -> {
             assertThat(fixedValue.getElementId()).isEqualTo("Extension.extension:fixedStringField.value[x]");
+            assertThat(fixedValue.getLocalName()).isEqualTo("fixedStringField");
             assertThat(fixedValue.isComplex()).isFalse();
             assertThat(fixedValue.getTypes())
                     .as("type information of fixed value for Extension.extension:fixedStringField.value[x]")
@@ -1013,6 +1012,33 @@ class TypeInformationBuilderIT {
             assertThat(fixedValue.getValue()).hasValueSatisfying(stringifiedValue -> {
                 assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.STRING);
                 assertThat(stringifiedValue.getValue()).isEqualTo("Fixed Value");
+                assertThat(stringifiedValue.isLiteral()).isFalse();
+            });
+            assertThat(fixedValue.getComponentValues()).isEmpty();
+        });
+    }
+
+    @Test
+    void test_FixedPatternValues_FixedValuesInModifierExtension() throws GeneratorException {
+        final var typeInformation = buildTypeInformationFor("pkg0023", "test-modifier-extension-patient");
+        final var fixedValues = typeInformation.getFixedValues();
+        assertThat(fixedValues).singleElement().satisfies(fixedValue -> {
+            assertThat(fixedValue.getElementId()).isEqualTo("Extension.extension:fixedStringField.value[x]");
+            assertThat(fixedValue.getLocalName()).isEqualTo("fixedStringField");
+            assertThat(fixedValue.isComplex()).isFalse();
+            assertThat(fixedValue.getTypes())
+                    .as("type information of fixed value for Extension.extension:fixedStringField.value[x]")
+                    .singleElement()
+                    .satisfies(type -> {
+                        assertThat(type.getTypeCode().code()).isEqualTo("string");
+                        assertThat(type.getTypeCode().canonical())
+                                .hasToString("http://hl7.org/fhir/StructureDefinition/string");
+                        assertThat(type.getProfiles()).isEmpty();
+                        assertThat(type.getTargetProfiles()).isEmpty();
+                    });
+            assertThat(fixedValue.getValue()).hasValueSatisfying(stringifiedValue -> {
+                assertThat(stringifiedValue.getDatatype()).isEqualTo(PrimitiveDatatype.STRING);
+                assertThat(stringifiedValue.getValue()).isEqualTo("Fixed Modifier Value");
                 assertThat(stringifiedValue.isLiteral()).isFalse();
             });
             assertThat(fixedValue.getComponentValues()).isEmpty();
@@ -1420,6 +1446,8 @@ class TypeInformationBuilderIT {
                         "TestPatient",
                         "http://fhlintstone.de/test/pkg0023/test-extension-patient",
                         "TestExtensionPatient",
+                        "http://fhlintstone.de/test/pkg0023/test-modifier-extension-patient",
+                        "TestModifierExtensionPatient",
                         "http://fhlintstone.de/test/pkg0023/fixed-identifier",
                         "FixedIdentifier",
                         "http://fhlintstone.de/test/pkg0023/pattern-identifier",

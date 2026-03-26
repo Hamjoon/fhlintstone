@@ -662,13 +662,11 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         .withBindingValueSet(valueSet)
                         .build());
             }
-            final var isExtension = fhirName.equals("extension");
-            final var isModifierExtension = fhirName.equals("modifierExtension");
-            if (isExtension || isModifierExtension) {
+            if (node.isExtensionElement() || node.isModifierExtensionElement()) {
                 for (final var extensionNode : node.getSlices()) {
                     // do not generate new attributes for extensions that are already present in the parent class
                     if (extensionNode.getBaseRelationship() != ElementBaseRelationship.UNCHANGED) {
-                        generateAttributeForExtension(information, isExtension, isModifierExtension, extensionNode);
+                        generateAttributeForExtension(information, extensionNode);
                     }
                 }
             }
@@ -680,16 +678,12 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * Generates an attribute for an extension that was added to a structure.
      * @throws FhirException
      */
-    private void generateAttributeForExtension(
-            TypeInformation information,
-            final boolean isExtension,
-            final boolean isModifierExtension,
-            final IElementTreeNode extensionNode)
+    private void generateAttributeForExtension(TypeInformation information, final IElementTreeNode extensionNode)
             throws GeneratorException, FhirException {
         logger.entry(extensionNode);
         logger.debug(
                 "Generating attribute for{}extension {}",
-                (isModifierExtension ? " modifier " : " "),
+                (extensionNode.isModifierExtensionElement() ? " modifier " : " "),
                 extensionNode.getId());
         final var fhirName = extensionNode.getSliceName().orElseThrow();
         final var element = extensionNode.getSnapshotElement();
@@ -715,8 +709,8 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 .withMin(mapMinCardinality(element))
                 .withMax(mapMaxCardinality(element))
                 .withTypes(types)
-                .withExtension(isExtension || isModifierExtension)
-                .withModifier(isModifierExtension)
+                .withExtension(extensionNode.isExtensionElement() || extensionNode.isModifierExtensionElement())
+                .withModifier(extensionNode.isModifierExtensionElement())
                 .withExtensionUrl(Optional.of(extensionProfiles.getFirst()))
                 .withDefinition(element.getDefinition())
                 .withShortDefinition(element.getShort())
@@ -887,11 +881,16 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             generateFixedValuesForNode(childNode, targetTypes).forEach(newType::addFixedValue);
         }
         if (rootNode.hasSlices()) {
-            // TODO #147 - include slices of regular elements in fixed/pattern value generation
-            // TODO #148 - include extensions in fixed/pattern value generation
-            logger.warn(
-                    "Root element {} has slices - don't know how to handle these, ignoring them for now",
-                    rootNode.getId());
+            if (rootNode.isExtensionElement() || rootNode.isModifierExtensionElement()) {
+                for (final var sliceNode : rootNode.getSlices()) {
+                    generateFixedValuesForExtensionSlice(sliceNode, targetTypes).forEach(newType::addFixedValue);
+                }
+            } else {
+                // TODO #147 - include slices of regular elements in fixed/pattern value generation
+                logger.warn(
+                        "Root element {} has slices - don't know how to handle these, ignoring them for now",
+                        rootNode.getId());
+            }
         }
         logger.exit();
     }
@@ -929,11 +928,16 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 generateFixedValueForNodeValue(node).ifPresent(result::add);
             }
             if (node.hasSlices()) {
-                // TODO #147 - include slices of regular elements in fixed/pattern value generation
-                // TODO #148 - include extensions in fixed/pattern value generation
-                logger.warn(
-                        "Slices of element {} are currently not included in fixed / pattern value determination",
-                        node.getId());
+                if (node.isExtensionElement() || node.isModifierExtensionElement()) {
+                    for (final var sliceNode : node.getSlices()) {
+                        result.addAll(generateFixedValuesForExtensionSlice(sliceNode, targetTypes));
+                    }
+                } else {
+                    // TODO #147 - include slices of regular elements in fixed/pattern value generation
+                    logger.warn(
+                            "Slices of element {} are currently not included in fixed / pattern value determination",
+                            node.getId());
+                }
             }
             return logger.exit(ImmutableList.copyOf(result));
         }
@@ -970,26 +974,72 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     }
 
     /**
+     * Generates the fixed/pattern values for an extension slice node.
+     * This method recursively processes the children of an extension slice,
+     * including any nested extension slices within it.
+     *
+     * @param sliceNode the extension slice node to process
+     * @param targetTypes a map of new target types to address when encountering the sub-tree
+     * @return a list of fixed value descriptions found within the extension slice
+     * @throws GeneratorException
+     * @throws FhirException
+     */
+    private ImmutableList<ITypeFixedValue> generateFixedValuesForExtensionSlice(
+            IElementTreeNode sliceNode, Map<String, TypeInformation> targetTypes)
+            throws GeneratorException, FhirException {
+        logger.entry(sliceNode);
+        logger.debug("Processing extension slice {} for fixed values", sliceNode.getId());
+        final var sliceName = sliceNode.getSliceName().orElseThrow();
+        final var result = new ArrayList<ITypeFixedValue>();
+
+        for (final var child : sliceNode.getChildren()) {
+            if ("value[x]".equals(child.getLocalName())) {
+                generateFixedValueForNodeValue(child, sliceName).ifPresent(result::add);
+            } else {
+                result.addAll(generateFixedValuesForNode(child, targetTypes));
+            }
+        }
+
+        if (sliceNode.hasSlices()) {
+            for (final var nestedSlice : sliceNode.getSlices()) {
+                result.addAll(generateFixedValuesForExtensionSlice(nestedSlice, targetTypes));
+            }
+        }
+
+        return logger.exit(ImmutableList.copyOf(result));
+    }
+
+    /**
      * Determines whether a node is excluded from the fixed/pattern value generation.
      */
     private boolean isElementExcludedFromFixedValues(IElementTreeNode node) {
         logger.entry(node);
-        final var elementId = node.getId();
-        if (elementId.endsWith(".meta.profile") || elementId.equals("Extension.url")) {
-            return logger.exit(true);
-        }
-        return logger.exit(false);
+        return logger.exit(node.getId().endsWith(".meta.profile") || node.isExtensionUrlElement());
     }
 
     /**
      * Generates the value entry for a single node that has no children, if required.
+     * Uses the node's local name as the property name.
      * @throws GeneratorException
      * @throws UnsupportedTypeException
      * @throws FhirException
      */
     private Optional<ITypeFixedValue> generateFixedValueForNodeValue(IElementTreeNode node)
             throws UnsupportedTypeException, GeneratorException, FhirException {
-        logger.entry(node);
+        return generateFixedValueForNodeValue(node, node.getLocalName());
+    }
+
+    /**
+     * Generates the value entry for a single node that has no children, if required.
+     * @param node the node to examine
+     * @param localName the property name to use for the generated fixed value
+     * @throws GeneratorException
+     * @throws UnsupportedTypeException
+     * @throws FhirException
+     */
+    private Optional<ITypeFixedValue> generateFixedValueForNodeValue(IElementTreeNode node, String localName)
+            throws UnsupportedTypeException, GeneratorException, FhirException {
+        logger.entry(node, localName);
         final var snapshotElement = node.getSnapshotElement();
         // an ElementDefinition can have either a fixed value or a pattern, but not both
         final var nodeFixedOrPattern = snapshotElement.getFixed().or(snapshotElement::getPattern);
@@ -999,7 +1049,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                 return logger.exit(Optional.of(TypeFixedValue.builder()
                         .withElementId(snapshotElement.getId().orElseThrow())
                         .withElementPath(snapshotElement.getPath().orElseThrow())
-                        .withLocalName(node.getLocalName())
+                        .withLocalName(localName)
                         .withTypes(this.structureDefinitionIntrospector.getTypeSpecifications(snapshotElement))
                         .withValue(primitiveAccessor.getStringifiedValue())
                         .build()));
@@ -1009,7 +1059,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         nodeFixedOrPattern.get(),
                         snapshotElement.getId().orElseThrow(),
                         snapshotElement.getPath().orElseThrow(),
-                        node.getLocalName()));
+                        localName));
             }
         }
         return logger.exit(Optional.empty());

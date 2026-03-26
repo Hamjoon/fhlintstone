@@ -52,7 +52,8 @@ Profile: PatientFixed
 Parent: PatientGeneral
 Title: "Patient with Fixed Values"
 Description: "Patient with some fixed and pattern values set"
-* extension contains ExtensionWithFixedValue named fixedExt 0..*   
+* extension contains ExtensionWithFixedValue named fixedExt 0..*
+* modifierExtension contains ModifierExtensionWithFixedValue named modifierFixedExt 0..*
 * language = #en-NZ (exactly)
 * active = true (exactly)
 * multipleBirth[x] only integer

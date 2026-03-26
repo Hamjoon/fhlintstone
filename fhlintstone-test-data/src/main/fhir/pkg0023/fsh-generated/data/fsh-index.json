@@ -24,6 +24,14 @@
     "endLine": 20
   },
   {
+    "outputFile": "StructureDefinition-test-modifier-extension-patient.json",
+    "fshName": "PatientModifierExtension",
+    "fshType": "Extension",
+    "fshFile": "extensions.fsh",
+    "startLine": 22,
+    "endLine": 43
+  },
+  {
     "outputFile": "StructureDefinition-test-patient.json",
     "fshName": "TestPatient",
     "fshType": "Profile",

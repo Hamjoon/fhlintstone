@@ -159,6 +159,28 @@ public final class ElementTreeNode implements IElementTreeNode {
     }
 
     @Override
+    public boolean isExtensionElement() {
+        return "extension".equals(this.localName);
+    }
+
+    @Override
+    public boolean isModifierExtensionElement() {
+        return "modifierExtension".equals(this.localName);
+    }
+
+    @Override
+    public boolean isExtensionUrlElement() {
+        if (!"url".equals(this.localName)) {
+            return false;
+        }
+        return this.parent
+                .filter(p -> p.isExtensionElement()
+                        || p.isModifierExtensionElement()
+                        || "Extension".equals(p.getLocalName()))
+                .isPresent();
+    }
+
+    @Override
     public boolean hasSlices() {
         return !this.sliceNodes.isEmpty();
     }

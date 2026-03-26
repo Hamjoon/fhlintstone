@@ -123,6 +123,34 @@ public interface IElementTreeNode {
     Optional<IElementTreeNode> getChild(String localName);
 
     /**
+     * Determines whether the node represents an {@code extension} element.
+     *
+     * @return <code>true</code> if the node represents an extension element
+     * @see #isModifierExtensionElement()
+     */
+    boolean isExtensionElement();
+
+    /**
+     * Determines whether the node represents a {@code modifierExtension} element.
+     *
+     * @return <code>true</code> if the node represents a modifier extension element
+     * @see #isExtensionElement()
+     */
+    boolean isModifierExtensionElement();
+
+    /**
+     * Determines whether the node represents the {@code url} element of an extension.
+     * This covers both the {@code Extension.url} element of the Extension resource type
+     * and the {@code url} element within extension slices (e.g.,
+     * {@code Patient.extension:myExt.url}).
+     *
+     * @return <code>true</code> if the node is the URL element of an extension
+     * @see #isExtensionElement()
+     * @see #isModifierExtensionElement()
+     */
+    boolean isExtensionUrlElement();
+
+    /**
      * Determines whether the node has slice nodes beneath it.
      *
      * @return <code>true</code> if the node has slice nodes

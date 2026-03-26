@@ -20,16 +20,16 @@
     "fshName": "SamplePatientGeneral01",
     "fshType": "Instance",
     "fshFile": "profile.fsh",
-    "startLine": 67,
-    "endLine": 100
+    "startLine": 68,
+    "endLine": 101
   },
   {
     "outputFile": "Patient-SamplePatientSpecialized01.json",
     "fshName": "SamplePatientSpecialized01",
     "fshType": "Instance",
     "fshFile": "profile.fsh",
-    "startLine": 102,
-    "endLine": 149
+    "startLine": 103,
+    "endLine": 150
   },
   {
     "outputFile": "StructureDefinition-ExtendedAddress.json",
@@ -152,12 +152,20 @@
     "endLine": 20
   },
   {
+    "outputFile": "StructureDefinition-ModifierExtensionWithFixedValue.json",
+    "fshName": "ModifierExtensionWithFixedValue",
+    "fshType": "Extension",
+    "fshFile": "extension.fsh",
+    "startLine": 112,
+    "endLine": 125
+  },
+  {
     "outputFile": "StructureDefinition-PatientFixed.json",
     "fshName": "PatientFixed",
     "fshType": "Profile",
     "fshFile": "profile.fsh",
     "startLine": 51,
-    "endLine": 63
+    "endLine": 64
   },
   {
     "outputFile": "StructureDefinition-PatientGeneral.json",
