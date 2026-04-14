@@ -268,7 +268,8 @@ class ConstantGeneratorTest {
         final var conceptDefinitionComponent1 = mockConceptDefinitionComponentAccessor("one", "The Number One");
         final var conceptDefinitionComponent2 =
                 mockConceptDefinitionComponentAccessor("two-with.special", "The Number Two");
-        final var conceptDefinitionComponent3 = mockConceptDefinitionComponentAccessor("three", "The Number Three");
+        final var conceptDefinitionComponent3 =
+                mockConceptDefinitionComponentAccessor("three with blanks", "The Number Three");
         final var conceptDefinitionComponent4 = mockConceptDefinitionComponentAccessor("four", "The Number Four");
         final var conceptDefinitionComponent5 = mockConceptDefinitionComponentAccessor("five", "The Number Five");
 
@@ -355,10 +356,11 @@ class ConstantGeneratorTest {
         assertThat(constant2.get().getSystem()).isEqualTo("http://the.code.system");
         assertThat(constant2.get().getDisplay()).hasValue("The Number Two");
 
-        final var constant3 =
-                constants.stream().filter(c -> c.getCode().equals("three")).findAny();
+        final var constant3 = constants.stream()
+                .filter(c -> c.getCode().equals("three with blanks"))
+                .findAny();
         assertThat(constant3).isPresent();
-        assertThat(constant3.get().getConstantName()).isEqualTo("THREE");
+        assertThat(constant3.get().getConstantName()).isEqualTo("THREE_WITH_BLANKS");
         assertThat(constant3.get().getSystem()).isEqualTo("http://the.code.system");
         assertThat(constant3.get().getDisplay()).hasValue("The Number Three");
 

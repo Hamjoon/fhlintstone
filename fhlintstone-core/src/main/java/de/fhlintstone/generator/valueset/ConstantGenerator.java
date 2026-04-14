@@ -50,7 +50,7 @@ import org.hl7.fhir.instance.model.api.IBaseResource;
 @XSlf4j
 public class ConstantGenerator implements IConstantGenerator {
 
-    private static final Pattern HYPHEN_DOT_PATTERN = Pattern.compile("[-.]");
+    private static final Pattern SPECIAL_CHAR_PATTERN = Pattern.compile("[\\s-.]");
 
     private final IPackageRegistry packageRegistry;
     private final IAccessorProvider accessorProvider;
@@ -401,7 +401,7 @@ public class ConstantGenerator implements IConstantGenerator {
         // TODO #9 add option to generate constant from display text instead
         // (see e.g. MaritalStatus / http://hl7.org/fhir/ValueSet/marital-status)
         logger.entry(code);
-        var constantName = HYPHEN_DOT_PATTERN.matcher(code).replaceAll("_").toUpperCase();
+        var constantName = SPECIAL_CHAR_PATTERN.matcher(code).replaceAll("_").toUpperCase();
         final char c = constantName.charAt(0);
         if (c >= '0' && c <= '9') {
             constantName = "_" + constantName;
