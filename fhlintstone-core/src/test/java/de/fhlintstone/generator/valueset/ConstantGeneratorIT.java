@@ -60,6 +60,7 @@ class ConstantGeneratorIT {
         registerFile("test-data-pkg0003.tgz");
         registerFile("test-data-pkg0014.tgz");
         registerFile("test-data-pkg0015.tgz");
+        registerFile("test-data-pkg0027.tgz");
     }
 
     private static void registerFile(String fileName) throws PackageFileException {
@@ -208,5 +209,77 @@ class ConstantGeneratorIT {
         final var systemNames =
                 generatedConstants.stream().map(EnumConstant::getSystem).toList();
         assertThat(systemNames).containsOnly("http://fhlintstone.de/test/pkg0015/cs/hierarchy");
+    }
+
+    @Test
+    void test_GenerateEnumConstants_UsesCodeSystemVersion_WhenIncludeHasNoVersion() throws Exception {
+        // SETUP
+        final var valueSetResource =
+                packageRegistry.getUniqueResource(new URI("http://fhlintstone.de/test/pkg0027/letters"));
+        final var valueSetAccessor = accessorProvider.provideValueSetAccessor(valueSetResource.orElseThrow());
+
+        // TEST
+        final var generatedConstants = this.constantGenerator.generateEnumConstants(valueSetAccessor);
+
+        // VERIFY
+        assertThat(generatedConstants).hasSize(3);
+        final var constantCodes =
+                generatedConstants.stream().map(EnumConstant::getCode).toList();
+        assertThat(constantCodes).containsOnly("D", "E", "F");
+        final var constantVersions = generatedConstants.stream()
+                .map(EnumConstant::getVersion)
+                .map(version -> version.orElse("missing version"))
+                .toList();
+        assertThat(constantVersions).containsOnly("2.0.0");
+    }
+
+    @Test
+    void test_GenerateEnumConstants_IncludeVersionTakesPrecedenceOverCodeSystemVersion() throws Exception {
+        // SETUP
+        final var valueSetResource =
+                packageRegistry.getUniqueResource(new URI("http://fhlintstone.de/test/pkg0027/letters-pinned"));
+        final var valueSetAccessor = accessorProvider.provideValueSetAccessor(valueSetResource.orElseThrow());
+
+        // TEST
+        final var generatedConstants = this.constantGenerator.generateEnumConstants(valueSetAccessor);
+
+        // VERIFY
+        assertThat(generatedConstants).hasSize(3);
+        final var constantCodes =
+                generatedConstants.stream().map(EnumConstant::getCode).toList();
+        assertThat(constantCodes).containsOnly("D", "E", "F");
+        final var constantVersions = generatedConstants.stream()
+                .map(EnumConstant::getVersion)
+                .map(version -> version.orElse("missing version"))
+                .toList();
+        assertThat(constantVersions).containsOnly("1.0.0");
+    }
+
+    /*
+     * Test usage of test package 0003. The CodeSystem of this package does not
+     * carry an explicit "^version" rule in its FSH definition, and its
+     * ValueSet include does not pin a compose.include.version either.
+     *
+     * This verifies the version fallback for a CodeSystem
+     * that only carries the *implicit* SUSHI package-default version.
+     */
+    @Test
+    void test_GenerateEnumConstants_VersionReflectsImplicitPackageDefaultVersion_WhenNoExplicitVersionIsSet()
+            throws Exception {
+        // SETUP
+        final var valueSetResource =
+                packageRegistry.getUniqueResource(new URI("http://fhlintstone.de/test/pkg0003/letters"));
+        final var valueSetAccessor = accessorProvider.provideValueSetAccessor(valueSetResource.orElseThrow());
+
+        // TEST
+        final var generatedConstants = this.constantGenerator.generateEnumConstants(valueSetAccessor);
+
+        // VERIFY
+        assertThat(generatedConstants).hasSize(26);
+        final var constantVersions = generatedConstants.stream()
+                .map(EnumConstant::getVersion)
+                .map(version -> version.orElse("missing version"))
+                .toList();
+        assertThat(constantVersions).containsOnly("0.1.0");
     }
 }

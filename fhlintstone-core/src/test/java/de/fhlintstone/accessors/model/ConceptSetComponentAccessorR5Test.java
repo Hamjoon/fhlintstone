@@ -193,4 +193,23 @@ class ConceptSetComponentAccessorR5Test {
         final var accessor = new ConceptSetComponentAccessorR5(cache, wrapped);
         assertThat(accessor.getSystem()).contains("Lorem ipsum");
     }
+
+    @Test
+    void test_GetVersion_WithoutValue() {
+        final var wrapped = mock(ConceptSetComponent.class);
+        when(wrapped.hasVersion()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ConceptSetComponentAccessorR5(cache, wrapped);
+        assertThat(accessor.getVersion()).isEmpty();
+    }
+
+    @Test
+    void test_GetVersion_WithValue() {
+        final var wrapped = mock(ConceptSetComponent.class);
+        when(wrapped.hasVersion()).thenReturn(true);
+        when(wrapped.getVersion()).thenReturn("1.0.0");
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new ConceptSetComponentAccessorR5(cache, wrapped);
+        assertThat(accessor.getVersion()).contains("1.0.0");
+    }
 }

@@ -10,7 +10,7 @@ import org.hl7.fhir.r4.model.Coding;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-10-06T19:58:36.644756200Z"
+		date = "2026-07-13T14:46:37.935752500Z"
 )
 public enum BasicColors {
 	/**
@@ -148,14 +148,46 @@ public enum BasicColors {
 	 */
 	public Coding toCoding() {
 		switch(this) {
-			case BLACK: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Black", "Black (#000000FF)");
-			case BLUE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Blue", "Blue (#0000FFFF)");
-			case CYAN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Cyan", "Cyan (#00FFFFFF)");
-			case DARK_RED: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Dark_Red", "DarkRed (#8B0000FF)");
-			case LIME: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Lime", "Lime (#00FF00FF)");
-			case MAGENTA: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Magenta", "Magenta (#FF00FFFF)");
-			case WHITE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "White", "White (#FFFFFFFF)");
-			case YELLOW: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Yellow", "Yellow (#FFFF00FF)");
+			case BLACK: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Black", "Black (#000000FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case BLUE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Blue", "Blue (#0000FFFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case CYAN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Cyan", "Cyan (#00FFFFFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DARK_RED: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Dark_Red", "DarkRed (#8B0000FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case LIME: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Lime", "Lime (#00FF00FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case MAGENTA: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Magenta", "Magenta (#FF00FFFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case WHITE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "White", "White (#FFFFFFFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case YELLOW: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Yellow", "Yellow (#FFFF00FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
 			default:throw new FHIRException("Unexpected enum value");
 		}
 	}

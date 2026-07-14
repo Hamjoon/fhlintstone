@@ -10,7 +10,7 @@ import org.hl7.fhir.r4.model.Coding;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-10-06T19:58:36.645756300Z"
+		date = "2026-07-13T14:46:37.939752600Z"
 )
 public enum ColorAbsentReason {
 	/**
@@ -88,9 +88,21 @@ public enum ColorAbsentReason {
 	 */
 	public Coding toCoding() {
 		switch(this) {
-			case ASKED_DECLINED: return new Coding("http://terminology.hl7.org/CodeSystem/data-absent-reason", "asked-declined", "Asked But Declined");
-			case ASKED_UNKNOWN: return new Coding("http://terminology.hl7.org/CodeSystem/data-absent-reason", "asked-unknown", "Asked But Unknown");
-			case NOT_ASKED: return new Coding("http://terminology.hl7.org/CodeSystem/data-absent-reason", "not-asked", "Not Asked");
+			case ASKED_DECLINED: {
+				final Coding coding = new Coding("http://terminology.hl7.org/CodeSystem/data-absent-reason", "asked-declined", "Asked But Declined");
+				coding.setVersion("4.0.1");
+				return coding;
+			}
+			case ASKED_UNKNOWN: {
+				final Coding coding = new Coding("http://terminology.hl7.org/CodeSystem/data-absent-reason", "asked-unknown", "Asked But Unknown");
+				coding.setVersion("4.0.1");
+				return coding;
+			}
+			case NOT_ASKED: {
+				final Coding coding = new Coding("http://terminology.hl7.org/CodeSystem/data-absent-reason", "not-asked", "Not Asked");
+				coding.setVersion("4.0.1");
+				return coding;
+			}
 			default:throw new FHIRException("Unexpected enum value");
 		}
 	}

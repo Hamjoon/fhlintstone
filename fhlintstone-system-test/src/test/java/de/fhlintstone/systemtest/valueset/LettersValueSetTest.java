@@ -201,6 +201,8 @@ class LettersValueSetTest {
         assertThat(coding.getSystem()).isEqualTo(expectedSystem);
         assertThat(coding.getCode()).isEqualTo(expectedCode);
         assertThat(coding.getDisplay()).isEqualTo(expectedDisplay);
+        // This reflects the *implicit* SUSHI package-default version.
+        assertThat(coding.getVersion()).isEqualTo("0.1.0");
     }
 
     @ParameterizedTest

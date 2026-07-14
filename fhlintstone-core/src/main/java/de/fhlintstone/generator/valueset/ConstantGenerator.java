@@ -197,6 +197,9 @@ public class ConstantGenerator implements IConstantGenerator {
         final var codeSystemUrl = conceptSetAccessor.getSystem();
         if (codeSystemUrl.isPresent()) {
             final var codeSystem = loadCodeSystem(valueSetUrl, codeSystemUrl.get());
+            // The version pinned on the include (compose.include.version) takes precedence
+            // over the CodeSystem's own version.
+            final var version = conceptSetAccessor.getVersion().or(codeSystem::getVersion);
 
             // Only one filters OR concept can be present
             final var filters = conceptSetAccessor.getFilter();
@@ -206,7 +209,7 @@ public class ConstantGenerator implements IConstantGenerator {
                     final var filteredConcepts =
                             this.filterCalculator.getMatchingConcepts(valueSetUrl, filter, codeSystem);
                     final var filterEnumConstants =
-                            getConstantsFromCodeSystemConcepts(filteredConcepts, codeSystemUrl.get());
+                            getConstantsFromCodeSystemConcepts(filteredConcepts, codeSystemUrl.get(), version);
                     // If multiple filters are present, an intersection must be created
                     if (isFirst) {
                         result = filterEnumConstants;
@@ -223,12 +226,12 @@ public class ConstantGenerator implements IConstantGenerator {
 
                 if (!valueSetConcepts.isEmpty()) {
                     // concept: Only the enumerated codes are selected
-                    result =
-                            getConstantsFromValueSetConcepts(valueSetConcepts, codeSystemConcepts, codeSystemUrl.get());
+                    result = getConstantsFromValueSetConcepts(
+                            valueSetConcepts, codeSystemConcepts, codeSystemUrl.get(), version);
                 } else {
                     // no concept or filter: All codes defined by the code system, independent of
                     // code status, are included
-                    result = getConstantsFromCodeSystemConcepts(codeSystemConcepts, codeSystemUrl.get());
+                    result = getConstantsFromCodeSystemConcepts(codeSystemConcepts, codeSystemUrl.get(), version);
                 }
             }
         }
@@ -243,12 +246,14 @@ public class ConstantGenerator implements IConstantGenerator {
      *                           Used for alternative display texts, if they are not provided in the value set concepts.
      *                           The concepts must be flattened.
      * @param codeSystemUrl      The URI of the code system of the value set
+     * @param version            The resolved version to set on the generated constants, if any
      * @return A set of the collected constants
      */
     private Set<EnumConstant> getConstantsFromValueSetConcepts(
             List<IConceptReferenceComponentAccessor> valueSetConcepts,
             List<IConceptDefinitionComponentAccessor> codeSystemConcepts,
-            String codeSystemUrl) {
+            String codeSystemUrl,
+            Optional<String> version) {
         logger.entry(valueSetConcepts, codeSystemConcepts);
         final Set<EnumConstant> constants = new HashSet<>();
 
@@ -260,6 +265,7 @@ public class ConstantGenerator implements IConstantGenerator {
                     .withDisplay(Optional.of(getDisplayForValueSetConcept(valueSetConcept, codeSystemConcepts)
                             .orElse("(no description available)")))
                     .withSystem(codeSystemUrl)
+                    .withVersion(version)
                     .build());
         }
         return logger.exit(constants);
@@ -316,10 +322,13 @@ public class ConstantGenerator implements IConstantGenerator {
      * @param codeSystemConcepts The list of code system concepts. The concepts must
      *                           be flattened.
      * @param codeSystemUrl      The URI of the code system of the value set
+     * @param version            The resolved version to set on the generated constants, if any
      * @return A set of the collected constants
      */
     private Set<EnumConstant> getConstantsFromCodeSystemConcepts(
-            List<IConceptDefinitionComponentAccessor> codeSystemConcepts, String codeSystemUrl) {
+            List<IConceptDefinitionComponentAccessor> codeSystemConcepts,
+            String codeSystemUrl,
+            Optional<String> version) {
         logger.entry(codeSystemConcepts);
         final Set<EnumConstant> constants = new HashSet<>();
 
@@ -330,6 +339,7 @@ public class ConstantGenerator implements IConstantGenerator {
                     .withCode(concept.getCode().orElseThrow())
                     .withDisplay(Optional.of(concept.getDisplay().orElse("(no description available)")))
                     .withSystem(codeSystemUrl)
+                    .withVersion(version)
                     .build());
         }
         return logger.exit(constants);

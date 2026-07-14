@@ -232,13 +232,19 @@ public class CodeEmitter implements ICodeEmitter {
                         """)
                 .beginControlFlow("switch(this)");
         for (final var constant : sortedConstants) {
+            methodBuilder.beginControlFlow("case $L:", constant.getConstantName());
             methodBuilder.addStatement(
-                    "case $L: return new $T($S, $S, $S)",
-                    constant.getConstantName(),
+                    "final $1T coding = new $1T($2S, $3S, $4S)",
                     enumData.getCodingType(),
                     constant.getSystem(),
                     constant.getCode(),
                     constant.getDisplay().orElse("?"));
+            if (constant.getVersion().isPresent()) {
+                methodBuilder.addStatement(
+                        "coding.setVersion($S)", constant.getVersion().get());
+            }
+            methodBuilder.addStatement("return coding");
+            methodBuilder.endControlFlow();
         }
         methodBuilder.addStatement("default:throw new $T(\"Unexpected enum value\")", FHIRException.class);
         methodBuilder.endControlFlow();

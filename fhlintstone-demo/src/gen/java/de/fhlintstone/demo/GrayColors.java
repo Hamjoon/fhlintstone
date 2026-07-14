@@ -10,7 +10,7 @@ import org.hl7.fhir.r4.model.Coding;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-10-06T19:58:36.646764900Z"
+		date = "2026-07-13T14:46:37.942753300Z"
 )
 public enum GrayColors {
 	/**
@@ -160,15 +160,51 @@ public enum GrayColors {
 	 */
 	public Coding toCoding() {
 		switch(this) {
-			case BLACK: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Black", "Black (#000000FF)");
-			case DARK_GRAY: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Gray", "DarkGray (#A9A9A9FF)");
-			case DARK_SLATE_GRAY: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Slate_Gray", "DarkSlateGray (#2F4F4FFF)");
-			case DIM_GRAY: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dim_Gray", "DimGray (#696969FF)");
-			case GAINSBORO: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Gainsboro", "Gainsboro (#DCDCDCFF)");
-			case GRAY: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Gray", "Gray (#808080FF)");
-			case SILVER: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Silver", "Silver (#C0C0C0FF)");
-			case WHITE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "White", "White (#FFFFFFFF)");
-			case WHITE_SMOKE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "White_Smoke", "WhiteSmoke (#F5F5F5FF)");
+			case BLACK: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Black", "Black (#000000FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DARK_GRAY: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Gray", "DarkGray (#A9A9A9FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DARK_SLATE_GRAY: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Slate_Gray", "DarkSlateGray (#2F4F4FFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DIM_GRAY: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dim_Gray", "DimGray (#696969FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case GAINSBORO: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Gainsboro", "Gainsboro (#DCDCDCFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case GRAY: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Gray", "Gray (#808080FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case SILVER: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Silver", "Silver (#C0C0C0FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case WHITE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "White", "White (#FFFFFFFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case WHITE_SMOKE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "White_Smoke", "WhiteSmoke (#F5F5F5FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
 			default:throw new FHIRException("Unexpected enum value");
 		}
 	}

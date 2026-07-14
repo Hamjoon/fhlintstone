@@ -154,4 +154,23 @@ class CodeSystemAccessorR4BTest {
         final var accessor = new CodeSystemAccessorR4B(cache, wrapped);
         assertThat(accessor.getConcept()).containsExactly(wrappedConcept1, wrappedConcept2, wrappedConcept3);
     }
+
+    @Test
+    void test_GetVersion_WithoutVersion() {
+        final var wrapped = mock(CodeSystem.class);
+        when(wrapped.hasVersion()).thenReturn(false);
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new CodeSystemAccessorR4B(cache, wrapped);
+        assertThat(accessor.getVersion()).isEmpty();
+    }
+
+    @Test
+    void test_GetVersion_WithVersion() {
+        final var wrapped = mock(CodeSystem.class);
+        when(wrapped.hasVersion()).thenReturn(true);
+        when(wrapped.getVersion()).thenReturn("1.0.0");
+        final var cache = mock(IAccessorCache.class);
+        final var accessor = new CodeSystemAccessorR4B(cache, wrapped);
+        assertThat(accessor.getVersion()).contains("1.0.0");
+    }
 }

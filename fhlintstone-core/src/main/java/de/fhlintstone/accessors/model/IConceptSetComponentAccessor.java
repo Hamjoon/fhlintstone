@@ -49,6 +49,21 @@ public interface IConceptSetComponentAccessor extends IBackboneElementAccessor {
     Optional<String> getSystem();
 
     /**
+     * Returns the version of the concept set's code system pin (i.e. {@code compose.include.version}), if set.
+     * This takes precedence over the referenced CodeSystem's own version when populating {@code Coding.version}
+     * for generated codes.
+     *
+     * @return the version pin of the concept set, if set
+     * @see org.hl7.fhir.r4.model.ValueSet.ConceptSetComponent#hasVersion()
+     * @see org.hl7.fhir.r4.model.ValueSet.ConceptSetComponent#getVersion()
+     * @see org.hl7.fhir.r4b.model.ValueSet.ConceptSetComponent#hasVersion()
+     * @see org.hl7.fhir.r4b.model.ValueSet.ConceptSetComponent#getVersion()
+     * @see org.hl7.fhir.r5.model.ValueSet.ConceptSetComponent#hasVersion()
+     * @see org.hl7.fhir.r5.model.ValueSet.ConceptSetComponent#getVersion()
+     */
+    Optional<String> getVersion();
+
+    /**
      * Returns the ValueSets of the concept set, if present.
      *
      * @return the ValueSets of the concept set, if present

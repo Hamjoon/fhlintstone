@@ -76,6 +76,15 @@ public final class CodeSystemAccessorR5 extends CanonicalResourceAccessorR5 impl
     }
 
     @Override
+    public Optional<String> getVersion() {
+        if (this.codeSystem.hasVersion()) {
+            return Optional.of(this.codeSystem.getVersion());
+        } else {
+            return Optional.empty();
+        }
+    }
+
+    @Override
     public ImmutableList<IConceptDefinitionComponentAccessor> getConcept() {
         return this.codeSystem.getConcept().stream()
                 .map(component -> getCache().getAccessor(component, IConceptDefinitionComponentAccessor.class))

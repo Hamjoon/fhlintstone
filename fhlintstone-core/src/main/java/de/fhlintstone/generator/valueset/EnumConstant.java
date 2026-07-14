@@ -61,6 +61,13 @@ public final class EnumConstant {
     private final Optional<String> display = Optional.empty();
 
     /**
+     * The business version of the underlying code system, if applicable.
+     */
+    @Getter
+    @Builder.Default
+    private final Optional<String> version = Optional.empty();
+
+    /**
      * Determines whether two enum constants are equal with regards to the identifying portions system and code.
      * This method will issue a warning if system and code are equal, but display or constantName are different.
      * @param other the EnumConstant to compare to

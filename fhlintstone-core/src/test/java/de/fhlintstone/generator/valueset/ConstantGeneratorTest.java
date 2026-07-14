@@ -379,6 +379,145 @@ class ConstantGeneratorTest {
         assertThat(constant5.get().getDisplay()).hasValue("The Number Five");
     }
 
+    @Test
+    void test_GenerateEnumConstants_ResolvesVersion_NoCodeSystemVersionNoIncludeVersion() throws GeneratorException {
+        final var codeSystemURI = URI.create("http://the.code.system");
+        final var codeSystemResource = mock(IBaseResource.class);
+        when(this.packageRegistry.getUniqueResource(codeSystemURI)).thenReturn(Optional.of(codeSystemResource));
+        when(this.packageRegistry.getUniqueResource(FhirResourceType.CODE_SYSTEM, codeSystemURI))
+                .thenReturn(Optional.of(codeSystemResource));
+
+        final var conceptDefinitionComponent1 = mockConceptDefinitionComponentAccessor("one", "The Number One");
+
+        final var codeSystemAccessor = mock(ICodeSystemAccessor.class);
+        when(codeSystemAccessor.getName()).thenReturn(Optional.of("TheCodeSystem"));
+        when(codeSystemAccessor.getUrl()).thenReturn(Optional.of(codeSystemURI.toString()));
+        when(codeSystemAccessor.getDescription()).thenReturn(Optional.of("The CodeSystem Description"));
+        when(codeSystemAccessor.getVersion()).thenReturn(Optional.empty());
+        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(conceptDefinitionComponent1));
+        when(this.accessorProvider.provideCodeSystemAccessor(codeSystemResource))
+                .thenReturn(codeSystemAccessor);
+
+        final var includeConceptSetComponent1 = mock(IConceptSetComponentAccessor.class);
+        when(includeConceptSetComponent1.getSystem()).thenReturn(Optional.of("http://the.code.system"));
+        when(includeConceptSetComponent1.getVersion()).thenReturn(Optional.empty());
+        when(includeConceptSetComponent1.getValueSet()).thenReturn(ImmutableList.of());
+        when(includeConceptSetComponent1.getFilter()).thenReturn(ImmutableList.of());
+        when(includeConceptSetComponent1.getConcept()).thenReturn(ImmutableList.of());
+
+        final var composeComponent = mock(IValueSetComposeComponentAccessor.class);
+        when(composeComponent.getInclude()).thenReturn(ImmutableList.of(includeConceptSetComponent1));
+        when(composeComponent.getExclude()).thenReturn(ImmutableList.of());
+
+        final var accessor = mock(IValueSetAccessor.class);
+        when(accessor.getName()).thenReturn(Optional.of("TheValueSet"));
+        when(accessor.getUrl()).thenReturn(Optional.of("http://the.value.set"));
+        when(accessor.getDescription()).thenReturn(Optional.of("The ValueSet Description"));
+        when(accessor.getCompose()).thenReturn(Optional.of(composeComponent));
+
+        final var generator = new ConstantGenerator(this.packageRegistry, this.accessorProvider, this.filterCalculator);
+        final var constants = generator.generateEnumConstants(accessor);
+
+        assertThat(constants).hasSize(1);
+        final var constant1 =
+                constants.stream().filter(c -> c.getCode().equals("one")).findAny();
+        assertThat(constant1).isPresent();
+        assertThat(constant1.get().getVersion()).isEmpty();
+    }
+
+    @Test
+    void test_GenerateEnumConstants_ResolvesVersion_UsesCodeSystemVersion() throws GeneratorException {
+        final var codeSystemURI = URI.create("http://the.code.system");
+        final var codeSystemResource = mock(IBaseResource.class);
+        when(this.packageRegistry.getUniqueResource(codeSystemURI)).thenReturn(Optional.of(codeSystemResource));
+        when(this.packageRegistry.getUniqueResource(FhirResourceType.CODE_SYSTEM, codeSystemURI))
+                .thenReturn(Optional.of(codeSystemResource));
+
+        final var conceptDefinitionComponent1 = mockConceptDefinitionComponentAccessor("one", "The Number One");
+
+        final var codeSystemAccessor = mock(ICodeSystemAccessor.class);
+        when(codeSystemAccessor.getName()).thenReturn(Optional.of("TheCodeSystem"));
+        when(codeSystemAccessor.getUrl()).thenReturn(Optional.of(codeSystemURI.toString()));
+        when(codeSystemAccessor.getDescription()).thenReturn(Optional.of("The CodeSystem Description"));
+        when(codeSystemAccessor.getVersion()).thenReturn(Optional.of("2.0.0"));
+        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(conceptDefinitionComponent1));
+        when(this.accessorProvider.provideCodeSystemAccessor(codeSystemResource))
+                .thenReturn(codeSystemAccessor);
+
+        final var includeConceptSetComponent1 = mock(IConceptSetComponentAccessor.class);
+        when(includeConceptSetComponent1.getSystem()).thenReturn(Optional.of("http://the.code.system"));
+        when(includeConceptSetComponent1.getVersion()).thenReturn(Optional.empty());
+        when(includeConceptSetComponent1.getValueSet()).thenReturn(ImmutableList.of());
+        when(includeConceptSetComponent1.getFilter()).thenReturn(ImmutableList.of());
+        when(includeConceptSetComponent1.getConcept()).thenReturn(ImmutableList.of());
+
+        final var composeComponent = mock(IValueSetComposeComponentAccessor.class);
+        when(composeComponent.getInclude()).thenReturn(ImmutableList.of(includeConceptSetComponent1));
+        when(composeComponent.getExclude()).thenReturn(ImmutableList.of());
+
+        final var accessor = mock(IValueSetAccessor.class);
+        when(accessor.getName()).thenReturn(Optional.of("TheValueSet"));
+        when(accessor.getUrl()).thenReturn(Optional.of("http://the.value.set"));
+        when(accessor.getDescription()).thenReturn(Optional.of("The ValueSet Description"));
+        when(accessor.getCompose()).thenReturn(Optional.of(composeComponent));
+
+        final var generator = new ConstantGenerator(this.packageRegistry, this.accessorProvider, this.filterCalculator);
+        final var constants = generator.generateEnumConstants(accessor);
+
+        assertThat(constants).hasSize(1);
+        final var constant1 =
+                constants.stream().filter(c -> c.getCode().equals("one")).findAny();
+        assertThat(constant1).isPresent();
+        assertThat(constant1.get().getVersion()).hasValue("2.0.0");
+    }
+
+    @Test
+    void test_GenerateEnumConstants_ResolvesVersion_IncludeVersionTakesPrecedenceOverCodeSystemVersion()
+            throws GeneratorException {
+        final var codeSystemURI = URI.create("http://the.code.system");
+        final var codeSystemResource = mock(IBaseResource.class);
+        when(this.packageRegistry.getUniqueResource(codeSystemURI)).thenReturn(Optional.of(codeSystemResource));
+        when(this.packageRegistry.getUniqueResource(FhirResourceType.CODE_SYSTEM, codeSystemURI))
+                .thenReturn(Optional.of(codeSystemResource));
+
+        final var conceptDefinitionComponent1 = mockConceptDefinitionComponentAccessor("one", "The Number One");
+
+        final var codeSystemAccessor = mock(ICodeSystemAccessor.class);
+        when(codeSystemAccessor.getName()).thenReturn(Optional.of("TheCodeSystem"));
+        when(codeSystemAccessor.getUrl()).thenReturn(Optional.of(codeSystemURI.toString()));
+        when(codeSystemAccessor.getDescription()).thenReturn(Optional.of("The CodeSystem Description"));
+        when(codeSystemAccessor.getVersion()).thenReturn(Optional.of("2.0.0"));
+        when(codeSystemAccessor.getConcept()).thenReturn(ImmutableList.of(conceptDefinitionComponent1));
+        when(this.accessorProvider.provideCodeSystemAccessor(codeSystemResource))
+                .thenReturn(codeSystemAccessor);
+
+        final var includeConceptSetComponent1 = mock(IConceptSetComponentAccessor.class);
+        when(includeConceptSetComponent1.getSystem()).thenReturn(Optional.of("http://the.code.system"));
+        when(includeConceptSetComponent1.getVersion()).thenReturn(Optional.of("1.0.0"));
+        when(includeConceptSetComponent1.getValueSet()).thenReturn(ImmutableList.of());
+        when(includeConceptSetComponent1.getFilter()).thenReturn(ImmutableList.of());
+        when(includeConceptSetComponent1.getConcept()).thenReturn(ImmutableList.of());
+
+        final var composeComponent = mock(IValueSetComposeComponentAccessor.class);
+        when(composeComponent.getInclude()).thenReturn(ImmutableList.of(includeConceptSetComponent1));
+        when(composeComponent.getExclude()).thenReturn(ImmutableList.of());
+
+        final var accessor = mock(IValueSetAccessor.class);
+        when(accessor.getName()).thenReturn(Optional.of("TheValueSet"));
+        when(accessor.getUrl()).thenReturn(Optional.of("http://the.value.set"));
+        when(accessor.getDescription()).thenReturn(Optional.of("The ValueSet Description"));
+        when(accessor.getCompose()).thenReturn(Optional.of(composeComponent));
+
+        final var generator = new ConstantGenerator(this.packageRegistry, this.accessorProvider, this.filterCalculator);
+        final var constants = generator.generateEnumConstants(accessor);
+
+        assertThat(constants).hasSize(1);
+        final var constant1 =
+                constants.stream().filter(c -> c.getCode().equals("one")).findAny();
+        assertThat(constant1).isPresent();
+        assertThat(constant1.get().getVersion()).hasValue("1.0.0");
+    }
+
     private IConceptDefinitionComponentAccessor mockConceptDefinitionComponentAccessor(String code, String display) {
         final var conceptDefinitionComponent1 = mock(IConceptDefinitionComponentAccessor.class);
         when(conceptDefinitionComponent1.getCode()).thenReturn(Optional.of(code));

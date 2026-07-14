@@ -19,9 +19,8 @@
  */
 package de.fhlintstone.generator.valueset;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.fail;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -30,6 +29,7 @@ import com.palantir.javapoet.ClassName;
 import de.fhlintstone.generator.GeneratorException;
 import java.io.File;
 import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
 import java.net.MalformedURLException;
 import java.net.URL;
 import java.net.URLClassLoader;
@@ -102,7 +102,7 @@ class CodeEmitterTest {
         emitter.generate(enumData);
 
         final var generatedClass = compileSourceFile(className);
-        assertTrue(generatedClass.isEnum());
+        assertThat(generatedClass.isEnum()).isTrue();
         try {
             generatedClass.getDeclaredField("ONE");
             generatedClass.getDeclaredField("TWO");
@@ -111,30 +111,24 @@ class CodeEmitterTest {
             fail(e.getMessage(), e);
         }
         try {
-            assertEquals(
-                    className.canonicalName(),
-                    generatedClass
+            assertThat(generatedClass
                             .getMethod("fromCode", String.class)
                             .getReturnType()
-                            .getCanonicalName());
-            assertEquals(
-                    String.class.getCanonicalName(),
-                    generatedClass.getMethod("toCode").getReturnType().getCanonicalName());
-            assertEquals(
-                    className.canonicalName(),
-                    generatedClass
+                            .getCanonicalName())
+                    .isEqualTo(className.canonicalName());
+            assertThat(generatedClass.getMethod("toCode").getReturnType().getCanonicalName())
+                    .isEqualTo(String.class.getCanonicalName());
+            assertThat(generatedClass
                             .getMethod("fromCoding", Coding.class)
                             .getReturnType()
-                            .getCanonicalName());
-            assertEquals(
-                    Coding.class.getCanonicalName(),
-                    generatedClass.getMethod("toCoding").getReturnType().getCanonicalName());
-            assertEquals(
-                    String.class.getCanonicalName(),
-                    generatedClass.getMethod("getSystem").getReturnType().getCanonicalName());
-            assertEquals(
-                    String.class.getCanonicalName(),
-                    generatedClass.getMethod("getDisplay").getReturnType().getCanonicalName());
+                            .getCanonicalName())
+                    .isEqualTo(className.canonicalName());
+            assertThat(generatedClass.getMethod("toCoding").getReturnType().getCanonicalName())
+                    .isEqualTo(Coding.class.getCanonicalName());
+            assertThat(generatedClass.getMethod("getSystem").getReturnType().getCanonicalName())
+                    .isEqualTo(String.class.getCanonicalName());
+            assertThat(generatedClass.getMethod("getDisplay").getReturnType().getCanonicalName())
+                    .isEqualTo(String.class.getCanonicalName());
         } catch (NoSuchMethodException | SecurityException e) {
             fail(e.getMessage(), e);
         }
@@ -175,7 +169,7 @@ class CodeEmitterTest {
         emitter.generate(enumData);
 
         final var generatedClass = compileSourceFile(className);
-        assertTrue(generatedClass.isEnum());
+        assertThat(generatedClass.isEnum()).isTrue();
         try {
             generatedClass.getDeclaredField("ONE");
             generatedClass.getDeclaredField("TWO");
@@ -184,31 +178,109 @@ class CodeEmitterTest {
             fail(e.getMessage(), e);
         }
         try {
-            assertEquals(
-                    className.canonicalName(),
-                    generatedClass
+            assertThat(generatedClass
                             .getMethod("fromCode", String.class)
                             .getReturnType()
-                            .getCanonicalName());
-            assertEquals(
-                    String.class.getCanonicalName(),
-                    generatedClass.getMethod("toCode").getReturnType().getCanonicalName());
-            assertEquals(
-                    className.canonicalName(),
-                    generatedClass
+                            .getCanonicalName())
+                    .isEqualTo(className.canonicalName());
+            assertThat(generatedClass.getMethod("toCode").getReturnType().getCanonicalName())
+                    .isEqualTo(String.class.getCanonicalName());
+            assertThat(generatedClass
                             .getMethod("fromCoding", Coding.class)
                             .getReturnType()
-                            .getCanonicalName());
-            assertEquals(
-                    Coding.class.getCanonicalName(),
-                    generatedClass.getMethod("toCoding").getReturnType().getCanonicalName());
-            assertEquals(
-                    String.class.getCanonicalName(),
-                    generatedClass.getMethod("getSystem").getReturnType().getCanonicalName());
-            assertEquals(
-                    String.class.getCanonicalName(),
-                    generatedClass.getMethod("getDisplay").getReturnType().getCanonicalName());
+                            .getCanonicalName())
+                    .isEqualTo(className.canonicalName());
+            assertThat(generatedClass.getMethod("toCoding").getReturnType().getCanonicalName())
+                    .isEqualTo(Coding.class.getCanonicalName());
+            assertThat(generatedClass.getMethod("getSystem").getReturnType().getCanonicalName())
+                    .isEqualTo(String.class.getCanonicalName());
+            assertThat(generatedClass.getMethod("getDisplay").getReturnType().getCanonicalName())
+                    .isEqualTo(String.class.getCanonicalName());
         } catch (NoSuchMethodException | SecurityException e) {
+            fail(e.getMessage(), e);
+        }
+    }
+
+    @Test
+    void test_Generate_ToCoding_WithVersion() throws GeneratorException {
+
+        final var enumConstant1 = mock(EnumConstant.class);
+        when(enumConstant1.getConstantName()).thenReturn("ONE");
+        when(enumConstant1.getCode()).thenReturn("1");
+        when(enumConstant1.getSystem()).thenReturn("http://all.the.numbers");
+        when(enumConstant1.getDisplay()).thenReturn(Optional.of("The Number One"));
+        when(enumConstant1.getVersion()).thenReturn(Optional.of("1.0.0"));
+
+        final var enumConstant2 = mock(EnumConstant.class);
+        when(enumConstant2.getConstantName()).thenReturn("TWO");
+        when(enumConstant2.getCode()).thenReturn("2");
+        when(enumConstant2.getSystem()).thenReturn("http://all.the.numbers");
+        when(enumConstant2.getDisplay()).thenReturn(Optional.of("The Number Two"));
+        when(enumConstant2.getVersion()).thenReturn(Optional.of("2.0.0"));
+
+        final var enumData = mock(EnumData.class);
+        final ClassName className = ClassName.get(PACKAGE_NAME, "TestEnum_ToCoding_WithVersion");
+        when(enumData.getClassName()).thenReturn(className);
+        when(enumData.getValueSetName()).thenReturn("TheValueSet");
+        when(enumData.getValueSetURL()).thenReturn("http://the.value.set");
+        when(enumData.getDescription()).thenReturn(Optional.empty());
+        when(enumData.getCodingType()).thenReturn(ClassName.get(Coding.class));
+        when(enumData.getOutputPath()).thenReturn(OUTPUT_PATH);
+        when(enumData.getEnumConstants()).thenReturn(ImmutableList.of(enumConstant1, enumConstant2));
+
+        final var emitter = new CodeEmitter();
+        emitter.generate(enumData);
+
+        final var generatedClass = compileSourceFile(className);
+        try {
+            final var toCodingMethod = generatedClass.getMethod("toCoding");
+            final var codingOne = (Coding) toCodingMethod.invoke(findEnumConstant(generatedClass, "ONE"));
+            assertThat(codingOne.getVersion()).isEqualTo("1.0.0");
+            final var codingTwo = (Coding) toCodingMethod.invoke(findEnumConstant(generatedClass, "TWO"));
+            assertThat(codingTwo.getVersion()).isEqualTo("2.0.0");
+        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException e) {
+            fail(e.getMessage(), e);
+        }
+    }
+
+    @Test
+    void test_Generate_ToCoding_WithoutVersion() throws GeneratorException {
+
+        final var enumConstant1 = mock(EnumConstant.class);
+        when(enumConstant1.getConstantName()).thenReturn("ONE");
+        when(enumConstant1.getCode()).thenReturn("1");
+        when(enumConstant1.getSystem()).thenReturn("http://all.the.numbers");
+        when(enumConstant1.getDisplay()).thenReturn(Optional.of("The Number One"));
+        when(enumConstant1.getVersion()).thenReturn(Optional.empty());
+
+        final var enumConstant2 = mock(EnumConstant.class);
+        when(enumConstant2.getConstantName()).thenReturn("TWO");
+        when(enumConstant2.getCode()).thenReturn("2");
+        when(enumConstant2.getSystem()).thenReturn("http://all.the.numbers");
+        when(enumConstant2.getDisplay()).thenReturn(Optional.of("The Number Two"));
+        when(enumConstant2.getVersion()).thenReturn(Optional.empty());
+
+        final var enumData = mock(EnumData.class);
+        final ClassName className = ClassName.get(PACKAGE_NAME, "TestEnum_ToCoding_WithoutVersion");
+        when(enumData.getClassName()).thenReturn(className);
+        when(enumData.getValueSetName()).thenReturn("TheValueSet");
+        when(enumData.getValueSetURL()).thenReturn("http://the.value.set");
+        when(enumData.getDescription()).thenReturn(Optional.empty());
+        when(enumData.getCodingType()).thenReturn(ClassName.get(Coding.class));
+        when(enumData.getOutputPath()).thenReturn(OUTPUT_PATH);
+        when(enumData.getEnumConstants()).thenReturn(ImmutableList.of(enumConstant1, enumConstant2));
+
+        final var emitter = new CodeEmitter();
+        emitter.generate(enumData);
+
+        final var generatedClass = compileSourceFile(className);
+        try {
+            final var toCodingMethod = generatedClass.getMethod("toCoding");
+            final var codingOne = (Coding) toCodingMethod.invoke(findEnumConstant(generatedClass, "ONE"));
+            assertThat(codingOne.hasVersion()).isFalse();
+            final var codingTwo = (Coding) toCodingMethod.invoke(findEnumConstant(generatedClass, "TWO"));
+            assertThat(codingTwo.hasVersion()).isFalse();
+        } catch (NoSuchMethodException | IllegalAccessException | InvocationTargetException e) {
             fail(e.getMessage(), e);
         }
     }
@@ -216,7 +288,7 @@ class CodeEmitterTest {
     private Class<?> compileSourceFile(ClassName className) {
         final var generatedFile =
                 new File(OUTPUT_PATH + "/" + className.canonicalName().replaceAll("\\.", "/") + ".java");
-        assertTrue(generatedFile.canRead());
+        assertThat(generatedFile.canRead()).isTrue();
         final DiagnosticCollector<JavaFileObject> diagnostics = new DiagnosticCollector<JavaFileObject>();
         final List<String> optionList = new ArrayList<String>();
         final JavaCompiler.CompilationTask task = this.compiler.getTask(
@@ -238,6 +310,16 @@ class CodeEmitterTest {
         } catch (final MalformedURLException | ClassNotFoundException e) {
             fail(e.getMessage(), e);
         }
+        return null;
+    }
+
+    private Object findEnumConstant(Class<?> generatedClass, String constantName) {
+        for (final var constant : generatedClass.getEnumConstants()) {
+            if (constant.toString().equals(constantName)) {
+                return constant;
+            }
+        }
+        fail("Enum constant " + constantName + " not found in " + generatedClass);
         return null;
     }
 }

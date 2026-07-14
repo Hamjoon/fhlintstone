@@ -77,6 +77,19 @@ public interface ICodeSystemAccessor extends IMetadataResourceAccessor {
     Optional<String> getDescription();
 
     /**
+     * The business version of the code system, if set. This is used to distinguish between different versions of
+     * the same code system when populating {@code Coding.version} for generated codes.
+     * @return the version of the CodeSystem, if set
+     * @see org.hl7.fhir.r4.model.CodeSystem#hasVersion()
+     * @see org.hl7.fhir.r4.model.CodeSystem#getVersion()
+     * @see org.hl7.fhir.r4b.model.CodeSystem#hasVersion()
+     * @see org.hl7.fhir.r4b.model.CodeSystem#getVersion()
+     * @see org.hl7.fhir.r5.model.CodeSystem#hasVersion()
+     * @see org.hl7.fhir.r5.model.CodeSystem#getVersion()
+     */
+    Optional<String> getVersion();
+
+    /**
      * Concepts that are in the code system. The concept definitions are inherently hierarchical, but the definitions must be consulted to determine what the meanings of the hierarchical relationships are.
      * @return the concepts of the code system, if any
      * @see org.hl7.fhir.r4.model.CodeSystem#hasConcept()

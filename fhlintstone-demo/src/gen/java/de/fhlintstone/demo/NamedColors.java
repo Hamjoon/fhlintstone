@@ -10,7 +10,7 @@ import org.hl7.fhir.r4.model.Coding;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-10-06T19:58:36.647763500Z"
+		date = "2026-07-13T14:46:37.946752300Z"
 )
 public enum NamedColors {
 	/**
@@ -1744,147 +1744,711 @@ public enum NamedColors {
 	 */
 	public Coding toCoding() {
 		switch(this) {
-			case ALICE_BLUE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Alice_Blue", "AliceBlue (#F0F8FFFF)");
-			case ANTIQUE_WHITE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Antique_White", "AntiqueWhite (#FAEBD7FF)");
-			case AQUA: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Aqua", "Aqua (#00FFFFFF)");
-			case AQUAMARINE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Aquamarine", "Aquamarine (#7FFFD4FF)");
-			case AZURE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Azure", "Azure (#F0FFFFFF)");
-			case BEIGE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Beige", "Beige (#F5F5DCFF)");
-			case BISQUE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Bisque", "Bisque (#FFE4C4FF)");
-			case BLACK: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Black", "Black (#000000FF)");
-			case BLANCHED_ALMOND: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Blanched_Almond", "BlanchedAlmond (#FFEBCDFF)");
-			case BLUE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Blue", "Blue (#0000FFFF)");
-			case BLUE_VIOLET: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Blue_Violet", "BlueViolet (#8A2BE2FF)");
-			case BROWN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Brown", "Brown (#A52A2AFF)");
-			case BURLY_WOOD: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Burly_Wood", "BurlyWood (#DEB887FF)");
-			case CADET_BLUE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Cadet_Blue", "CadetBlue (#5F9EA0FF)");
-			case CHARTREUSE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Chartreuse", "Chartreuse (#7FFF00FF)");
-			case CHOCOLATE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Chocolate", "Chocolate (#D2691EFF)");
-			case CORAL: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Coral", "Coral (#FF7F50FF)");
-			case CORNFLOWER_BLUE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Cornflower_Blue", "CornflowerBlue (#6495EDFF)");
-			case CORNSILK: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Cornsilk", "Cornsilk (#FFF8DCFF)");
-			case CRIMSON: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Crimson", "Crimson (#DC143CFF)");
-			case CYAN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Cyan", "Cyan (#00FFFFFF)");
-			case DARK_BLUE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Blue", "DarkBlue (#00008BFF)");
-			case DARK_CYAN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Cyan", "DarkCyan (#008B8BFF)");
-			case DARK_GOLDENROD: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Goldenrod", "DarkGoldenrod (#B8860BFF)");
-			case DARK_GRAY: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Gray", "DarkGray (#A9A9A9FF)");
-			case DARK_GREEN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Green", "DarkGreen (#006400FF)");
-			case DARK_KHAKI: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Khaki", "DarkKhaki (#BDB76BFF)");
-			case DARK_MAGENTA: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Magenta", "DarkMagenta (#8B008BFF)");
-			case DARK_OLIVE_GREEN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Olive_Green", "DarkOliveGreen (#556B2FFF)");
-			case DARK_ORANGE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Orange", "DarkOrange (#FF8C00FF)");
-			case DARK_ORCHID: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Orchid", "DarkOrchid (#9932CCFF)");
-			case DARK_RED: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Dark_Red", "DarkRed (#8B0000FF)");
-			case DARK_SALMON: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Salmon", "DarkSalmon (#E9967AFF)");
-			case DARK_SEA_GREEN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Sea_Green", "DarkSeaGreen (#8FBC8FFF)");
-			case DARK_SLATE_BLUE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Slate_Blue", "DarkSlateBlue (#483D8BFF)");
-			case DARK_SLATE_GRAY: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Slate_Gray", "DarkSlateGray (#2F4F4FFF)");
-			case DARK_TURQUOISE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Turquoise", "DarkTurquoise (#00CED1FF)");
-			case DARK_VIOLET: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Violet", "DarkViolet (#9400D3FF)");
-			case DEEP_PINK: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Deep_Pink", "DeepPink (#FF1493FF)");
-			case DEEP_SKY_BLUE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Deep_Sky_Blue", "DeepSkyBlue (#00BFFFFF)");
-			case DIM_GRAY: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dim_Gray", "DimGray (#696969FF)");
-			case DODGER_BLUE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dodger_Blue", "DodgerBlue (#1E90FFFF)");
-			case FIREBRICK: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Firebrick", "Firebrick (#B22222FF)");
-			case FLORAL_WHITE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Floral_White", "FloralWhite (#FFFAF0FF)");
-			case FOREST_GREEN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Forest_Green", "ForestGreen (#228B22FF)");
-			case FUCHSIA: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Fuchsia", "Fuchsia (#FF00FFFF)");
-			case GAINSBORO: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Gainsboro", "Gainsboro (#DCDCDCFF)");
-			case GHOST_WHITE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Ghost_White", "GhostWhite (#F8F8FFFF)");
-			case GOLD: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Gold", "Gold (#FFD700FF)");
-			case GOLDENROD: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Goldenrod", "Goldenrod (#DAA520FF)");
-			case GRAY: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Gray", "Gray (#808080FF)");
-			case GREEN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Green", "Green (#008000FF)");
-			case GREEN_YELLOW: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Green_Yellow", "GreenYellow (#ADFF2FFF)");
-			case HONEYDEW: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Honeydew", "Honeydew (#F0FFF0FF)");
-			case HOT_PINK: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Hot_Pink", "HotPink (#FF69B4FF)");
-			case INDIAN_RED: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Indian_Red", "IndianRed (#CD5C5CFF)");
-			case INDIGO: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Indigo", "Indigo (#4B0082FF)");
-			case IVORY: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Ivory", "Ivory (#FFFFF0FF)");
-			case KHAKI: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Khaki", "Khaki (#F0E68CFF)");
-			case LAVENDER: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Lavender", "Lavender (#E6E6FAFF)");
-			case LAVENDER_BLUSH: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Lavender_Blush", "LavenderBlush (#FFF0F5FF)");
-			case LAWN_GREEN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Lawn_Green", "LawnGreen (#7CFC00FF)");
-			case LEMON_CHIFFON: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Lemon_Chiffon", "LemonChiffon (#FFFACDFF)");
-			case LIGHT_BLUE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Blue", "LightBlue (#ADD8E6FF)");
-			case LIGHT_CORAL: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Coral", "LightCoral (#F08080FF)");
-			case LIGHT_CYAN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Cyan", "LightCyan (#E0FFFFFF)");
-			case LIGHT_GOLDENROD_YELLOW: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Goldenrod_Yellow", "LightGoldenrodYellow (#FAFAD2FF)");
-			case LIGHT_GRAY: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Gray", "LightGray (#D3D3D3FF)");
-			case LIGHT_GREEN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Green", "LightGreen (#90EE90FF)");
-			case LIGHT_PINK: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Pink", "LightPink (#FFB6C1FF)");
-			case LIGHT_SALMON: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Salmon", "LightSalmon (#FFA07AFF)");
-			case LIGHT_SEA_GREEN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Sea_Green", "LightSeaGreen (#20B2AAFF)");
-			case LIGHT_SKY_BLUE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Sky_Blue", "LightSkyBlue (#87CEFAFF)");
-			case LIGHT_SLATE_GRAY: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Slate_Gray", "LightSlateGray (#778899FF)");
-			case LIGHT_STEEL_BLUE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Steel_Blue", "LightSteelBlue (#B0C4DEFF)");
-			case LIGHT_YELLOW: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Yellow", "LightYellow (#FFFFE0FF)");
-			case LIME: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Lime", "Lime (#00FF00FF)");
-			case LIME_GREEN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Lime_Green", "LimeGreen (#32CD32FF)");
-			case LINEN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Linen", "Linen (#FAF0E6FF)");
-			case MAGENTA: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Magenta", "Magenta (#FF00FFFF)");
-			case MAROON: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Maroon", "Maroon (#800000FF)");
-			case MEDIUM_AQUAMARINE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Medium_Aquamarine", "MediumAquamarine (#66CDAAFF)");
-			case MEDIUM_BLUE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Medium_Blue", "MediumBlue (#0000CDFF)");
-			case MEDIUM_ORCHID: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Medium_Orchid", "MediumOrchid (#BA55D3FF)");
-			case MEDIUM_PURPLE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Medium_Purple", "MediumPurple (#9370DBFF)");
-			case MEDIUM_SEA_GREEN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Medium_Sea_Green", "MediumSeaGreen (#3CB371FF)");
-			case MEDIUM_SLATE_BLUE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Medium_Slate_Blue", "MediumSlateBlue (#7B68EEFF)");
-			case MEDIUM_SPRING_GREEN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Medium_Spring_Green", "MediumSpringGreen (#00FA9AFF)");
-			case MEDIUM_TURQUOISE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Medium_Turquoise", "MediumTurquoise (#48D1CCFF)");
-			case MEDIUM_VIOLET_RED: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Medium_Violet_Red", "MediumVioletRed (#C71585FF)");
-			case MIDNIGHT_BLUE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Midnight_Blue", "MidnightBlue (#191970FF)");
-			case MINT_CREAM: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Mint_Cream", "MintCream (#F5FFFAFF)");
-			case MISTY_ROSE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Misty_Rose", "MistyRose (#FFE4E1FF)");
-			case MOCCASIN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Moccasin", "Moccasin (#FFE4B5FF)");
-			case NAVAJO_WHITE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Navajo_White", "NavajoWhite (#FFDEADFF)");
-			case NAVY: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Navy", "Navy (#000080FF)");
-			case OLD_LACE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Old_Lace", "OldLace (#FDF5E6FF)");
-			case OLIVE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Olive", "Olive (#808000FF)");
-			case OLIVE_DRAB: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Olive_Drab", "OliveDrab (#6B8E23FF)");
-			case ORANGE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Orange", "Orange (#FFA500FF)");
-			case ORANGE_RED: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Orange_Red", "OrangeRed (#FF4500FF)");
-			case ORCHID: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Orchid", "Orchid (#DA70D6FF)");
-			case PALE_GOLDENROD: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Pale_Goldenrod", "PaleGoldenrod (#EEE8AAFF)");
-			case PALE_GREEN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Pale_Green", "PaleGreen (#98FB98FF)");
-			case PALE_TURQUOISE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Pale_Turquoise", "PaleTurquoise (#AFEEEEFF)");
-			case PALE_VIOLET_RED: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Pale_Violet_Red", "PaleVioletRed (#DB7093FF)");
-			case PAPAYA_WHIP: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Papaya_Whip", "PapayaWhip (#FFEFD5FF)");
-			case PEACH_PUFF: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Peach_Puff", "PeachPuff (#FFDAB9FF)");
-			case PERU: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Peru", "Peru (#CD853FFF)");
-			case PINK: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Pink", "Pink (#FFC0CBFF)");
-			case PLUM: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Plum", "Plum (#DDA0DDFF)");
-			case POWDER_BLUE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Powder_Blue", "PowderBlue (#B0E0E6FF)");
-			case PURPLE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Purple", "Purple (#800080FF)");
-			case RED: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Red", "Red (#FF0000FF)");
-			case ROSY_BROWN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Rosy_Brown", "RosyBrown (#BC8F8FFF)");
-			case ROYAL_BLUE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Royal_Blue", "RoyalBlue (#4169E1FF)");
-			case SADDLE_BROWN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Saddle_Brown", "SaddleBrown (#8B4513FF)");
-			case SALMON: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Salmon", "Salmon (#FA8072FF)");
-			case SANDY_BROWN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Sandy_Brown", "SandyBrown (#F4A460FF)");
-			case SEA_GREEN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Sea_Green", "SeaGreen (#2E8B57FF)");
-			case SEA_SHELL: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Sea_Shell", "SeaShell (#FFF5EEFF)");
-			case SIENNA: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Sienna", "Sienna (#A0522DFF)");
-			case SILVER: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Silver", "Silver (#C0C0C0FF)");
-			case SKY_BLUE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Sky_Blue", "SkyBlue (#87CEEBFF)");
-			case SLATE_BLUE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Slate_Blue", "SlateBlue (#6A5ACDFF)");
-			case SLATE_GRAY: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Slate_Gray", "SlateGray (#708090FF)");
-			case SNOW: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Snow", "Snow (#FFFAFAFF)");
-			case SPRING_GREEN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Spring_Green", "SpringGreen (#00FF7FFF)");
-			case STEEL_BLUE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Steel_Blue", "SteelBlue (#4682B4FF)");
-			case TAN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Tan", "Tan (#D2B48CFF)");
-			case TEAL: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Teal", "Teal (#008080FF)");
-			case THISTLE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Thistle", "Thistle (#D8BFD8FF)");
-			case TOMATO: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Tomato", "Tomato (#FF6347FF)");
-			case TRANSPARENT: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Transparent", "Transparent (#FFFFFF00)");
-			case TURQUOISE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Turquoise", "Turquoise (#40E0D0FF)");
-			case VIOLET: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Violet", "Violet (#EE82EEFF)");
-			case WHEAT: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Wheat", "Wheat (#F5DEB3FF)");
-			case WHITE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "White", "White (#FFFFFFFF)");
-			case WHITE_SMOKE: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "White_Smoke", "WhiteSmoke (#F5F5F5FF)");
-			case YELLOW: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Yellow", "Yellow (#FFFF00FF)");
-			case YELLOW_GREEN: return new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Yellow_Green", "YellowGreen (#9ACD32FF)");
+			case ALICE_BLUE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Alice_Blue", "AliceBlue (#F0F8FFFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case ANTIQUE_WHITE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Antique_White", "AntiqueWhite (#FAEBD7FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case AQUA: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Aqua", "Aqua (#00FFFFFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case AQUAMARINE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Aquamarine", "Aquamarine (#7FFFD4FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case AZURE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Azure", "Azure (#F0FFFFFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case BEIGE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Beige", "Beige (#F5F5DCFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case BISQUE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Bisque", "Bisque (#FFE4C4FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case BLACK: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Black", "Black (#000000FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case BLANCHED_ALMOND: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Blanched_Almond", "BlanchedAlmond (#FFEBCDFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case BLUE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Blue", "Blue (#0000FFFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case BLUE_VIOLET: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Blue_Violet", "BlueViolet (#8A2BE2FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case BROWN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Brown", "Brown (#A52A2AFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case BURLY_WOOD: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Burly_Wood", "BurlyWood (#DEB887FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case CADET_BLUE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Cadet_Blue", "CadetBlue (#5F9EA0FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case CHARTREUSE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Chartreuse", "Chartreuse (#7FFF00FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case CHOCOLATE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Chocolate", "Chocolate (#D2691EFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case CORAL: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Coral", "Coral (#FF7F50FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case CORNFLOWER_BLUE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Cornflower_Blue", "CornflowerBlue (#6495EDFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case CORNSILK: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Cornsilk", "Cornsilk (#FFF8DCFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case CRIMSON: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Crimson", "Crimson (#DC143CFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case CYAN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Cyan", "Cyan (#00FFFFFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DARK_BLUE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Blue", "DarkBlue (#00008BFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DARK_CYAN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Cyan", "DarkCyan (#008B8BFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DARK_GOLDENROD: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Goldenrod", "DarkGoldenrod (#B8860BFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DARK_GRAY: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Gray", "DarkGray (#A9A9A9FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DARK_GREEN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Green", "DarkGreen (#006400FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DARK_KHAKI: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Khaki", "DarkKhaki (#BDB76BFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DARK_MAGENTA: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Magenta", "DarkMagenta (#8B008BFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DARK_OLIVE_GREEN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Olive_Green", "DarkOliveGreen (#556B2FFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DARK_ORANGE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Orange", "DarkOrange (#FF8C00FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DARK_ORCHID: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Orchid", "DarkOrchid (#9932CCFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DARK_RED: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Dark_Red", "DarkRed (#8B0000FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DARK_SALMON: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Salmon", "DarkSalmon (#E9967AFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DARK_SEA_GREEN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Sea_Green", "DarkSeaGreen (#8FBC8FFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DARK_SLATE_BLUE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Slate_Blue", "DarkSlateBlue (#483D8BFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DARK_SLATE_GRAY: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Slate_Gray", "DarkSlateGray (#2F4F4FFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DARK_TURQUOISE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Turquoise", "DarkTurquoise (#00CED1FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DARK_VIOLET: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dark_Violet", "DarkViolet (#9400D3FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DEEP_PINK: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Deep_Pink", "DeepPink (#FF1493FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DEEP_SKY_BLUE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Deep_Sky_Blue", "DeepSkyBlue (#00BFFFFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DIM_GRAY: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dim_Gray", "DimGray (#696969FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case DODGER_BLUE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Dodger_Blue", "DodgerBlue (#1E90FFFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case FIREBRICK: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Firebrick", "Firebrick (#B22222FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case FLORAL_WHITE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Floral_White", "FloralWhite (#FFFAF0FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case FOREST_GREEN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Forest_Green", "ForestGreen (#228B22FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case FUCHSIA: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Fuchsia", "Fuchsia (#FF00FFFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case GAINSBORO: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Gainsboro", "Gainsboro (#DCDCDCFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case GHOST_WHITE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Ghost_White", "GhostWhite (#F8F8FFFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case GOLD: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Gold", "Gold (#FFD700FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case GOLDENROD: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Goldenrod", "Goldenrod (#DAA520FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case GRAY: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Gray", "Gray (#808080FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case GREEN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Green", "Green (#008000FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case GREEN_YELLOW: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Green_Yellow", "GreenYellow (#ADFF2FFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case HONEYDEW: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Honeydew", "Honeydew (#F0FFF0FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case HOT_PINK: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Hot_Pink", "HotPink (#FF69B4FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case INDIAN_RED: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Indian_Red", "IndianRed (#CD5C5CFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case INDIGO: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Indigo", "Indigo (#4B0082FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case IVORY: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Ivory", "Ivory (#FFFFF0FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case KHAKI: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Khaki", "Khaki (#F0E68CFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case LAVENDER: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Lavender", "Lavender (#E6E6FAFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case LAVENDER_BLUSH: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Lavender_Blush", "LavenderBlush (#FFF0F5FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case LAWN_GREEN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Lawn_Green", "LawnGreen (#7CFC00FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case LEMON_CHIFFON: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Lemon_Chiffon", "LemonChiffon (#FFFACDFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case LIGHT_BLUE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Blue", "LightBlue (#ADD8E6FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case LIGHT_CORAL: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Coral", "LightCoral (#F08080FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case LIGHT_CYAN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Cyan", "LightCyan (#E0FFFFFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case LIGHT_GOLDENROD_YELLOW: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Goldenrod_Yellow", "LightGoldenrodYellow (#FAFAD2FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case LIGHT_GRAY: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Gray", "LightGray (#D3D3D3FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case LIGHT_GREEN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Green", "LightGreen (#90EE90FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case LIGHT_PINK: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Pink", "LightPink (#FFB6C1FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case LIGHT_SALMON: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Salmon", "LightSalmon (#FFA07AFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case LIGHT_SEA_GREEN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Sea_Green", "LightSeaGreen (#20B2AAFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case LIGHT_SKY_BLUE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Sky_Blue", "LightSkyBlue (#87CEFAFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case LIGHT_SLATE_GRAY: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Slate_Gray", "LightSlateGray (#778899FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case LIGHT_STEEL_BLUE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Steel_Blue", "LightSteelBlue (#B0C4DEFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case LIGHT_YELLOW: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Light_Yellow", "LightYellow (#FFFFE0FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case LIME: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Lime", "Lime (#00FF00FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case LIME_GREEN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Lime_Green", "LimeGreen (#32CD32FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case LINEN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Linen", "Linen (#FAF0E6FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case MAGENTA: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Magenta", "Magenta (#FF00FFFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case MAROON: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Maroon", "Maroon (#800000FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case MEDIUM_AQUAMARINE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Medium_Aquamarine", "MediumAquamarine (#66CDAAFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case MEDIUM_BLUE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Medium_Blue", "MediumBlue (#0000CDFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case MEDIUM_ORCHID: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Medium_Orchid", "MediumOrchid (#BA55D3FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case MEDIUM_PURPLE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Medium_Purple", "MediumPurple (#9370DBFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case MEDIUM_SEA_GREEN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Medium_Sea_Green", "MediumSeaGreen (#3CB371FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case MEDIUM_SLATE_BLUE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Medium_Slate_Blue", "MediumSlateBlue (#7B68EEFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case MEDIUM_SPRING_GREEN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Medium_Spring_Green", "MediumSpringGreen (#00FA9AFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case MEDIUM_TURQUOISE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Medium_Turquoise", "MediumTurquoise (#48D1CCFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case MEDIUM_VIOLET_RED: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Medium_Violet_Red", "MediumVioletRed (#C71585FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case MIDNIGHT_BLUE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Midnight_Blue", "MidnightBlue (#191970FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case MINT_CREAM: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Mint_Cream", "MintCream (#F5FFFAFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case MISTY_ROSE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Misty_Rose", "MistyRose (#FFE4E1FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case MOCCASIN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Moccasin", "Moccasin (#FFE4B5FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case NAVAJO_WHITE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Navajo_White", "NavajoWhite (#FFDEADFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case NAVY: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Navy", "Navy (#000080FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case OLD_LACE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Old_Lace", "OldLace (#FDF5E6FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case OLIVE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Olive", "Olive (#808000FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case OLIVE_DRAB: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Olive_Drab", "OliveDrab (#6B8E23FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case ORANGE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Orange", "Orange (#FFA500FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case ORANGE_RED: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Orange_Red", "OrangeRed (#FF4500FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case ORCHID: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Orchid", "Orchid (#DA70D6FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case PALE_GOLDENROD: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Pale_Goldenrod", "PaleGoldenrod (#EEE8AAFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case PALE_GREEN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Pale_Green", "PaleGreen (#98FB98FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case PALE_TURQUOISE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Pale_Turquoise", "PaleTurquoise (#AFEEEEFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case PALE_VIOLET_RED: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Pale_Violet_Red", "PaleVioletRed (#DB7093FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case PAPAYA_WHIP: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Papaya_Whip", "PapayaWhip (#FFEFD5FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case PEACH_PUFF: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Peach_Puff", "PeachPuff (#FFDAB9FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case PERU: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Peru", "Peru (#CD853FFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case PINK: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Pink", "Pink (#FFC0CBFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case PLUM: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Plum", "Plum (#DDA0DDFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case POWDER_BLUE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Powder_Blue", "PowderBlue (#B0E0E6FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case PURPLE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Purple", "Purple (#800080FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case RED: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Red", "Red (#FF0000FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case ROSY_BROWN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Rosy_Brown", "RosyBrown (#BC8F8FFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case ROYAL_BLUE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Royal_Blue", "RoyalBlue (#4169E1FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case SADDLE_BROWN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Saddle_Brown", "SaddleBrown (#8B4513FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case SALMON: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Salmon", "Salmon (#FA8072FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case SANDY_BROWN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Sandy_Brown", "SandyBrown (#F4A460FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case SEA_GREEN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Sea_Green", "SeaGreen (#2E8B57FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case SEA_SHELL: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Sea_Shell", "SeaShell (#FFF5EEFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case SIENNA: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Sienna", "Sienna (#A0522DFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case SILVER: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Silver", "Silver (#C0C0C0FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case SKY_BLUE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Sky_Blue", "SkyBlue (#87CEEBFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case SLATE_BLUE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Slate_Blue", "SlateBlue (#6A5ACDFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case SLATE_GRAY: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Slate_Gray", "SlateGray (#708090FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case SNOW: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Snow", "Snow (#FFFAFAFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case SPRING_GREEN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Spring_Green", "SpringGreen (#00FF7FFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case STEEL_BLUE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Steel_Blue", "SteelBlue (#4682B4FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case TAN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Tan", "Tan (#D2B48CFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case TEAL: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Teal", "Teal (#008080FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case THISTLE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Thistle", "Thistle (#D8BFD8FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case TOMATO: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Tomato", "Tomato (#FF6347FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case TRANSPARENT: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Transparent", "Transparent (#FFFFFF00)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case TURQUOISE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Turquoise", "Turquoise (#40E0D0FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case VIOLET: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Violet", "Violet (#EE82EEFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case WHEAT: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Wheat", "Wheat (#F5DEB3FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case WHITE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "White", "White (#FFFFFFFF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case WHITE_SMOKE: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "White_Smoke", "WhiteSmoke (#F5F5F5FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case YELLOW: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsBasic", "Yellow", "Yellow (#FFFF00FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case YELLOW_GREEN: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/NamedColorsExtended", "Yellow_Green", "YellowGreen (#9ACD32FF)");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
 			default:throw new FHIRException("Unexpected enum value");
 		}
 	}

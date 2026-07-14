@@ -32,6 +32,14 @@
     "endLine": 28
   },
   {
+    "outputFile": "ValueSet-fhlintstone-test-letters-vs-v1-pinned.json",
+    "fshName": "FhlintstoneTestLettersVSV1Pinned",
+    "fshType": "ValueSet",
+    "fshFile": "valueset.fsh",
+    "startLine": 15,
+    "endLine": 21
+  },
+  {
     "outputFile": "ValueSet-fhlintstone-test-letters-vs-v1-rc.json",
     "fshName": "FhlintstoneTestLettersVSV1rc",
     "fshType": "ValueSet",

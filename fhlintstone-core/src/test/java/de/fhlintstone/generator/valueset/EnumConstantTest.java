@@ -36,20 +36,20 @@ class EnumConstantTest {
 
     @Test
     void test_EqualsOnSystemAndCode() {
-        final EnumConstant constant1 =
-                new EnumConstant("constant1", "code1", "http://the.code.sytem", Optional.of("my display 1"));
-        final EnumConstant constant2 =
-                new EnumConstant("constant2", "code1", "http://the.code.sytem", Optional.of("my display 2"));
+        final EnumConstant constant1 = new EnumConstant(
+                "constant1", "code1", "http://the.code.sytem", Optional.of("my display 1"), Optional.empty());
+        final EnumConstant constant2 = new EnumConstant(
+                "constant2", "code1", "http://the.code.sytem", Optional.of("my display 2"), Optional.empty());
 
         assertThat(constant1.equalsOnSystemAndCode(constant2)).isTrue();
     }
 
     @Test
     void test_DoesNotEqualOnSystemAndCode() {
-        final EnumConstant constant1 =
-                new EnumConstant("constant1", "code1", "http://the.code.sytem", Optional.of("my display 1"));
-        final EnumConstant constant2 =
-                new EnumConstant("constant2", "code2", "http://the.code.sytem", Optional.of("my display 2"));
+        final EnumConstant constant1 = new EnumConstant(
+                "constant1", "code1", "http://the.code.sytem", Optional.of("my display 1"), Optional.empty());
+        final EnumConstant constant2 = new EnumConstant(
+                "constant2", "code2", "http://the.code.sytem", Optional.of("my display 2"), Optional.empty());
 
         assertThat(constant1.equalsOnSystemAndCode(constant2)).isFalse();
     }

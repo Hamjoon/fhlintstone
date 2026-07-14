@@ -10,7 +10,7 @@ import org.hl7.fhir.r4.model.Coding;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-10-06T19:58:36.650764Z"
+		date = "2026-07-13T14:46:37.958755100Z"
 )
 public enum PhoneticAlphabet {
 	/**
@@ -364,32 +364,136 @@ public enum PhoneticAlphabet {
 	 */
 	public Coding toCoding() {
 		switch(this) {
-			case A: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "A", "Alfa");
-			case B: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "B", "Bravo");
-			case C: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "C", "Charlie");
-			case D: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "D", "Delta");
-			case E: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "E", "Echo");
-			case F: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "F", "Foxtrot");
-			case G: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "G", "Golf");
-			case H: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "H", "Hotel");
-			case I: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "I", "India");
-			case J: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "J", "Juliett");
-			case K: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "K", "Kilo");
-			case L: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "L", "Lima");
-			case M: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "M", "Mike");
-			case N: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "N", "November");
-			case O: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "O", "Oscar");
-			case P: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "P", "Papa");
-			case Q: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "Q", "Quebec");
-			case R: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "R", "Romeo");
-			case S: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "S", "Sierra");
-			case T: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "T", "Tango");
-			case U: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "U", "Uniform");
-			case V: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "V", "Victor");
-			case W: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "W", "Whiskey");
-			case X: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "X", "Xray");
-			case Y: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "Y", "Yankee");
-			case Z: return new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "Z", "Zulu");
+			case A: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "A", "Alfa");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case B: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "B", "Bravo");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case C: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "C", "Charlie");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case D: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "D", "Delta");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case E: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "E", "Echo");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case F: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "F", "Foxtrot");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case G: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "G", "Golf");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case H: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "H", "Hotel");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case I: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "I", "India");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case J: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "J", "Juliett");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case K: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "K", "Kilo");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case L: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "L", "Lima");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case M: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "M", "Mike");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case N: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "N", "November");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case O: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "O", "Oscar");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case P: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "P", "Papa");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case Q: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "Q", "Quebec");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case R: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "R", "Romeo");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case S: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "S", "Sierra");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case T: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "T", "Tango");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case U: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "U", "Uniform");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case V: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "V", "Victor");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case W: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "W", "Whiskey");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case X: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "X", "Xray");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case Y: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "Y", "Yankee");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
+			case Z: {
+				final Coding coding = new Coding("http://fhlintstone.de/demo/CodeSystem/PhoneticAlphabet", "Z", "Zulu");
+				coding.setVersion("0.1.0");
+				return coding;
+			}
 			default:throw new FHIRException("Unexpected enum value");
 		}
 	}

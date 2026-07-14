@@ -9,7 +9,7 @@
 	</parent>
 
 	<artifactId>fhlintstone-system-test</artifactId>
-	
+
 	<name>${project.groupId}:${project.artifactId}</name>
 	<description>Contains the system tests that consist the third stage of
 		automated testing. This package does not produce installable artifacts.</description>
@@ -24,7 +24,7 @@
 	<properties>
 		<main.basedir>${project.parent.basedir}</main.basedir>
 	</properties>
-	
+
 	<dependencies>
 		<!-- sources of FHIR NPM packages -->
 		<dependency>
@@ -203,12 +203,25 @@
 						<packageSource>
 							<sourceFile>${project.build.directory}/maven-shared-archive-resources/test-data-pkg0024.tgz</sourceFile>
 						</packageSource>
+						<packageSource>
+							<sourceFile>${project.build.directory}/maven-shared-archive-resources/test-data-pkg0027.tgz</sourceFile>
+						</packageSource>
 					</packageSources>
 					<valueSetEnums>
 						<valueSetEnum>
 							<valueSet>http://fhlintstone.de/test/pkg0024/letters</valueSet>
 							<targetNamespace>de.fhlintstone.systemtest.valueset</targetNamespace>
 							<enumName>LettersValueSet</enumName>
+						</valueSetEnum>
+						<valueSetEnum>
+							<valueSet>http://fhlintstone.de/test/pkg0027/letters</valueSet>
+							<targetNamespace>de.fhlintstone.systemtest.valueset</targetNamespace>
+							<enumName>CodingVersionValueSet</enumName>
+						</valueSetEnum>
+						<valueSetEnum>
+							<valueSet>http://fhlintstone.de/test/pkg0027/letters-pinned</valueSet>
+							<targetNamespace>de.fhlintstone.systemtest.valueset</targetNamespace>
+							<enumName>CodingVersionPinnedValueSet</enumName>
 						</valueSetEnum>
 						<valueSetEnum>
 							<valueSet>http://fhlintstone.de/test/pkg0024/referenced-value-sets</valueSet>
@@ -300,7 +313,7 @@
 						</structureDefinitionClass>
 						<structureDefinitionClass>
 							<structureDefinition>http://fhlintstone.de/test/pkg0024/StructureDefinition/PatientGeneral</structureDefinition>
-							<targetNamespace>de.fhlintstone.systemtest.profile</targetNamespace>							
+							<targetNamespace>de.fhlintstone.systemtest.profile</targetNamespace>
 							<className>PatientGeneral</className>
 							<nestedClasses>
 								<!-- TODO #161 disabled until top-level classes for anonymous nested types are supported
@@ -337,7 +350,7 @@
 							<targetNamespace>de.fhlintstone.systemtest.profile</targetNamespace>
 							<className>PatientFixed</className>
 						</structureDefinitionClass>
-					</structureDefinitionClasses>				
+					</structureDefinitionClasses>
 				</configuration>
 				<executions>
 					<execution>

@@ -23,7 +23,7 @@ import org.hl7.fhir.r4.model.StringType;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2025-10-06T19:58:36.658852500Z"
+		date = "2026-07-13T14:46:37.979752900Z"
 )
 @ResourceDef(
 		profile = "http://fhlintstone.de/demo/StructureDefinition/GeneralPatient|0.1.0"
@@ -296,19 +296,19 @@ public abstract class GeneralPatient extends Patient {
 	public static class PreferredCommunicationComponent extends Patient.PatientCommunicationComponent {
 		/**
 		 * Inherited constructor.
-		 * @see PatientCommunicationComponent#PatientCommunicationComponent()
-		 */
-		public PreferredCommunicationComponent() {
-			super();
-		}
-
-		/**
-		 * Inherited constructor.
 		 * @see PatientCommunicationComponent#PatientCommunicationComponent(CodeableConcept)
 		 * @param arg0 see constructor of superclass
 		 */
 		public PreferredCommunicationComponent(CodeableConcept arg0) {
 			super(arg0);
+		}
+
+		/**
+		 * Inherited constructor.
+		 * @see PatientCommunicationComponent#PatientCommunicationComponent()
+		 */
+		public PreferredCommunicationComponent() {
+			super();
 		}
 
 		/**

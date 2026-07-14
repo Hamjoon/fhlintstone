@@ -78,4 +78,13 @@ public final class ConceptSetComponentAccessorR4 extends BackboneElementAccessor
             return Optional.empty();
         }
     }
+
+    @Override
+    public Optional<String> getVersion() {
+        if (this.component.hasVersion()) {
+            return Optional.of(this.component.getVersion());
+        } else {
+            return Optional.empty();
+        }
+    }
 }
