@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>de.fhlintstone</groupId>
 		<artifactId>fhlintstone</artifactId>
-		<version>0.2.1-SNAPSHOT</version>
+		<version>0.2.1</version>
 	</parent>
 
 	<artifactId>fhlintstone-core</artifactId>
@@ -114,13 +114,13 @@
 		<dependency>
 			<groupId>de.fhlintstone</groupId>
 			<artifactId>hl7-fhir-core-data</artifactId>
-			<version>0.2.1-SNAPSHOT</version>
+			<version>0.2.1</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
 			<groupId>de.fhlintstone</groupId>
 			<artifactId>fhlintstone-test-data</artifactId>
-			<version>0.2.1-SNAPSHOT</version>
+			<version>0.2.1</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
