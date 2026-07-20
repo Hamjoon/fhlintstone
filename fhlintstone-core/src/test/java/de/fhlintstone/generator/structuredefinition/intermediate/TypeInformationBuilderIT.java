@@ -992,7 +992,7 @@ class TypeInformationBuilderIT {
     }
 
     @Test
-    void test_FixedPatternValues_FixedValuesInExtensoin() throws GeneratorException {
+    void test_FixedPatternValues_FixedValuesInExtension() throws GeneratorException {
         final var typeInformation = buildTypeInformationFor("pkg0023", "test-extension-patient");
         final var fixedValues = typeInformation.getFixedValues();
         assertThat(fixedValues).singleElement().satisfies(fixedValue -> {

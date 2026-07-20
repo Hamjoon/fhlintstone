@@ -883,7 +883,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         if (rootNode.hasSlices()) {
             if (rootNode.isExtensionElement() || rootNode.isModifierExtensionElement()) {
                 for (final var sliceNode : rootNode.getSlices()) {
-                    generateFixedValuesForExtensionSlice(sliceNode, targetTypes).forEach(newType::addFixedValue);
+                    generateFixedValuesForExtensionSlice(sliceNode).forEach(newType::addFixedValue);
                 }
             } else {
                 // TODO #147 - include slices of regular elements in fixed/pattern value generation
@@ -930,7 +930,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
             if (node.hasSlices()) {
                 if (node.isExtensionElement() || node.isModifierExtensionElement()) {
                     for (final var sliceNode : node.getSlices()) {
-                        result.addAll(generateFixedValuesForExtensionSlice(sliceNode, targetTypes));
+                        result.addAll(generateFixedValuesForExtensionSlice(sliceNode));
                     }
                 } else {
                     // TODO #147 - include slices of regular elements in fixed/pattern value generation
@@ -975,17 +975,18 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
 
     /**
      * Generates the fixed/pattern values for an extension slice node.
-     * This method recursively processes the children of an extension slice,
-     * including any nested extension slices within it.
+     * <p>
+     * Only the slice's own {@code value[x]} is examined here. Just like regular attribute
+     * generation (see {@link #generateStructureAttributes(TypeInformation, IElementTreeNode)},
+     * which only generates attributes for extensions of the root node, not for any extension or
+     * addition nested within it)
      *
      * @param sliceNode the extension slice node to process
-     * @param targetTypes a map of new target types to address when encountering the sub-tree
      * @return a list of fixed value descriptions found within the extension slice
      * @throws GeneratorException
      * @throws FhirException
      */
-    private ImmutableList<ITypeFixedValue> generateFixedValuesForExtensionSlice(
-            IElementTreeNode sliceNode, Map<String, TypeInformation> targetTypes)
+    private ImmutableList<ITypeFixedValue> generateFixedValuesForExtensionSlice(IElementTreeNode sliceNode)
             throws GeneratorException, FhirException {
         logger.entry(sliceNode);
         logger.debug("Processing extension slice {} for fixed values", sliceNode.getId());
@@ -995,14 +996,6 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         for (final var child : sliceNode.getChildren()) {
             if ("value[x]".equals(child.getLocalName())) {
                 generateFixedValueForNodeValue(child, sliceName).ifPresent(result::add);
-            } else {
-                result.addAll(generateFixedValuesForNode(child, targetTypes));
-            }
-        }
-
-        if (sliceNode.hasSlices()) {
-            for (final var nestedSlice : sliceNode.getSlices()) {
-                result.addAll(generateFixedValuesForExtensionSlice(nestedSlice, targetTypes));
             }
         }
 
