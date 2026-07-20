@@ -27,7 +27,7 @@ Fhlintstone is published to a Maven artifact repository. You can use the Maven p
             <plugin>
                 <groupId>de.fhlintstone</groupId>
                 <artifactId>fhlintstone-maven-plugin</artifactId>
-                <version>0.2.0</version>
+                <version>0.2.1</version>
                 <configuration>
                     <fhirVersion>R4</fhirVersion>
                     <outputPath>src-gen/java</outputPath>
@@ -44,7 +44,7 @@ Fhlintstone is published to a Maven artifact repository. You can use the Maven p
             </plugin>
 ```
 
-or you can use the [cli tool](https://repo1.maven.org/maven2/de/fhlintstone/fhlintstone-cli/0.2.0/fhlintstone-cli-0.2.0.jar).
+or you can use the [cli tool](https://repo1.maven.org/maven2/de/fhlintstone/fhlintstone-cli/0.2.1/fhlintstone-cli-0.2.1.jar).
 
 ## Further Documentation
 
@@ -52,7 +52,7 @@ Once the installation process described above is finished, you can find the docu
 
 * as individual files in the `target` folder of the cloned repository (e.g. `./fhlintstone-doc/target/docs`) 
 * as a ZIP archive in the `target` folder of the cloned repository (e.g. `./fhlintstone-doc/target/classes`) 
-* as download from [maven central](https://repo1.maven.org/maven2/de/fhlintstone/fhlintstone-doc/0.2.0/fhlintstone-doc-0.2.0.zip)
+* as download from [maven central](https://repo1.maven.org/maven2/de/fhlintstone/fhlintstone-doc/0.2.1/fhlintstone-doc-0.2.1.zip)
 
 You can also extract the documentation from the local repository using the following command:
 

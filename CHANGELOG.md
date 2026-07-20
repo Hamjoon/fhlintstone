@@ -2,8 +2,7 @@
 
 All notable changes to this project will be documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
@@ -18,6 +17,44 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 ### Security
+
+## [0.2.1]
+
+### Added
+
+  - When generating fixed / pattern values, extensions (which are slices of the extension or modifierExtension) element are now processed as well.
+    (Issue [#148](https://codeberg.org/Fhlintstone/fhlintstone/issues/148))
+  - When creating a Coding from a generated enum, the version is now transferred if the underlying ValueSet/CodeSystem have a version set.
+    (Issue [#253](https://codeberg.org/Fhlintstone/fhlintstone/issues/253))
+
+### Changed
+
+  - The versions of dependencies and used tooling was updated to the latest stable versions available.
+    Javapoet was excluded due to API changes that need to be investigated.
+    Equalsverifier was excluded because the update caused unclear error messages that need to be investigated.
+    (Issue [#252](https://codeberg.org/Fhlintstone/fhlintstone/issues/252))
+
+### Deprecated
+
+(no entries)
+
+### Removed
+
+(no entries)
+
+### Fixed
+
+  - If the codes of a ValueSet contained whitespace, invalid constant names were generated 
+    This issue has been fixed.
+    (Issue [#228](https://codeberg.org/Fhlintstone/fhlintstone/issues/228))
+  - The fixed value generation for extension slices was traversing too far down the extension tree
+    This resulted in fixed values of (complex) extensions to be added to the generated top level class instead of the generated extension class.
+    This issue has been fixed.
+    (Issue [#255](https://codeberg.org/Fhlintstone/fhlintstone/issues/255))
+
+### Security
+
+(no entries)
 
 ## [0.2.0]
 
@@ -90,4 +127,5 @@ Initial release. Note that the release entry was created much later than the act
 [Unreleased]: https://codeberg.org/Fhlintstone/fhlintstone/milestones
 [0.1.0]: https://codeberg.org/Fhlintstone/fhlintstone/releases/tag/release/0.1.0
 [0.2.0]: https://codeberg.org/Fhlintstone/fhlintstone/releases/tag/release/0.2.0
+[0.2.1]: https://codeberg.org/Fhlintstone/fhlintstone/releases/tag/release/0.2.1
 
