@@ -23,7 +23,7 @@ import org.hl7.fhir.r4.model.Reference;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2026-07-13T14:46:37.984752700Z"
+		date = "2026-08-25T08:36:47.860935500Z"
 )
 @ResourceDef(
 		profile = "http://fhlintstone.de/demo/StructureDefinition/SpecializedPatient"

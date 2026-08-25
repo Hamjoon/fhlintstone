@@ -25,7 +25,7 @@ import org.hl7.fhir.r4.model.Type;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2026-07-13T14:46:37.969754500Z"
+		date = "2026-08-25T08:36:47.848940500Z"
 )
 @Block
 public class ColorExtension extends BackboneElement {

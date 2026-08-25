@@ -89,7 +89,7 @@
 		<com.google.guava.version>33.6.0-jre</com.google.guava.version>
 		<!-- We have to stay on Guice < 7.0.0 because 7.0.0 does not support the javax.* elements any longer, which causes an issue for Eclipse Sisu.- -->
 		<com.google.inject.version>6.0.0</com.google.inject.version>
-		<com.palantir.javapoet.version>0.7.0</com.palantir.javapoet.version>
+		<com.palantir.javapoet.version>0.19.0</com.palantir.javapoet.version>
 		<com.sun.xml.bind.version>4.0.9</com.sun.xml.bind.version>
 		<com.tngtech.archunit.version>1.4.2</com.tngtech.archunit.version>
 		<commons.io.version>2.22.0</commons.io.version>

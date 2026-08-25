@@ -10,7 +10,7 @@ import org.hl7.fhir.r4.model.Coding;
  */
 @Generated(
 		value = "fhlintstone",
-		date = "2026-07-13T14:46:37.958755100Z"
+		date = "2026-08-25T08:36:47.835277200Z"
 )
 public enum PhoneticAlphabet {
 	/**
