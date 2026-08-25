@@ -1,0 +1,206 @@
+ifndef::imagesdir[:imagesdir:../images]
+
+[[section-adr-03]]
+=== ADR03: Configuration Editing Interface
+
+* Status: proposed
+* Deciders: 
+* Date: 
+
+Technical Story: https://codeberg.org/Fhlintstone/fhlintstone/issues/87[Issue 87]
+
+==== Context and Problem Statement
+
+Fhlintstone is a Java-based code generation tool that uses YAML as the format for its configuration files, as defined in <<section-adr-01>> and processed using SnakeYAML as decided in <<section-adr-02>>.
+The configuration is stored in a single YAML file and contains:
+
+* a set of top-level (global) settings,
+* a list of package files,
+* a set of code generation instruction with per-element configuration entries that reference elements from these packages, and
+* dedicated sections for logging and debugging configuration.
+
+The following requirements apply:
+
+* The configuration is loaded at startup and made available to the tool via read-only Java interfaces.
+* The configuration shall be encapsulated in its own configuration module.
+* The read-only configuration model shall be easy to mock in unit tests.
+* In the future, an interactive dialog interface within Fhlintstone shall allow users to modify the configuration.
+* Configuration changes shall first be applied in memory and only be written to disk explicitly in a separate step.
+* When modifying configuration files, the overall YAML structure and comments must be preserved as far as reasonably possible.
+* Changes to the configuration must also affect the read-only instances used by the rest of the tool.
+  This is NOT intended to change the configuration of the generator at runtime, but rahter to support the iterative evaluation of the configuration by additional tooling.
+* Classes and methods for editing the configuration shall be separated from the read-only access classes (e.g. in a separate package structure).
+
+To support this, an internal architecture is required for programmatic configuration changes that works well with the chosen YAML+SnakeYAML setup and with the planned interactive configuration tooling.
+
+This ADR decides which architectural approach to use for the configuration editing interface and its interaction with the read-only configuration model.
+
+==== Decision Drivers
+
+[options="header",cols="1,2,8"]
+|===
+| ID | Description
+ | Explanation
+| D01 | Testability and mockability
+ | The configuration model must be easy to mock and to use in unit tests; editing should not make consuming code more complex to test.
+| D02 | Separation of read-only and editing APIs
+ | The design must clearly separate read-only configuration access from mutation capabilities, including package/module separation.
+| D03 | Roundtrip and comment preservation integration
+ | The editing architecture must integrate well with SnakeYAML-based roundtrip handling, preserving YAML structure and comments.
+| D04 | API usability for interactive tools
+ | The editing interface should be convenient to use from interactive, dialog-driven tools (CLI or GUI), avoiding excessive boilerplate.
+| D05 | Complexity and implementation effort
+ | The solution should be reasonably simple to implement and maintain given the project size and configuration complexity.
+| D06 | Extensibility for future features
+ | The design should not block future enhancements such as undo/redo, change history, or additional tooling around configuration edits.
+|===
+
+==== Considered Options
+
+[options="header",cols="2,1,1,1,1,1,1"]
+|===
+| Option
+| D01
+| D02
+| D03
+| D04
+| D05
+| D06
+
+| <<section-adr-03-option-o01-domain-model>>
+| Pro
+| Pro
+| Pro
+| Pro
+| Pro
+| Pro
+
+| <<section-adr-03-option-o02-session-editors>>
+| Pro
+| Pro
+| Pro
+| Pro
+| Undec
+| Pro
+
+| <<section-adr-03-option-o03-command-editor>>
+| Pro
+| Pro
+| Pro
+| Undec
+| Con
+| Pro
+|===
+
+==== Decision Outcome
+
+Preferred: <<section-adr-03-option-o01-domain-model>>.
+
+The configuration module will be implemented around a rich domain model with read-only interfaces and corresponding mutable edit interfaces, backed by a shared object graph mapped to the YAML configuration via SnakeYAML.
+A `ConfigurationRepository` (and optionally a `ConfigurationSession` façade) will be used to load and save the configuration.
+Editing classes will be placed in a separate package structure from the read-only API.
+
+Option <<section-adr-03-option-o02-session-editors>> is considered a compatible refinement and may be implemented as a façade on top of the domain model if needed for interactive tooling.
+Option <<section-adr-03-option-o03-command-editor>> is not selected as the primary model due to its additional complexity and boilerplate, but individual command-style operations may be introduced later if undo/redo or scripting support becomes important.
+
+The chosen option provides a clear separation between read-only and mutable interfaces, keeps the configuration model testable and mockable, integrates well with SnakeYAML-based roundtrip support, and remains extensible without introducing unnecessary complexity at this stage.
+
+==== Pros and Cons of the Options
+
+[[section-adr-03-option-o01-domain-model]]
+===== O01: Rich Domain Model + Repository (with Mutable Interfaces)
+
+This option models the configuration as a domain object graph with read-only interfaces for general use and corresponding mutable interfaces for editing.
+The same underlying implementation classes and object instances back both views.
+A `ConfigurationRepository` is responsible for loading and saving the configuration from/to the YAML file while preserving comments and structure using SnakeYAML’s node/event APIs.
+
+Typical structure:
+
+* `config.api` – read-only interfaces (e.g. `ToolConfig`, `GlobalConfig`, `PackageConfig`, `ElementConfig`, `LoggingConfig`, `DebugConfig`).
+  These interfaces are intended for use by the generator and other components that should not have the option of (accidentally) modifying the configuration.
+* `config.edit` – mutable interfaces (e.g. `ToolConfigMutable`, `PackageConfigMutable`, …) and repository/editor classes.
+  These interfaces are used by the tooling that generates or modifies the configuration.
+* `config.io` – SnakeYAML-based loading/saving with roundtrip and comment support.
+* `config.model` – internal implementation classes bound to the YAML representation.
+
+A simple `ConfigurationSession` wrapper can provide a commit/rollback boundary but is not strictly required by this option.
+
+[options="header",cols="1,2,8"]
+|===
+| ID | Description
+ | Pro/Con/Undec
+| D01 | Testability and mockability
+ | Pro: Read-only interfaces remain simple and are unchanged for consumers; mutable interfaces can be mocked independently or mocked together with the read-only ones, making unit tests straightforward.
+| D02 | Separation of read-only and editing APIs
+ | Pro: Read-only and mutable interfaces live in separate packages (`config.api` vs. `config.edit`), and consuming code can depend only on the read-only package, enforcing separation by module boundaries.
+| D03 | Roundtrip and comment preservation integration
+ | Pro: A shared object graph and a dedicated `config.io` layer can work directly on SnakeYAML’s node tree, ensuring that edits via mutable interfaces translate cleanly into YAML changes while preserving structure and comments.
+| D04 | API usability for interactive tools
+ | Pro: The mutable interfaces expose domain-level methods such as `addPackage`, `removePackage`, `setLoggingLevel`, or `enableDebug`, making interactive dialog flows easy to implement without low-level tree manipulation.
+| D05 | Complexity and implementation effort
+ | Pro: The model is conceptually straightforward (POJO-like domain objects with getters and mutating setters in separate interfaces) and requires less boilerplate than a full command or event-sourcing approach.
+| D06 | Extensibility for future features
+ | Pro: The domain model can later be wrapped by sessions, command layers, or history tracking without changing the core interfaces, providing a good foundation for future extensions.
+|===
+
+[[section-adr-03-option-o02-session-editors]]
+===== O02: Session-Based Editor with Sub-Editors
+
+This option introduces an explicit `ConfigurationSession` that groups changes into edit sessions with `commit()`/`rollback()` semantics.
+Sub-editors provide fluent APIs for parts of the configuration, such as global settings, packages, elements, logging, and debug configuration.
+
+Typical structure:
+
+* `ConfigurationSession` – provides `view()` for read-only access and sub-editors such as `editGlobal()`, `editPackages()`, `editElements()`, `editLogging()`, `editDebug()`.
+* Editor interfaces – e.g. `GlobalEditor`, `PackageEditor`, `ElementEditor`, `LoggingEditor`, `DebugEditor` with fluent methods like `toolName(...)`, `addPackage(...)`, `level(...)`, `enabled(...)`.
+
+Internally, these editors would typically delegate to a shared mutable domain model similar to O01.
+
+[options="header",cols="1,2,8"]
+|===
+| ID | Description
+ | Pro/Con/Undec
+| D01 | Testability and mockability
+ | Pro: Editors and sessions can be mocked independently of the underlying configuration model; tests can express changes in a high-level, intention-revealing way.
+| D02 | Separation of read-only and editing APIs
+ | Pro: Read-only access is provided via the existing `ToolConfig` interfaces, while mutation is confined to editor interfaces under a dedicated package; consumers that only need read access can ignore the editors entirely.
+| D03 | Roundtrip and comment preservation integration
+ | Pro: As long as the session/editors delegate to a SnakeYAML-backed domain model, this option integrates cleanly with comment-preserving roundtrip handling.
+| D04 | API usability for interactive tools
+ | Pro: The fluent editor interfaces match dialog- or wizard-style flows (e.g. “edit global settings”, then “edit packages”, then “edit logging”), making them well suited for interactive CLI or GUI tools.
+| D05 | Complexity and implementation effort
+ | Undec: While the pattern is conceptually simple, additional editor interfaces add some boilerplate; complexity depends on how much logic is placed into editors vs. underlying domain objects.
+| D06 | Extensibility for future features
+ | Pro: Sessions provide natural boundaries for undo/redo and validation; additional concerns like previewing changes or applying only subsets of edits can be layered on top of this design.
+|===
+
+[[section-adr-03-option-o03-command-editor]]
+===== O03: Command-Based Configuration Editor (Command + Unit of Work)
+
+This option uses a `ConfigurationEditor` that accepts configuration change commands.
+Each change is represented as a `ConfigCommand` object or record, which encapsulates the logic required to modify the in-memory configuration model.
+Commands can optionally support rollback; the editor collects commands and applies them on `commit()` before writing the YAML back to disk.
+
+Typical structure:
+
+* `ConfigCommand` – interface with e.g. `apply(ToolConfigMutable config)` and optionally `rollback(...)`.
+* Concrete commands – e.g. `SetLoggingLevelCommand`, `AddPackageCommand`, `ConfigureElementOptionCommand`.
+* `ConfigurationEditor` – exposes `view()` for read-only access, `apply(ConfigCommand)` for adding changes, and `commit()`/`discard()` for persisting or dropping them.
+
+[options="header",cols="1,2,8"]
+|===
+| ID | Description
+ | Pro/Con/Undec
+| D01 | Testability and mockability
+ | Pro: Individual commands are small, focused units that are easy to test in isolation; the editor can be mocked or replaced by in-memory implementations for unit tests.
+| D02 | Separation of read-only and editing APIs
+ | Pro: Read-only access continues to use the existing configuration interfaces; mutation is expressed solely through commands and the `ConfigurationEditor`, which can be confined to a dedicated package.
+| D03 | Roundtrip and comment preservation integration
+ | Pro: When commands operate on a SnakeYAML-backed domain model, they naturally integrate with comment-preserving roundtrip functionality provided by the `config.io` layer.
+| D04 | API usability for interactive tools
+ | Undec: While commands can be mapped to UI actions, constructing and managing command objects may be more verbose than using a fluent editor API; ease of use depends on the number and granularity of commands.
+| D05 | Complexity and implementation effort
+ | Con: This option requires defining and maintaining a set of command classes or records, which adds boilerplate and mental overhead, especially for small or one-off changes.
+| D06 | Extensibility for future features
+ | Pro: The command model is well suited for undo/redo, history tracking, and scripting; a log of commands can serve as an audit trail or as a basis for external tooling.
+|===

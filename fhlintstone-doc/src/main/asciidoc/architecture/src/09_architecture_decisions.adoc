@@ -5,3 +5,4 @@ ifndef::imagesdir[:imagesdir: ../images]
 
 include::09_01_config_file_format.adoc[]
 include::09_02_yaml_library.adoc[]
+include::09_03_config_architecture.adoc[]
