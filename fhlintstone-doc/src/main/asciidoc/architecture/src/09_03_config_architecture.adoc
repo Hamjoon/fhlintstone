@@ -3,9 +3,9 @@ ifndef::imagesdir[:imagesdir:../images]
 [[section-adr-03]]
 === ADR03: Configuration Editing Interface
 
-* Status: proposed
-* Deciders: 
-* Date: 
+* Status: decided
+* Deciders: Daniel Käfer, Rene Klemm, Volker Wegert
+* Date: 2026-08-25
 
 Technical Story: https://codeberg.org/Fhlintstone/fhlintstone/issues/87[Issue 87]
 

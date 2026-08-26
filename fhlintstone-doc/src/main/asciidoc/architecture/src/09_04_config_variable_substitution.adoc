@@ -1,0 +1,169 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-adr-04]]
+=== ADR04: Reuse of Configuration Values
+
+* Status: proposed
+* Deciders: 
+* Date: 
+
+Technical Story: https://codeberg.org/Fhlintstone/fhlintstone/issues/87[Issue 87]
+
+==== Context and Problem Statement
+
+<<section-adr-01>> lists format-level support for constants/aliases/reusable configuration fragments (driver D05) as a strength of YAML, illustrated there with YAML anchors (`&`) and the informal https://yaml.org/type/merge.html[Merge Key Language Independent Type] (`\<\<:`), which is not part of the YAML 1.2 core specification.
+<<section-adr-03>> subsequently decided to build the configuration editing interface around a shared object graph backed by SnakeYAML's low-level Node/Compose API (`Yaml.compose()`/`Yaml.serialize()`), because the higher-level Constructor API (`Yaml.load()`) resolves merge keys but does not expose the Node-level access required for comment- and structure-preserving editing.
+
+A spike against this Node/Compose API, carried out while preparing the implementation of <<section-adr-03>>, found two hard limitations:
+
+* SnakeYAML's `Serializer` always assigns new, non-meaningful anchor names on write (e.g. `&VSNS` becomes `&id001` on the first save, `&id002` on the next, and so on), regardless of the anchor name present in the Node graph after loading. A human-chosen anchor name therefore does not survive a single edit-and-save cycle.
+* `Yaml.compose()` does not resolve merge keys. A `\<\<: *anchor` entry is left in the Node tree as a literal mapping entry with the key `"\<\<"`; a direct lookup for an inherited attribute (e.g. `targetNamespace`) on the element itself fails, even though the value is logically available through the merge key.
+
+This creates a conflict between the original driver D05 from <<section-adr-01>> (value reuse) and the editing architecture chosen in <<section-adr-03>> (Node-based roundtrip editing): supporting anchors/merge keys as originally envisioned would require `config.model` to reimplement merge-key resolution on every attribute access, while the readable anchor name -- the main point of using a human-chosen alias in the first place -- would still be lost on the very first save.
+
+This ADR decides how configuration values should be reused across multiple locations within a single configuration file, given the editing architecture from <<section-adr-03>>.
+
+==== Decision Drivers
+
+[options="header",cols="1,2,8"]
+|===
+| ID | Description
+ | Explanation
+| D01 | Compatibility with the Node/Compose editing API
+ | The mechanism must work with the Node-based roundtrip editing model chosen in <<section-adr-03>>, without requiring bespoke resolution logic scattered across `config.model`.
+| D02 | Readability and discoverability
+ | The mechanism should be understandable to the target audience (Java/Maven developers, not YAML specialists) without consulting external documentation on obscure YAML extensions.
+| D03 | Name stability across edit/save cycles
+ | A name chosen to identify a reused value must survive repeated load-edit-save cycles unchanged.
+| D04 | Implementation effort in `config.model`
+ | The mechanism should not require per-attribute fallback logic that is easy to forget when new fields are added.
+| D05 | Consistency with existing value-injection mechanism
+ | Fhlintstone already requires a `${key}` placeholder substitution mechanism to inject externally supplied values (e.g. build-tool properties or command-line input) into the configuration. The chosen reuse mechanism should not introduce a second, unrelated way to solve a structurally similar problem.
+|===
+
+==== Considered Options
+
+[options="header",cols="2,1,1,1,1,1"]
+|===
+| Option
+| D01
+| D02
+| D03
+| D04
+| D05
+
+| <<section-adr-04-option-o01-anchors>>
+| Con
+| Con
+| Con
+| Undec
+| Con
+
+| <<section-adr-04-option-o02-own-merge-resolution>>
+| Pro
+| Con
+| Con
+| Con
+| Con
+
+| <<section-adr-04-option-o03-variables>>
+| Pro
+| Pro
+| Pro
+| Undec
+| Pro
+|===
+
+==== Decision Outcome
+
+Preferred: <<section-adr-04-option-o03-variables>>.
+
+Fhlintstone will not support YAML anchors and merge keys, neither as accepted input nor as output produced by `fhlintstone-config`. Instead, a new top-level `variables:` section holds named, persisted key-value pairs that are reused throughout the document via the same `${key}` substitution mechanism already required for externally injected values. This resolves the conflict described above without adding hidden per-attribute resolution logic to `config.model`, and it unifies the "reuse a value in multiple places" use case with the pre-existing "inject an external value" use case into a single, already-required mechanism.
+
+As a direct consequence, loading a document that contains a literal anchor (`Node.getAnchor() != null`) or a literal `\<\<` key anywhere is treated as a structural validation error (with a message pointing to the `variables:`/`${key}` alternative), rather than being silently ignored.
+
+==== Pros and Cons of the Options
+
+[[section-adr-04-option-o01-anchors]]
+===== O01: YAML Anchors and Merge Keys
+
+The native YAML mechanism originally referenced in <<section-adr-01>>, as illustrated there in the O04/YAML example.
+
+[options="header",cols="1,2,8"]
+|===
+| ID | Description
+ | Pro/Con/Undec
+| D01 | Compatibility with the Node/Compose editing API
+ | Con: `Yaml.compose()` does not resolve merge keys; a `\<\<:` entry is left as a literal key with a `MappingNode` value, so every attribute getter in `config.model` would need to special-case this.
+| D02 | Readability and discoverability
+ | Con: an informal, YAML-1.1-era convention (not part of YAML 1.2) that is unfamiliar to most Java/Maven developers -- already flagged as "non-intuitive" under driver D05 in <<section-adr-01>>.
+| D03 | Name stability across edit/save cycles
+ | Con: SnakeYAML's `Serializer` renames anchors on every save (`&VSNS` -> `&id001` -> `&id002` -> ...); only the merge structure survives, not the human-chosen name.
+| D04 | Implementation effort in `config.model`
+ | Undec: no resolution code is needed only because the construct would not actually work against the Node/Compose API without the effort described in <<section-adr-04-option-o02-own-merge-resolution>>.
+| D05 | Consistency with existing value-injection mechanism
+ | Con: introduces a second, YAML-specific reuse mechanism next to the `${key}` substitution already required for externally injected values.
+|===
+
+[[section-adr-04-option-o02-own-merge-resolution]]
+===== O02: Own Merge-Key Resolution on Top of the Node API
+
+`config.model` implements merge-key semantics itself: when a direct key lookup (e.g. for `targetNamespace`) fails, it checks for a literal `\<\<` entry on the same mapping node and, if present, looks up the value in the referenced mapping(s) instead.
+
+[options="header",cols="1,2,8"]
+|===
+| ID | Description
+ | Pro/Con/Undec
+| D01 | Compatibility with the Node/Compose editing API
+ | Pro: works with the Node/Compose API once the fallback lookup is implemented.
+| D02 | Readability and discoverability
+ | Con: fixes the internal read path only; users hand-editing the YAML file still face the same unfamiliar construct as in <<section-adr-04-option-o01-anchors>>.
+| D03 | Name stability across edit/save cycles
+ | Con: the anchor-renaming-on-save problem from <<section-adr-04-option-o01-anchors>> is unaffected by this option; only reading is fixed, not writing.
+| D04 | Implementation effort in `config.model`
+ | Con: every attribute getter needs the `\<\<`-fallback check; an easily forgotten, ongoing maintenance burden whenever new fields are added.
+| D05 | Consistency with existing value-injection mechanism
+ | Con: same duplication of reuse mechanisms as <<section-adr-04-option-o01-anchors>>.
+|===
+
+[[section-adr-04-option-o03-variables]]
+===== O03: `variables:` Section with `${key}` Substitution
+
+A new top-level `variables:` section holds persisted, named key-value pairs, reused via the same `${key}` substitution mechanism already required for externally injected values (e.g. build-tool properties or command-line input). Externally supplied (transient) values of the same name take precedence over persisted ones; persisted variables are not substituted against each other, only against transient values, which structurally avoids circular references.
+
+.Example (excerpt; other configuration sections omitted)
+[source,yaml%collapsible]
+----
+valueSets:
+  - valueSet: http://fhlintstone.de/test/pkg0024/letters
+    targetNamespace: ${valuesetNamespace}
+    enumName: LettersValueSet
+structureDefinitions:
+  - structureDefinition: http://fhlintstone.de/test/pkg0024/test-logical-model
+    targetNamespace: ${modelNamespace}
+    className: LogicalModel
+  - structureDefinition: http://fhlintstone.de/test/pkg0024/StructureDefinition/PatientGeneral
+    targetNamespace: ${profileNamespace}
+    className: PatientGeneral
+
+variables:
+  valuesetNamespace: de.fhlintstone.systemtest.valueset
+  modelNamespace: de.fhlintstone.systemtest.model
+  profileNamespace: de.fhlintstone.systemtest.profile
+----
+
+[options="header",cols="1,2,8"]
+|===
+| ID | Description
+ | Pro/Con/Undec
+| D01 | Compatibility with the Node/Compose editing API
+ | Pro: variables are plain scalar key-value pairs; no Node-API special-casing is needed, the `${key}` substitution reader/writer already required for external values handles both cases uniformly.
+| D02 | Readability and discoverability
+ | Pro: `${key}` substitution is a mechanism target users already need to understand for externally injected values; no second, YAML-specific reuse concept has to be learned.
+| D03 | Name stability across edit/save cycles
+ | Pro: a persisted variable name is an ordinary YAML mapping key, not an internal SnakeYAML anchor identity, so it survives any number of load-edit-save cycles unchanged.
+| D04 | Implementation effort in `config.model`
+ | Undec: requires a two-stage substitution algorithm (persisted variables resolved only against transient/externally-supplied variables, never against each other) and a corresponding persisted/transient split in the mutable substitution API, but this is a bounded, one-time addition rather than logic spread across every attribute getter (contrast with <<section-adr-04-option-o02-own-merge-resolution>>, D04).
+| D05 | Consistency with existing value-injection mechanism
+ | Pro: unifies the "reuse a value in multiple places" case with the pre-existing "inject an external value" case into a single mechanism.
+|===
