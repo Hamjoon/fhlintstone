@@ -1,0 +1,88 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+	<!-- For consistency, keep entries in the order specified by the reference documentation at https://maven.apache.org/ref/3.9.11/maven-model/maven.html -->
+
+	<parent>
+		<groupId>de.fhlintstone</groupId>
+		<artifactId>fhlintstone</artifactId>
+		<version>0.2.2-SNAPSHOT</version>
+	</parent>
+
+	<artifactId>fhlintstone-coverage-report</artifactId>
+	<packaging>pom</packaging>
+
+	<name>${project.groupId}:${project.artifactId}</name>
+	<description>Aggregates the per-module JaCoCo test coverage data into a single, combined HTML report.
+		Does not produce an installable/deployable artifact of its own.</description>
+	<url>https://codeberg.org/Fhlintstone</url>
+	<licenses>
+		<license>
+			<name>The Apache License, Version 2.0</name>
+			<url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+		</license>
+	</licenses>
+
+	<properties>
+		<main.basedir>${project.parent.basedir}</main.basedir>
+	</properties>
+
+	<!-- These dependencies exist only so that jacoco:report-aggregate below can locate the
+		 coverage data and compiled classes of the other reactor modules; they are not a real
+		 runtime dependency of this module, which contains no code of its own. -->
+	<dependencies>
+		<dependency>
+			<groupId>de.fhlintstone</groupId>
+			<artifactId>fhlintstone-core</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>de.fhlintstone</groupId>
+			<artifactId>fhlintstone-maven-plugin</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>de.fhlintstone</groupId>
+			<artifactId>fhlintstone-cli</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>de.fhlintstone</groupId>
+			<artifactId>fhlintstone-system-test</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+	</dependencies>
+
+	<build>
+		<plugins>
+			<!-- combine the coverage data of the dependencies above into one HTML report -->
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>report-aggregate</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>report-aggregate</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- this module exists only to produce the aggregated report, not an installable artifact -->
+			<plugin>
+				<artifactId>maven-install-plugin</artifactId>
+				<configuration>
+					<skip>true</skip>
+				</configuration>
+			</plugin>
+			<plugin>
+				<artifactId>maven-deploy-plugin</artifactId>
+				<configuration>
+					<skip>true</skip>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>

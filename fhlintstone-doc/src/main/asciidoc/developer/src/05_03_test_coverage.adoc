@@ -1,0 +1,33 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-test-coverage]]
+=== Test Coverage Reports
+
+Fhlintstone uses https://www.jacoco.org/jacoco/[JaCoCo] to measure and report test coverage.
+The plugin is configured once in the root `pom.xml` and applies to every module without further per-module setup.
+
+Per-module HTML reports::
+
+Running `mvn verify` (or any lifecycle phase at or after `verify`, e.g. `mvn install`) instruments the tests of every module and writes an HTML report to `target/site/jacoco/index.html` within that module.
+The report is generated in the `verify` phase (not `test`) so that it also reflects coverage contributed by integration tests (`...IT`, run via Failsafe), which only complete after the `test` phase.
+
+Aggregated report across modules::
+
+The dedicated `fhlintstone-coverage-report` module combines the coverage data of `fhlintstone-core`, `fhlintstone-cli`, `fhlintstone-maven-plugin`, and `fhlintstone-system-test` into a single HTML report at `fhlintstone-coverage-report/target/site/jacoco-aggregate/index.html`.
+It produces no installable artifact of its own; its only purpose is to declare a (non-`test`-scoped) dependency on the modules to be aggregated, which `report-aggregate` needs to locate their compiled classes and execution data.
+When adding a new module with meaningful test coverage, add it as a dependency there too.
+
+No enforced coverage threshold::
+
+The build does not fail if coverage drops - there is no `jacoco:check` execution configured. The reports are for information only.
+
+Combining the JaCoCo agent with a custom `argLine`::
+
+Some modules (e.g. `fhlintstone-core`) set `argLine` explicitly to attach Mockito's inline-mock-maker agent (`-javaagent:${org.mockito:mockito-core:jar}`).
+Since JaCoCo also injects its own agent via the `argLine` property, a plain assignment would silently discard whichever value is not referenced, and JaCoCo would report "Skipping JaCoCo execution due to missing execution data file." for that module.
+Any module that needs to set its own `argLine` must therefore combine it with JaCoCo's using the delayed-evaluation property syntax:
+
+[source,xml]
+----
+<argLine>@{argLine} -javaagent:${org.mockito:mockito-core:jar}</argLine>
+----

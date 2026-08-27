@@ -7,3 +7,4 @@ This section documents a number of established routines that should be followed 
 
 include::05_01_test_tagging.adoc[]
 include::05_02_changelog.adoc[]
+include::05_03_test_coverage.adoc[]

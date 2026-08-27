@@ -49,6 +49,7 @@
 		<module>fhlintstone-demo-data</module>
 		<module>fhlintstone-demo</module>
 		<module>fhlintstone-doc</module>
+		<module>fhlintstone-coverage-report</module>
 	</modules>
 
 	<scm>
@@ -440,6 +441,12 @@
 					<artifactId>cyclonedx-maven-plugin</artifactId>
 					<version>2.9.1</version>
 				</plugin>
+				<!-- test coverage reporting -->
+				<plugin>
+					<groupId>org.jacoco</groupId>
+					<artifactId>jacoco-maven-plugin</artifactId>
+					<version>0.8.13</version>
+				</plugin>
 				<!-- enforce consistent code style -->
 				<plugin>
 					<groupId>com.diffplug.spotless</groupId>
@@ -549,6 +556,27 @@
 							<goal>apply</goal>
 						</goals>
 						<phase>process-sources</phase>
+					</execution>
+				</executions>
+			</plugin>
+
+			<!-- test coverage reporting: instrument tests and emit a per-module HTML report under target/site/jacoco -->
+			<plugin>
+				<groupId>org.jacoco</groupId>
+				<artifactId>jacoco-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>prepare-agent</id>
+						<goals>
+							<goal>prepare-agent</goal>
+						</goals>
+					</execution>
+					<execution>
+						<id>report</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>report</goal>
+						</goals>
 					</execution>
 				</executions>
 			</plugin>
