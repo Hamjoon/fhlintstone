@@ -21,6 +21,7 @@ package "Fhlintstone" {
   [Fhlintstone Core] #APPLICATION
   [Fhlintstone CLI] #APPLICATION
   [Fhlintstone Maven Plug-In] #APPLICATION
+  [Fhlintstone Configuration] #APPLICATION
 }
 [Fhlintstone CLI] --> [Fhlintstone Core] : use
 [Fhlintstone Maven Plug-In] --> [Fhlintstone Core] : use
@@ -51,6 +52,7 @@ Contained Building Blocks::
 | <<section-bb-l1-bb-core,Core>>                    | Core logic that contains package handling, FHIR resource interpretation and code generation.
 | <<section-bb-l1-bb-cli,Command Line Interface>>   | Adapter to access core logic from the command line.
 | <<section-bb-l1-bb-maven,Maven Plug-In>>          | Adapter to integrate core logic into Maven build processes.
+| <<section-bb-l1-bb-config,Configuration>>         | Unified configuration model, shared by Core, CLI, and the Maven plug-in.
 |===
 
 Important Interfaces::
@@ -93,6 +95,19 @@ It is able to transfer the specified settings to the internal configuration mode
 This component is implemented as a Maven submodule `fhlintstone-maven-plugin` of the main project.
 
 Since this is a very simply structured component, it is not broken down further in Level 2.
+
+[[section-bb-l1-bb-config]]
+==== Black Box: Configuration
+
+This component provides the unified configuration model, shared by Core, CLI, and the Maven plug-in (see <<section-adr-03>>).
+It is split into read-only interfaces (for consumption by Core and the generators), corresponding mutable interfaces (for programmatic editing), and a YAML-based, comment-preserving load/save layer.
+
+This component is implemented as a Maven submodule `fhlintstone-config` of the main project, with the following Java package hierarchy below `de.fhlintstone.config`:
+
+* `api` -- the read-only configuration interfaces (`IConfiguration`, `ISourceFHIRPackage`, `IValueSetRule`, `IStructureDefinitionRule`, `INestedClassRule`, `ILoggingConfig`), plus the shared `ICommentable` mixin and the `StructureClassInstantiation` enum.
+* `edit` -- the mutable counterparts of the `api` interfaces, used by tooling that creates or modifies a configuration.
+* `io` -- SnakeYAML-based loading and saving, including variable substitution and validation.
+* `model` -- internal implementation classes backing both the `api` and `edit` interfaces.
 
 [[section-bb-l1-if-npm]]
 ==== Interface: FHIR NPM Package Files

@@ -37,6 +37,11 @@
 		</dependency>
 		<dependency>
 			<groupId>de.fhlintstone</groupId>
+			<artifactId>fhlintstone-config</artifactId>
+			<version>${project.version}</version>
+		</dependency>
+		<dependency>
+			<groupId>de.fhlintstone</groupId>
 			<artifactId>fhlintstone-maven-plugin</artifactId>
 			<version>${project.version}</version>
 		</dependency>
