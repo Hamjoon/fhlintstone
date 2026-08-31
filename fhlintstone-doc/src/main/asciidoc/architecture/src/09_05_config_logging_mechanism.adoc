@@ -1,0 +1,166 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-adr-05]]
+=== ADR05: Logging Configuration Mechanism
+
+* Status: proposed
+* Deciders:
+* Date:
+
+Technical Story: https://codeberg.org/Fhlintstone/fhlintstone/issues/87[Issue 87]
+
+==== Context and Problem Statement
+
+As part of the logging configuration section planned as part of <<section-adr-03>>, Fhlintstone needs a mechanism to actually apply configured log levels at runtime, once the configuration has been loaded.
+
+A single, tool-wide log level is not sufficient on its own: several components can emit a large amount of detailed output that is only useful when investigating one specific concern, for example the step-by-step resolution of resource dependencies (a separate concept from package-level dependencies). Users should be able to switch such a thematically related, larger group of log output on or off independently of the overall verbosity, without raising the noise level of unrelated components to the same degree. Staying with a single, tool-wide log level (i.e. not introducing any finer-grained mechanism at all) would not address this need and is therefore not considered a viable option in its own right; it motivates a per-class (or per-component) level override in addition to a single default level.
+
+At the same time, the actual runtime situation constrains which mechanism is viable:
+
+* At the time of this writing, none of the Fhlintstone modules bind a concrete SLF4J implementation in production scope; `slf4j-simple` is only used as a `test`-scoped dependency in Core, CLI, and the Maven plugin.
+* `fhlintstone-cli` builds a thin jar without any bundled SLF4J binding.
+* `fhlintstone-maven-plugin` does not bundle a binding either; its `org.slf4j.*` classes are imported from Maven's own classloader realm (confirmed via Maven's `-X` output, showing `Imported: org.slf4j.* < plexus.core`) rather than from a binding shipped with the plugin itself.
+
+An investigation into Maven's own binding (`maven-slf4j-provider`) found that it is not an independent implementation but a renamed copy of `slf4j-simple` (identical `org.slf4j.impl.SimpleLogger`/`SimpleLoggerConfiguration` classes, plus a `MavenSimpleLogger` subclass used only for output formatting). Both relevant scenarios -- a standalone CLI process using `slf4j-simple` directly, and a Maven build using Maven's own binding -- were verified end-to-end: setting `org.slf4j.simpleLogger.log.<fully-qualified-class-name>` as a `System` property before a given class is loaded for the first time reliably overrides that class's effective log level, without affecting other classes, in both scenarios.
+
+This ADR decides how a configured, per-class log level should be applied to the running tool.
+
+==== Decision Drivers
+
+[options="header",cols="1,2,8"]
+|===
+| ID | Description
+ | Explanation
+| D01 | Fine-grained, independently toggleable groups
+ | The mechanism must allow enabling a thematically related group of log output (e.g. resource-dependency resolution) at a more verbose level without affecting the rest of the tool's log output.
+| D02 | Compatibility with the actual runtime binding situation
+ | The mechanism must work given that, at the time of this writing, no SLF4J binding is bound in production scope, and that the Maven plugin's SLF4J classes are loaded through Maven's own classloader realm rather than through a plugin-bundled binding.
+| D03 | Consistency across existing frontends
+ | The same mechanism should work for the CLI and the Maven plugin -- the two frontends that exist at the time of this writing -- without frontend-specific special-casing.
+| D04 | Implementation effort and dependency footprint
+ | The solution should not require a new, binding-specific dependency, non-trivial adaptation code, or significant ongoing maintenance effort merely to apply configured log levels.
+| D05 | Reliance on documented API vs. binding-internal behavior
+ | Whether the mechanism relies on a part of the SLF4J API contract that is guaranteed to remain stable, or on implementation behavior specific to one binding that could change or differ for another binding.
+| D06 | Integrability into future environments (e.g. Gradle)
+ | The mechanism should remain viable if Fhlintstone is integrated into further build-tool environments in the future, without requiring a fundamentally different approach per environment.
+|===
+
+==== Considered Options
+
+[options="header",cols="2,1,1,1,1,1,1"]
+|===
+| Option
+| D01
+| D02
+| D03
+| D04
+| D05
+| D06
+
+| <<section-adr-05-option-o01-system-properties>>
+| Pro
+| Pro
+| Pro
+| Pro
+| Con
+| Undec
+
+| <<section-adr-05-option-o02-binding-api>>
+| Con
+| Con
+| Con
+| Con
+| Pro
+| Con
+
+| <<section-adr-05-option-o03-manual-gating>>
+| Pro
+| Pro
+| Pro
+| Con
+| Pro
+| Pro
+|===
+
+==== Decision Outcome
+
+Preferred: <<section-adr-05-option-o01-system-properties>>.
+
+The configured log levels (a single default level plus optional per-class overrides) are applied by setting `org.slf4j.simpleLogger.log.<class>` (and `org.slf4j.simpleLogger.defaultLogLevel` for the default) as `System` properties immediately after the configuration has been loaded and before any further Fhlintstone processing starts. This works uniformly for the CLI (once `slf4j-simple` is elevated from `test` to a runtime-visible dependency scope there) and for the Maven plugin (via Maven's own binding, which supports the same override mechanism), without introducing a dependency on a specific logging framework's programmatic configuration API and without requiring any changes to individual logging call sites.
+
+This relies on implementation behavior of `slf4j-simple`-compatible bindings rather than on a documented part of the SLF4J API contract (see driver D05); this is accepted as a known, documented limitation. If Fhlintstone ever switches to a different SLF4J binding (e.g. Logback or Log4j2), this mechanism must be re-verified against that binding, and this ADR revisited if it no longer applies. Option <<section-adr-05-option-o03-manual-gating>> would not share this weakness, but is rejected as the primary mechanism because of the ongoing implementation and maintenance cost described there; it may still be worth applying selectively to a small number of particularly noisy, well-known call sites if the chosen mechanism turns out to be insufficient in practice.
+
+A further, related known limitation of the chosen option is that it only affects loggers that have not yet been initialized. This is not a practical restriction for Fhlintstone's own classes (and the FHIR framework classes it drives), since these are only first touched during the actual generation run, i.e. after the configuration has already been loaded and applied; loggers already initialized before that point (e.g. Maven's own bootstrap classes) cannot be reconfigured this way, which is not the goal of this mechanism.
+
+Regarding driver D06: the property-based approach itself is not specific to the CLI or the Maven plugin, so it is not expected to be structurally blocked in further build-tool environments. Whether it actually works for a given future environment depends on whether that environment's SLF4J binding resolves these properties the same way `slf4j-simple`-compatible bindings do (see D05); this is deferred and must be verified when such an integration (e.g. Gradle) is actually undertaken, rather than assumed upfront.
+
+==== Pros and Cons of the Options
+
+[[section-adr-05-option-o01-system-properties]]
+===== O01: Per-Class Level Override via System Properties
+
+The default level and any per-class overrides are applied by setting the corresponding `org.slf4j.simpleLogger.*` `System` properties right after the configuration is loaded, before any Fhlintstone-internal class is first touched.
+
+[options="header",cols="1,2,8"]
+|===
+| ID | Description
+ | Pro/Con/Undec
+| D01 | Fine-grained, independently toggleable groups
+ | Pro: an arbitrary set of fully-qualified class names can each be overridden independently of the default level, allowing a thematically related group of classes (e.g. those involved in resource-dependency resolution) to be switched to a more verbose level as a group.
+| D02 | Compatibility with the actual runtime binding situation
+ | Pro: verified to work both for a standalone CLI process using `slf4j-simple` directly and for a Maven build using Maven's own binding, which turned out to support the identical property-based override mechanism.
+| D03 | Consistency across existing frontends
+ | Pro: verified to work identically for both the CLI and the Maven plugin, using the same property-based mechanism without any frontend-specific special-casing.
+| D04 | Implementation effort and dependency footprint
+ | Pro: no new dependency is required; a small utility that only calls `System.setProperty(...)` is sufficient, with no dependency on any specific binding's API, and no changes to existing logging call sites.
+| D05 | Reliance on documented API vs. binding-internal behavior
+ | Con: relies on `slf4j-simple`-compatible bindings resolving these properties lazily, at first use of a given logger, which is implementation behavior of that binding family rather than a guarantee made by the SLF4J API itself; switching to a different binding would silently stop this mechanism from working.
+| D06 | Integrability into future environments (e.g. Gradle)
+ | Undec: the mechanism itself is generic and not tied to CLI or Maven specifically, but whether a future environment's SLF4J binding resolves these properties the same way `slf4j-simple`-compatible bindings do has not yet been verified (see D05).
+|===
+
+[[section-adr-05-option-o02-binding-api]]
+===== O02: Binding-Specific Programmatic Configuration API
+
+A concrete logging framework (e.g. Logback's `LoggerContext` or Log4j2's `Configurator`) is added as a dependency, and its programmatic API is used at startup to set per-class levels.
+
+[options="header",cols="1,2,8"]
+|===
+| ID | Description
+ | Pro/Con/Undec
+| D01 | Fine-grained, independently toggleable groups
+ | Con: these APIs let calling code set an arbitrary logger's level (e.g. `LoggerContext.getLogger(name).setLevel(...)` in Logback), which controls whether that logger *emits* events at the requested level -- but that alone does not guarantee the resulting output is actually captured and displayed, since that also depends on how appenders/handlers are configured, and none exist today. For the Maven plugin scenario, this is not merely an open question to resolve later: whatever appender configuration a plugin-bundled dependency might set up is moot, because (per D02) that dependency never backs the classes actually used at runtime in the first place -- the real implementation, and any appender/output configuration it uses, lives entirely inside Maven's own classloader realm, completely outside the plugin's control. An appender configuration could conceivably be added for the CLI in isolation, but that does not rescue the option given that the Maven case already fails outright.
+| D02 | Compatibility with the actual runtime binding situation
+ | Con: does not fit the Maven plugin scenario -- since the plugin's `org.slf4j.*` classes are loaded from Maven's own classloader realm rather than from a binding bundled with the plugin, a binding-specific API added as a plugin dependency would never be the implementation that actually backs those classes at runtime.
+| D03 | Consistency across existing frontends
+ | Con: would work for the CLI in isolation, but is ruled out for the Maven plugin for the reason above, so the same mechanism cannot be used consistently across both existing frontends.
+| D04 | Implementation effort and dependency footprint
+ | Con: requires adding and maintaining a dependency on one specific logging framework, plus framework-specific adaptation code -- including, per D01, an appender/output configuration that does not exist today and is not otherwise needed -- for a scenario where a large part of that framework's own API surface is not needed either way.
+| D05 | Reliance on documented API vs. binding-internal behavior
+ | Pro: relies on each framework's own documented, public configuration API rather than on undocumented internal behavior.
+| D06 | Integrability into future environments (e.g. Gradle)
+ | Con: the same fundamental issue observed for Maven (D02) could recur in other host-tool-hosted environments that import SLF4J from their own classloader realm rather than from a plugin-bundled binding, making this option's portability uncertain.
+|===
+
+[[section-adr-05-option-o03-manual-gating]]
+===== O03: Manual, Configuration-Driven Log Gating
+
+Instead of relying on any SLF4J binding's own level mechanism, each thematically related group of log statements (or, in principle, each individual statement) is manually wrapped in an explicit runtime check against a dedicated configuration flag, e.g. `if (config.isResourceDependencyLoggingEnabled()) { log.info(...); }`. SLF4J (or no logging framework at all) would only be responsible for actually writing the message once the check has passed; the decision of whether a given group is verbose or not is made in Fhlintstone's own application code, not by any logger's configured level.
+
+[options="header",cols="1,2,8"]
+|===
+| ID | Description
+ | Pro/Con/Undec
+| D01 | Fine-grained, independently toggleable groups
+ | Pro: control is exact and not limited to per-class granularity -- an arbitrary, hand-picked group of statements across any number of classes can be gated together by a single flag, or even individually if desired.
+| D02 | Compatibility with the actual runtime binding situation
+ | Pro: entirely independent of which (if any) SLF4J binding is present, since the gating decision is made in application code before any logging call is even reached.
+| D03 | Consistency across existing frontends
+ | Pro: the same application code and configuration flags run identically for the CLI and the Maven plugin; unaffected by either frontend's classloader situation.
+| D04 | Implementation effort and dependency footprint
+ | Con: every log statement (or thematic group of statements) intended to be independently toggleable must be located, wrapped in the appropriate check, and wired to a corresponding configuration flag by hand; this does not scale well as the number of distinguishable groups grows, and any newly added logging that is not deliberately wired this way silently stays ungated. This ongoing maintenance burden is the main reason this option is not chosen as the primary mechanism.
+| D05 | Reliance on documented API vs. binding-internal behavior
+ | Pro: does not rely on any SLF4J binding's internal level-resolution behavior at all, since the gating happens in Fhlintstone's own code before the logging call.
+| D06 | Integrability into future environments (e.g. Gradle)
+ | Pro: for the same reason as D02/D03, this option would work identically in any future build-tool environment without any environment-specific adaptation.
+|===
