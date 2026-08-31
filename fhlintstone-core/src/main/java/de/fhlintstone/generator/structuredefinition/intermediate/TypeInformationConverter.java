@@ -30,7 +30,7 @@ import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.IMappedType;
 import de.fhlintstone.accessors.implementations.ITypeSpecification;
-import de.fhlintstone.config.api.StructureClassInstantiation;
+import de.fhlintstone.config.api.IConfiguration;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import de.fhlintstone.generator.structuredefinition.code.AccessorGenerationMode;
@@ -45,7 +45,6 @@ import de.fhlintstone.generator.structuredefinition.code.IFixedValueRule;
 import de.fhlintstone.generator.structuredefinition.code.ITopLevelClass;
 import de.fhlintstone.generator.structuredefinition.code.NestedClass;
 import de.fhlintstone.generator.structuredefinition.code.TopLevelClass;
-import de.fhlintstone.process.config.ProcessConfiguration;
 import de.fhlintstone.utilities.StringUtilities;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -89,7 +88,7 @@ public class TypeInformationConverter implements ITypeInformationConverter {
     }
 
     @Override
-    public ITopLevelClass buildGeneratorModel(ProcessConfiguration configuration, ITypeInformation typeInformation)
+    public ITopLevelClass buildGeneratorModel(IConfiguration configuration, ITypeInformation typeInformation)
             throws GeneratorException {
         logger.entry(typeInformation);
         final var canonicalURI = typeInformation.getCanonicalURI();
@@ -117,7 +116,7 @@ public class TypeInformationConverter implements ITypeInformationConverter {
      * @throws GeneratorException
      */
     private TopLevelClass createTopLevelClass(
-            ProcessConfiguration configuration, ITypeInformation typeInformation, ClassName className)
+            IConfiguration configuration, ITypeInformation typeInformation, ClassName className)
             throws GeneratorException {
         logger.entry(className);
         final var classConfig = typeInformation.getTopLevelConfiguration().orElseThrow();
@@ -126,7 +125,7 @@ public class TypeInformationConverter implements ITypeInformationConverter {
                 .withOutputPath(configuration.getOutputPath())
                 .withClassName(className)
                 .withSuperclassName(superClassName.getType())
-                .withAbstractClass(classConfig.getInstantiation() == StructureClassInstantiation.ABSTRACT)
+                .withAbstractClass(classConfig.isAbstract())
                 .withDerivedFromPrimitiveType(this.typeMapper.isDerivedFromPrimitiveType(typeInformation))
                 .withStructureDefinitionURL(determineStructureDefintionUrl(typeInformation))
                 .withStructureDefinitionName(typeInformation.getDefinitionName())
@@ -243,7 +242,7 @@ public class TypeInformationConverter implements ITypeInformationConverter {
         logger.entry(className);
         final var classConfig = nestedTypeInformation.getNestedConfiguration().orElseThrow();
         final var nestedElementId = nestedTypeInformation.getElementId().orElseThrow();
-        final var isAbstract = classConfig.getInstantiation() == StructureClassInstantiation.ABSTRACT;
+        final var isAbstract = classConfig.isAbstract();
         final var superClassName = this.generatedTypeNameRegistry
                 .getNestedSuperclassName(topLevelTypeInformation.getCanonicalURI(), nestedElementId)
                 .orElseThrow();

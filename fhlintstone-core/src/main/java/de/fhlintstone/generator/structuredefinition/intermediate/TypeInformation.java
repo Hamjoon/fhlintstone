@@ -23,9 +23,9 @@ import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.implementations.ITypeSpecification;
+import de.fhlintstone.config.api.INestedClassRule;
+import de.fhlintstone.config.api.IStructureDefinitionRule;
 import de.fhlintstone.fhir.ClassAnnotation;
-import de.fhlintstone.process.config.NestedClassConfiguration;
-import de.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
@@ -95,11 +95,11 @@ public final class TypeInformation implements ITypeInformation {
 
     @Getter
     @Builder.Default
-    private final Optional<StructureDefinitionClassConfiguration> topLevelConfiguration = Optional.empty();
+    private final Optional<IStructureDefinitionRule> topLevelConfiguration = Optional.empty();
 
     @Getter
     @Builder.Default
-    private final Optional<NestedClassConfiguration> nestedConfiguration = Optional.empty();
+    private final Optional<INestedClassRule> nestedConfiguration = Optional.empty();
 
     private final List<ITypeAttribute> attributeList = new ArrayList<>();
 

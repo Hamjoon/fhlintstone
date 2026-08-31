@@ -23,12 +23,12 @@ import ca.uhn.fhir.context.FhirVersionEnum;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.model.IValueSetAccessor;
+import de.fhlintstone.config.api.IConfiguration;
 import de.fhlintstone.fhir.dependencies.IDependencyGraph;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.packages.IPackageRegistry;
-import de.fhlintstone.process.config.ProcessConfiguration;
 import java.net.URI;
 import javax.inject.Inject;
 import javax.inject.Named;
@@ -77,25 +77,25 @@ public class ValueSetGenerator implements IValueSetGenerator {
     }
 
     @Override
-    public boolean generate(ProcessConfiguration globalConfiguration, IDependencyGraph dependencyGraph) {
+    public boolean generate(IConfiguration globalConfiguration, IDependencyGraph dependencyGraph) {
         logger.entry(globalConfiguration);
         var result = true;
-        final var valueSetEnumConfigurations = globalConfiguration.getValueSetEnums();
-        if (valueSetEnumConfigurations.isEmpty()) {
+        final var valueSetRules = globalConfiguration.getValueSets();
+        if (valueSetRules.isEmpty()) {
             logger.info("No ValueSet / enum generation rules configured.");
         } else {
             // The ValueSet enums do not (currently) have any dependencies, so we can simply iterate over the configured
             // values in any order.
-            for (final var valueSetEnumConfiguration : valueSetEnumConfigurations) {
+            for (final var valueSetRule : valueSetRules) {
                 try {
                     generate(
-                            valueSetEnumConfiguration.getValueSet(),
+                            valueSetRule.getCanonicalURI(),
                             globalConfiguration.getFhirVersion(),
                             globalConfiguration.getOutputPath());
                 } catch (final GeneratorException e) {
                     logger.error(
                             "Unable to generate an enum to represent the value set {}",
-                            valueSetEnumConfiguration.getValueSet(),
+                            valueSetRule.getCanonicalURI(),
                             e);
                     result = false;
                 }

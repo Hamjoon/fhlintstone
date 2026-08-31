@@ -21,6 +21,7 @@ package de.fhlintstone.generator;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
@@ -76,8 +77,8 @@ class GeneratedTypeNameRegistryTest {
     void test_EmptyConfiguration() throws GeneratorException {
         final var processConfig = mock(ProcessConfiguration.class);
         when(processConfig.getDefaultNamespace()).thenReturn(Optional.empty());
-        when(processConfig.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(processConfig.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(processConfig.getValueSets()).thenReturn(ImmutableList.of());
+        when(processConfig.getStructureDefinitions()).thenReturn(ImmutableList.of());
         this.registry.setConfiguration(processConfig);
 
         assertThat(this.registry.getEnumName(URI.create("http://some.uri/of/a/ValueSet")))
@@ -89,15 +90,15 @@ class GeneratedTypeNameRegistryTest {
     @Test
     void test_MissingNamespaceForValueSet() {
         final var valueSetURI = mock(URI.class, "value set");
-        final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
-        when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
+        final var valueSetConfig = mock(ValueSetEnumConfiguration.class, Mockito.CALLS_REAL_METHODS);
+        when(valueSetConfig.getCanonicalURI()).thenReturn(valueSetURI);
         when(valueSetConfig.getEnumName()).thenReturn("TheEnumName");
         when(valueSetConfig.getTargetNamespace()).thenReturn(Optional.empty());
 
         final var processConfig = mock(ProcessConfiguration.class);
         when(processConfig.getDefaultNamespace()).thenReturn(Optional.empty());
-        when(processConfig.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
-        when(processConfig.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(processConfig.getValueSets()).thenReturn(ImmutableList.of(valueSetConfig));
+        when(processConfig.getStructureDefinitions()).thenReturn(ImmutableList.of());
 
         assertThatExceptionOfType(GeneratorException.class)
                 .isThrownBy(() -> this.registry.setConfiguration(processConfig));
@@ -106,16 +107,17 @@ class GeneratedTypeNameRegistryTest {
     @Test
     void test_MissingNamespaceForClass() {
         final var structureDefinitionURI = mock(URI.class, "structure definition");
-        final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
-        when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        final var structureDefinitionConfig =
+                mock(StructureDefinitionClassConfiguration.class, Mockito.CALLS_REAL_METHODS);
+        when(structureDefinitionConfig.getCanonicalURI()).thenReturn(structureDefinitionURI);
         when(structureDefinitionConfig.getClassName()).thenReturn("TheClassName");
         when(structureDefinitionConfig.getTargetNamespace()).thenReturn(Optional.empty());
-        when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of());
+        doReturn(ImmutableList.of()).when(structureDefinitionConfig).getNestedClasses();
 
         final var processConfig = mock(ProcessConfiguration.class);
         when(processConfig.getDefaultNamespace()).thenReturn(Optional.empty());
-        when(processConfig.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(processConfig.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(structureDefinitionConfig));
+        when(processConfig.getValueSets()).thenReturn(ImmutableList.of());
+        when(processConfig.getStructureDefinitions()).thenReturn(ImmutableList.of(structureDefinitionConfig));
 
         assertThatExceptionOfType(GeneratorException.class)
                 .isThrownBy(() -> this.registry.setConfiguration(processConfig));
@@ -124,16 +126,17 @@ class GeneratedTypeNameRegistryTest {
     @Test
     void test_GetClassName_WithLocalNamespaceOnly() throws GeneratorException {
         final var structureDefinitionURI = mock(URI.class, "structure definition");
-        final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
-        when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        final var structureDefinitionConfig =
+                mock(StructureDefinitionClassConfiguration.class, Mockito.CALLS_REAL_METHODS);
+        when(structureDefinitionConfig.getCanonicalURI()).thenReturn(structureDefinitionURI);
         when(structureDefinitionConfig.getClassName()).thenReturn("TheClassName");
         when(structureDefinitionConfig.getTargetNamespace()).thenReturn(Optional.of("local"));
-        when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of());
+        doReturn(ImmutableList.of()).when(structureDefinitionConfig).getNestedClasses();
 
         final var processConfig = mock(ProcessConfiguration.class);
         when(processConfig.getDefaultNamespace()).thenReturn(Optional.empty());
-        when(processConfig.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(processConfig.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(structureDefinitionConfig));
+        when(processConfig.getValueSets()).thenReturn(ImmutableList.of());
+        when(processConfig.getStructureDefinitions()).thenReturn(ImmutableList.of(structureDefinitionConfig));
         this.registry.setConfiguration(processConfig);
 
         final var className = this.registry.getClassName(structureDefinitionURI);
@@ -143,16 +146,17 @@ class GeneratedTypeNameRegistryTest {
     @Test
     void test_GetClassName_WithInvalidName() {
         final var structureDefinitionURI = mock(URI.class, "structure definition");
-        final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
-        when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        final var structureDefinitionConfig =
+                mock(StructureDefinitionClassConfiguration.class, Mockito.CALLS_REAL_METHODS);
+        when(structureDefinitionConfig.getCanonicalURI()).thenReturn(structureDefinitionURI);
         when(structureDefinitionConfig.getClassName()).thenReturn("$0m2th1ng/sWr0n&");
         when(structureDefinitionConfig.getTargetNamespace()).thenReturn(Optional.of("local"));
-        when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of());
+        doReturn(ImmutableList.of()).when(structureDefinitionConfig).getNestedClasses();
 
         final var processConfig = mock(ProcessConfiguration.class);
         when(processConfig.getDefaultNamespace()).thenReturn(Optional.empty());
-        when(processConfig.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(processConfig.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(structureDefinitionConfig));
+        when(processConfig.getValueSets()).thenReturn(ImmutableList.of());
+        when(processConfig.getStructureDefinitions()).thenReturn(ImmutableList.of(structureDefinitionConfig));
 
         assertThatExceptionOfType(GeneratorException.class)
                 .isThrownBy(() -> this.registry.setConfiguration(processConfig));
@@ -161,16 +165,17 @@ class GeneratedTypeNameRegistryTest {
     @Test
     void test_GetClassName_WithDefaultNamespaceOnly() throws GeneratorException {
         final var structureDefinitionURI = mock(URI.class, "structure definition");
-        final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
-        when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        final var structureDefinitionConfig =
+                mock(StructureDefinitionClassConfiguration.class, Mockito.CALLS_REAL_METHODS);
+        when(structureDefinitionConfig.getCanonicalURI()).thenReturn(structureDefinitionURI);
         when(structureDefinitionConfig.getClassName()).thenReturn("TheClassName");
         when(structureDefinitionConfig.getTargetNamespace()).thenReturn(Optional.empty());
-        when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of());
+        doReturn(ImmutableList.of()).when(structureDefinitionConfig).getNestedClasses();
 
         final var processConfig = mock(ProcessConfiguration.class);
         when(processConfig.getDefaultNamespace()).thenReturn(Optional.of("default"));
-        when(processConfig.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(processConfig.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(structureDefinitionConfig));
+        when(processConfig.getValueSets()).thenReturn(ImmutableList.of());
+        when(processConfig.getStructureDefinitions()).thenReturn(ImmutableList.of(structureDefinitionConfig));
         this.registry.setConfiguration(processConfig);
 
         final var className = this.registry.getClassName(structureDefinitionURI);
@@ -180,16 +185,17 @@ class GeneratedTypeNameRegistryTest {
     @Test
     void test_GetClassName_WithDefaultAndLocalNamespace() throws GeneratorException {
         final var structureDefinitionURI = mock(URI.class, "structure definition");
-        final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
-        when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        final var structureDefinitionConfig =
+                mock(StructureDefinitionClassConfiguration.class, Mockito.CALLS_REAL_METHODS);
+        when(structureDefinitionConfig.getCanonicalURI()).thenReturn(structureDefinitionURI);
         when(structureDefinitionConfig.getClassName()).thenReturn("TheClassName");
         when(structureDefinitionConfig.getTargetNamespace()).thenReturn(Optional.of("local"));
-        when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of());
+        doReturn(ImmutableList.of()).when(structureDefinitionConfig).getNestedClasses();
 
         final var processConfig = mock(ProcessConfiguration.class);
         when(processConfig.getDefaultNamespace()).thenReturn(Optional.of("default"));
-        when(processConfig.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(processConfig.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(structureDefinitionConfig));
+        when(processConfig.getValueSets()).thenReturn(ImmutableList.of());
+        when(processConfig.getStructureDefinitions()).thenReturn(ImmutableList.of(structureDefinitionConfig));
         this.registry.setConfiguration(processConfig);
 
         final var className = this.registry.getClassName(structureDefinitionURI);
@@ -198,21 +204,24 @@ class GeneratedTypeNameRegistryTest {
 
     @Test
     void test_GetNestedClassName_ForExistingClass() throws GeneratorException {
-        final var nestedClassConfig = mock(NestedClassConfiguration.class);
+        final var nestedClassConfig = mock(NestedClassConfiguration.class, Mockito.CALLS_REAL_METHODS);
         when(nestedClassConfig.getElementId()).thenReturn("The.Element.id");
         when(nestedClassConfig.getClassName()).thenReturn("NestedClassName");
 
         final var structureDefinitionURI = mock(URI.class, "structure definition");
-        final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
-        when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        final var structureDefinitionConfig =
+                mock(StructureDefinitionClassConfiguration.class, Mockito.CALLS_REAL_METHODS);
+        when(structureDefinitionConfig.getCanonicalURI()).thenReturn(structureDefinitionURI);
         when(structureDefinitionConfig.getClassName()).thenReturn("TheClassName");
         when(structureDefinitionConfig.getTargetNamespace()).thenReturn(Optional.of("local"));
-        when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of(nestedClassConfig));
+        doReturn(ImmutableList.of(nestedClassConfig))
+                .when(structureDefinitionConfig)
+                .getNestedClasses();
 
         final var processConfig = mock(ProcessConfiguration.class);
         when(processConfig.getDefaultNamespace()).thenReturn(Optional.empty());
-        when(processConfig.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(processConfig.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(structureDefinitionConfig));
+        when(processConfig.getValueSets()).thenReturn(ImmutableList.of());
+        when(processConfig.getStructureDefinitions()).thenReturn(ImmutableList.of(structureDefinitionConfig));
         this.registry.setConfiguration(processConfig);
 
         final var className = this.registry.getNestedClassName(structureDefinitionURI, "The.Element.id");
@@ -222,16 +231,17 @@ class GeneratedTypeNameRegistryTest {
     @Test
     void test_GetNestedClassName_ForMissingClass() throws GeneratorException {
         final var structureDefinitionURI = mock(URI.class, "structure definition");
-        final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
-        when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        final var structureDefinitionConfig =
+                mock(StructureDefinitionClassConfiguration.class, Mockito.CALLS_REAL_METHODS);
+        when(structureDefinitionConfig.getCanonicalURI()).thenReturn(structureDefinitionURI);
         when(structureDefinitionConfig.getClassName()).thenReturn("TheClassName");
         when(structureDefinitionConfig.getTargetNamespace()).thenReturn(Optional.of("local"));
-        when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of());
+        doReturn(ImmutableList.of()).when(structureDefinitionConfig).getNestedClasses();
 
         final var processConfig = mock(ProcessConfiguration.class);
         when(processConfig.getDefaultNamespace()).thenReturn(Optional.empty());
-        when(processConfig.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(processConfig.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(structureDefinitionConfig));
+        when(processConfig.getValueSets()).thenReturn(ImmutableList.of());
+        when(processConfig.getStructureDefinitions()).thenReturn(ImmutableList.of(structureDefinitionConfig));
         this.registry.setConfiguration(processConfig);
 
         final var className = this.registry.getNestedClassName(structureDefinitionURI, "The.Element.id");
@@ -240,44 +250,50 @@ class GeneratedTypeNameRegistryTest {
 
     @Test
     void test_GetNestedClassName_WithInvalidName() {
-        final var nestedClassConfig = mock(NestedClassConfiguration.class);
+        final var nestedClassConfig = mock(NestedClassConfiguration.class, Mockito.CALLS_REAL_METHODS);
         when(nestedClassConfig.getElementId()).thenReturn("The.Element.id");
         when(nestedClassConfig.getClassName()).thenReturn("\"$0m2th1ng/sWr0n&\"");
 
         final var structureDefinitionURI = mock(URI.class, "structure definition");
-        final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
-        when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        final var structureDefinitionConfig =
+                mock(StructureDefinitionClassConfiguration.class, Mockito.CALLS_REAL_METHODS);
+        when(structureDefinitionConfig.getCanonicalURI()).thenReturn(structureDefinitionURI);
         when(structureDefinitionConfig.getClassName()).thenReturn("TheClassName");
         when(structureDefinitionConfig.getTargetNamespace()).thenReturn(Optional.of("local"));
-        when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of(nestedClassConfig));
+        doReturn(ImmutableList.of(nestedClassConfig))
+                .when(structureDefinitionConfig)
+                .getNestedClasses();
 
         final var processConfig = mock(ProcessConfiguration.class);
         when(processConfig.getDefaultNamespace()).thenReturn(Optional.empty());
-        when(processConfig.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(processConfig.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(structureDefinitionConfig));
+        when(processConfig.getValueSets()).thenReturn(ImmutableList.of());
+        when(processConfig.getStructureDefinitions()).thenReturn(ImmutableList.of(structureDefinitionConfig));
         assertThatExceptionOfType(GeneratorException.class)
                 .isThrownBy(() -> this.registry.setConfiguration(processConfig));
     }
 
     @Test
     void test_GetNestedSuperclassName_ForExistingClass() throws GeneratorException {
-        final var nestedClassConfig = mock(NestedClassConfiguration.class);
+        final var nestedClassConfig = mock(NestedClassConfiguration.class, Mockito.CALLS_REAL_METHODS);
         when(nestedClassConfig.getElementId()).thenReturn("The.Element.id");
         when(nestedClassConfig.getClassName()).thenReturn("NestedClassName");
         when(nestedClassConfig.getSuperClass()).thenReturn("foo.bar.SuperClass");
         when(nestedClassConfig.getSuperTypeName()).thenReturn(Optional.of(ClassName.get("foo.bar", "SuperClass")));
 
         final var structureDefinitionURI = mock(URI.class, "structure definition");
-        final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
-        when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        final var structureDefinitionConfig =
+                mock(StructureDefinitionClassConfiguration.class, Mockito.CALLS_REAL_METHODS);
+        when(structureDefinitionConfig.getCanonicalURI()).thenReturn(structureDefinitionURI);
         when(structureDefinitionConfig.getClassName()).thenReturn("TheClassName");
         when(structureDefinitionConfig.getTargetNamespace()).thenReturn(Optional.of("local"));
-        when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of(nestedClassConfig));
+        doReturn(ImmutableList.of(nestedClassConfig))
+                .when(structureDefinitionConfig)
+                .getNestedClasses();
 
         final var processConfig = mock(ProcessConfiguration.class);
         when(processConfig.getDefaultNamespace()).thenReturn(Optional.empty());
-        when(processConfig.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(processConfig.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(structureDefinitionConfig));
+        when(processConfig.getValueSets()).thenReturn(ImmutableList.of());
+        when(processConfig.getStructureDefinitions()).thenReturn(ImmutableList.of(structureDefinitionConfig));
         this.registry.setConfiguration(processConfig);
 
         final var className = this.registry.getNestedSuperclassName(structureDefinitionURI, "The.Element.id");
@@ -287,16 +303,17 @@ class GeneratedTypeNameRegistryTest {
     @Test
     void test_GetNestedSuperclassName_ForMissingClass() throws GeneratorException {
         final var structureDefinitionURI = mock(URI.class, "structure definition");
-        final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
-        when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        final var structureDefinitionConfig =
+                mock(StructureDefinitionClassConfiguration.class, Mockito.CALLS_REAL_METHODS);
+        when(structureDefinitionConfig.getCanonicalURI()).thenReturn(structureDefinitionURI);
         when(structureDefinitionConfig.getClassName()).thenReturn("TheClassName");
         when(structureDefinitionConfig.getTargetNamespace()).thenReturn(Optional.of("local"));
-        when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of());
+        doReturn(ImmutableList.of()).when(structureDefinitionConfig).getNestedClasses();
 
         final var processConfig = mock(ProcessConfiguration.class);
         when(processConfig.getDefaultNamespace()).thenReturn(Optional.empty());
-        when(processConfig.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(processConfig.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(structureDefinitionConfig));
+        when(processConfig.getValueSets()).thenReturn(ImmutableList.of());
+        when(processConfig.getStructureDefinitions()).thenReturn(ImmutableList.of(structureDefinitionConfig));
         this.registry.setConfiguration(processConfig);
 
         final var className = this.registry.getNestedSuperclassName(structureDefinitionURI, "The.Element.id");
@@ -305,7 +322,7 @@ class GeneratedTypeNameRegistryTest {
 
     @Test
     void test_GetNestedSuperclassName_WithParameterizedClass() throws GeneratorException {
-        final var nestedClassConfig = mock(NestedClassConfiguration.class);
+        final var nestedClassConfig = mock(NestedClassConfiguration.class, Mockito.CALLS_REAL_METHODS);
         when(nestedClassConfig.getElementId()).thenReturn("The.Element.id");
         when(nestedClassConfig.getClassName()).thenReturn("NestedClassName");
         when(nestedClassConfig.getSuperClass())
@@ -316,16 +333,19 @@ class GeneratedTypeNameRegistryTest {
                         ParameterizedTypeName.get(Enumeration.class, Enumerations.AdministrativeGender.class)));
 
         final var structureDefinitionURI = mock(URI.class, "structure definition");
-        final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
-        when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        final var structureDefinitionConfig =
+                mock(StructureDefinitionClassConfiguration.class, Mockito.CALLS_REAL_METHODS);
+        when(structureDefinitionConfig.getCanonicalURI()).thenReturn(structureDefinitionURI);
         when(structureDefinitionConfig.getClassName()).thenReturn("TheClassName");
         when(structureDefinitionConfig.getTargetNamespace()).thenReturn(Optional.of("local"));
-        when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of(nestedClassConfig));
+        doReturn(ImmutableList.of(nestedClassConfig))
+                .when(structureDefinitionConfig)
+                .getNestedClasses();
 
         final var processConfig = mock(ProcessConfiguration.class);
         when(processConfig.getDefaultNamespace()).thenReturn(Optional.empty());
-        when(processConfig.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(processConfig.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(structureDefinitionConfig));
+        when(processConfig.getValueSets()).thenReturn(ImmutableList.of());
+        when(processConfig.getStructureDefinitions()).thenReturn(ImmutableList.of(structureDefinitionConfig));
         this.registry.setConfiguration(processConfig);
 
         final var className = this.registry.getNestedSuperclassName(structureDefinitionURI, "The.Element.id");
@@ -337,15 +357,15 @@ class GeneratedTypeNameRegistryTest {
     @Test
     void test_GetEnumName_WithInvalidName() {
         final var valueSetURI = mock(URI.class, "structure definition");
-        final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
-        when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
+        final var valueSetConfig = mock(ValueSetEnumConfiguration.class, Mockito.CALLS_REAL_METHODS);
+        when(valueSetConfig.getCanonicalURI()).thenReturn(valueSetURI);
         when(valueSetConfig.getEnumName()).thenReturn("$0m2th1ng/sWr0n&");
         when(valueSetConfig.getTargetNamespace()).thenReturn(Optional.of("local"));
 
         final var processConfig = mock(ProcessConfiguration.class);
         when(processConfig.getDefaultNamespace()).thenReturn(Optional.empty());
-        when(processConfig.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
-        when(processConfig.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(processConfig.getValueSets()).thenReturn(ImmutableList.of(valueSetConfig));
+        when(processConfig.getStructureDefinitions()).thenReturn(ImmutableList.of());
 
         assertThatExceptionOfType(GeneratorException.class)
                 .isThrownBy(() -> this.registry.setConfiguration(processConfig));
@@ -354,15 +374,15 @@ class GeneratedTypeNameRegistryTest {
     @Test
     void test_GetEnumName_WithLocalNamespaceOnly() throws GeneratorException {
         final var valueSetURI = mock(URI.class, "structure definition");
-        final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
-        when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
+        final var valueSetConfig = mock(ValueSetEnumConfiguration.class, Mockito.CALLS_REAL_METHODS);
+        when(valueSetConfig.getCanonicalURI()).thenReturn(valueSetURI);
         when(valueSetConfig.getEnumName()).thenReturn("TheEnumName");
         when(valueSetConfig.getTargetNamespace()).thenReturn(Optional.of("local"));
 
         final var processConfig = mock(ProcessConfiguration.class);
         when(processConfig.getDefaultNamespace()).thenReturn(Optional.empty());
-        when(processConfig.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
-        when(processConfig.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(processConfig.getValueSets()).thenReturn(ImmutableList.of(valueSetConfig));
+        when(processConfig.getStructureDefinitions()).thenReturn(ImmutableList.of());
         this.registry.setConfiguration(processConfig);
 
         final var className = this.registry.getEnumName(valueSetURI);
@@ -372,15 +392,15 @@ class GeneratedTypeNameRegistryTest {
     @Test
     void test_GetEnumName_WithDefaultNamespaceOnly() throws GeneratorException {
         final var valueSetURI = mock(URI.class, "structure definition");
-        final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
-        when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
+        final var valueSetConfig = mock(ValueSetEnumConfiguration.class, Mockito.CALLS_REAL_METHODS);
+        when(valueSetConfig.getCanonicalURI()).thenReturn(valueSetURI);
         when(valueSetConfig.getEnumName()).thenReturn("TheEnumName");
         when(valueSetConfig.getTargetNamespace()).thenReturn(Optional.empty());
 
         final var processConfig = mock(ProcessConfiguration.class);
         when(processConfig.getDefaultNamespace()).thenReturn(Optional.of("default"));
-        when(processConfig.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
-        when(processConfig.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(processConfig.getValueSets()).thenReturn(ImmutableList.of(valueSetConfig));
+        when(processConfig.getStructureDefinitions()).thenReturn(ImmutableList.of());
         this.registry.setConfiguration(processConfig);
 
         final var className = this.registry.getEnumName(valueSetURI);
@@ -390,15 +410,15 @@ class GeneratedTypeNameRegistryTest {
     @Test
     void test_GetEnumName_WithDefaultAndLocalNamespace() throws GeneratorException {
         final var valueSetURI = mock(URI.class, "structure definition");
-        final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
-        when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
+        final var valueSetConfig = mock(ValueSetEnumConfiguration.class, Mockito.CALLS_REAL_METHODS);
+        when(valueSetConfig.getCanonicalURI()).thenReturn(valueSetURI);
         when(valueSetConfig.getEnumName()).thenReturn("TheEnumName");
         when(valueSetConfig.getTargetNamespace()).thenReturn(Optional.of("local"));
 
         final var processConfig = mock(ProcessConfiguration.class);
         when(processConfig.getDefaultNamespace()).thenReturn(Optional.of("default"));
-        when(processConfig.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
-        when(processConfig.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(processConfig.getValueSets()).thenReturn(ImmutableList.of(valueSetConfig));
+        when(processConfig.getStructureDefinitions()).thenReturn(ImmutableList.of());
         this.registry.setConfiguration(processConfig);
 
         final var className = this.registry.getEnumName(valueSetURI);

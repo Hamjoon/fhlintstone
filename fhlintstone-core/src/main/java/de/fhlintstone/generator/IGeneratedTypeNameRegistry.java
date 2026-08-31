@@ -21,7 +21,7 @@ package de.fhlintstone.generator;
 
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
-import de.fhlintstone.process.config.ProcessConfiguration;
+import de.fhlintstone.config.api.IConfiguration;
 import java.net.URI;
 import java.util.Optional;
 
@@ -37,7 +37,7 @@ public interface IGeneratedTypeNameRegistry {
      * @param configuration
      * @throws GeneratorException
      */
-    void setConfiguration(ProcessConfiguration configuration) throws GeneratorException;
+    void setConfiguration(IConfiguration configuration) throws GeneratorException;
 
     /**
      * Returns the name of the enum generated for a ValueSet with the given URI.

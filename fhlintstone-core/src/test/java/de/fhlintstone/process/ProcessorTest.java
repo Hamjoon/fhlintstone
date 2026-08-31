@@ -137,8 +137,8 @@ class ProcessorTest {
         final var configuration = mock(ProcessConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(theVersion);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
-        when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(configuration.getValueSets()).thenReturn(ImmutableList.of());
+        when(configuration.getStructureDefinitions()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
         when(this.dependencyGraphBuilder.build()).thenReturn(this.dependencyGraph);
         when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of(this.dependencyNode));
@@ -165,8 +165,8 @@ class ProcessorTest {
         final var configuration = mock(ProcessConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(theVersion);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
-        when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(configuration.getValueSets()).thenReturn(ImmutableList.of());
+        when(configuration.getStructureDefinitions()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
         when(this.dependencyGraphBuilder.build()).thenReturn(this.dependencyGraph);
         when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of(this.dependencyNode));
@@ -193,8 +193,8 @@ class ProcessorTest {
         final var configuration = mock(ProcessConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(theVersion);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
-        when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(configuration.getValueSets()).thenReturn(ImmutableList.of());
+        when(configuration.getStructureDefinitions()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
 
         when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
@@ -215,8 +215,8 @@ class ProcessorTest {
         final var configuration = mock(ProcessConfiguration.class);
         // FHIR version is NOT set
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
-        when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(configuration.getValueSets()).thenReturn(ImmutableList.of());
+        when(configuration.getStructureDefinitions()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
 
         when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
@@ -232,8 +232,8 @@ class ProcessorTest {
         final var configuration = mock(ProcessConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of()); // empty list
-        when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(configuration.getValueSets()).thenReturn(ImmutableList.of());
+        when(configuration.getStructureDefinitions()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
 
         when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
@@ -253,8 +253,8 @@ class ProcessorTest {
         final var configuration = mock(ProcessConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
-        when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(configuration.getValueSets()).thenReturn(ImmutableList.of());
+        when(configuration.getStructureDefinitions()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
         when(this.dependencyGraphBuilder.build()).thenReturn(this.dependencyGraph);
         when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of());
@@ -278,8 +278,8 @@ class ProcessorTest {
         final var configuration = mock(ProcessConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
-        when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(configuration.getValueSets()).thenReturn(ImmutableList.of());
+        when(configuration.getStructureDefinitions()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
 
         when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
@@ -299,8 +299,8 @@ class ProcessorTest {
         final var configuration = mock(ProcessConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
-        when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(configuration.getValueSets()).thenReturn(ImmutableList.of());
+        when(configuration.getStructureDefinitions()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.register(sourceFile)).thenThrow(PackageFileException.class);
 
@@ -343,15 +343,15 @@ class ProcessorTest {
 
         final var valueSetURI = mock(URI.class);
         final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
-        when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
+        when(valueSetConfig.getCanonicalURI()).thenReturn(valueSetURI);
         final var valueSet = mock(IBaseResource.class);
         when(this.packageRegistry.getUniqueResource(valueSetURI)).thenReturn(Optional.of(valueSet));
 
         final var configuration = mock(ProcessConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
-        when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
-        when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(configuration.getValueSets()).thenReturn(ImmutableList.of(valueSetConfig));
+        when(configuration.getStructureDefinitions()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
         when(this.dependencyGraphBuilder.build()).thenReturn(this.dependencyGraph);
         when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of());
@@ -378,7 +378,7 @@ class ProcessorTest {
 
         final var structureDefinitionURI = mock(URI.class);
         final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
-        when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        when(structureDefinitionConfig.getCanonicalURI()).thenReturn(structureDefinitionURI);
         final var structureDefinition = mock(IBaseResource.class);
         when(this.packageRegistry.getUniqueResource(structureDefinitionURI))
                 .thenReturn(Optional.of(structureDefinition));
@@ -412,8 +412,8 @@ class ProcessorTest {
         final var configuration = mock(ProcessConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
-        when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(structureDefinitionConfig));
+        when(configuration.getValueSets()).thenReturn(ImmutableList.of());
+        when(configuration.getStructureDefinitions()).thenReturn(ImmutableList.of(structureDefinitionConfig));
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
         when(this.dependencyGraphBuilder.build()).thenReturn(this.dependencyGraph);
         when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of());
@@ -441,14 +441,14 @@ class ProcessorTest {
 
         final var valueSetURI = mock(URI.class);
         final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
-        when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
+        when(valueSetConfig.getCanonicalURI()).thenReturn(valueSetURI);
         when(this.packageRegistry.getUniqueResource(valueSetURI)).thenReturn(Optional.empty());
 
         final var configuration = mock(ProcessConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
-        when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
-        when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(configuration.getValueSets()).thenReturn(ImmutableList.of(valueSetConfig));
+        when(configuration.getStructureDefinitions()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
 
         when(this.valueSetGenerator.generate(configuration, this.dependencyGraph))
@@ -468,15 +468,15 @@ class ProcessorTest {
 
         final var valueSetURI = mock(URI.class);
         final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
-        when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
+        when(valueSetConfig.getCanonicalURI()).thenReturn(valueSetURI);
         final var valueSet = mock(IBaseResource.class);
         when(this.packageRegistry.getUniqueResource(valueSetURI)).thenReturn(Optional.of(valueSet));
 
         final var configuration = mock(ProcessConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
-        when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
-        when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(configuration.getValueSets()).thenReturn(ImmutableList.of(valueSetConfig));
+        when(configuration.getStructureDefinitions()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
 
         doThrow(DependencyException.class).when(this.dependencyGraphBuilder).addResource(valueSet);
@@ -499,8 +499,8 @@ class ProcessorTest {
         final var configuration = mock(ProcessConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
-        when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(configuration.getValueSets()).thenReturn(ImmutableList.of());
+        when(configuration.getStructureDefinitions()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
 
         doThrow(DependencyException.class).when(this.dependencyGraphBuilder).build();
@@ -522,15 +522,15 @@ class ProcessorTest {
 
         final var valueSetURI = mock(URI.class);
         final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
-        when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
+        when(valueSetConfig.getCanonicalURI()).thenReturn(valueSetURI);
         final var valueSet = mock(IBaseResource.class);
         when(this.packageRegistry.getUniqueResource(valueSetURI)).thenReturn(Optional.of(valueSet));
 
         final var configuration = mock(ProcessConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
-        when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
-        when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(configuration.getValueSets()).thenReturn(ImmutableList.of(valueSetConfig));
+        when(configuration.getStructureDefinitions()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
         when(this.dependencyGraphBuilder.build()).thenReturn(this.dependencyGraph);
         when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of(this.dependencyNode));
@@ -555,15 +555,15 @@ class ProcessorTest {
 
         final var valueSetURI = mock(URI.class);
         final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
-        when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
+        when(valueSetConfig.getCanonicalURI()).thenReturn(valueSetURI);
         final var valueSet = mock(IBaseResource.class);
         when(this.packageRegistry.getUniqueResource(valueSetURI)).thenReturn(Optional.of(valueSet));
 
         final var configuration = mock(ProcessConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
-        when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
-        when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(configuration.getValueSets()).thenReturn(ImmutableList.of(valueSetConfig));
+        when(configuration.getStructureDefinitions()).thenReturn(ImmutableList.of());
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
         when(this.dependencyGraphBuilder.build()).thenReturn(this.dependencyGraph);
         when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of(this.dependencyNode));
@@ -586,7 +586,7 @@ class ProcessorTest {
 
         final var structureDefinitionURI = mock(URI.class);
         final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
-        when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        when(structureDefinitionConfig.getCanonicalURI()).thenReturn(structureDefinitionURI);
         when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of());
         final var structureDefinition = mock(IBaseResource.class);
         when(this.packageRegistry.getUniqueResource(structureDefinitionURI))
@@ -595,8 +595,8 @@ class ProcessorTest {
         final var configuration = mock(ProcessConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
-        when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(structureDefinitionConfig));
+        when(configuration.getValueSets()).thenReturn(ImmutableList.of());
+        when(configuration.getStructureDefinitions()).thenReturn(ImmutableList.of(structureDefinitionConfig));
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
         when(this.dependencyGraphBuilder.build()).thenReturn(this.dependencyGraph);
         when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of(this.dependencyNode));
@@ -621,7 +621,7 @@ class ProcessorTest {
 
         final var structureDefinitionURI = mock(URI.class);
         final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
-        when(structureDefinitionConfig.getStructureDefinition()).thenReturn(structureDefinitionURI);
+        when(structureDefinitionConfig.getCanonicalURI()).thenReturn(structureDefinitionURI);
         when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of());
         final var structureDefinition = mock(IBaseResource.class);
         when(this.packageRegistry.getUniqueResource(structureDefinitionURI))
@@ -630,8 +630,8 @@ class ProcessorTest {
         final var configuration = mock(ProcessConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
-        when(configuration.getValueSetEnums()).thenReturn(ImmutableList.of());
-        when(configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(structureDefinitionConfig));
+        when(configuration.getValueSets()).thenReturn(ImmutableList.of());
+        when(configuration.getStructureDefinitions()).thenReturn(ImmutableList.of(structureDefinitionConfig));
         when(this.packageRegistry.getUnmetPackageDependencies()).thenReturn(ImmutableList.of());
         when(this.dependencyGraphBuilder.build()).thenReturn(this.dependencyGraph);
         when(this.dependencyGraph.getNodes()).thenReturn(ImmutableList.of(this.dependencyNode));

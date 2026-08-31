@@ -33,6 +33,9 @@ import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
 import de.fhlintstone.accessors.model.IPrimitiveTypeAccessor;
 import de.fhlintstone.accessors.model.IPropertyAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
+import de.fhlintstone.config.api.IConfiguration;
+import de.fhlintstone.config.api.INestedClassRule;
+import de.fhlintstone.config.api.IStructureDefinitionRule;
 import de.fhlintstone.fhir.ClassAnnotation;
 import de.fhlintstone.fhir.ExtensionType;
 import de.fhlintstone.fhir.FhirException;
@@ -45,9 +48,6 @@ import de.fhlintstone.fhir.elements.IElementTreeNode;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.packages.IPackageRegistry;
-import de.fhlintstone.process.config.NestedClassConfiguration;
-import de.fhlintstone.process.config.ProcessConfiguration;
-import de.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.ArrayList;
@@ -102,8 +102,8 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
     }
 
     @Override
-    public Optional<ITypeInformation> buildTypeInformation(
-            ProcessConfiguration configuration, IDependencyNode dependencyNode) throws GeneratorException {
+    public Optional<ITypeInformation> buildTypeInformation(IConfiguration configuration, IDependencyNode dependencyNode)
+            throws GeneratorException {
         logger.entry(dependencyNode);
         Optional<? extends ITypeInformation> typeInformation;
         final var resource = resolveResource(dependencyNode);
@@ -144,17 +144,13 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      */
     @SuppressWarnings("java:S3776") // can't be split up any more without making the intent hard to discern
     private Optional<? extends ITypeInformation> buildTopLevelType(
-            ProcessConfiguration configuration, IDependencyNode dependencyNode, IBaseResource resource)
+            IConfiguration configuration, IDependencyNode dependencyNode, IBaseResource resource)
             throws GeneratorException {
         logger.entry(dependencyNode, resource);
         TypeInformation newType = null;
         final var uri = dependencyNode.getResourceURI();
         final var accessor = this.accessorProvider.provideStructureDefinitionAccessor(resource);
-        // IConfiguration.getStructureDefinition(URI) returns IStructureDefinitionRule;
-        // StructureDefinitionClassConfiguration
-        // is the only implementation in existence until this class is migrated to the config.api types.
-        final var classConfiguration =
-                configuration.getStructureDefinition(uri).map(StructureDefinitionClassConfiguration.class::cast);
+        final var classConfiguration = configuration.getStructureDefinition(uri);
 
         // First check for framework types (which do not have to be generated) and wrap
         // them accordingly.
@@ -176,10 +172,8 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         newType = buildTopLevelStructure(classConfiguration.get(), uri, accessor, elementTree);
                     }
                     // Add the nested types after the top-level type has been created.
-                    // Same rationale as above: cast back to the only implementation in existence.
-                    for (final var rawNestedConfiguration :
+                    for (final var nestedConfiguration :
                             classConfiguration.get().getNestedClasses()) {
-                        final var nestedConfiguration = (NestedClassConfiguration) rawNestedConfiguration;
                         final var node = elementTree.getNode(nestedConfiguration.getElementId());
                         if (node.isPresent()) {
                             newType.addNestedType(buildNestedType(
@@ -216,8 +210,8 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * Creates the nested type information object.
      */
     private ITypeInformation buildNestedType(
-            StructureDefinitionClassConfiguration topLevelConfiguration,
-            NestedClassConfiguration nestedConfiguration,
+            IStructureDefinitionRule topLevelConfiguration,
+            INestedClassRule nestedConfiguration,
             IElementTreeNode elementTreeNode,
             URI topLevelCanonicalURI,
             IStructureDefinitionAccessor topLevelAccessor,
@@ -404,7 +398,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * @throws GeneratorException
      */
     private TypeInformation buildTopLevelComplexExtension(
-            StructureDefinitionClassConfiguration classConfiguration,
+            IStructureDefinitionRule classConfiguration,
             URI uri,
             IStructureDefinitionAccessor accessor,
             IElementTree elementTree)
@@ -424,7 +418,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * a non-extension structure
      */
     private TypeInformation buildTopLevelStructure(
-            StructureDefinitionClassConfiguration classConfiguration,
+            IStructureDefinitionRule classConfiguration,
             URI uri,
             IStructureDefinitionAccessor accessor,
             IElementTree elementTree)
@@ -446,7 +440,7 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
      * no class is generated).
      */
     private TypeInformation prepareTopLevelClassInformation(
-            StructureDefinitionClassConfiguration classConfiguration,
+            IStructureDefinitionRule classConfiguration,
             final URI canonicalURI,
             final IStructureDefinitionAccessor accessor)
             throws GeneratorException {

@@ -19,6 +19,7 @@
  */
 package de.fhlintstone.generator.structuredefinition;
 
+import de.fhlintstone.config.api.IConfiguration;
 import de.fhlintstone.fhir.dependencies.IDependencyGraph;
 import de.fhlintstone.fhir.dependencies.IDependencyNode;
 import de.fhlintstone.generator.GeneratorException;
@@ -28,7 +29,6 @@ import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformatio
 import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformationConverter;
 import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformationStore;
 import de.fhlintstone.packages.FhirResourceType;
-import de.fhlintstone.process.config.ProcessConfiguration;
 import java.util.List;
 import java.util.Optional;
 import javax.inject.Inject;
@@ -69,7 +69,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
     }
 
     @Override
-    public boolean generate(ProcessConfiguration globalConfiguration, IDependencyGraph dependencyGraph) {
+    public boolean generate(IConfiguration globalConfiguration, IDependencyGraph dependencyGraph) {
         logger.entry();
         var result = true;
         this.typeInformationStore.clear();
@@ -90,7 +90,7 @@ public class StructureDefinitionGenerator implements IStructureDefinitionGenerat
         return logger.exit(structureDefinitionNodes);
     }
 
-    private boolean processNode(ProcessConfiguration globalConfiguration, final IDependencyNode node) {
+    private boolean processNode(IConfiguration globalConfiguration, final IDependencyNode node) {
         logger.entry(node);
         logger.debug("Processing StructureDefinition node {}", node.getResourceURI());
 

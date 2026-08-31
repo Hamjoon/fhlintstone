@@ -114,12 +114,12 @@ class ValueSetGeneratorTest {
         when(this.generatedTypeNameRegistry.getEnumName(valueSetURI)).thenReturn(Optional.of(enumName));
 
         final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
-        when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
+        when(valueSetConfig.getCanonicalURI()).thenReturn(valueSetURI);
 
         final var globalConfig = mock(ProcessConfiguration.class);
         when(globalConfig.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(globalConfig.getOutputPath()).thenReturn("the/output/path");
-        when(globalConfig.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
+        when(globalConfig.getValueSets()).thenReturn(ImmutableList.of(valueSetConfig));
 
         final var valueSetResource = mock(IBaseResource.class);
         when(this.packageRegistry.getUniqueResource(valueSetURI)).thenReturn(Optional.of(valueSetResource));
@@ -161,10 +161,10 @@ class ValueSetGeneratorTest {
         final var valueSetURI = new URI("http://the.value.set");
 
         final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
-        when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
+        when(valueSetConfig.getCanonicalURI()).thenReturn(valueSetURI);
 
         final var globalConfig = mock(ProcessConfiguration.class);
-        when(globalConfig.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
+        when(globalConfig.getValueSets()).thenReturn(ImmutableList.of(valueSetConfig));
 
         when(this.packageRegistry.getUniqueResource(valueSetURI)).thenReturn(Optional.empty());
         when(this.packageRegistry.getUniqueResource(FhirResourceType.VALUE_SET, valueSetURI))
@@ -183,11 +183,11 @@ class ValueSetGeneratorTest {
         final var valueSetURI = new URI("http://the.value.set");
 
         final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
-        when(valueSetConfig.getValueSet()).thenReturn(valueSetURI);
+        when(valueSetConfig.getCanonicalURI()).thenReturn(valueSetURI);
 
         final var globalConfig = mock(ProcessConfiguration.class);
         when(globalConfig.getFhirVersion()).thenReturn(FhirVersionEnum.R5);
-        when(globalConfig.getValueSetEnums()).thenReturn(ImmutableList.of(valueSetConfig));
+        when(globalConfig.getValueSets()).thenReturn(ImmutableList.of(valueSetConfig));
 
         final var valueSetResource = mock(IBaseResource.class);
         when(this.packageRegistry.getUniqueResource(valueSetURI)).thenReturn(Optional.of(valueSetResource));

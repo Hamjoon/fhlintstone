@@ -19,7 +19,7 @@
  */
 package de.fhlintstone.process;
 
-import de.fhlintstone.process.config.ProcessConfiguration;
+import de.fhlintstone.config.api.IConfiguration;
 
 /**
  * Entry point of the code generation process. This interface is used by both the Maven plugin and the CLI to initiate the code generation.
@@ -31,5 +31,5 @@ public interface IProcessor {
      * @param configuration
      * @throws ProcessException
      */
-    void execute(ProcessConfiguration configuration) throws ProcessException;
+    void execute(IConfiguration configuration) throws ProcessException;
 }

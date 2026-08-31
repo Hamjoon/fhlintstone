@@ -19,10 +19,10 @@
  */
 package de.fhlintstone.generator.structuredefinition.intermediate;
 
+import de.fhlintstone.config.api.IConfiguration;
 import de.fhlintstone.fhir.dependencies.IDependencyGraph;
 import de.fhlintstone.fhir.dependencies.IDependencyNode;
 import de.fhlintstone.generator.GeneratorException;
-import de.fhlintstone.process.config.ProcessConfiguration;
 import java.util.Optional;
 
 /**
@@ -35,11 +35,11 @@ public interface ITypeInformationBuilder {
      * Creates an {@link ITypeInformation} instance to generate the structure contained in a {@link IDependencyNode}.
      * May return an empty object if no type needs to be generated.
      *
-     * @param configuration               the {@link ProcessConfiguration} to use
+     * @param configuration               the {@link IConfiguration} to use
      * @param dependencyNode              the {@link IDependencyNode} representing the structure definition
      * @return the {@link ITypeInformation} corresponding to the node
      * @throws GeneratorException
      */
-    Optional<ITypeInformation> buildTypeInformation(ProcessConfiguration configuration, IDependencyNode dependencyNode)
+    Optional<ITypeInformation> buildTypeInformation(IConfiguration configuration, IDependencyNode dependencyNode)
             throws GeneratorException;
 }

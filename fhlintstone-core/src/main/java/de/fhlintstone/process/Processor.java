@@ -22,6 +22,9 @@ package de.fhlintstone.process;
 import com.google.common.collect.ImmutableSet;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.UnsupportedFHIRVersionException;
+import de.fhlintstone.config.api.IConfiguration;
+import de.fhlintstone.config.api.IStructureDefinitionRule;
+import de.fhlintstone.config.api.IValueSetRule;
 import de.fhlintstone.fhir.FhirException;
 import de.fhlintstone.fhir.IStructureDefinitionIntrospector;
 import de.fhlintstone.fhir.dependencies.DependencyException;
@@ -35,7 +38,6 @@ import de.fhlintstone.generator.structuredefinition.IStructureDefinitionGenerato
 import de.fhlintstone.generator.valueset.IValueSetGenerator;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.packages.PackageFileException;
-import de.fhlintstone.process.config.ProcessConfiguration;
 import java.io.File;
 import java.net.URI;
 import java.util.ArrayList;
@@ -99,7 +101,7 @@ public class Processor implements IProcessor {
     }
 
     @Override
-    public void execute(ProcessConfiguration configuration) throws ProcessException {
+    public void execute(IConfiguration configuration) throws ProcessException {
         logger.entry(configuration);
         configureFhirVersion(configuration);
         registerPackages(configuration);
@@ -120,7 +122,7 @@ public class Processor implements IProcessor {
      * @param configuration
      * @throws ProcessException
      */
-    private void configureFhirVersion(ProcessConfiguration configuration) throws ProcessException {
+    private void configureFhirVersion(IConfiguration configuration) throws ProcessException {
         logger.entry(configuration);
         final var fhirVersion = configuration.getFhirVersion();
         if (fhirVersion == null) {
@@ -143,7 +145,7 @@ public class Processor implements IProcessor {
      * @param configuration
      * @throws ProcessException
      */
-    private void registerPackages(ProcessConfiguration configuration) throws ProcessException {
+    private void registerPackages(IConfiguration configuration) throws ProcessException {
         logger.entry(configuration);
         final var packageSources = configuration.getPackageSources();
         if (packageSources.isEmpty()) {
@@ -179,7 +181,7 @@ public class Processor implements IProcessor {
      * @param configuration
      * @throws ProcessException
      */
-    private void generateTypeNames(ProcessConfiguration configuration) throws ProcessException {
+    private void generateTypeNames(IConfiguration configuration) throws ProcessException {
         try {
             this.generatedTypeNameRegistry.setConfiguration(configuration);
         } catch (final GeneratorException e) {
@@ -194,7 +196,7 @@ public class Processor implements IProcessor {
      * @param configuration
      * @throws ProcessException
      */
-    private IDependencyGraph checkDependencies(ProcessConfiguration configuration) throws ProcessException {
+    private IDependencyGraph checkDependencies(IConfiguration configuration) throws ProcessException {
         logger.entry(configuration);
 
         final var relevantOrigins = ImmutableSet.of(
@@ -254,12 +256,14 @@ public class Processor implements IProcessor {
      * @param configuration
      * @return
      */
-    private ImmutableSet<URI> collectConfiguredResources(ProcessConfiguration configuration) {
+    private ImmutableSet<URI> collectConfiguredResources(IConfiguration configuration) {
         logger.entry(configuration);
         final var result = new HashSet<URI>();
-        configuration.getValueSetEnums().stream().map(c -> c.getValueSet()).forEach(result::add);
-        configuration.getStructureDefinitionClasses().stream()
-                .map(c -> c.getStructureDefinition())
+        configuration.getValueSets().stream()
+                .map(IValueSetRule::getCanonicalURI)
+                .forEach(result::add);
+        configuration.getStructureDefinitions().stream()
+                .map(IStructureDefinitionRule::getCanonicalURI)
                 .forEach(result::add);
         return logger.exit(ImmutableSet.copyOf(result));
     }
@@ -271,13 +275,13 @@ public class Processor implements IProcessor {
      * @return
      * @throws ProcessException
      */
-    private IDependencyGraph buildDependencyGraph(ProcessConfiguration configuration) throws ProcessException {
+    private IDependencyGraph buildDependencyGraph(IConfiguration configuration) throws ProcessException {
         logger.entry(configuration);
-        for (final var valueSetConfig : configuration.getValueSetEnums()) {
-            addResourceToDependencyGraph(valueSetConfig.getValueSet());
+        for (final var valueSetConfig : configuration.getValueSets()) {
+            addResourceToDependencyGraph(valueSetConfig.getCanonicalURI());
         }
-        for (final var structureDefinitionConfig : configuration.getStructureDefinitionClasses()) {
-            final var resource = addResourceToDependencyGraph(structureDefinitionConfig.getStructureDefinition());
+        for (final var structureDefinitionConfig : configuration.getStructureDefinitions()) {
+            final var resource = addResourceToDependencyGraph(structureDefinitionConfig.getCanonicalURI());
             for (final var nestedConfig : structureDefinitionConfig.getNestedClasses()) {
                 final var accessor = this.accessorProvider.provideStructureDefinitionAccessor(resource);
                 try {

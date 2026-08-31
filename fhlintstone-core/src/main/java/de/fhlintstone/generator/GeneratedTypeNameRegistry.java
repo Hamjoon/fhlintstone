@@ -22,9 +22,9 @@ package de.fhlintstone.generator;
 import com.google.common.base.Strings;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.TypeName;
-import de.fhlintstone.process.config.ProcessConfiguration;
-import de.fhlintstone.process.config.StructureDefinitionClassConfiguration;
-import de.fhlintstone.process.config.ValueSetEnumConfiguration;
+import de.fhlintstone.config.api.IConfiguration;
+import de.fhlintstone.config.api.IStructureDefinitionRule;
+import de.fhlintstone.config.api.IValueSetRule;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.HashMap;
@@ -48,14 +48,14 @@ public class GeneratedTypeNameRegistry implements IGeneratedTypeNameRegistry {
     private final Map<URI, TypeName> superclassNames = new HashMap<>(); // only filled for nested classes!
 
     @Override
-    public void setConfiguration(ProcessConfiguration configuration) throws GeneratorException {
+    public void setConfiguration(IConfiguration configuration) throws GeneratorException {
         logger.entry(configuration);
         this.enumNames.clear();
         this.classNames.clear();
-        for (final var valueSet : configuration.getValueSetEnums()) {
+        for (final var valueSet : configuration.getValueSets()) {
             processValueSet(configuration, valueSet);
         }
-        for (final var structureDefinition : configuration.getStructureDefinitionClasses()) {
+        for (final var structureDefinition : configuration.getStructureDefinitions()) {
             processStructureDefinition(configuration, structureDefinition);
         }
         logger.exit();
@@ -102,13 +102,15 @@ public class GeneratedTypeNameRegistry implements IGeneratedTypeNameRegistry {
     /**
      * Processes a ValueSet configuration entry.
      */
-    private void processValueSet(ProcessConfiguration configuration, final ValueSetEnumConfiguration valueSet)
-            throws GeneratorException {
+    private void processValueSet(IConfiguration configuration, final IValueSetRule valueSet) throws GeneratorException {
         logger.entry(valueSet);
-        final var valueSetURI = valueSet.getValueSet();
+        final var valueSetURI = valueSet.getCanonicalURI();
         validateName(valueSet.getEnumName());
-        final var namespace = determineNamespace(configuration, valueSet.getTargetNamespace());
-        final var enumName = ClassName.get(namespace, valueSet.getEnumName());
+        final var enumName = valueSet.getResolvedClassName(configuration)
+                .orElseThrow(
+                        () -> logger.throwing(
+                                new GeneratorException(
+                                        "The target namespace must be specified (either as global default or for each configuration entry individually.")));
         logger.debug("Storing enum name {} for ValueSet {}", enumName, valueSetURI);
         this.enumNames.put(valueSetURI, enumName);
         logger.exit();
@@ -118,13 +120,17 @@ public class GeneratedTypeNameRegistry implements IGeneratedTypeNameRegistry {
      * Processes a StructureDefinition configuration entry.
      */
     private void processStructureDefinition(
-            ProcessConfiguration configuration, final StructureDefinitionClassConfiguration structureDefinition)
+            IConfiguration configuration, final IStructureDefinitionRule structureDefinition)
             throws GeneratorException {
         logger.entry(structureDefinition);
-        final var structureDefinitionURI = structureDefinition.getStructureDefinition();
+        final var structureDefinitionURI = structureDefinition.getCanonicalURI();
         validateName(structureDefinition.getClassName());
-        final var namespace = determineNamespace(configuration, structureDefinition.getTargetNamespace());
-        final var className = ClassName.get(namespace, structureDefinition.getClassName());
+        final var className = structureDefinition
+                .getResolvedClassName(configuration)
+                .orElseThrow(
+                        () -> logger.throwing(
+                                new GeneratorException(
+                                        "The target namespace must be specified (either as global default or for each configuration entry individually.")));
         logger.debug("Storing class name {} for StructureDefinition {}", className, structureDefinitionURI);
         this.classNames.put(structureDefinitionURI, className);
         for (final var nestedClass : structureDefinition.getNestedClasses()) {
@@ -149,28 +155,6 @@ public class GeneratedTypeNameRegistry implements IGeneratedTypeNameRegistry {
         }
 
         logger.exit();
-    }
-
-    /**
-     * Determines the namespace (either configured locally or from the global configuration default).
-     */
-    private String determineNamespace(ProcessConfiguration configuration, final Optional<String> localNamespace)
-            throws GeneratorException {
-        logger.entry(configuration, localNamespace);
-        String namespace;
-        if (localNamespace.isPresent()) {
-            namespace = localNamespace.get();
-        } else {
-            final var globalNamespace = configuration.getDefaultNamespace();
-            if (globalNamespace.isPresent()) {
-                namespace = globalNamespace.get();
-            } else {
-                throw logger.throwing(
-                        new GeneratorException(
-                                "The target namespace must be specified (either as global default or for each configuration entry individually."));
-            }
-        }
-        return logger.exit(namespace);
     }
 
     /**

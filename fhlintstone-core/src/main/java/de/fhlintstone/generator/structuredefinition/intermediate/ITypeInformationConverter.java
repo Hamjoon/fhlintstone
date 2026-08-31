@@ -19,11 +19,11 @@
  */
 package de.fhlintstone.generator.structuredefinition.intermediate;
 
+import de.fhlintstone.config.api.IConfiguration;
 import de.fhlintstone.fhir.dependencies.IDependencyNode;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.structuredefinition.code.ICodeEmitter;
 import de.fhlintstone.generator.structuredefinition.code.ITopLevelClass;
-import de.fhlintstone.process.config.ProcessConfiguration;
 
 /**
  * Component that takes an {@link ITypeInformation} and creates the corresponding {@link ITopLevelClass} to pass to the {@link ICodeEmitter}.
@@ -40,6 +40,6 @@ public interface ITypeInformationConverter {
      * @return the {@link ITopLevelClass} corresponding to the type information
      * @throws GeneratorException
      */
-    ITopLevelClass buildGeneratorModel(ProcessConfiguration configuration, ITypeInformation typeInformation)
+    ITopLevelClass buildGeneratorModel(IConfiguration configuration, ITypeInformation typeInformation)
             throws GeneratorException;
 }

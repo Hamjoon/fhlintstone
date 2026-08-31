@@ -54,6 +54,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.mockito.Answers;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.MockitoSession;
@@ -65,7 +66,7 @@ class TypeInformationConverterTest {
     @Mock
     ProcessConfiguration processConfiguration;
 
-    @Mock
+    @Mock(answer = Answers.CALLS_REAL_METHODS)
     StructureDefinitionClassConfiguration classConfiguration;
 
     @Mock
@@ -875,7 +876,7 @@ class TypeInformationConverterTest {
         when(nestedType.getVersionedCanonicalURI()).thenReturn(uri);
 
         when(nestedType.getDefinitionName()).thenReturn("TheDefinition");
-        final var nestedConfiguration = mock(NestedClassConfiguration.class);
+        final var nestedConfiguration = mock(NestedClassConfiguration.class, Mockito.CALLS_REAL_METHODS);
         when(nestedConfiguration.getInstantiation()).thenReturn(StructureClassInstantiation.DEFAULT);
         when(nestedConfiguration.getSuperClass()).thenReturn("the.package.NestedSuperclass");
 

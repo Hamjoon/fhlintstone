@@ -23,10 +23,10 @@ import com.google.common.collect.ImmutableCollection;
 import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.TypeName;
 import de.fhlintstone.accessors.implementations.ITypeSpecification;
+import de.fhlintstone.config.api.INestedClassRule;
+import de.fhlintstone.config.api.IStructureDefinitionRule;
 import de.fhlintstone.fhir.ClassAnnotation;
 import de.fhlintstone.fhir.dependencies.IDependencyGraph;
-import de.fhlintstone.process.config.NestedClassConfiguration;
-import de.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 import java.net.URI;
 import java.util.Optional;
 
@@ -159,14 +159,14 @@ public interface ITypeInformation {
      *
      * @return the configuration entry for the top-level type, if present
      */
-    Optional<StructureDefinitionClassConfiguration> getTopLevelConfiguration();
+    Optional<IStructureDefinitionRule> getTopLevelConfiguration();
 
     /**
      * Returns the configuration entry for the nested type, if present.
      *
      * @return the configuration entry for the nested type, if present
      */
-    Optional<NestedClassConfiguration> getNestedConfiguration();
+    Optional<INestedClassRule> getNestedConfiguration();
 
     /**
      * Returns the list of attributes that have to be generated for this type. Note that this list does <b>not</b>
