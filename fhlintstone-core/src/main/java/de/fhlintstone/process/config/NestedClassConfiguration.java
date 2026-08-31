@@ -22,9 +22,12 @@ package de.fhlintstone.process.config;
 import com.google.common.base.Strings;
 import com.google.common.base.Supplier;
 import com.google.common.base.Suppliers;
+import com.google.common.collect.ImmutableSet;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.ParameterizedTypeName;
 import com.palantir.javapoet.TypeName;
+import de.fhlintstone.config.api.INestedClassRule;
+import de.fhlintstone.config.api.StructureClassInstantiation;
 import java.util.Optional;
 import java.util.regex.Pattern;
 import lombok.Builder;
@@ -39,7 +42,10 @@ import lombok.extern.slf4j.XSlf4j;
 @EqualsAndHashCode
 @Builder(setterPrefix = "with")
 @XSlf4j
-public final class NestedClassConfiguration {
+public final class NestedClassConfiguration implements INestedClassRule {
+
+    private static final ImmutableSet<String> FIELD_NAMES =
+            ImmutableSet.of("elementId", "className", "superClass", "instantiation");
 
     /**
      * The full ID of the element for which the nested class is generated (e.g. Patient.name).
@@ -103,9 +109,23 @@ public final class NestedClassConfiguration {
      *
      * @return the type name to use as the parent type, or an empty value if no superclass is set
      */
+    @Override
     public Optional<TypeName> getSuperTypeName() {
         return Strings.isNullOrEmpty(this.superClass)
                 ? Optional.empty()
                 : Optional.of(this.superTypeNameSupplier.get());
+    }
+
+    @Override
+    public Optional<String> getComment() {
+        return Optional.empty();
+    }
+
+    @Override
+    public Optional<String> getFieldComment(String fieldName) {
+        if (!FIELD_NAMES.contains(fieldName)) {
+            throw new IllegalArgumentException("'%s' is not a field of INestedClassRule".formatted(fieldName));
+        }
+        return Optional.empty();
     }
 }

@@ -21,21 +21,36 @@ package de.fhlintstone.process.config;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
 import com.google.common.collect.ImmutableList;
-import java.net.URI;
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
+import de.fhlintstone.config.api.IConfiguration;
+import de.fhlintstone.config.api.ISourceFHIRPackage;
+import de.fhlintstone.config.api.IStructureDefinitionRule;
+import de.fhlintstone.config.api.IValueSetRule;
 import java.util.Optional;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Singular;
-import lombok.extern.slf4j.XSlf4j;
 
 /**
  * This class describes the configuration used to generate the source code.
  */
-@EqualsAndHashCode
+// doNotUseGetters: getPackageSources()/getValueSets()/getStructureDefinitions() wrap the raw fields
+// in ImmutableList.copyOf(...), which EqualsVerifier's null-safety check can't handle when called
+// through equals()/hashCode().
+@EqualsAndHashCode(doNotUseGetters = true)
 @Builder(setterPrefix = "with")
-@XSlf4j
-public final class ProcessConfiguration {
+public final class ProcessConfiguration implements IConfiguration {
+
+    private static final ImmutableSet<String> FIELD_NAMES = ImmutableSet.of(
+            "fhirVersion",
+            "outputPath",
+            "defaultNamespace",
+            "packageSources",
+            "valueSets",
+            "structureDefinitions",
+            "variables");
 
     /**
      * The FHIR version to use.
@@ -59,7 +74,6 @@ public final class ProcessConfiguration {
     /**
      * The configured package sources.
      */
-    @Getter
     @Singular
     private final ImmutableList<PackageSourceConfiguration> packageSources;
 
@@ -77,15 +91,36 @@ public final class ProcessConfiguration {
     @Singular
     private final ImmutableList<StructureDefinitionClassConfiguration> structureDefinitionClasses;
 
-    /**
-     * Attempts to find the configuration for a StructureDefinition identified by its URI.
-     * @param structureDefinitionURI the URI to search for
-     * @return the {@link StructureDefinitionClassConfiguration}, if an entry for the StructureDefinition exists
-     */
-    public Optional<StructureDefinitionClassConfiguration> getStructureDefinition(URI structureDefinitionURI) {
-        logger.entry(structureDefinitionURI);
-        return logger.exit(this.structureDefinitionClasses.stream()
-                .filter(c -> c.getStructureDefinition().equals(structureDefinitionURI))
-                .findAny());
+    @Override
+    public ImmutableList<ISourceFHIRPackage> getPackageSources() {
+        return ImmutableList.copyOf(this.packageSources);
+    }
+
+    @Override
+    public ImmutableList<IValueSetRule> getValueSets() {
+        return ImmutableList.copyOf(this.valueSetEnums);
+    }
+
+    @Override
+    public ImmutableList<IStructureDefinitionRule> getStructureDefinitions() {
+        return ImmutableList.copyOf(this.structureDefinitionClasses);
+    }
+
+    @Override
+    public ImmutableMap<String, String> getVariables() {
+        return ImmutableMap.of();
+    }
+
+    @Override
+    public Optional<String> getComment() {
+        return Optional.empty();
+    }
+
+    @Override
+    public Optional<String> getFieldComment(String fieldName) {
+        if (!FIELD_NAMES.contains(fieldName)) {
+            throw new IllegalArgumentException("'%s' is not a field of IConfiguration".formatted(fieldName));
+        }
+        return Optional.empty();
     }
 }

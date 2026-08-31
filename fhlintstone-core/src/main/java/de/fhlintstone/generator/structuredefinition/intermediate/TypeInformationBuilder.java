@@ -150,7 +150,11 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
         TypeInformation newType = null;
         final var uri = dependencyNode.getResourceURI();
         final var accessor = this.accessorProvider.provideStructureDefinitionAccessor(resource);
-        final var classConfiguration = configuration.getStructureDefinition(uri);
+        // IConfiguration.getStructureDefinition(URI) returns IStructureDefinitionRule;
+        // StructureDefinitionClassConfiguration
+        // is the only implementation in existence until this class is migrated to the config.api types.
+        final var classConfiguration =
+                configuration.getStructureDefinition(uri).map(StructureDefinitionClassConfiguration.class::cast);
 
         // First check for framework types (which do not have to be generated) and wrap
         // them accordingly.
@@ -172,8 +176,10 @@ public class TypeInformationBuilder implements ITypeInformationBuilder {
                         newType = buildTopLevelStructure(classConfiguration.get(), uri, accessor, elementTree);
                     }
                     // Add the nested types after the top-level type has been created.
-                    for (final var nestedConfiguration :
+                    // Same rationale as above: cast back to the only implementation in existence.
+                    for (final var rawNestedConfiguration :
                             classConfiguration.get().getNestedClasses()) {
+                        final var nestedConfiguration = (NestedClassConfiguration) rawNestedConfiguration;
                         final var node = elementTree.getNode(nestedConfiguration.getElementId());
                         if (node.isPresent()) {
                             newType.addNestedType(buildNestedType(

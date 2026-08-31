@@ -19,6 +19,8 @@
  */
 package de.fhlintstone.process.config;
 
+import com.google.common.collect.ImmutableSet;
+import de.fhlintstone.config.api.IValueSetRule;
 import java.net.URI;
 import java.util.Optional;
 import lombok.Builder;
@@ -31,12 +33,14 @@ import lombok.Getter;
  */
 @EqualsAndHashCode
 @Builder(setterPrefix = "with")
-public final class ValueSetEnumConfiguration {
+public final class ValueSetEnumConfiguration implements IValueSetRule {
+
+    private static final ImmutableSet<String> FIELD_NAMES =
+            ImmutableSet.of("canonicalURI", "targetNamespace", "enumName");
 
     /**
      * The URI identifying the ValueSet.
      */
-    @Getter
     private final URI valueSet;
 
     /**
@@ -51,4 +55,30 @@ public final class ValueSetEnumConfiguration {
      */
     @Getter
     private final String enumName;
+
+    @Override
+    public URI getCanonicalURI() {
+        return this.valueSet;
+    }
+
+    /**
+     * @deprecated use {@link #getCanonicalURI()} instead.
+     */
+    @Deprecated
+    public URI getValueSet() {
+        return getCanonicalURI();
+    }
+
+    @Override
+    public Optional<String> getComment() {
+        return Optional.empty();
+    }
+
+    @Override
+    public Optional<String> getFieldComment(String fieldName) {
+        if (!FIELD_NAMES.contains(fieldName)) {
+            throw new IllegalArgumentException("'%s' is not a field of IValueSetRule".formatted(fieldName));
+        }
+        return Optional.empty();
+    }
 }

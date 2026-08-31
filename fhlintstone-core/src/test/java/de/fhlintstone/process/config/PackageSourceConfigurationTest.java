@@ -19,6 +19,10 @@
  */
 package de.fhlintstone.process.config;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+
+import de.fhlintstone.config.api.ISourceFHIRPackage;
 import nl.jqno.equalsverifier.EqualsVerifier;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -29,5 +33,27 @@ class PackageSourceConfigurationTest {
     @Test
     void test_EqualsContract() {
         EqualsVerifier.forClass(PackageSourceConfiguration.class).verify();
+    }
+
+    @Test
+    void test_ImplementsISourceFHIRPackage() {
+        assertThat(PackageSourceConfiguration.builder().build()).isInstanceOf(ISourceFHIRPackage.class);
+    }
+
+    @Test
+    void test_GetComment_IsEmpty() {
+        assertThat(PackageSourceConfiguration.builder().build().getComment()).isEmpty();
+    }
+
+    @Test
+    void test_GetFieldComment_WithValidField_IsEmpty() {
+        assertThat(PackageSourceConfiguration.builder().build().getFieldComment("sourceFile"))
+                .isEmpty();
+    }
+
+    @Test
+    void test_GetFieldComment_WithUnknownField_Throws() {
+        final var config = PackageSourceConfiguration.builder().build();
+        assertThatIllegalArgumentException().isThrownBy(() -> config.getFieldComment("bogus"));
     }
 }

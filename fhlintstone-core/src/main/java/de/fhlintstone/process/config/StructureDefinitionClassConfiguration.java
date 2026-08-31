@@ -20,8 +20,13 @@
 package de.fhlintstone.process.config;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableSet;
+import de.fhlintstone.config.api.INestedClassRule;
+import de.fhlintstone.config.api.IStructureDefinitionRule;
+import de.fhlintstone.config.api.StructureClassInstantiation;
 import java.net.URI;
 import java.util.Optional;
+import lombok.AccessLevel;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -34,13 +39,19 @@ import lombok.experimental.Accessors;
  * "https://hl7.org/fhir/structuredefinition.html">StructureDefinition</a>.
  */
 @Getter
-@EqualsAndHashCode
+// doNotUseGetters: getNestedClasses() wraps the raw field in ImmutableList.copyOf(...), which
+// EqualsVerifier's null-safety check can't handle when called through equals()/hashCode().
+@EqualsAndHashCode(doNotUseGetters = true)
 @Builder(setterPrefix = "with")
-public final class StructureDefinitionClassConfiguration {
+public final class StructureDefinitionClassConfiguration implements IStructureDefinitionRule {
+
+    private static final ImmutableSet<String> FIELD_NAMES = ImmutableSet.of(
+            "canonicalURI", "targetNamespace", "className", "instantiation", "useVersion", "nestedClasses");
 
     /**
      * The URI identifying the StructureDefinition.
      */
+    @Getter(AccessLevel.NONE)
     private final URI structureDefinition;
 
     /**
@@ -68,6 +79,38 @@ public final class StructureDefinitionClassConfiguration {
     /**
      * The nested classes that will be generated within the main class.
      */
+    @Getter(AccessLevel.NONE)
     @Singular
     private final ImmutableList<NestedClassConfiguration> nestedClasses;
+
+    @Override
+    public URI getCanonicalURI() {
+        return this.structureDefinition;
+    }
+
+    /**
+     * @deprecated use {@link #getCanonicalURI()} instead.
+     */
+    @Deprecated
+    public URI getStructureDefinition() {
+        return getCanonicalURI();
+    }
+
+    @Override
+    public ImmutableList<INestedClassRule> getNestedClasses() {
+        return ImmutableList.copyOf(this.nestedClasses);
+    }
+
+    @Override
+    public Optional<String> getComment() {
+        return Optional.empty();
+    }
+
+    @Override
+    public Optional<String> getFieldComment(String fieldName) {
+        if (!FIELD_NAMES.contains(fieldName)) {
+            throw new IllegalArgumentException("'%s' is not a field of IStructureDefinitionRule".formatted(fieldName));
+        }
+        return Optional.empty();
+    }
 }

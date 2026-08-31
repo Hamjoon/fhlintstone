@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
-import de.fhlintstone.process.config.StructureClassInstantiation;
+import de.fhlintstone.config.api.StructureClassInstantiation;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.List;

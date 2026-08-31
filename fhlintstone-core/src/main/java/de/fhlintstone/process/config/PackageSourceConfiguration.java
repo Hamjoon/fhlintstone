@@ -19,6 +19,8 @@
  */
 package de.fhlintstone.process.config;
 
+import com.google.common.collect.ImmutableSet;
+import de.fhlintstone.config.api.ISourceFHIRPackage;
 import java.io.File;
 import java.util.Optional;
 import lombok.Builder;
@@ -31,7 +33,9 @@ import lombok.Getter;
  */
 @EqualsAndHashCode
 @Builder(setterPrefix = "with")
-public final class PackageSourceConfiguration {
+public final class PackageSourceConfiguration implements ISourceFHIRPackage {
+
+    private static final ImmutableSet<String> FIELD_NAMES = ImmutableSet.of("sourceFile");
 
     /**
      * The package source file, if any.
@@ -39,4 +43,17 @@ public final class PackageSourceConfiguration {
     @Getter
     @Builder.Default
     private final Optional<File> sourceFile = Optional.empty();
+
+    @Override
+    public Optional<String> getComment() {
+        return Optional.empty();
+    }
+
+    @Override
+    public Optional<String> getFieldComment(String fieldName) {
+        if (!FIELD_NAMES.contains(fieldName)) {
+            throw new IllegalArgumentException("'%s' is not a field of ISourceFHIRPackage".formatted(fieldName));
+        }
+        return Optional.empty();
+    }
 }

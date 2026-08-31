@@ -27,6 +27,12 @@
 	</properties>
 
 	<dependencies>
+		<!-- unified configuration model -->
+		<dependency>
+			<groupId>de.fhlintstone</groupId>
+			<artifactId>fhlintstone-config</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 		<!-- HAPI FHIR -->
 		<dependency>
 			<groupId>ca.uhn.hapi.fhir</groupId>

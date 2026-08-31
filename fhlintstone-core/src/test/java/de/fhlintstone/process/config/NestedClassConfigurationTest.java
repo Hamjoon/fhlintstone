@@ -20,9 +20,12 @@
 package de.fhlintstone.process.config;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.ParameterizedTypeName;
+import de.fhlintstone.config.api.INestedClassRule;
+import de.fhlintstone.config.api.StructureClassInstantiation;
 import org.hl7.fhir.r4.model.Enumeration;
 import org.hl7.fhir.r4.model.Enumerations;
 import org.hl7.fhir.r4.model.Patient;
@@ -86,5 +89,52 @@ class NestedClassConfigurationTest {
 
         // THEN an exception must be thrown
         assertThat(typeName).isEmpty();
+    }
+
+    @Test
+    void test_ImplementsINestedClassRule() {
+        final var config = NestedClassConfiguration.builder()
+                .withElementId("Patient.name")
+                .withClassName("ExtendedName")
+                .withSuperClass("org.hl7.fhir.r4.model.HumanName")
+                .withInstantiation(StructureClassInstantiation.DEFAULT)
+                .build();
+        assertThat(config).isInstanceOf(INestedClassRule.class);
+    }
+
+    @Test
+    void test_GetComment_IsEmpty() {
+        final var config = NestedClassConfiguration.builder()
+                .withElementId("Patient.name")
+                .withClassName("ExtendedName")
+                .withSuperClass("org.hl7.fhir.r4.model.HumanName")
+                .withInstantiation(StructureClassInstantiation.DEFAULT)
+                .build();
+        assertThat(config.getComment()).isEmpty();
+    }
+
+    @Test
+    void test_GetFieldComment_WithValidField_IsEmpty() {
+        final var config = NestedClassConfiguration.builder()
+                .withElementId("Patient.name")
+                .withClassName("ExtendedName")
+                .withSuperClass("org.hl7.fhir.r4.model.HumanName")
+                .withInstantiation(StructureClassInstantiation.DEFAULT)
+                .build();
+        assertThat(config.getFieldComment("elementId")).isEmpty();
+        assertThat(config.getFieldComment("className")).isEmpty();
+        assertThat(config.getFieldComment("superClass")).isEmpty();
+        assertThat(config.getFieldComment("instantiation")).isEmpty();
+    }
+
+    @Test
+    void test_GetFieldComment_WithUnknownField_Throws() {
+        final var config = NestedClassConfiguration.builder()
+                .withElementId("Patient.name")
+                .withClassName("ExtendedName")
+                .withSuperClass("org.hl7.fhir.r4.model.HumanName")
+                .withInstantiation(StructureClassInstantiation.DEFAULT)
+                .build();
+        assertThatIllegalArgumentException().isThrownBy(() -> config.getFieldComment("bogus"));
     }
 }

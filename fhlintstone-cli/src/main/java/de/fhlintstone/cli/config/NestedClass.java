@@ -19,7 +19,7 @@
  */
 package de.fhlintstone.cli.config;
 
-import de.fhlintstone.process.config.StructureClassInstantiation;
+import de.fhlintstone.config.api.StructureClassInstantiation;
 import jakarta.xml.bind.annotation.XmlAccessType;
 import jakarta.xml.bind.annotation.XmlAccessorType;
 import jakarta.xml.bind.annotation.XmlElement;
