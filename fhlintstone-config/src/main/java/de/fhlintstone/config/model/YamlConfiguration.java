@@ -1,0 +1,347 @@
+/*
+ *
+ * Fhlintstone FHIR implementation generator
+ *
+ * Copyright (C) 2025 Fhlintstone authors and contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ */
+package de.fhlintstone.config.model;
+
+import ca.uhn.fhir.context.FhirVersionEnum;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
+import com.google.common.collect.ImmutableSet;
+import de.fhlintstone.config.api.ISourceFHIRPackage;
+import de.fhlintstone.config.api.IStructureDefinitionRule;
+import de.fhlintstone.config.api.IValueSetRule;
+import de.fhlintstone.config.edit.IMutableConfiguration;
+import de.fhlintstone.config.io.VariableSubstitutor;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+import lombok.EqualsAndHashCode;
+import org.yaml.snakeyaml.DumperOptions.FlowStyle;
+import org.yaml.snakeyaml.DumperOptions.ScalarStyle;
+import org.yaml.snakeyaml.nodes.MappingNode;
+import org.yaml.snakeyaml.nodes.Node;
+import org.yaml.snakeyaml.nodes.NodeTuple;
+import org.yaml.snakeyaml.nodes.ScalarNode;
+import org.yaml.snakeyaml.nodes.Tag;
+
+/**
+ * SnakeYAML-backed implementation of {@link IMutableConfiguration}, wrapping the root document node
+ * plus its {@code configuration:} and (if present) {@code variables:} children.
+ *
+ * The {@code packageSources}/{@code valueSets}/{@code structureDefinitions} sections are preserved
+ * verbatim on {@link #getRootNode()} (and therefore survive a save unchanged) but are not yet
+ * exposed through {@link #getPackageSources()}/{@link #getValueSets()}/
+ * {@link #getStructureDefinitions()}, which return an empty list until per-entry model classes are
+ * added.
+ */
+// doNotUseGetters: getTransientVariables()/getPersistedVariables() wrap the raw fields in
+// ImmutableMap.copyOf(...)/substitution, which EqualsVerifier's null-safety check can't handle when
+// called through equals()/hashCode().
+@EqualsAndHashCode(onlyExplicitlyIncluded = true, doNotUseGetters = true)
+public final class YamlConfiguration implements IMutableConfiguration {
+
+    private static final ImmutableSet<String> FIELD_NAMES = ImmutableSet.of(
+            "fhirVersion",
+            "outputPath",
+            "defaultNamespace",
+            "packageSources",
+            "valueSets",
+            "structureDefinitions",
+            "variables");
+
+    private static final ImmutableSet<String> SUBSTITUTABLE_FIELD_NAMES =
+            ImmutableSet.of("fhirVersion", "outputPath", "defaultNamespace");
+
+    @EqualsAndHashCode.Include
+    private final MappingNode rootNode;
+
+    private final Node configurationKeyNode;
+    private final MappingNode configurationNode;
+    private MappingNode variablesNode;
+
+    @EqualsAndHashCode.Include
+    private final Map<String, String> transientVariables;
+
+    @EqualsAndHashCode.Include
+    private boolean reverseSubstitutionEnabled = true;
+
+    /**
+     * Wraps an already validated root document node.
+     *
+     * @param rootNode the root mapping node of the whole document
+     * @param configurationKeyNode the key node of the {@code configuration:} entry in {@code
+     *     rootNode}
+     * @param configurationNode the value node of the {@code configuration:} entry
+     * @param variablesNode the value node of the {@code variables:} entry, or {@code null} if the
+     *     document has no such section
+     * @param transientVariables externally supplied variables, never persisted
+     */
+    public YamlConfiguration(
+            MappingNode rootNode,
+            Node configurationKeyNode,
+            MappingNode configurationNode,
+            MappingNode variablesNode,
+            Map<String, String> transientVariables) {
+        this.rootNode = rootNode;
+        this.configurationKeyNode = configurationKeyNode;
+        this.configurationNode = configurationNode;
+        this.variablesNode = variablesNode;
+        this.transientVariables = new LinkedHashMap<>(transientVariables);
+    }
+
+    /**
+     * The root document node, used by {@code ConfigurationRepository.save(...)} to re-serialize this
+     * configuration with all comments and untouched sections intact.
+     *
+     * @return the root mapping node
+     */
+    public MappingNode getRootNode() {
+        return this.rootNode;
+    }
+
+    @Override
+    public FhirVersionEnum getFhirVersion() {
+        return FhirVersionEnum.valueOf(resolve(requiredRaw("fhirVersion")));
+    }
+
+    @Override
+    public void setFhirVersion(FhirVersionEnum value) {
+        YamlNodeSupport.setScalarValue(this.configurationNode, "fhirVersion", reverseSubstituteIfEnabled(value.name()));
+    }
+
+    @Override
+    public String getOutputPath() {
+        return resolve(requiredRaw("outputPath"));
+    }
+
+    @Override
+    public void setOutputPath(String value) {
+        YamlNodeSupport.setScalarValue(this.configurationNode, "outputPath", reverseSubstituteIfEnabled(value));
+    }
+
+    @Override
+    public Optional<String> getDefaultNamespace() {
+        return YamlNodeSupport.getScalarValue(this.configurationNode, "defaultNamespace")
+                .map(this::resolve);
+    }
+
+    @Override
+    public void setDefaultNamespace(String value) {
+        YamlNodeSupport.setScalarValue(this.configurationNode, "defaultNamespace", reverseSubstituteIfEnabled(value));
+    }
+
+    @Override
+    public void clearDefaultNamespace() {
+        YamlNodeSupport.removeEntry(this.configurationNode, "defaultNamespace");
+    }
+
+    // Preserved verbatim on the underlying node tree (see the class Javadoc), but not yet parsed
+    // into per-entry model instances - added in Phase 8 (packageSources), 9 (valueSets) and 10
+    // (structureDefinitions) of the ADR-03 implementation.
+    @Override
+    public ImmutableList<ISourceFHIRPackage> getPackageSources() {
+        return ImmutableList.of();
+    }
+
+    @Override
+    public ImmutableList<IValueSetRule> getValueSets() {
+        return ImmutableList.of();
+    }
+
+    @Override
+    public ImmutableList<IStructureDefinitionRule> getStructureDefinitions() {
+        return ImmutableList.of();
+    }
+
+    @Override
+    public ImmutableMap<String, String> getVariables() {
+        final var effective = new LinkedHashMap<>(getPersistedVariables());
+        effective.putAll(this.transientVariables);
+        return ImmutableMap.copyOf(effective);
+    }
+
+    @Override
+    public ImmutableMap<String, String> getPersistedVariables() {
+        final var resolved = new LinkedHashMap<String, String>();
+        readPersistedVariablesRaw()
+                .forEach((key, value) ->
+                        resolved.put(key, VariableSubstitutor.substitute(value, this.transientVariables)));
+        return ImmutableMap.copyOf(resolved);
+    }
+
+    @Override
+    public void setPersistedVariable(String key, String value) {
+        YamlNodeSupport.setScalarValue(ensureVariablesNode(), key, reverseSubstituteAgainstTransientIfEnabled(value));
+    }
+
+    @Override
+    public void removePersistedVariable(String key) {
+        if (this.variablesNode != null) {
+            YamlNodeSupport.removeEntry(this.variablesNode, key);
+        }
+    }
+
+    @Override
+    public void clearPersistedVariables() {
+        if (this.variablesNode != null) {
+            this.variablesNode.setValue(new ArrayList<>());
+        }
+    }
+
+    @Override
+    public ImmutableMap<String, String> getTransientVariables() {
+        return ImmutableMap.copyOf(this.transientVariables);
+    }
+
+    @Override
+    public void setTransientVariable(String key, String value) {
+        this.transientVariables.put(key, value);
+    }
+
+    @Override
+    public void removeTransientVariable(String key) {
+        this.transientVariables.remove(key);
+    }
+
+    @Override
+    public void clearTransientVariables() {
+        this.transientVariables.clear();
+    }
+
+    @Override
+    public void setReverseSubstitutionEnabled(boolean value) {
+        this.reverseSubstitutionEnabled = value;
+    }
+
+    @Override
+    public boolean isReverseSubstitutionEnabled() {
+        return this.reverseSubstitutionEnabled;
+    }
+
+    @Override
+    public Optional<String> getComment() {
+        return YamlNodeSupport.getComment(this.configurationKeyNode);
+    }
+
+    @Override
+    public void setComment(String comment) {
+        YamlNodeSupport.setComment(this.configurationKeyNode, comment);
+    }
+
+    @Override
+    public void clearComment() {
+        YamlNodeSupport.clearComment(this.configurationKeyNode);
+    }
+
+    @Override
+    public Optional<String> getFieldComment(String fieldName) {
+        validateFieldName(fieldName);
+        return findFieldKeyNode(fieldName).flatMap(YamlNodeSupport::getComment);
+    }
+
+    @Override
+    public void setFieldComment(String fieldName, String comment) {
+        validateFieldName(fieldName);
+        YamlNodeSupport.setComment(requireFieldKeyNode(fieldName), comment);
+    }
+
+    @Override
+    public void clearFieldComment(String fieldName) {
+        validateFieldName(fieldName);
+        findFieldKeyNode(fieldName).ifPresent(YamlNodeSupport::clearComment);
+    }
+
+    @Override
+    public Optional<String> getRawValue(String fieldName) {
+        if (!SUBSTITUTABLE_FIELD_NAMES.contains(fieldName)) {
+            throw new IllegalArgumentException(
+                    "'%s' is not a substitutable scalar field of IConfiguration".formatted(fieldName));
+        }
+        return YamlNodeSupport.getScalarValue(this.configurationNode, fieldName);
+    }
+
+    private String requiredRaw(String field) {
+        return YamlNodeSupport.getScalarValue(this.configurationNode, field)
+                .orElseThrow(() -> new IllegalStateException(
+                        "'%s' is required and should have been validated when this configuration was loaded."
+                                .formatted(field)));
+    }
+
+    private String resolve(String raw) {
+        return VariableSubstitutor.substitute(raw, getVariables());
+    }
+
+    private String reverseSubstituteIfEnabled(String resolvedValue) {
+        return this.reverseSubstitutionEnabled
+                ? VariableSubstitutor.reverseSubstitute(resolvedValue, getVariables())
+                : resolvedValue;
+    }
+
+    private String reverseSubstituteAgainstTransientIfEnabled(String resolvedValue) {
+        return this.reverseSubstitutionEnabled
+                ? VariableSubstitutor.reverseSubstitute(resolvedValue, this.transientVariables)
+                : resolvedValue;
+    }
+
+    private Map<String, String> readPersistedVariablesRaw() {
+        if (this.variablesNode == null) {
+            return Map.of();
+        }
+        final var result = new LinkedHashMap<String, String>();
+        for (final var tuple : this.variablesNode.getValue()) {
+            if (tuple.getKeyNode() instanceof ScalarNode keyNode
+                    && tuple.getValueNode() instanceof ScalarNode valueNode) {
+                result.put(keyNode.getValue(), valueNode.getValue());
+            }
+        }
+        return result;
+    }
+
+    private MappingNode ensureVariablesNode() {
+        if (this.variablesNode == null) {
+            this.variablesNode = new MappingNode(Tag.MAP, new ArrayList<>(), FlowStyle.BLOCK);
+            final var tuples = new ArrayList<>(this.rootNode.getValue());
+            tuples.add(new NodeTuple(
+                    new ScalarNode(Tag.STR, "variables", null, null, ScalarStyle.PLAIN), this.variablesNode));
+            this.rootNode.setValue(tuples);
+        }
+        return this.variablesNode;
+    }
+
+    private void validateFieldName(String fieldName) {
+        if (!FIELD_NAMES.contains(fieldName)) {
+            throw new IllegalArgumentException("'%s' is not a field of IConfiguration".formatted(fieldName));
+        }
+    }
+
+    private MappingNode fieldParent(String fieldName) {
+        return "variables".equals(fieldName) ? this.rootNode : this.configurationNode;
+    }
+
+    private Optional<Node> findFieldKeyNode(String fieldName) {
+        return YamlNodeSupport.findEntry(fieldParent(fieldName), fieldName).map(NodeTuple::getKeyNode);
+    }
+
+    private Node requireFieldKeyNode(String fieldName) {
+        return findFieldKeyNode(fieldName)
+                .orElseThrow(() -> new IllegalStateException(
+                        "Field '%s' is not currently set; cannot attach a comment to it.".formatted(fieldName)));
+    }
+}

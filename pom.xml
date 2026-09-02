@@ -111,6 +111,7 @@
 		<org.skyscreamer.jsonassert.version>2.0-rc1</org.skyscreamer.jsonassert.version>
 		<org.slf4j.version>2.0.18</org.slf4j.version>
 		<org.xmlunit.version>2.12.0</org.xmlunit.version>
+		<org.yaml.snakeyaml.version>2.2</org.yaml.snakeyaml.version>
 	</properties>
 
 	<dependencyManagement>
@@ -229,6 +230,12 @@
 				<groupId>com.sun.xml.bind</groupId>
 				<artifactId>jaxb-impl</artifactId>
 				<version>${com.sun.xml.bind.version}</version>
+			</dependency>
+			<!-- YAML processing -->
+			<dependency>
+				<groupId>org.yaml</groupId>
+				<artifactId>snakeyaml</artifactId>
+				<version>${org.yaml.snakeyaml.version}</version>
 			</dependency>
 			<!-- general utilities -->
 			<dependency>

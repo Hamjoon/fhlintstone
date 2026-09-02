@@ -1,0 +1,236 @@
+/*
+ *
+ * Fhlintstone FHIR implementation generator
+ *
+ * Copyright (C) 2025 Fhlintstone authors and contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ */
+package de.fhlintstone.config.io;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+
+import ca.uhn.fhir.context.FhirVersionEnum;
+import de.fhlintstone.config.api.IConfiguration;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Map;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.mockito.Mockito;
+import org.yaml.snakeyaml.error.YAMLException;
+
+@Tag("UnitTest")
+class ConfigurationRepositoryTest {
+
+    @TempDir
+    Path tempDir;
+
+    private final ConfigurationRepository repository = new ConfigurationRepository();
+
+    private Path writeFile(String content) throws IOException {
+        final var file = this.tempDir.resolve("configuration.yaml");
+        Files.writeString(file, content, StandardCharsets.UTF_8);
+        return file;
+    }
+
+    @Test
+    void test_Load_WithMinimalConfiguration_Succeeds() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  packageSources:
+                    - sourceFile: foo-bar.tgz
+                """);
+        final var configuration = this.repository.load(file.toFile(), Map.of());
+        assertThat(configuration.getFhirVersion()).isEqualTo(FhirVersionEnum.R4);
+        assertThat(configuration.getOutputPath()).isEqualTo("src-gen");
+    }
+
+    @Test
+    void test_Load_WithTransientVariables_ResolvesPlaceholders() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: ${base}/generated
+                """);
+        final var configuration = this.repository.load(file.toFile(), Map.of("base", "/home/build"));
+        assertThat(configuration.getOutputPath()).isEqualTo("/home/build/generated");
+    }
+
+    @Test
+    void test_Load_WithPersistedAndTransientVariables_TransientWinsOnCollision() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                variables:
+                  shared: fromFile
+                """);
+        final var configuration = this.repository.load(file.toFile(), Map.of("shared", "fromOutside"));
+        assertThat(configuration.getVariables()).containsEntry("shared", "fromOutside");
+    }
+
+    @Test
+    void test_Load_WithEmptyFile_ThrowsValidationException() throws Exception {
+        final var file = writeFile("");
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()))
+                .withMessageContaining("empty");
+    }
+
+    @Test
+    void test_Load_WithoutConfigurationSection_ThrowsValidationException() throws Exception {
+        final var file =
+                writeFile("""
+                no_configuration:
+                  bar: baz
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()))
+                .withMessageContaining("configuration");
+    }
+
+    @Test
+    void test_Load_WithNonMappingRoot_ThrowsValidationException() throws Exception {
+        final var file = writeFile("This is not a YAML mapping at all.");
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()));
+    }
+
+    @Test
+    void test_Load_WithMalformedYaml_PropagatesYamlException() throws Exception {
+        final var file = writeFile("foo: [unterminated");
+        assertThatExceptionOfType(YAMLException.class).isThrownBy(() -> this.repository.load(file.toFile(), Map.of()));
+    }
+
+    @Test
+    void test_Load_WithMissingOutputPath_ThrowsValidationException() throws Exception {
+        final var file =
+                writeFile("""
+                configuration:
+                  fhirVersion: R4
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()))
+                .withMessageContaining("outputPath");
+    }
+
+    @Test
+    void test_Load_WithMissingFhirVersion_ThrowsValidationException() throws Exception {
+        final var file =
+                writeFile("""
+                configuration:
+                  outputPath: src-gen
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()))
+                .withMessageContaining("fhirVersion");
+    }
+
+    @Test
+    void test_Load_WithInvalidFhirVersionValue_ThrowsValidationException() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: sungular
+                  outputPath: src-gen
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()))
+                .withMessageContaining("sungular");
+    }
+
+    @Test
+    void test_Load_WithUnsupportedFhirVersion_ThrowsValidationException() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: DSTU3
+                  outputPath: src-gen
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()))
+                .withMessageContaining("DSTU3");
+    }
+
+    @Test
+    void test_Load_WithYamlAnchor_ThrowsValidationException() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  defaultNamespace: &ns foo.bar
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()))
+                .withMessageContaining("anchor");
+    }
+
+    @Test
+    void test_Load_WithMergeKey_ThrowsValidationException() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  structureDefinitions:
+                    - &base
+                      className: Base
+                    - <<: *base
+                      structureDefinition: http://foo.bar/sd
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()));
+    }
+
+    @Test
+    void test_SaveThenLoad_PreservesCommentsAndAppliesEdit() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  # where generated code goes
+                  outputPath: src-gen
+                  packageSources:
+                    - sourceFile: foo-bar.tgz
+                """);
+        final var configuration = this.repository.load(file.toFile(), Map.of());
+        configuration.setOutputPath("other-output");
+        this.repository.save(configuration, file.toFile());
+
+        final var reloaded = this.repository.load(file.toFile(), Map.of());
+        assertThat(reloaded.getOutputPath()).isEqualTo("other-output");
+        assertThat(reloaded.getFieldComment("outputPath")).contains("where generated code goes");
+        assertThat(Files.readString(file, StandardCharsets.UTF_8)).contains("sourceFile: foo-bar.tgz");
+    }
+
+    @Test
+    void test_Save_WithConfigurationNotFromThisRepository_ThrowsIllegalArgumentException() {
+        final var foreignConfiguration = Mockito.mock(IConfiguration.class);
+        assertThatIllegalArgumentException()
+                .isThrownBy(() -> this.repository.save(
+                        foreignConfiguration, this.tempDir.resolve("out.yaml").toFile()));
+    }
+}

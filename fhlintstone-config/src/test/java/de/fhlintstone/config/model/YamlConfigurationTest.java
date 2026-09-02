@@ -1,0 +1,332 @@
+/*
+ *
+ * Fhlintstone FHIR implementation generator
+ *
+ * Copyright (C) 2025 Fhlintstone authors and contributors
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *      http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ *
+ */
+package de.fhlintstone.config.model;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
+
+import ca.uhn.fhir.context.FhirVersionEnum;
+import de.fhlintstone.config.edit.IMutableConfiguration;
+import java.io.StringReader;
+import java.util.Map;
+import nl.jqno.equalsverifier.EqualsVerifier;
+import nl.jqno.equalsverifier.Warning;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.yaml.snakeyaml.DumperOptions;
+import org.yaml.snakeyaml.LoaderOptions;
+import org.yaml.snakeyaml.Yaml;
+import org.yaml.snakeyaml.nodes.MappingNode;
+import org.yaml.snakeyaml.nodes.NodeTuple;
+import org.yaml.snakeyaml.nodes.ScalarNode;
+
+@Tag("UnitTest")
+class YamlConfigurationTest {
+
+    private static MappingNode compose(String yaml) {
+        final var options = new LoaderOptions();
+        options.setProcessComments(true);
+        return (MappingNode) new Yaml(options).compose(new StringReader(yaml));
+    }
+
+    private static YamlConfiguration load(String yaml, Map<String, String> transientVariables) {
+        final var root = compose(yaml);
+        final var configEntry = findEntry(root, "configuration");
+        final var configNode = (MappingNode) configEntry.getValueNode();
+        final var variablesEntry = findEntryOptional(root, "variables");
+        final var variablesNode = variablesEntry == null ? null : (MappingNode) variablesEntry.getValueNode();
+        return new YamlConfiguration(root, configEntry.getKeyNode(), configNode, variablesNode, transientVariables);
+    }
+
+    private static YamlConfiguration load(String yaml) {
+        return load(yaml, Map.of());
+    }
+
+    private static NodeTuple findEntry(MappingNode mapping, String key) {
+        return findEntryOptional(mapping, key);
+    }
+
+    private static NodeTuple findEntryOptional(MappingNode mapping, String key) {
+        return mapping.getValue().stream()
+                .filter(tuple -> ((ScalarNode) tuple.getKeyNode()).getValue().equals(key))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private static String serialize(YamlConfiguration configuration) {
+        final var options = new DumperOptions();
+        options.setProcessComments(true);
+        final var writer = new java.io.StringWriter();
+        new Yaml(options).serialize(configuration.getRootNode(), writer);
+        return writer.toString();
+    }
+
+    private static final String MINIMAL =
+            """
+            configuration:
+              fhirVersion: R4
+              outputPath: src-gen
+            """;
+
+    @Test
+    void test_ImplementsIMutableConfiguration() {
+        assertThat(load(MINIMAL)).isInstanceOf(IMutableConfiguration.class);
+    }
+
+    @Test
+    void test_GetFhirVersion_ReturnsParsedValue() {
+        assertThat(load(MINIMAL).getFhirVersion()).isEqualTo(FhirVersionEnum.R4);
+    }
+
+    @Test
+    void test_SetFhirVersion_ReplacesValue() {
+        final var configuration = load(MINIMAL);
+        configuration.setFhirVersion(FhirVersionEnum.R5);
+        assertThat(configuration.getFhirVersion()).isEqualTo(FhirVersionEnum.R5);
+    }
+
+    @Test
+    void test_GetOutputPath_SubstitutesVariables() {
+        final var configuration = load(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: ${base}/generated
+                """,
+                Map.of("base", "/home/build"));
+        assertThat(configuration.getOutputPath()).isEqualTo("/home/build/generated");
+    }
+
+    @Test
+    void test_SetOutputPath_WithReverseSubstitutionEnabled_ReplacesKnownValueWithPlaceholder() {
+        final var configuration = load(MINIMAL, Map.of("base", "/home/build"));
+        configuration.setOutputPath("/home/build/generated");
+        assertThat(configuration.getRawValue("outputPath")).contains("${base}/generated");
+        assertThat(configuration.getOutputPath()).isEqualTo("/home/build/generated");
+    }
+
+    @Test
+    void test_SetOutputPath_WithReverseSubstitutionDisabled_StoresValueVerbatim() {
+        final var configuration = load(MINIMAL, Map.of("base", "/home/build"));
+        configuration.setReverseSubstitutionEnabled(false);
+        configuration.setOutputPath("/home/build/generated");
+        assertThat(configuration.getRawValue("outputPath")).contains("/home/build/generated");
+    }
+
+    @Test
+    void test_GetDefaultNamespace_WhenAbsent_IsEmpty() {
+        assertThat(load(MINIMAL).getDefaultNamespace()).isEmpty();
+    }
+
+    @Test
+    void test_SetAndClearDefaultNamespace() {
+        final var configuration = load(MINIMAL);
+        configuration.setDefaultNamespace("foo.bar");
+        assertThat(configuration.getDefaultNamespace()).contains("foo.bar");
+        configuration.clearDefaultNamespace();
+        assertThat(configuration.getDefaultNamespace()).isEmpty();
+    }
+
+    @Test
+    void test_GetPackageSourcesValueSetsStructureDefinitions_ArePlaceholdersForNow() {
+        final var configuration = load(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  packageSources:
+                    - sourceFile: foo-bar.tgz
+                """);
+        assertThat(configuration.getPackageSources()).isEmpty();
+        assertThat(configuration.getValueSets()).isEmpty();
+        assertThat(configuration.getStructureDefinitions()).isEmpty();
+    }
+
+    @Test
+    void test_GetComment_ReadsBlockCommentOnConfigurationKey() {
+        final var configuration = load(
+                """
+                # top-level comment
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                """);
+        assertThat(configuration.getComment()).contains("top-level comment");
+    }
+
+    @Test
+    void test_SetAndClearComment_RoundTripThroughSerialization() {
+        final var configuration = load(MINIMAL);
+        configuration.setComment("my comment");
+        assertThat(serialize(configuration)).contains("# my comment");
+        configuration.clearComment();
+        assertThat(configuration.getComment()).isEmpty();
+    }
+
+    @Test
+    void test_GetFieldComment_WithValidUnsetField_IsEmpty() {
+        assertThat(load(MINIMAL).getFieldComment("defaultNamespace")).isEmpty();
+    }
+
+    @Test
+    void test_GetFieldComment_WithUnknownField_Throws() {
+        assertThatIllegalArgumentException().isThrownBy(() -> load(MINIMAL).getFieldComment("bogus"));
+    }
+
+    @Test
+    void test_SetFieldComment_OnSetField_RoundTripsThroughGetFieldComment() {
+        final var configuration = load(MINIMAL);
+        configuration.setFieldComment("outputPath", "where generated code goes");
+        assertThat(configuration.getFieldComment("outputPath")).contains("where generated code goes");
+    }
+
+    @Test
+    void test_SetFieldComment_OnUnsetField_Throws() {
+        final var configuration = load(MINIMAL);
+        assertThatIllegalStateException().isThrownBy(() -> configuration.setFieldComment("defaultNamespace", "x"));
+    }
+
+    @Test
+    void test_ClearFieldComment_RemovesExistingComment() {
+        final var configuration = load(MINIMAL);
+        configuration.setFieldComment("outputPath", "where generated code goes");
+        configuration.clearFieldComment("outputPath");
+        assertThat(configuration.getFieldComment("outputPath")).isEmpty();
+    }
+
+    @Test
+    void test_ClearFieldComment_OnUnsetField_IsNoOp() {
+        final var configuration = load(MINIMAL);
+        configuration.clearFieldComment("defaultNamespace");
+        assertThat(configuration.getFieldComment("defaultNamespace")).isEmpty();
+    }
+
+    @Test
+    void test_ClearFieldComment_WithUnknownField_Throws() {
+        assertThatIllegalArgumentException().isThrownBy(() -> load(MINIMAL).clearFieldComment("bogus"));
+    }
+
+    @Test
+    void test_GetRawValue_WithNonSubstitutableField_Throws() {
+        assertThatIllegalArgumentException().isThrownBy(() -> load(MINIMAL).getRawValue("packageSources"));
+    }
+
+    @Test
+    void test_GetPersistedVariables_ResolvedAgainstTransientOnly() {
+        final var configuration = load(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                variables:
+                  sharedNamespace: ${externalNamespace}
+                """,
+                Map.of("externalNamespace", "de.fhlintstone.systemtest"));
+        assertThat(configuration.getPersistedVariables()).containsEntry("sharedNamespace", "de.fhlintstone.systemtest");
+    }
+
+    @Test
+    void test_SetPersistedVariable_CreatesVariablesSectionWhenAbsent() {
+        final var configuration = load(MINIMAL);
+        configuration.setPersistedVariable("sharedNamespace", "bar.baz");
+        assertThat(configuration.getPersistedVariables()).containsEntry("sharedNamespace", "bar.baz");
+        assertThat(serialize(configuration)).contains("variables:").contains("sharedNamespace: bar.baz");
+    }
+
+    @Test
+    void test_SetPersistedVariable_OverwritesExistingValue() {
+        final var configuration = load(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                variables:
+                  sharedNamespace: old.value
+                """);
+        configuration.setPersistedVariable("sharedNamespace", "new.value");
+        assertThat(configuration.getPersistedVariables()).containsEntry("sharedNamespace", "new.value");
+        assertThat(serialize(configuration))
+                .contains("sharedNamespace: new.value")
+                .doesNotContain("old.value");
+    }
+
+    @Test
+    void test_RemoveAndClearPersistedVariables() {
+        final var configuration = load(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                variables:
+                  a: one
+                  b: two
+                """);
+        configuration.removePersistedVariable("a");
+        assertThat(configuration.getPersistedVariables()).doesNotContainKey("a").containsEntry("b", "two");
+        configuration.clearPersistedVariables();
+        assertThat(configuration.getPersistedVariables()).isEmpty();
+    }
+
+    @Test
+    void test_TransientVariables_AreNeverPersisted() {
+        final var configuration = load(MINIMAL);
+        configuration.setTransientVariable("sessionKey", "sessionValue");
+        assertThat(configuration.getTransientVariables()).containsEntry("sessionKey", "sessionValue");
+        assertThat(serialize(configuration)).doesNotContain("sessionKey");
+        configuration.removeTransientVariable("sessionKey");
+        assertThat(configuration.getTransientVariables()).isEmpty();
+    }
+
+    @Test
+    void test_GetVariables_TransientOverridesPersistedOnCollision() {
+        final var configuration = load(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                variables:
+                  shared: fromFile
+                """,
+                Map.of("shared", "fromOutside"));
+        assertThat(configuration.getVariables()).containsEntry("shared", "fromOutside");
+    }
+
+    @Test
+    void test_ReverseSubstitutionEnabled_DefaultsToTrue() {
+        assertThat(load(MINIMAL).isReverseSubstitutionEnabled()).isTrue();
+    }
+
+    @Test
+    void test_EqualsContract() {
+        final var redRoot = compose(MINIMAL);
+        final var blackRoot = compose(
+                """
+                configuration:
+                  fhirVersion: R5
+                  outputPath: other
+                """);
+        EqualsVerifier.forClass(YamlConfiguration.class)
+                .withPrefabValues(MappingNode.class, redRoot, blackRoot)
+                .withIgnoredFields("configurationKeyNode", "configurationNode", "variablesNode")
+                .suppress(Warning.NONFINAL_FIELDS)
+                .verify();
+    }
+}
