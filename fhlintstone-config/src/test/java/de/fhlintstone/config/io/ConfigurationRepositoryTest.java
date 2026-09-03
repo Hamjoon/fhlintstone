@@ -27,6 +27,7 @@ import ca.uhn.fhir.context.FhirVersionEnum;
 import de.fhlintstone.config.api.IConfiguration;
 import java.io.File;
 import java.io.IOException;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -173,6 +174,76 @@ class ConfigurationRepositoryTest {
         assertThatExceptionOfType(ConfigurationValidationException.class)
                 .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()))
                 .withMessageContaining("DSTU3");
+    }
+
+    @Test
+    void test_Load_WithValueSetMissingCanonicalURIField_ThrowsValidationException() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  valueSets:
+                    - enumName: TheEnum
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()))
+                .withMessageContaining("canonicalURI");
+    }
+
+    @Test
+    void test_Load_WithValueSetMissingEnumNameField_ThrowsValidationException() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  valueSets:
+                    - canonicalURI: http://foo.bar/vs
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()))
+                .withMessageContaining("enumName");
+    }
+
+    @Test
+    void test_Load_WithValueSetInvalidUri_ThrowsValidationException() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  valueSets:
+                    - canonicalURI: "not a valid uri with spaces and no scheme<>"
+                      enumName: TheEnum
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()));
+    }
+
+    @Test
+    void test_SaveThenLoad_RoundTripsEditedValueSetsList() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  valueSets:
+                    # the first value set
+                    - canonicalURI: http://foo.bar/vs
+                      enumName: TheFirstEnum
+                """);
+        final var configuration = this.repository.load(file.toFile(), Map.of());
+        final var added = configuration.addValueSet();
+        added.setCanonicalURI(URI.create("http://boo.far/vs"));
+        added.setEnumName("TheSecondEnum");
+        this.repository.save(configuration, file.toFile());
+
+        final var reloaded = this.repository.load(file.toFile(), Map.of());
+        assertThat(reloaded.getValueSets())
+                .extracting(rule -> rule.getEnumName())
+                .containsExactly("TheFirstEnum", "TheSecondEnum");
+        assertThat(reloaded.getValueSets().get(0).getComment()).contains("the first value set");
     }
 
     @Test

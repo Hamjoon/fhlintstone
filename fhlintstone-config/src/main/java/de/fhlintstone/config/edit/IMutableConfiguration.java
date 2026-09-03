@@ -24,6 +24,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import de.fhlintstone.config.api.IConfiguration;
 import de.fhlintstone.config.api.ISourceFHIRPackage;
+import de.fhlintstone.config.api.IValueSetRule;
 
 /**
  * The root of the mutable configuration model.
@@ -93,6 +94,44 @@ public interface IMutableConfiguration extends IConfiguration, IMutableCommentab
      *     graph
      */
     IMutableSourceFHIRPackage toMutable(ISourceFHIRPackage value);
+
+    /**
+     * The mutable view of {@link #getValueSets()}.
+     *
+     * @return the ValueSet rules, in configured order
+     */
+    ImmutableList<IMutableValueSetRule> getMutableValueSets();
+
+    /**
+     * Creates a new, empty ValueSet rule, appends it, and returns a handle to fill it in.
+     *
+     * @return the newly created ValueSet rule
+     */
+    IMutableValueSetRule addValueSet();
+
+    /**
+     * Removes a ValueSet rule.
+     *
+     * @param value the ValueSet rule to remove; a no-op if it is not currently part of this
+     *     configuration
+     */
+    void removeValueSet(IValueSetRule value);
+
+    /**
+     * Removes all ValueSet rules.
+     */
+    void clearValueSets();
+
+    /**
+     * Returns the mutable counterpart of a ValueSet rule that is already part of this
+     * configuration's object graph.
+     *
+     * @param value the ValueSet rule to look up
+     * @return the mutable handle for {@code value}
+     * @throws IllegalArgumentException if {@code value} is not part of this configuration's object
+     *     graph
+     */
+    IMutableValueSetRule toMutable(IValueSetRule value);
 
     /**
      * The persisted substitution variables, i.e. the {@code variables:} section of the configuration

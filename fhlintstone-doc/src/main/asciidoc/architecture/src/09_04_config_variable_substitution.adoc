@@ -135,14 +135,14 @@ A new top-level `variables:` section holds persisted, named key-value pairs, reu
 [source,yaml%collapsible]
 ----
 valueSets:
-  - valueSet: http://fhlintstone.de/test/pkg0024/letters
+  - canonicalURI: http://fhlintstone.de/test/pkg0024/letters
     targetNamespace: ${valuesetNamespace}
     enumName: LettersValueSet
 structureDefinitions:
-  - structureDefinition: http://fhlintstone.de/test/pkg0024/test-logical-model
+  - canonicalURI: http://fhlintstone.de/test/pkg0024/test-logical-model
     targetNamespace: ${modelNamespace}
     className: LogicalModel
-  - structureDefinition: http://fhlintstone.de/test/pkg0024/StructureDefinition/PatientGeneral
+  - canonicalURI: http://fhlintstone.de/test/pkg0024/StructureDefinition/PatientGeneral
     targetNamespace: ${profileNamespace}
     className: PatientGeneral
 

@@ -143,6 +143,28 @@ public class ConfigurationRepository implements IConfigurationRepository {
                     "'%s' is not a supported FHIR version in %s; supported values are %s."
                             .formatted(fhirVersion, file, SUPPORTED_FHIR_VERSIONS)));
         }
+        validateValueSets(configuration, file);
+    }
+
+    private void validateValueSets(YamlConfiguration configuration, File file) throws ConfigurationValidationException {
+        final var valueSets = configuration.getMutableValueSets();
+        for (var i = 0; i < valueSets.size(); i++) {
+            final var valueSet = valueSets.get(i);
+            if (valueSet.getRawValue("canonicalURI").isEmpty()) {
+                throw logger.throwing(new ConfigurationValidationException(
+                        "'valueSets' entry %d in %s is missing the required field 'canonicalURI'.".formatted(i, file)));
+            }
+            if (valueSet.getRawValue("enumName").isEmpty()) {
+                throw logger.throwing(new ConfigurationValidationException(
+                        "'valueSets' entry %d in %s is missing the required field 'enumName'.".formatted(i, file)));
+            }
+            try {
+                valueSet.getCanonicalURI();
+            } catch (final IllegalArgumentException e) {
+                throw logger.throwing(new ConfigurationValidationException(
+                        "'valueSets' entry %d in %s has an invalid 'canonicalURI' URI.".formatted(i, file), e));
+            }
+        }
     }
 
     private static void rejectAnchorsAndMergeKeys(Node node, File file) throws ConfigurationValidationException {

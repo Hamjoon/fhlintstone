@@ -28,6 +28,7 @@ import de.fhlintstone.config.api.IStructureDefinitionRule;
 import de.fhlintstone.config.api.IValueSetRule;
 import de.fhlintstone.config.edit.IMutableConfiguration;
 import de.fhlintstone.config.edit.IMutableSourceFHIRPackage;
+import de.fhlintstone.config.edit.IMutableValueSetRule;
 import de.fhlintstone.config.io.VariableSubstitutor;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -48,10 +49,10 @@ import org.yaml.snakeyaml.nodes.Tag;
  * SnakeYAML-backed implementation of {@link IMutableConfiguration}, wrapping the root document node
  * plus its {@code configuration:} and (if present) {@code variables:} children.
  *
- * The {@code valueSets}/{@code structureDefinitions} sections are preserved verbatim on
- * {@link #getRootNode()} (and therefore survive a save unchanged) but are not yet exposed through
- * {@link #getValueSets()}/{@link #getStructureDefinitions()}, which return an empty list until
- * per-entry model classes are added.
+ * The {@code structureDefinitions} section is preserved verbatim on {@link #getRootNode()} (and
+ * therefore survives a save unchanged) but is not yet exposed through
+ * {@link #getStructureDefinitions()}, which returns an empty list until a per-entry model class is
+ * added.
  */
 // doNotUseGetters: getTransientVariables()/getPersistedVariables() wrap the raw fields in
 // ImmutableMap.copyOf(...)/substitution, which EqualsVerifier's null-safety check can't handle when
@@ -161,7 +162,7 @@ public final class YamlConfiguration implements IMutableConfiguration {
 
     @Override
     public ImmutableList<IMutableSourceFHIRPackage> getMutablePackageSources() {
-        return packageSourceElements().stream()
+        return sequenceElements("packageSources").stream()
                 .map(elementNode -> new YamlSourceFHIRPackage(elementNode, this))
                 .collect(ImmutableList.toImmutableList());
     }
@@ -171,21 +172,19 @@ public final class YamlConfiguration implements IMutableConfiguration {
         final var elementNode = new MappingNode(Tag.MAP, new ArrayList<>(), FlowStyle.BLOCK);
         // SequenceNode has no setValue(...) (unlike MappingNode) - its getValue() list is mutable
         // and must be edited in place instead of being replaced.
-        ensurePackageSourcesNode().getValue().add(elementNode);
+        ensureSequenceNode("packageSources").getValue().add(elementNode);
         return new YamlSourceFHIRPackage(elementNode, this);
     }
 
     @Override
     public void removePackageSource(ISourceFHIRPackage value) {
-        packageSourcesSequenceNode().ifPresent(sequenceNode -> sequenceNode
-                .getValue()
-                .removeIf(node -> new YamlSourceFHIRPackage((MappingNode) node, this).equals(value)));
+        sequenceNode("packageSources").ifPresent(node -> node.getValue()
+                .removeIf(element -> new YamlSourceFHIRPackage((MappingNode) element, this).equals(value)));
     }
 
     @Override
     public void clearPackageSources() {
-        packageSourcesSequenceNode()
-                .ifPresent(sequenceNode -> sequenceNode.getValue().clear());
+        sequenceNode("packageSources").ifPresent(node -> node.getValue().clear());
     }
 
     @Override
@@ -199,7 +198,41 @@ public final class YamlConfiguration implements IMutableConfiguration {
 
     @Override
     public ImmutableList<IValueSetRule> getValueSets() {
-        return ImmutableList.of();
+        return ImmutableList.copyOf(getMutableValueSets());
+    }
+
+    @Override
+    public ImmutableList<IMutableValueSetRule> getMutableValueSets() {
+        return sequenceElements("valueSets").stream()
+                .map(elementNode -> new YamlValueSetRule(elementNode, this))
+                .collect(ImmutableList.toImmutableList());
+    }
+
+    @Override
+    public IMutableValueSetRule addValueSet() {
+        final var elementNode = new MappingNode(Tag.MAP, new ArrayList<>(), FlowStyle.BLOCK);
+        ensureSequenceNode("valueSets").getValue().add(elementNode);
+        return new YamlValueSetRule(elementNode, this);
+    }
+
+    @Override
+    public void removeValueSet(IValueSetRule value) {
+        sequenceNode("valueSets").ifPresent(node -> node.getValue()
+                .removeIf(element -> new YamlValueSetRule((MappingNode) element, this).equals(value)));
+    }
+
+    @Override
+    public void clearValueSets() {
+        sequenceNode("valueSets").ifPresent(node -> node.getValue().clear());
+    }
+
+    @Override
+    public IMutableValueSetRule toMutable(IValueSetRule value) {
+        return getMutableValueSets().stream()
+                .filter(candidate -> candidate.equals(value))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "The given ValueSet rule is not part of this configuration's object graph."));
     }
 
     @Override
@@ -351,29 +384,33 @@ public final class YamlConfiguration implements IMutableConfiguration {
         return result;
     }
 
-    private List<MappingNode> packageSourceElements() {
-        return packageSourcesSequenceNode()
+    /**
+     * The elements of the top-level sequence under {@code configuration:} named {@code key} (e.g.
+     * {@code "packageSources"}, {@code "valueSets"}, {@code "structureDefinitions"}), or an empty
+     * list if the section is absent.
+     */
+    private List<MappingNode> sequenceElements(String key) {
+        return sequenceNode(key)
                 .map(sequenceNode -> sequenceNode.getValue().stream()
                         .map(MappingNode.class::cast)
                         .toList())
                 .orElseGet(List::of);
     }
 
-    private Optional<SequenceNode> packageSourcesSequenceNode() {
-        return YamlNodeSupport.findEntry(this.configurationNode, "packageSources")
+    private Optional<SequenceNode> sequenceNode(String key) {
+        return YamlNodeSupport.findEntry(this.configurationNode, key)
                 .map(NodeTuple::getValueNode)
                 .filter(SequenceNode.class::isInstance)
                 .map(SequenceNode.class::cast);
     }
 
-    private SequenceNode ensurePackageSourcesNode() {
-        return packageSourcesSequenceNode().orElseGet(() -> {
-            final var sequenceNode = new SequenceNode(Tag.SEQ, new ArrayList<>(), FlowStyle.BLOCK);
+    private SequenceNode ensureSequenceNode(String key) {
+        return sequenceNode(key).orElseGet(() -> {
+            final var newSequenceNode = new SequenceNode(Tag.SEQ, new ArrayList<>(), FlowStyle.BLOCK);
             final var tuples = new ArrayList<>(this.configurationNode.getValue());
-            tuples.add(new NodeTuple(
-                    new ScalarNode(Tag.STR, "packageSources", null, null, ScalarStyle.PLAIN), sequenceNode));
+            tuples.add(new NodeTuple(new ScalarNode(Tag.STR, key, null, null, ScalarStyle.PLAIN), newSequenceNode));
             this.configurationNode.setValue(tuples);
-            return sequenceNode;
+            return newSequenceNode;
         });
     }
 

@@ -27,6 +27,7 @@ import ca.uhn.fhir.context.FhirVersionEnum;
 import de.fhlintstone.config.edit.IMutableConfiguration;
 import java.io.File;
 import java.io.StringReader;
+import java.net.URI;
 import java.util.Map;
 import nl.jqno.equalsverifier.EqualsVerifier;
 import nl.jqno.equalsverifier.Warning;
@@ -147,20 +148,16 @@ class YamlConfigurationTest {
     }
 
     @Test
-    void test_GetValueSetsStructureDefinitions_ArePlaceholdersForNow() {
+    void test_GetStructureDefinitions_IsPlaceholderForNow() {
         final var configuration = load(
                 """
                 configuration:
                   fhirVersion: R4
                   outputPath: src-gen
-                  valueSets:
-                    - valueSet: http://foo.bar/vs
-                      enumName: TheEnum
                   structureDefinitions:
                     - structureDefinition: http://foo.bar/sd
                       className: TheClass
                 """);
-        assertThat(configuration.getValueSets()).isEmpty();
         assertThat(configuration.getStructureDefinitions()).isEmpty();
     }
 
@@ -265,6 +262,120 @@ class YamlConfigurationTest {
                             - sourceFile: foo-bar.tgz
                         """)
                         .getPackageSources()
+                        .get(0);
+        assertThatIllegalArgumentException().isThrownBy(() -> configuration.toMutable(foreign));
+    }
+
+    @Test
+    void test_GetValueSets_WhenAbsent_IsEmpty() {
+        assertThat(load(MINIMAL).getValueSets()).isEmpty();
+    }
+
+    @Test
+    void test_GetValueSets_ReturnsConfiguredEntries() {
+        final var configuration = load(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  valueSets:
+                    - canonicalURI: http://foo.bar/vs
+                      enumName: TheFirstEnum
+                    - canonicalURI: http://boo.far/vs
+                      enumName: TheSecondEnum
+                """);
+        assertThat(configuration.getValueSets())
+                .extracting(rule -> rule.getEnumName())
+                .containsExactly("TheFirstEnum", "TheSecondEnum");
+    }
+
+    @Test
+    void test_AddValueSet_AppendsNewEntry() {
+        final var configuration = load(MINIMAL);
+        final var added = configuration.addValueSet();
+        added.setCanonicalURI(URI.create("http://foo.bar/vs"));
+        added.setEnumName("TheEnum");
+        assertThat(configuration.getValueSets())
+                .extracting(rule -> rule.getEnumName())
+                .containsExactly("TheEnum");
+        assertThat(serialize(configuration)).contains("valueSets:").contains("enumName: TheEnum");
+    }
+
+    @Test
+    void test_RemoveValueSet_RemovesMatchingEntry() {
+        final var configuration = load(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  valueSets:
+                    - canonicalURI: http://foo.bar/vs
+                      enumName: TheFirstEnum
+                    - canonicalURI: http://boo.far/vs
+                      enumName: TheSecondEnum
+                """);
+        final var toRemove = configuration.getValueSets().get(0);
+        configuration.removeValueSet(toRemove);
+        assertThat(configuration.getValueSets())
+                .extracting(rule -> rule.getEnumName())
+                .containsExactly("TheSecondEnum");
+    }
+
+    @Test
+    void test_ClearValueSets_RemovesAllEntries() {
+        final var configuration = load(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  valueSets:
+                    - canonicalURI: http://foo.bar/vs
+                      enumName: TheEnum
+                """);
+        configuration.clearValueSets();
+        assertThat(configuration.getValueSets()).isEmpty();
+    }
+
+    @Test
+    void test_ToMutable_WithValueSetFromThisGraph_ReturnsMutableHandle() {
+        final var configuration = load(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  valueSets:
+                    - canonicalURI: http://foo.bar/vs
+                      enumName: TheEnum
+                """);
+        final var readOnly = configuration.getValueSets().get(0);
+        final var mutable = configuration.toMutable(readOnly);
+        mutable.setEnumName("ChangedEnum");
+        assertThat(configuration.getValueSets())
+                .extracting(rule -> rule.getEnumName())
+                .containsExactly("ChangedEnum");
+    }
+
+    @Test
+    void test_ToMutable_WithForeignValueSet_Throws() {
+        final var configuration = load(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  valueSets:
+                    - canonicalURI: http://foo.bar/vs
+                      enumName: TheEnum
+                """);
+        final var foreign =
+                load("""
+                        configuration:
+                          fhirVersion: R4
+                          outputPath: src-gen
+                          valueSets:
+                            - canonicalURI: http://foo.bar/vs
+                              enumName: TheEnum
+                        """)
+                        .getValueSets()
                         .get(0);
         assertThatIllegalArgumentException().isThrownBy(() -> configuration.toMutable(foreign));
     }
