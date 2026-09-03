@@ -25,6 +25,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
 import de.fhlintstone.config.edit.IMutableConfiguration;
+import java.io.File;
 import java.io.StringReader;
 import java.util.Map;
 import nl.jqno.equalsverifier.EqualsVerifier;
@@ -146,7 +147,75 @@ class YamlConfigurationTest {
     }
 
     @Test
-    void test_GetPackageSourcesValueSetsStructureDefinitions_ArePlaceholdersForNow() {
+    void test_GetValueSetsStructureDefinitions_ArePlaceholdersForNow() {
+        final var configuration = load(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  valueSets:
+                    - valueSet: http://foo.bar/vs
+                      enumName: TheEnum
+                  structureDefinitions:
+                    - structureDefinition: http://foo.bar/sd
+                      className: TheClass
+                """);
+        assertThat(configuration.getValueSets()).isEmpty();
+        assertThat(configuration.getStructureDefinitions()).isEmpty();
+    }
+
+    @Test
+    void test_GetPackageSources_WhenAbsent_IsEmpty() {
+        assertThat(load(MINIMAL).getPackageSources()).isEmpty();
+    }
+
+    @Test
+    void test_GetPackageSources_ReturnsConfiguredEntries() {
+        final var configuration = load(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  packageSources:
+                    - sourceFile: foo-bar.tgz
+                    - sourceFile: baz.tgz
+                """);
+        assertThat(configuration.getPackageSources())
+                .extracting(source -> source.getSourceFile().orElseThrow().getPath())
+                .containsExactly("foo-bar.tgz", "baz.tgz");
+    }
+
+    @Test
+    void test_AddPackageSource_AppendsNewEntry() {
+        final var configuration = load(MINIMAL);
+        final var added = configuration.addPackageSource();
+        added.setSourceFile(new File("new.tgz"));
+        assertThat(configuration.getPackageSources())
+                .extracting(source -> source.getSourceFile().orElseThrow().getPath())
+                .containsExactly("new.tgz");
+        assertThat(serialize(configuration)).contains("packageSources:").contains("sourceFile: new.tgz");
+    }
+
+    @Test
+    void test_RemovePackageSource_RemovesMatchingEntry() {
+        final var configuration = load(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  packageSources:
+                    - sourceFile: foo-bar.tgz
+                    - sourceFile: baz.tgz
+                """);
+        final var toRemove = configuration.getPackageSources().get(0);
+        configuration.removePackageSource(toRemove);
+        assertThat(configuration.getPackageSources())
+                .extracting(source -> source.getSourceFile().orElseThrow().getPath())
+                .containsExactly("baz.tgz");
+    }
+
+    @Test
+    void test_ClearPackageSources_RemovesAllEntries() {
         final var configuration = load(
                 """
                 configuration:
@@ -155,9 +224,49 @@ class YamlConfigurationTest {
                   packageSources:
                     - sourceFile: foo-bar.tgz
                 """);
+        configuration.clearPackageSources();
         assertThat(configuration.getPackageSources()).isEmpty();
-        assertThat(configuration.getValueSets()).isEmpty();
-        assertThat(configuration.getStructureDefinitions()).isEmpty();
+    }
+
+    @Test
+    void test_ToMutable_WithElementFromThisGraph_ReturnsMutableHandle() {
+        final var configuration = load(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  packageSources:
+                    - sourceFile: foo-bar.tgz
+                """);
+        final var readOnly = configuration.getPackageSources().get(0);
+        final var mutable = configuration.toMutable(readOnly);
+        mutable.setSourceFile(new File("changed.tgz"));
+        assertThat(configuration.getPackageSources())
+                .extracting(source -> source.getSourceFile().orElseThrow().getPath())
+                .containsExactly("changed.tgz");
+    }
+
+    @Test
+    void test_ToMutable_WithForeignElement_Throws() {
+        final var configuration = load(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  packageSources:
+                    - sourceFile: foo-bar.tgz
+                """);
+        final var foreign =
+                load("""
+                        configuration:
+                          fhirVersion: R4
+                          outputPath: src-gen
+                          packageSources:
+                            - sourceFile: foo-bar.tgz
+                        """)
+                        .getPackageSources()
+                        .get(0);
+        assertThatIllegalArgumentException().isThrownBy(() -> configuration.toMutable(foreign));
     }
 
     @Test

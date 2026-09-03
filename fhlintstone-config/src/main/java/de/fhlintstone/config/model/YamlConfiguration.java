@@ -27,9 +27,11 @@ import de.fhlintstone.config.api.ISourceFHIRPackage;
 import de.fhlintstone.config.api.IStructureDefinitionRule;
 import de.fhlintstone.config.api.IValueSetRule;
 import de.fhlintstone.config.edit.IMutableConfiguration;
+import de.fhlintstone.config.edit.IMutableSourceFHIRPackage;
 import de.fhlintstone.config.io.VariableSubstitutor;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import lombok.EqualsAndHashCode;
@@ -39,17 +41,17 @@ import org.yaml.snakeyaml.nodes.MappingNode;
 import org.yaml.snakeyaml.nodes.Node;
 import org.yaml.snakeyaml.nodes.NodeTuple;
 import org.yaml.snakeyaml.nodes.ScalarNode;
+import org.yaml.snakeyaml.nodes.SequenceNode;
 import org.yaml.snakeyaml.nodes.Tag;
 
 /**
  * SnakeYAML-backed implementation of {@link IMutableConfiguration}, wrapping the root document node
  * plus its {@code configuration:} and (if present) {@code variables:} children.
  *
- * The {@code packageSources}/{@code valueSets}/{@code structureDefinitions} sections are preserved
- * verbatim on {@link #getRootNode()} (and therefore survive a save unchanged) but are not yet
- * exposed through {@link #getPackageSources()}/{@link #getValueSets()}/
- * {@link #getStructureDefinitions()}, which return an empty list until per-entry model classes are
- * added.
+ * The {@code valueSets}/{@code structureDefinitions} sections are preserved verbatim on
+ * {@link #getRootNode()} (and therefore survive a save unchanged) but are not yet exposed through
+ * {@link #getValueSets()}/{@link #getStructureDefinitions()}, which return an empty list until
+ * per-entry model classes are added.
  */
 // doNotUseGetters: getTransientVariables()/getPersistedVariables() wrap the raw fields in
 // ImmutableMap.copyOf(...)/substitution, which EqualsVerifier's null-safety check can't handle when
@@ -152,12 +154,47 @@ public final class YamlConfiguration implements IMutableConfiguration {
         YamlNodeSupport.removeEntry(this.configurationNode, "defaultNamespace");
     }
 
-    // Preserved verbatim on the underlying node tree (see the class Javadoc), but not yet parsed
-    // into per-entry model instances - added in Phase 8 (packageSources), 9 (valueSets) and 10
-    // (structureDefinitions) of the ADR-03 implementation.
     @Override
     public ImmutableList<ISourceFHIRPackage> getPackageSources() {
-        return ImmutableList.of();
+        return ImmutableList.copyOf(getMutablePackageSources());
+    }
+
+    @Override
+    public ImmutableList<IMutableSourceFHIRPackage> getMutablePackageSources() {
+        return packageSourceElements().stream()
+                .map(elementNode -> new YamlSourceFHIRPackage(elementNode, this))
+                .collect(ImmutableList.toImmutableList());
+    }
+
+    @Override
+    public IMutableSourceFHIRPackage addPackageSource() {
+        final var elementNode = new MappingNode(Tag.MAP, new ArrayList<>(), FlowStyle.BLOCK);
+        // SequenceNode has no setValue(...) (unlike MappingNode) - its getValue() list is mutable
+        // and must be edited in place instead of being replaced.
+        ensurePackageSourcesNode().getValue().add(elementNode);
+        return new YamlSourceFHIRPackage(elementNode, this);
+    }
+
+    @Override
+    public void removePackageSource(ISourceFHIRPackage value) {
+        packageSourcesSequenceNode().ifPresent(sequenceNode -> sequenceNode
+                .getValue()
+                .removeIf(node -> new YamlSourceFHIRPackage((MappingNode) node, this).equals(value)));
+    }
+
+    @Override
+    public void clearPackageSources() {
+        packageSourcesSequenceNode()
+                .ifPresent(sequenceNode -> sequenceNode.getValue().clear());
+    }
+
+    @Override
+    public IMutableSourceFHIRPackage toMutable(ISourceFHIRPackage value) {
+        return getMutablePackageSources().stream()
+                .filter(candidate -> candidate.equals(value))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "The given package source is not part of this configuration's object graph."));
     }
 
     @Override
@@ -312,6 +349,32 @@ public final class YamlConfiguration implements IMutableConfiguration {
             }
         }
         return result;
+    }
+
+    private List<MappingNode> packageSourceElements() {
+        return packageSourcesSequenceNode()
+                .map(sequenceNode -> sequenceNode.getValue().stream()
+                        .map(MappingNode.class::cast)
+                        .toList())
+                .orElseGet(List::of);
+    }
+
+    private Optional<SequenceNode> packageSourcesSequenceNode() {
+        return YamlNodeSupport.findEntry(this.configurationNode, "packageSources")
+                .map(NodeTuple::getValueNode)
+                .filter(SequenceNode.class::isInstance)
+                .map(SequenceNode.class::cast);
+    }
+
+    private SequenceNode ensurePackageSourcesNode() {
+        return packageSourcesSequenceNode().orElseGet(() -> {
+            final var sequenceNode = new SequenceNode(Tag.SEQ, new ArrayList<>(), FlowStyle.BLOCK);
+            final var tuples = new ArrayList<>(this.configurationNode.getValue());
+            tuples.add(new NodeTuple(
+                    new ScalarNode(Tag.STR, "packageSources", null, null, ScalarStyle.PLAIN), sequenceNode));
+            this.configurationNode.setValue(tuples);
+            return sequenceNode;
+        });
     }
 
     private MappingNode ensureVariablesNode() {

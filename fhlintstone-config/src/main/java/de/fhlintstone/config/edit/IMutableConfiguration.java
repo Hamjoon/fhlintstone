@@ -20,8 +20,10 @@
 package de.fhlintstone.config.edit;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
+import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import de.fhlintstone.config.api.IConfiguration;
+import de.fhlintstone.config.api.ISourceFHIRPackage;
 
 /**
  * The root of the mutable configuration model.
@@ -53,6 +55,44 @@ public interface IMutableConfiguration extends IConfiguration, IMutableCommentab
      * Removes the default target namespace, if set.
      */
     void clearDefaultNamespace();
+
+    /**
+     * The mutable view of {@link #getPackageSources()}.
+     *
+     * @return the package sources, in configured order
+     */
+    ImmutableList<IMutableSourceFHIRPackage> getMutablePackageSources();
+
+    /**
+     * Creates a new, empty package source, appends it, and returns a handle to fill it in.
+     *
+     * @return the newly created package source
+     */
+    IMutableSourceFHIRPackage addPackageSource();
+
+    /**
+     * Removes a package source.
+     *
+     * @param value the package source to remove; a no-op if it is not currently part of this
+     *     configuration
+     */
+    void removePackageSource(ISourceFHIRPackage value);
+
+    /**
+     * Removes all package sources.
+     */
+    void clearPackageSources();
+
+    /**
+     * Returns the mutable counterpart of a package source that is already part of this
+     * configuration's object graph.
+     *
+     * @param value the package source to look up
+     * @return the mutable handle for {@code value}
+     * @throws IllegalArgumentException if {@code value} is not part of this configuration's object
+     *     graph
+     */
+    IMutableSourceFHIRPackage toMutable(ISourceFHIRPackage value);
 
     /**
      * The persisted substitution variables, i.e. the {@code variables:} section of the configuration

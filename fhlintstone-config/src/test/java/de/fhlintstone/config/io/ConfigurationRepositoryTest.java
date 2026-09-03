@@ -25,6 +25,7 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 
 import ca.uhn.fhir.context.FhirVersionEnum;
 import de.fhlintstone.config.api.IConfiguration;
+import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -224,6 +225,30 @@ class ConfigurationRepositoryTest {
         assertThat(reloaded.getOutputPath()).isEqualTo("other-output");
         assertThat(reloaded.getFieldComment("outputPath")).contains("where generated code goes");
         assertThat(Files.readString(file, StandardCharsets.UTF_8)).contains("sourceFile: foo-bar.tgz");
+    }
+
+    @Test
+    void test_SaveThenLoad_RoundTripsEditedPackageSourcesList() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  packageSources:
+                    # the base FHIR package
+                    - sourceFile: hl7.fhir.r4.core.tgz
+                    - sourceFile: to-be-removed.tgz
+                """);
+        final var configuration = this.repository.load(file.toFile(), Map.of());
+        configuration.removePackageSource(configuration.getPackageSources().get(1));
+        configuration.addPackageSource().setSourceFile(new File("my-profile.tgz"));
+        this.repository.save(configuration, file.toFile());
+
+        final var reloaded = this.repository.load(file.toFile(), Map.of());
+        assertThat(reloaded.getPackageSources())
+                .extracting(source -> source.getSourceFile().orElseThrow().getPath())
+                .containsExactly("hl7.fhir.r4.core.tgz", "my-profile.tgz");
+        assertThat(reloaded.getPackageSources().get(0).getComment()).contains("the base FHIR package");
     }
 
     @Test
