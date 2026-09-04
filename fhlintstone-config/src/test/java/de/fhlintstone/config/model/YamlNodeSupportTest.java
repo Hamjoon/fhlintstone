@@ -41,7 +41,9 @@ class YamlNodeSupportTest {
 
     @Test
     void test_FindEntry_WithExistingKey_ReturnsTuple() {
-        final var mapping = compose("foo: bar\n");
+        final var mapping = compose("""
+                foo: bar
+                """);
         assertThat(YamlNodeSupport.findEntry(mapping, "foo"))
                 .isPresent()
                 .get()
@@ -51,25 +53,36 @@ class YamlNodeSupportTest {
 
     @Test
     void test_FindEntry_WithMissingKey_ReturnsEmpty() {
-        final var mapping = compose("foo: bar\n");
+        final var mapping = compose("""
+                foo: bar
+                """);
         assertThat(YamlNodeSupport.findEntry(mapping, "bogus")).isEmpty();
     }
 
     @Test
     void test_GetScalarValue_WithExistingScalarKey_ReturnsValue() {
-        final var mapping = compose("foo: bar\n");
+        final var mapping = compose("""
+                foo: bar
+                """);
         assertThat(YamlNodeSupport.getScalarValue(mapping, "foo")).contains("bar");
     }
 
     @Test
     void test_GetScalarValue_WithMissingKey_ReturnsEmpty() {
-        final var mapping = compose("foo: bar\n");
+        final var mapping = compose("""
+                foo: bar
+                """);
         assertThat(YamlNodeSupport.getScalarValue(mapping, "bogus")).isEmpty();
     }
 
     @Test
     void test_GetScalarValue_WithNonScalarValue_ReturnsEmpty() {
-        final var mapping = compose("foo:\n  - one\n  - two\n");
+        final var mapping =
+                compose("""
+                foo:
+                  - one
+                  - two
+                """);
         assertThat(YamlNodeSupport.getScalarValue(mapping, "foo")).isEmpty();
     }
 
@@ -92,7 +105,9 @@ class YamlNodeSupportTest {
 
     @Test
     void test_SetScalarValue_WithMissingKey_AppendsNewEntry() {
-        final var mapping = compose("foo: bar\n");
+        final var mapping = compose("""
+                foo: bar
+                """);
         YamlNodeSupport.setScalarValue(mapping, "newKey", "newValue");
         assertThat(YamlNodeSupport.getScalarValue(mapping, "foo")).contains("bar");
         assertThat(YamlNodeSupport.getScalarValue(mapping, "newKey")).contains("newValue");
@@ -100,7 +115,10 @@ class YamlNodeSupportTest {
 
     @Test
     void test_RemoveEntry_WithExistingKey_RemovesIt() {
-        final var mapping = compose("foo: bar\nbaz: qux\n");
+        final var mapping = compose("""
+                foo: bar
+                baz: qux
+                """);
         YamlNodeSupport.removeEntry(mapping, "foo");
         assertThat(YamlNodeSupport.findEntry(mapping, "foo")).isEmpty();
         assertThat(YamlNodeSupport.getScalarValue(mapping, "baz")).contains("qux");
@@ -108,14 +126,18 @@ class YamlNodeSupportTest {
 
     @Test
     void test_RemoveEntry_WithMissingKey_IsNoOp() {
-        final var mapping = compose("foo: bar\n");
+        final var mapping = compose("""
+                foo: bar
+                """);
         YamlNodeSupport.removeEntry(mapping, "bogus");
         assertThat(YamlNodeSupport.getScalarValue(mapping, "foo")).contains("bar");
     }
 
     @Test
     void test_GetComment_WithNoComment_ReturnsEmpty() {
-        final var mapping = compose("foo: bar\n");
+        final var mapping = compose("""
+                foo: bar
+                """);
         assertThat(YamlNodeSupport.getComment(
                         YamlNodeSupport.findEntry(mapping, "foo").orElseThrow().getKeyNode()))
                 .isEmpty();
@@ -136,7 +158,9 @@ class YamlNodeSupportTest {
 
     @Test
     void test_SetComment_WithMultilineText_RoundTripsThroughGetComment() {
-        final var mapping = compose("foo: bar\n");
+        final var mapping = compose("""
+                foo: bar
+                """);
         final var keyNode =
                 YamlNodeSupport.findEntry(mapping, "foo").orElseThrow().getKeyNode();
         YamlNodeSupport.setComment(keyNode, "line one\nline two");
@@ -158,7 +182,12 @@ class YamlNodeSupportTest {
 
     @Test
     void test_SetScalarValue_ThenRemoveEntry_LeavesOtherEntriesInOrder() {
-        final var mapping = compose("a: 1\nb: 2\nc: 3\n");
+        final var mapping =
+                compose("""
+                a: 1
+                b: 2
+                c: 3
+                """);
         YamlNodeSupport.setScalarValue(mapping, "b", "22");
         YamlNodeSupport.removeEntry(mapping, "a");
         assertThat(mapping.getValue())

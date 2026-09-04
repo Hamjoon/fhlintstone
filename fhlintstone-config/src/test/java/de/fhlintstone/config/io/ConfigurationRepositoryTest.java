@@ -247,6 +247,176 @@ class ConfigurationRepositoryTest {
     }
 
     @Test
+    void test_Load_WithStructureDefinitionMissingCanonicalURIField_ThrowsValidationException() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  structureDefinitions:
+                    - className: TheClass
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()))
+                .withMessageContaining("canonicalURI");
+    }
+
+    @Test
+    void test_Load_WithStructureDefinitionMissingClassNameField_ThrowsValidationException() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  structureDefinitions:
+                    - canonicalURI: http://foo.bar/sd
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()))
+                .withMessageContaining("className");
+    }
+
+    @Test
+    void test_Load_WithStructureDefinitionInvalidUri_ThrowsValidationException() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  structureDefinitions:
+                    - canonicalURI: "not a valid uri with spaces and no scheme<>"
+                      className: TheClass
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()));
+    }
+
+    @Test
+    void test_Load_WithStructureDefinitionInvalidInstantiation_ThrowsValidationException() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  structureDefinitions:
+                    - canonicalURI: http://foo.bar/sd
+                      className: TheClass
+                      instantiation: sungular
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()))
+                .withMessageContaining("instantiation");
+    }
+
+    @Test
+    void test_Load_WithNestedClassMissingElementIdField_ThrowsValidationException() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  structureDefinitions:
+                    - canonicalURI: http://foo.bar/sd
+                      className: TheClass
+                      nestedClasses:
+                        - className: ExtendedName
+                          superClass: org.hl7.fhir.r4.model.HumanName
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()))
+                .withMessageContaining("elementId");
+    }
+
+    @Test
+    void test_Load_WithNestedClassMissingSuperClassField_ThrowsValidationException() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  structureDefinitions:
+                    - canonicalURI: http://foo.bar/sd
+                      className: TheClass
+                      nestedClasses:
+                        - elementId: Patient.name
+                          className: ExtendedName
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()))
+                .withMessageContaining("superClass");
+    }
+
+    @Test
+    void test_Load_WithNestedClassInvalidSuperClass_ThrowsValidationException() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  structureDefinitions:
+                    - canonicalURI: http://foo.bar/sd
+                      className: TheClass
+                      nestedClasses:
+                        - elementId: Patient.name
+                          className: ExtendedName
+                          superClass: "not a valid java type name!"
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()))
+                .withMessageContaining("superClass");
+    }
+
+    @Test
+    void test_Load_WithNestedClassInvalidInstantiation_ThrowsValidationException() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  structureDefinitions:
+                    - canonicalURI: http://foo.bar/sd
+                      className: TheClass
+                      nestedClasses:
+                        - elementId: Patient.name
+                          className: ExtendedName
+                          superClass: org.hl7.fhir.r4.model.HumanName
+                          instantiation: sungular
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()))
+                .withMessageContaining("instantiation");
+    }
+
+    @Test
+    void test_SaveThenLoad_RoundTripsStructureDefinitionsWithQuotedNestedClassValues() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  structureDefinitions:
+                    - canonicalURI: http://foo.bar/sd
+                      className: PatientGeneral
+                      nestedClasses:
+                        - elementId: "Patient.link:duplicate"
+                          className: ExtendedLink
+                          superClass: "org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.Enumerations.AdministrativeGender>"
+                """);
+        final var configuration = this.repository.load(file.toFile(), Map.of());
+        final var structureDefinition = configuration.getStructureDefinitions().get(0);
+        assertThat(structureDefinition.getNestedClasses().get(0).getElementId()).isEqualTo("Patient.link:duplicate");
+        this.repository.save(configuration, file.toFile());
+
+        final var reloaded = this.repository.load(file.toFile(), Map.of());
+        final var reloadedNestedClass =
+                reloaded.getStructureDefinitions().get(0).getNestedClasses().get(0);
+        assertThat(reloadedNestedClass.getElementId()).isEqualTo("Patient.link:duplicate");
+        assertThat(reloadedNestedClass.getSuperClass())
+                .isEqualTo(
+                        "org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.Enumerations.AdministrativeGender>");
+    }
+
+    @Test
     void test_Load_WithYamlAnchor_ThrowsValidationException() throws Exception {
         final var file = writeFile(
                 """

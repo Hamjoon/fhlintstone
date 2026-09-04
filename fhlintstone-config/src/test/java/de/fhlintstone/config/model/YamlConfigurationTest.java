@@ -148,17 +148,117 @@ class YamlConfigurationTest {
     }
 
     @Test
-    void test_GetStructureDefinitions_IsPlaceholderForNow() {
+    void test_GetStructureDefinitions_WhenAbsent_IsEmpty() {
+        assertThat(load(MINIMAL).getStructureDefinitions()).isEmpty();
+    }
+
+    @Test
+    void test_GetStructureDefinitions_ReturnsConfiguredEntries() {
         final var configuration = load(
                 """
                 configuration:
                   fhirVersion: R4
                   outputPath: src-gen
                   structureDefinitions:
-                    - structureDefinition: http://foo.bar/sd
+                    - canonicalURI: http://foo.bar/sd
+                      className: TheFirstClass
+                    - canonicalURI: http://boo.far/sd
+                      className: TheSecondClass
+                """);
+        assertThat(configuration.getStructureDefinitions())
+                .extracting(rule -> rule.getClassName())
+                .containsExactly("TheFirstClass", "TheSecondClass");
+    }
+
+    @Test
+    void test_AddStructureDefinition_AppendsNewEntry() {
+        final var configuration = load(MINIMAL);
+        final var added = configuration.addStructureDefinition();
+        added.setCanonicalURI(URI.create("http://foo.bar/sd"));
+        added.setClassName("TheClass");
+        assertThat(configuration.getStructureDefinitions())
+                .extracting(rule -> rule.getClassName())
+                .containsExactly("TheClass");
+        assertThat(serialize(configuration)).contains("structureDefinitions:").contains("className: TheClass");
+    }
+
+    @Test
+    void test_RemoveStructureDefinition_RemovesMatchingEntry() {
+        final var configuration = load(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  structureDefinitions:
+                    - canonicalURI: http://foo.bar/sd
+                      className: TheFirstClass
+                    - canonicalURI: http://boo.far/sd
+                      className: TheSecondClass
+                """);
+        final var toRemove = configuration.getStructureDefinitions().get(0);
+        configuration.removeStructureDefinition(toRemove);
+        assertThat(configuration.getStructureDefinitions())
+                .extracting(rule -> rule.getClassName())
+                .containsExactly("TheSecondClass");
+    }
+
+    @Test
+    void test_ClearStructureDefinitions_RemovesAllEntries() {
+        final var configuration = load(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  structureDefinitions:
+                    - canonicalURI: http://foo.bar/sd
                       className: TheClass
                 """);
+        configuration.clearStructureDefinitions();
         assertThat(configuration.getStructureDefinitions()).isEmpty();
+    }
+
+    @Test
+    void test_ToMutable_WithStructureDefinitionFromThisGraph_ReturnsMutableHandle() {
+        final var configuration = load(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  structureDefinitions:
+                    - canonicalURI: http://foo.bar/sd
+                      className: TheClass
+                """);
+        final var readOnly = configuration.getStructureDefinitions().get(0);
+        final var mutable = configuration.toMutable(readOnly);
+        mutable.setClassName("ChangedClass");
+        assertThat(configuration.getStructureDefinitions())
+                .extracting(rule -> rule.getClassName())
+                .containsExactly("ChangedClass");
+    }
+
+    @Test
+    void test_ToMutable_WithForeignStructureDefinition_Throws() {
+        final var configuration = load(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  structureDefinitions:
+                    - canonicalURI: http://foo.bar/sd
+                      className: TheClass
+                """);
+        final var foreign =
+                load("""
+                        configuration:
+                          fhirVersion: R4
+                          outputPath: src-gen
+                          structureDefinitions:
+                            - canonicalURI: http://foo.bar/sd
+                              className: TheClass
+                        """)
+                        .getStructureDefinitions()
+                        .get(0);
+        assertThatIllegalArgumentException().isThrownBy(() -> configuration.toMutable(foreign));
     }
 
     @Test

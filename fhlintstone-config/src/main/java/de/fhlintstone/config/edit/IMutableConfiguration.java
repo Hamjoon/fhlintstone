@@ -24,6 +24,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import de.fhlintstone.config.api.IConfiguration;
 import de.fhlintstone.config.api.ISourceFHIRPackage;
+import de.fhlintstone.config.api.IStructureDefinitionRule;
 import de.fhlintstone.config.api.IValueSetRule;
 
 /**
@@ -132,6 +133,44 @@ public interface IMutableConfiguration extends IConfiguration, IMutableCommentab
      *     graph
      */
     IMutableValueSetRule toMutable(IValueSetRule value);
+
+    /**
+     * The mutable view of {@link #getStructureDefinitions()}.
+     *
+     * @return the StructureDefinition rules, in configured order
+     */
+    ImmutableList<IMutableStructureDefinitionRule> getMutableStructureDefinitions();
+
+    /**
+     * Creates a new, empty StructureDefinition rule, appends it, and returns a handle to fill it in.
+     *
+     * @return the newly created StructureDefinition rule
+     */
+    IMutableStructureDefinitionRule addStructureDefinition();
+
+    /**
+     * Removes a StructureDefinition rule.
+     *
+     * @param value the StructureDefinition rule to remove; a no-op if it is not currently part of
+     *     this configuration
+     */
+    void removeStructureDefinition(IStructureDefinitionRule value);
+
+    /**
+     * Removes all StructureDefinition rules.
+     */
+    void clearStructureDefinitions();
+
+    /**
+     * Returns the mutable counterpart of a StructureDefinition rule that is already part of this
+     * configuration's object graph.
+     *
+     * @param value the StructureDefinition rule to look up
+     * @return the mutable handle for {@code value}
+     * @throws IllegalArgumentException if {@code value} is not part of this configuration's object
+     *     graph
+     */
+    IMutableStructureDefinitionRule toMutable(IStructureDefinitionRule value);
 
     /**
      * The persisted substitution variables, i.e. the {@code variables:} section of the configuration

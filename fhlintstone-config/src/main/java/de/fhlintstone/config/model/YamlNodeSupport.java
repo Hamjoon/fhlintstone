@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import org.yaml.snakeyaml.DumperOptions.FlowStyle;
 import org.yaml.snakeyaml.DumperOptions.ScalarStyle;
 import org.yaml.snakeyaml.comments.CommentLine;
 import org.yaml.snakeyaml.comments.CommentType;
@@ -30,6 +31,7 @@ import org.yaml.snakeyaml.nodes.MappingNode;
 import org.yaml.snakeyaml.nodes.Node;
 import org.yaml.snakeyaml.nodes.NodeTuple;
 import org.yaml.snakeyaml.nodes.ScalarNode;
+import org.yaml.snakeyaml.nodes.SequenceNode;
 import org.yaml.snakeyaml.nodes.Tag;
 
 /**
@@ -87,6 +89,44 @@ final class YamlNodeSupport {
         final var tuples = new ArrayList<>(mapping.getValue());
         tuples.removeIf(tuple -> isKey(tuple.getKeyNode(), key));
         mapping.setValue(tuples);
+    }
+
+    /**
+     * The elements of the sequence named {@code key} directly below {@code parent} (e.g. {@code
+     * "packageSources"}, {@code "valueSets"}, {@code "structureDefinitions"}, {@code "nestedClasses"}),
+     * or an empty list if the section is absent.
+     */
+    static List<MappingNode> sequenceElements(MappingNode parent, String key) {
+        return sequenceNode(parent, key)
+                .map(sequenceNode -> sequenceNode.getValue().stream()
+                        .map(MappingNode.class::cast)
+                        .toList())
+                .orElseGet(List::of);
+    }
+
+    /**
+     * The sequence node named {@code key} directly below {@code parent}, if present and
+     * sequence-valued.
+     */
+    static Optional<SequenceNode> sequenceNode(MappingNode parent, String key) {
+        return findEntry(parent, key)
+                .map(NodeTuple::getValueNode)
+                .filter(SequenceNode.class::isInstance)
+                .map(SequenceNode.class::cast);
+    }
+
+    /**
+     * Returns the sequence node named {@code key} directly below {@code parent}, creating an empty
+     * one (and appending it to {@code parent}) if not yet present.
+     */
+    static SequenceNode ensureSequenceNode(MappingNode parent, String key) {
+        return sequenceNode(parent, key).orElseGet(() -> {
+            final var newSequenceNode = new SequenceNode(Tag.SEQ, new ArrayList<>(), FlowStyle.BLOCK);
+            final var tuples = new ArrayList<>(parent.getValue());
+            tuples.add(new NodeTuple(new ScalarNode(Tag.STR, key, null, null, ScalarStyle.PLAIN), newSequenceNode));
+            parent.setValue(tuples);
+            return newSequenceNode;
+        });
     }
 
     /**

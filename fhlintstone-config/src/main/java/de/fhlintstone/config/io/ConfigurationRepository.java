@@ -22,7 +22,9 @@ package de.fhlintstone.config.io;
 import ca.uhn.fhir.context.FhirVersionEnum;
 import com.google.common.collect.ImmutableSet;
 import de.fhlintstone.config.api.IConfiguration;
+import de.fhlintstone.config.api.StructureClassInstantiation;
 import de.fhlintstone.config.edit.IMutableConfiguration;
+import de.fhlintstone.config.edit.IMutableStructureDefinitionRule;
 import de.fhlintstone.config.model.YamlConfiguration;
 import java.io.File;
 import java.io.FileReader;
@@ -31,6 +33,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Supplier;
 import javax.inject.Named;
 import javax.inject.Singleton;
 import lombok.extern.slf4j.XSlf4j;
@@ -144,6 +147,7 @@ public class ConfigurationRepository implements IConfigurationRepository {
                             .formatted(fhirVersion, file, SUPPORTED_FHIR_VERSIONS)));
         }
         validateValueSets(configuration, file);
+        validateStructureDefinitions(configuration, file);
     }
 
     private void validateValueSets(YamlConfiguration configuration, File file) throws ConfigurationValidationException {
@@ -164,6 +168,71 @@ public class ConfigurationRepository implements IConfigurationRepository {
                 throw logger.throwing(new ConfigurationValidationException(
                         "'valueSets' entry %d in %s has an invalid 'canonicalURI' URI.".formatted(i, file), e));
             }
+        }
+    }
+
+    private void validateStructureDefinitions(YamlConfiguration configuration, File file)
+            throws ConfigurationValidationException {
+        final var structureDefinitions = configuration.getMutableStructureDefinitions();
+        for (var i = 0; i < structureDefinitions.size(); i++) {
+            final var structureDefinition = structureDefinitions.get(i);
+            final var location = "'structureDefinitions' entry %d in %s".formatted(i, file);
+            if (structureDefinition.getRawValue("canonicalURI").isEmpty()) {
+                throw logger.throwing(new ConfigurationValidationException(
+                        "%s is missing the required field 'canonicalURI'.".formatted(location)));
+            }
+            if (structureDefinition.getRawValue("className").isEmpty()) {
+                throw logger.throwing(new ConfigurationValidationException(
+                        "%s is missing the required field 'className'.".formatted(location)));
+            }
+            try {
+                structureDefinition.getCanonicalURI();
+            } catch (final IllegalArgumentException e) {
+                throw logger.throwing(new ConfigurationValidationException(
+                        "%s has an invalid 'canonicalURI' URI.".formatted(location), e));
+            }
+            validateInstantiation(structureDefinition::getInstantiation, location);
+            validateNestedClasses(structureDefinition, location);
+        }
+    }
+
+    private void validateNestedClasses(IMutableStructureDefinitionRule structureDefinition, String parentLocation)
+            throws ConfigurationValidationException {
+        final var nestedClasses = structureDefinition.getMutableNestedClasses();
+        for (var j = 0; j < nestedClasses.size(); j++) {
+            final var nestedClass = nestedClasses.get(j);
+            final var location = "'nestedClasses' entry %d of %s".formatted(j, parentLocation);
+            if (nestedClass.getRawValue("elementId").isEmpty()) {
+                throw logger.throwing(new ConfigurationValidationException(
+                        "%s is missing the required field 'elementId'.".formatted(location)));
+            }
+            if (nestedClass.getRawValue("className").isEmpty()) {
+                throw logger.throwing(new ConfigurationValidationException(
+                        "%s is missing the required field 'className'.".formatted(location)));
+            }
+            if (nestedClass.getRawValue("superClass").isEmpty()) {
+                throw logger.throwing(new ConfigurationValidationException(
+                        "%s is missing the required field 'superClass'.".formatted(location)));
+            }
+            try {
+                nestedClass.getSuperTypeName();
+            } catch (final IllegalStateException e) {
+                throw logger.throwing(new ConfigurationValidationException(
+                        "%s has an invalid 'superClass' value.".formatted(location), e));
+            }
+            validateInstantiation(nestedClass::getInstantiation, location);
+        }
+    }
+
+    private void validateInstantiation(Supplier<StructureClassInstantiation> getter, String location)
+            throws ConfigurationValidationException {
+        try {
+            getter.get();
+        } catch (final IllegalArgumentException e) {
+            throw logger.throwing(new ConfigurationValidationException(
+                    "%s has an invalid 'instantiation' value; valid values are abstract, default, builder."
+                            .formatted(location),
+                    e));
         }
     }
 

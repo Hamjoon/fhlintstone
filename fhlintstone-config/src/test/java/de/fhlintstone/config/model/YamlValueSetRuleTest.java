@@ -57,20 +57,32 @@ class YamlValueSetRuleTest {
 
     @Test
     void test_ImplementsIMutableValueSetRule() {
-        final var element = compose("canonicalURI: http://foo.bar/vs\nenumName: TheEnum\n");
+        final var element = compose(
+                """
+                canonicalURI: http://foo.bar/vs
+                enumName: TheEnum
+                """);
         assertThat(new YamlValueSetRule(element, owner(Map.of()))).isInstanceOf(IMutableValueSetRule.class);
     }
 
     @Test
     void test_GetCanonicalURI_ReturnsParsedAndSubstitutedURI() {
-        final var element = compose("canonicalURI: ${base}/vs\nenumName: TheEnum\n");
+        final var element = compose(
+                """
+                canonicalURI: ${base}/vs
+                enumName: TheEnum
+                """);
         final var rule = new YamlValueSetRule(element, owner(Map.of("base", "http://foo.bar")));
         assertThat(rule.getCanonicalURI()).isEqualTo(URI.create("http://foo.bar/vs"));
     }
 
     @Test
     void test_SetValueSet_WithReverseSubstitutionEnabled_ReplacesKnownValueWithPlaceholder() {
-        final var element = compose("canonicalURI: http://old.bar/vs\nenumName: TheEnum\n");
+        final var element = compose(
+                """
+                canonicalURI: http://old.bar/vs
+                enumName: TheEnum
+                """);
         final var rule = new YamlValueSetRule(element, owner(Map.of("base", "http://foo.bar")));
         rule.setCanonicalURI(URI.create("http://foo.bar/new"));
         assertThat(rule.getRawValue("canonicalURI")).contains("${base}/new");
@@ -78,14 +90,22 @@ class YamlValueSetRuleTest {
 
     @Test
     void test_GetTargetNamespace_WhenAbsent_IsEmpty() {
-        final var element = compose("canonicalURI: http://foo.bar/vs\nenumName: TheEnum\n");
+        final var element = compose(
+                """
+                canonicalURI: http://foo.bar/vs
+                enumName: TheEnum
+                """);
         final var rule = new YamlValueSetRule(element, owner(Map.of()));
         assertThat(rule.getTargetNamespace()).isEmpty();
     }
 
     @Test
     void test_SetAndClearTargetNamespace() {
-        final var element = compose("canonicalURI: http://foo.bar/vs\nenumName: TheEnum\n");
+        final var element = compose(
+                """
+                canonicalURI: http://foo.bar/vs
+                enumName: TheEnum
+                """);
         final var rule = new YamlValueSetRule(element, owner(Map.of()));
         rule.setTargetNamespace("foo.bar");
         assertThat(rule.getTargetNamespace()).contains("foo.bar");
@@ -95,14 +115,22 @@ class YamlValueSetRuleTest {
 
     @Test
     void test_GetEnumName_ReturnsSubstitutedValue() {
-        final var element = compose("canonicalURI: http://foo.bar/vs\nenumName: ${name}\n");
+        final var element = compose(
+                """
+                canonicalURI: http://foo.bar/vs
+                enumName: ${name}
+                """);
         final var rule = new YamlValueSetRule(element, owner(Map.of("name", "TheEnum")));
         assertThat(rule.getEnumName()).isEqualTo("TheEnum");
     }
 
     @Test
     void test_SetEnumName_ReplacesValue() {
-        final var element = compose("canonicalURI: http://foo.bar/vs\nenumName: OldName\n");
+        final var element = compose(
+                """
+                canonicalURI: http://foo.bar/vs
+                enumName: OldName
+                """);
         final var rule = new YamlValueSetRule(element, owner(Map.of()));
         rule.setEnumName("NewName");
         assertThat(rule.getEnumName()).isEqualTo("NewName");
@@ -110,35 +138,55 @@ class YamlValueSetRuleTest {
 
     @Test
     void test_GetRawValue_WithCanonicalURI_ReturnsRawValue() {
-        final var element = compose("canonicalURI: http://foo.bar/vs\nenumName: TheEnum\n");
+        final var element = compose(
+                """
+                canonicalURI: http://foo.bar/vs
+                enumName: TheEnum
+                """);
         final var rule = new YamlValueSetRule(element, owner(Map.of()));
         assertThat(rule.getRawValue("canonicalURI")).contains("http://foo.bar/vs");
     }
 
     @Test
     void test_GetRawValue_WithUnknownField_Throws() {
-        final var element = compose("canonicalURI: http://foo.bar/vs\nenumName: TheEnum\n");
+        final var element = compose(
+                """
+                canonicalURI: http://foo.bar/vs
+                enumName: TheEnum
+                """);
         final var rule = new YamlValueSetRule(element, owner(Map.of()));
         assertThatIllegalArgumentException().isThrownBy(() -> rule.getRawValue("valueSet"));
     }
 
     @Test
     void test_GetFieldComment_WithUnknownField_Throws() {
-        final var element = compose("canonicalURI: http://foo.bar/vs\nenumName: TheEnum\n");
+        final var element = compose(
+                """
+                canonicalURI: http://foo.bar/vs
+                enumName: TheEnum
+                """);
         final var rule = new YamlValueSetRule(element, owner(Map.of()));
         assertThatIllegalArgumentException().isThrownBy(() -> rule.getFieldComment("valueSet"));
     }
 
     @Test
     void test_SetFieldComment_OnUnsetField_Throws() {
-        final var element = compose("canonicalURI: http://foo.bar/vs\nenumName: TheEnum\n");
+        final var element = compose(
+                """
+                canonicalURI: http://foo.bar/vs
+                enumName: TheEnum
+                """);
         final var rule = new YamlValueSetRule(element, owner(Map.of()));
         assertThatIllegalStateException().isThrownBy(() -> rule.setFieldComment("targetNamespace", "x"));
     }
 
     @Test
     void test_SetAndGetFieldComment_OnSetField_RoundTrips() {
-        final var element = compose("canonicalURI: http://foo.bar/vs\nenumName: TheEnum\n");
+        final var element = compose(
+                """
+                canonicalURI: http://foo.bar/vs
+                enumName: TheEnum
+                """);
         final var rule = new YamlValueSetRule(element, owner(Map.of()));
         rule.setFieldComment("canonicalURI", "the ValueSet to generate");
         assertThat(rule.getFieldComment("canonicalURI")).contains("the ValueSet to generate");
@@ -146,8 +194,16 @@ class YamlValueSetRuleTest {
 
     @Test
     void test_EqualsContract() {
-        final var redElement = compose("canonicalURI: http://foo.bar/vs\nenumName: Foo\n");
-        final var blackElement = compose("canonicalURI: http://boo.far/vs\nenumName: Boo\n");
+        final var redElement = compose(
+                """
+                canonicalURI: http://foo.bar/vs
+                enumName: Foo
+                """);
+        final var blackElement = compose(
+                """
+                canonicalURI: http://boo.far/vs
+                enumName: Boo
+                """);
         final var redOwner = owner(Map.of());
         final var blackOwner = owner(Map.of("x", "y"));
         EqualsVerifier.forClass(YamlValueSetRule.class)
