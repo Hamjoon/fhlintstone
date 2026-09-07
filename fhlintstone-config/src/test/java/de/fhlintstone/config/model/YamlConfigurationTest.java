@@ -33,6 +33,7 @@ import nl.jqno.equalsverifier.EqualsVerifier;
 import nl.jqno.equalsverifier.Warning;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.slf4j.event.Level;
 import org.yaml.snakeyaml.DumperOptions;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
@@ -55,7 +56,10 @@ class YamlConfigurationTest {
         final var configNode = (MappingNode) configEntry.getValueNode();
         final var variablesEntry = findEntryOptional(root, "variables");
         final var variablesNode = variablesEntry == null ? null : (MappingNode) variablesEntry.getValueNode();
-        return new YamlConfiguration(root, configEntry.getKeyNode(), configNode, variablesNode, transientVariables);
+        final var loggingEntry = findEntryOptional(root, "logging");
+        final var loggingNode = loggingEntry == null ? null : (MappingNode) loggingEntry.getValueNode();
+        return new YamlConfiguration(
+                root, configEntry.getKeyNode(), configNode, variablesNode, loggingNode, transientVariables);
     }
 
     private static YamlConfiguration load(String yaml) {
@@ -525,6 +529,20 @@ class YamlConfigurationTest {
     }
 
     @Test
+    void test_SetFieldComment_OnVariablesField_RoundTripsThroughGetFieldComment() {
+        final var configuration = load(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                variables:
+                  sharedNamespace: bar.baz
+                """);
+        configuration.setFieldComment("variables", "shared substitution variables");
+        assertThat(configuration.getFieldComment("variables")).contains("shared substitution variables");
+    }
+
+    @Test
     void test_ClearFieldComment_RemovesExistingComment() {
         final var configuration = load(MINIMAL);
         configuration.setFieldComment("outputPath", "where generated code goes");
@@ -547,6 +565,38 @@ class YamlConfigurationTest {
     @Test
     void test_GetRawValue_WithNonSubstitutableField_Throws() {
         assertThatIllegalArgumentException().isThrownBy(() -> load(MINIMAL).getRawValue("packageSources"));
+    }
+
+    @Test
+    void test_GetLoggingConfig_WhenLoggingSectionAbsent_StillReturnsAConfig() {
+        final var configuration = load(MINIMAL);
+        assertThat(configuration.getLoggingConfig().getDefaultLevel()).isEqualTo(Level.INFO);
+        assertThat(configuration.getLoggingConfig().getClassLevels()).isEmpty();
+    }
+
+    @Test
+    void test_GetLoggingConfig_ReadsConfiguredSection() {
+        final var configuration = load(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                logging:
+                  defaultLevel: debug
+                  classLevels:
+                    de.fhlintstone.core.Processor: trace
+                """);
+        assertThat(configuration.getLoggingConfig().getDefaultLevel()).isEqualTo(Level.DEBUG);
+        assertThat(configuration.getLoggingConfig().getClassLevels())
+                .containsEntry("de.fhlintstone.core.Processor", Level.TRACE);
+    }
+
+    @Test
+    void test_GetLoggingConfig_SetDefaultLevel_CreatesLoggingSectionLazily() {
+        final var configuration = load(MINIMAL);
+        configuration.getLoggingConfig().setDefaultLevel(Level.WARN);
+        assertThat(configuration.getLoggingConfig().getDefaultLevel()).isEqualTo(Level.WARN);
+        assertThat(serialize(configuration)).contains("logging:").contains("defaultLevel: warn");
     }
 
     @Test
@@ -616,6 +666,35 @@ class YamlConfigurationTest {
     }
 
     @Test
+    void test_GetFhirVersion_WhenMissing_Throws() {
+        final var configuration =
+                load("""
+                configuration:
+                  outputPath: src-gen
+                """);
+        assertThatIllegalStateException().isThrownBy(configuration::getFhirVersion);
+    }
+
+    @Test
+    void test_GetOutputPath_WhenMissing_Throws() {
+        final var configuration =
+                load("""
+                configuration:
+                  fhirVersion: R4
+                """);
+        assertThatIllegalStateException().isThrownBy(configuration::getOutputPath);
+    }
+
+    @Test
+    void test_ClearTransientVariables_RemovesAllEntries() {
+        final var configuration = load(MINIMAL);
+        configuration.setTransientVariable("a", "one");
+        configuration.setTransientVariable("b", "two");
+        configuration.clearTransientVariables();
+        assertThat(configuration.getTransientVariables()).isEmpty();
+    }
+
+    @Test
     void test_GetVariables_TransientOverridesPersistedOnCollision() {
         final var configuration = load(
                 """
@@ -645,7 +724,7 @@ class YamlConfigurationTest {
                 """);
         EqualsVerifier.forClass(YamlConfiguration.class)
                 .withPrefabValues(MappingNode.class, redRoot, blackRoot)
-                .withIgnoredFields("configurationKeyNode", "configurationNode", "variablesNode")
+                .withIgnoredFields("configurationKeyNode", "configurationNode", "variablesNode", "loggingNode")
                 .suppress(Warning.NONFINAL_FIELDS)
                 .verify();
     }

@@ -20,7 +20,9 @@
 package de.fhlintstone.config.model;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 import org.yaml.snakeyaml.DumperOptions.FlowStyle;
@@ -127,6 +129,46 @@ final class YamlNodeSupport {
             parent.setValue(tuples);
             return newSequenceNode;
         });
+    }
+
+    /**
+     * The mapping node named {@code key} directly below {@code parent}, if present and
+     * mapping-valued (e.g. {@code "classLevels"} within a {@code logging:} section).
+     */
+    static Optional<MappingNode> mappingNode(MappingNode parent, String key) {
+        return findEntry(parent, key)
+                .map(NodeTuple::getValueNode)
+                .filter(MappingNode.class::isInstance)
+                .map(MappingNode.class::cast);
+    }
+
+    /**
+     * Returns the mapping node named {@code key} directly below {@code parent}, creating an empty
+     * one (and appending it to {@code parent}) if not yet present.
+     */
+    static MappingNode ensureMappingNode(MappingNode parent, String key) {
+        return mappingNode(parent, key).orElseGet(() -> {
+            final var newMappingNode = new MappingNode(Tag.MAP, new ArrayList<>(), FlowStyle.BLOCK);
+            final var tuples = new ArrayList<>(parent.getValue());
+            tuples.add(new NodeTuple(new ScalarNode(Tag.STR, key, null, null, ScalarStyle.PLAIN), newMappingNode));
+            parent.setValue(tuples);
+            return newMappingNode;
+        });
+    }
+
+    /**
+     * Reads every scalar-to-scalar entry of {@code mapping} into a raw (not variable-substituted)
+     * {@code String} map, in document order. Non-scalar entries are ignored.
+     */
+    static Map<String, String> scalarEntries(MappingNode mapping) {
+        final var result = new LinkedHashMap<String, String>();
+        for (final var tuple : mapping.getValue()) {
+            if (tuple.getKeyNode() instanceof ScalarNode keyNode
+                    && tuple.getValueNode() instanceof ScalarNode valueNode) {
+                result.put(keyNode.getValue(), valueNode.getValue());
+            }
+        }
+        return result;
     }
 
     /**

@@ -22,6 +22,8 @@ package de.fhlintstone.config.model;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.StringReader;
+import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.LoaderOptions;
@@ -195,5 +197,98 @@ class YamlNodeSupportTest {
                 .extracting(node -> ((ScalarNode) node).getValue())
                 .containsExactly("b", "c");
         assertThat(YamlNodeSupport.getScalarValue(mapping, "b")).contains("22");
+    }
+
+    @Test
+    void test_MappingNode_WithExistingMappingValue_ReturnsIt() {
+        final var mapping = compose("""
+                foo:
+                  bar: baz
+                """);
+        assertThat(YamlNodeSupport.mappingNode(mapping, "foo"))
+                .isPresent()
+                .get()
+                .extracting(node -> YamlNodeSupport.getScalarValue(node, "bar"))
+                .isEqualTo(Optional.of("baz"));
+    }
+
+    @Test
+    void test_MappingNode_WithMissingKey_ReturnsEmpty() {
+        final var mapping = compose("""
+                foo: bar
+                """);
+        assertThat(YamlNodeSupport.mappingNode(mapping, "bogus")).isEmpty();
+    }
+
+    @Test
+    void test_MappingNode_WithNonMappingValue_ReturnsEmpty() {
+        final var mapping = compose("""
+                foo: bar
+                """);
+        assertThat(YamlNodeSupport.mappingNode(mapping, "foo")).isEmpty();
+    }
+
+    @Test
+    void test_EnsureMappingNode_WithExistingMappingValue_ReturnsItUnchanged() {
+        final var mapping = compose("""
+                foo:
+                  bar: baz
+                """);
+        final var existing = YamlNodeSupport.mappingNode(mapping, "foo").orElseThrow();
+        assertThat(YamlNodeSupport.ensureMappingNode(mapping, "foo")).isSameAs(existing);
+    }
+
+    @Test
+    void test_EnsureMappingNode_WithMissingKey_CreatesEmptyMappingAndAppendsIt() {
+        final var mapping = compose("""
+                foo: bar
+                """);
+        final var created = YamlNodeSupport.ensureMappingNode(mapping, "newSection");
+        assertThat(created.getValue()).isEmpty();
+        assertThat(YamlNodeSupport.mappingNode(mapping, "newSection")).contains(created);
+        assertThat(YamlNodeSupport.getScalarValue(mapping, "foo")).contains("bar");
+    }
+
+    @Test
+    void test_EnsureMappingNode_CalledTwice_ReturnsSameInstance() {
+        final var mapping = compose("""
+                foo: bar
+                """);
+        final var first = YamlNodeSupport.ensureMappingNode(mapping, "newSection");
+        final var second = YamlNodeSupport.ensureMappingNode(mapping, "newSection");
+        assertThat(second).isSameAs(first);
+    }
+
+    @Test
+    void test_ScalarEntries_ReadsAllScalarToScalarEntriesInOrder() {
+        final var mapping =
+                compose("""
+                a: one
+                b: two
+                c: three
+                """);
+        assertThat(YamlNodeSupport.scalarEntries(mapping))
+                .containsExactly(Map.entry("a", "one"), Map.entry("b", "two"), Map.entry("c", "three"));
+    }
+
+    @Test
+    void test_ScalarEntries_WithEmptyMapping_ReturnsEmptyMap() {
+        final var mapping = compose("{}\n");
+        assertThat(YamlNodeSupport.scalarEntries(mapping)).isEmpty();
+    }
+
+    @Test
+    void test_ScalarEntries_IgnoresNonScalarValuedEntries() {
+        final var mapping = compose(
+                """
+                a: one
+                b:
+                  - nested
+                  - list
+                c: three
+                """);
+        assertThat(YamlNodeSupport.scalarEntries(mapping))
+                .containsExactly(Map.entry("a", "one"), Map.entry("c", "three"))
+                .doesNotContainKey("b");
     }
 }

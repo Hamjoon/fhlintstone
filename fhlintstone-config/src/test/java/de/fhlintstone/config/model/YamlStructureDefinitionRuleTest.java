@@ -21,6 +21,7 @@ package de.fhlintstone.config.model;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+import static org.assertj.core.api.Assertions.assertThatIllegalStateException;
 
 import de.fhlintstone.config.api.StructureClassInstantiation;
 import de.fhlintstone.config.edit.IMutableStructureDefinitionRule;
@@ -33,6 +34,8 @@ import org.junit.jupiter.api.Test;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.nodes.MappingNode;
+import org.yaml.snakeyaml.nodes.ScalarNode;
+import org.yaml.snakeyaml.nodes.SequenceNode;
 
 @Tag("UnitTest")
 class YamlStructureDefinitionRuleTest {
@@ -52,7 +55,12 @@ class YamlStructureDefinitionRuleTest {
                 """);
         final var configEntry = root.getValue().get(0);
         return new YamlConfiguration(
-                root, configEntry.getKeyNode(), (MappingNode) configEntry.getValueNode(), null, transientVariables);
+                root,
+                configEntry.getKeyNode(),
+                (MappingNode) configEntry.getValueNode(),
+                null,
+                null,
+                transientVariables);
     }
 
     private static final String MINIMAL_ELEMENT = "canonicalURI: http://foo.bar/sd\nclassName: TheClass\n";
@@ -69,6 +77,15 @@ class YamlStructureDefinitionRuleTest {
         final var element = compose(MINIMAL_ELEMENT);
         final var rule = new YamlStructureDefinitionRule(element, owner(Map.of()));
         assertThat(rule.getCanonicalURI()).isEqualTo(URI.create("http://foo.bar/sd"));
+    }
+
+    @Test
+    void test_GetCanonicalURI_WhenMissing_Throws() {
+        final var element = compose("""
+                className: TheClass
+                """);
+        final var rule = new YamlStructureDefinitionRule(element, owner(Map.of()));
+        assertThatIllegalStateException().isThrownBy(rule::getCanonicalURI);
     }
 
     @Test
@@ -261,6 +278,107 @@ class YamlStructureDefinitionRuleTest {
         final var element = compose(MINIMAL_ELEMENT);
         final var rule = new YamlStructureDefinitionRule(element, owner(Map.of()));
         assertThatIllegalArgumentException().isThrownBy(() -> rule.getRawValue("nestedClasses"));
+    }
+
+    @Test
+    void test_GetComment_WhenNoCommentPresent_IsEmpty() {
+        final var element = compose(MINIMAL_ELEMENT);
+        final var rule = new YamlStructureDefinitionRule(element, owner(Map.of()));
+        assertThat(rule.getComment()).isEmpty();
+    }
+
+    @Test
+    void test_GetComment_OnEmptyElement_IsEmpty() {
+        final var element = compose("{}\n");
+        final var rule = new YamlStructureDefinitionRule(element, owner(Map.of()));
+        assertThat(rule.getComment()).isEmpty();
+    }
+
+    @Test
+    void test_SetAndClearComment_RoundTripsThroughGetComment() {
+        final var element = compose(MINIMAL_ELEMENT);
+        final var rule = new YamlStructureDefinitionRule(element, owner(Map.of()));
+        rule.setComment("a comment");
+        assertThat(rule.getComment()).contains("a comment");
+        rule.clearComment();
+        assertThat(rule.getComment()).isEmpty();
+    }
+
+    @Test
+    void test_GetComment_FallsBackToFirstChildKeyNode() {
+        final var root = compose(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  structureDefinitions:
+                    # a structure definition comment
+                    - canonicalURI: http://foo.bar/sd
+                      className: TheClass
+                """);
+        final var configNode = (MappingNode) root.getValue().get(0).getValueNode();
+        final var structureDefinitionsEntry = configNode.getValue().stream()
+                .filter(tuple -> ((ScalarNode) tuple.getKeyNode()).getValue().equals("structureDefinitions"))
+                .findFirst()
+                .orElseThrow();
+        final var sequenceNode = (SequenceNode) structureDefinitionsEntry.getValueNode();
+        final var elementNode = (MappingNode) sequenceNode.getValue().get(0);
+        final var rule = new YamlStructureDefinitionRule(elementNode, owner(Map.of()));
+        assertThat(rule.getComment()).contains("a structure definition comment");
+        assertThat(rule.getFieldComment("canonicalURI")).contains("a structure definition comment");
+    }
+
+    @Test
+    void test_GetFieldComment_WithValidUnsetField_IsEmpty() {
+        final var element = compose(MINIMAL_ELEMENT);
+        final var rule = new YamlStructureDefinitionRule(element, owner(Map.of()));
+        assertThat(rule.getFieldComment("targetNamespace")).isEmpty();
+    }
+
+    @Test
+    void test_GetFieldComment_WithUnknownField_Throws() {
+        final var element = compose(MINIMAL_ELEMENT);
+        final var rule = new YamlStructureDefinitionRule(element, owner(Map.of()));
+        assertThatIllegalArgumentException().isThrownBy(() -> rule.getFieldComment("bogus"));
+    }
+
+    @Test
+    void test_SetFieldComment_OnSetField_RoundTripsThroughGetFieldComment() {
+        final var element = compose(MINIMAL_ELEMENT);
+        final var rule = new YamlStructureDefinitionRule(element, owner(Map.of()));
+        rule.setFieldComment("className", "the class name");
+        assertThat(rule.getFieldComment("className")).contains("the class name");
+    }
+
+    @Test
+    void test_SetFieldComment_OnUnsetField_Throws() {
+        final var element = compose(MINIMAL_ELEMENT);
+        final var rule = new YamlStructureDefinitionRule(element, owner(Map.of()));
+        assertThatIllegalStateException().isThrownBy(() -> rule.setFieldComment("targetNamespace", "x"));
+    }
+
+    @Test
+    void test_ClearFieldComment_RemovesExistingComment() {
+        final var element = compose(MINIMAL_ELEMENT);
+        final var rule = new YamlStructureDefinitionRule(element, owner(Map.of()));
+        rule.setFieldComment("className", "the class name");
+        rule.clearFieldComment("className");
+        assertThat(rule.getFieldComment("className")).isEmpty();
+    }
+
+    @Test
+    void test_ClearFieldComment_OnUnsetField_IsNoOp() {
+        final var element = compose(MINIMAL_ELEMENT);
+        final var rule = new YamlStructureDefinitionRule(element, owner(Map.of()));
+        rule.clearFieldComment("targetNamespace");
+        assertThat(rule.getFieldComment("targetNamespace")).isEmpty();
+    }
+
+    @Test
+    void test_ClearFieldComment_WithUnknownField_Throws() {
+        final var element = compose(MINIMAL_ELEMENT);
+        final var rule = new YamlStructureDefinitionRule(element, owner(Map.of()));
+        assertThatIllegalArgumentException().isThrownBy(() -> rule.clearFieldComment("bogus"));
     }
 
     @Test

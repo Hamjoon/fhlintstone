@@ -52,7 +52,12 @@ class YamlSourceFHIRPackageTest {
                 """);
         final var configEntry = root.getValue().get(0);
         return new YamlConfiguration(
-                root, configEntry.getKeyNode(), (MappingNode) configEntry.getValueNode(), null, transientVariables);
+                root,
+                configEntry.getKeyNode(),
+                (MappingNode) configEntry.getValueNode(),
+                null,
+                null,
+                transientVariables);
     }
 
     private static MappingNode element(String yaml) {
@@ -135,6 +140,48 @@ class YamlSourceFHIRPackageTest {
         final var element = element("sourceFile: foo-bar.tgz\n");
         final var packageSource = new YamlSourceFHIRPackage(element, owner(Map.of()));
         assertThatIllegalArgumentException().isThrownBy(() -> packageSource.getFieldComment("bogus"));
+    }
+
+    @Test
+    void test_SetFieldComment_OnSetField_RoundTripsThroughGetFieldComment() {
+        final var element = element("sourceFile: foo-bar.tgz\n");
+        final var packageSource = new YamlSourceFHIRPackage(element, owner(Map.of()));
+        packageSource.setFieldComment("sourceFile", "the package archive to load");
+        assertThat(packageSource.getFieldComment("sourceFile")).contains("the package archive to load");
+    }
+
+    @Test
+    void test_SetFieldComment_WithSourceFileNotYetSet_StillSucceeds() {
+        // Unlike the other Rule classes, sourceFile is this element's only field, so its comment
+        // shares the element's own node regardless of whether sourceFile itself has a value yet.
+        final var element = element("{}\n");
+        final var packageSource = new YamlSourceFHIRPackage(element, owner(Map.of()));
+        packageSource.setFieldComment("sourceFile", "the package archive to load");
+        assertThat(packageSource.getFieldComment("sourceFile")).contains("the package archive to load");
+    }
+
+    @Test
+    void test_ClearFieldComment_RemovesExistingComment() {
+        final var element = element("sourceFile: foo-bar.tgz\n");
+        final var packageSource = new YamlSourceFHIRPackage(element, owner(Map.of()));
+        packageSource.setFieldComment("sourceFile", "the package archive to load");
+        packageSource.clearFieldComment("sourceFile");
+        assertThat(packageSource.getFieldComment("sourceFile")).isEmpty();
+    }
+
+    @Test
+    void test_ClearFieldComment_OnUnsetField_IsNoOp() {
+        final var element = element("{}\n");
+        final var packageSource = new YamlSourceFHIRPackage(element, owner(Map.of()));
+        packageSource.clearFieldComment("sourceFile");
+        assertThat(packageSource.getFieldComment("sourceFile")).isEmpty();
+    }
+
+    @Test
+    void test_ClearFieldComment_WithUnknownField_Throws() {
+        final var element = element("sourceFile: foo-bar.tgz\n");
+        final var packageSource = new YamlSourceFHIRPackage(element, owner(Map.of()));
+        assertThatIllegalArgumentException().isThrownBy(() -> packageSource.clearFieldComment("bogus"));
     }
 
     @Test

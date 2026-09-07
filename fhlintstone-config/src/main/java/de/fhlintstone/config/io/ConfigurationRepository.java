@@ -31,6 +31,8 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Supplier;
@@ -38,6 +40,8 @@ import javax.inject.Named;
 import javax.inject.Singleton;
 import lombok.extern.slf4j.XSlf4j;
 import org.yaml.snakeyaml.DumperOptions;
+import org.yaml.snakeyaml.DumperOptions.FlowStyle;
+import org.yaml.snakeyaml.DumperOptions.ScalarStyle;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.nodes.MappingNode;
@@ -45,6 +49,7 @@ import org.yaml.snakeyaml.nodes.Node;
 import org.yaml.snakeyaml.nodes.NodeTuple;
 import org.yaml.snakeyaml.nodes.ScalarNode;
 import org.yaml.snakeyaml.nodes.SequenceNode;
+import org.yaml.snakeyaml.nodes.Tag;
 
 /**
  * Default implementation of {@link IConfigurationRepository}, based on SnakeYAML's comment-preserving
@@ -89,6 +94,11 @@ public class ConfigurationRepository implements IConfigurationRepository {
                 .filter(MappingNode.class::isInstance)
                 .map(MappingNode.class::cast)
                 .orElse(null);
+        final var loggingNode = findEntry(rootMapping, "logging")
+                .map(NodeTuple::getValueNode)
+                .filter(MappingNode.class::isInstance)
+                .map(MappingNode.class::cast)
+                .orElse(null);
         final var effectiveTransientVariables =
                 transientVariables == null ? Map.<String, String>of() : transientVariables;
 
@@ -97,9 +107,59 @@ public class ConfigurationRepository implements IConfigurationRepository {
                 configurationEntry.getKeyNode(),
                 configurationNode,
                 variablesNode,
+                loggingNode,
                 effectiveTransientVariables);
         validate(configuration, configurationNode, file);
         return logger.exit(configuration);
+    }
+
+    @Override
+    public IMutableConfiguration toMutable(IConfiguration source) {
+        logger.entry(source);
+        final var rootNode = new MappingNode(Tag.MAP, new ArrayList<>(), FlowStyle.BLOCK);
+        final var configurationKeyNode = new ScalarNode(Tag.STR, "configuration", null, null, ScalarStyle.PLAIN);
+        final var configurationNode = new MappingNode(Tag.MAP, new ArrayList<>(), FlowStyle.BLOCK);
+        rootNode.setValue(new ArrayList<>(List.of(new NodeTuple(configurationKeyNode, configurationNode))));
+
+        final var copy = new YamlConfiguration(rootNode, configurationKeyNode, configurationNode, null, null, Map.of());
+        copy.setReverseSubstitutionEnabled(false);
+
+        copy.setFhirVersion(source.getFhirVersion());
+        copy.setOutputPath(source.getOutputPath());
+        source.getDefaultNamespace().ifPresent(copy::setDefaultNamespace);
+
+        for (final var packageSource : source.getPackageSources()) {
+            final var target = copy.addPackageSource();
+            packageSource.getSourceFile().ifPresent(target::setSourceFile);
+        }
+        for (final var valueSet : source.getValueSets()) {
+            final var target = copy.addValueSet();
+            target.setCanonicalURI(valueSet.getCanonicalURI());
+            valueSet.getTargetNamespace().ifPresent(target::setTargetNamespace);
+            target.setEnumName(valueSet.getEnumName());
+        }
+        for (final var structureDefinition : source.getStructureDefinitions()) {
+            final var target = copy.addStructureDefinition();
+            target.setCanonicalURI(structureDefinition.getCanonicalURI());
+            structureDefinition.getTargetNamespace().ifPresent(target::setTargetNamespace);
+            target.setClassName(structureDefinition.getClassName());
+            target.setInstantiation(structureDefinition.getInstantiation());
+            target.setUseVersion(structureDefinition.useVersion());
+            for (final var nestedClass : structureDefinition.getNestedClasses()) {
+                final var nestedTarget = target.addNestedClass();
+                nestedTarget.setElementId(nestedClass.getElementId());
+                nestedTarget.setClassName(nestedClass.getClassName());
+                nestedTarget.setSuperClass(nestedClass.getSuperClass());
+                nestedTarget.setInstantiation(nestedClass.getInstantiation());
+            }
+        }
+        source.getVariables().forEach(copy::setPersistedVariable);
+        final var loggingConfig = copy.getLoggingConfig();
+        loggingConfig.setDefaultLevel(source.getLoggingConfig().getDefaultLevel());
+        source.getLoggingConfig().getClassLevels().forEach(loggingConfig::setClassLevel);
+
+        copy.setReverseSubstitutionEnabled(true);
+        return logger.exit(copy);
     }
 
     @Override
@@ -148,6 +208,26 @@ public class ConfigurationRepository implements IConfigurationRepository {
         }
         validateValueSets(configuration, file);
         validateStructureDefinitions(configuration, file);
+        validateLogging(configuration, file);
+    }
+
+    private void validateLogging(YamlConfiguration configuration, File file) throws ConfigurationValidationException {
+        try {
+            configuration.getLoggingConfig().getDefaultLevel();
+        } catch (final IllegalArgumentException e) {
+            throw logger.throwing(new ConfigurationValidationException(
+                    "The 'logging' section in %s has an invalid 'defaultLevel' value; valid values are error, warn, info, debug, trace."
+                            .formatted(file),
+                    e));
+        }
+        try {
+            configuration.getLoggingConfig().getClassLevels();
+        } catch (final IllegalArgumentException e) {
+            throw logger.throwing(new ConfigurationValidationException(
+                    "The 'logging' section in %s contains an invalid class log level value; valid values are error, warn, info, debug, trace."
+                            .formatted(file),
+                    e));
+        }
     }
 
     private void validateValueSets(YamlConfiguration configuration, File file) throws ConfigurationValidationException {

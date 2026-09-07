@@ -33,6 +33,14 @@ import de.fhlintstone.config.api.IValueSetRule;
 public interface IMutableConfiguration extends IConfiguration, IMutableCommentable, IMutableSubstitutable {
 
     /**
+     * The mutable view of the logging configuration section.
+     *
+     * @return the logging configuration
+     */
+    @Override
+    IMutableLoggingConfig getLoggingConfig();
+
+    /**
      * Sets the FHIR version to generate code for.
      *
      * @param value the FHIR version

@@ -27,6 +27,7 @@ import de.fhlintstone.config.api.ISourceFHIRPackage;
 import de.fhlintstone.config.api.IStructureDefinitionRule;
 import de.fhlintstone.config.api.IValueSetRule;
 import de.fhlintstone.config.edit.IMutableConfiguration;
+import de.fhlintstone.config.edit.IMutableLoggingConfig;
 import de.fhlintstone.config.edit.IMutableSourceFHIRPackage;
 import de.fhlintstone.config.edit.IMutableStructureDefinitionRule;
 import de.fhlintstone.config.edit.IMutableValueSetRule;
@@ -72,6 +73,7 @@ public final class YamlConfiguration implements IMutableConfiguration {
     private final Node configurationKeyNode;
     private final MappingNode configurationNode;
     private MappingNode variablesNode;
+    private MappingNode loggingNode;
 
     @EqualsAndHashCode.Include
     private final Map<String, String> transientVariables;
@@ -88,6 +90,8 @@ public final class YamlConfiguration implements IMutableConfiguration {
      * @param configurationNode the value node of the {@code configuration:} entry
      * @param variablesNode the value node of the {@code variables:} entry, or {@code null} if the
      *     document has no such section
+     * @param loggingNode the value node of the {@code logging:} entry, or {@code null} if the
+     *     document has no such section
      * @param transientVariables externally supplied variables, never persisted
      */
     public YamlConfiguration(
@@ -95,11 +99,13 @@ public final class YamlConfiguration implements IMutableConfiguration {
             Node configurationKeyNode,
             MappingNode configurationNode,
             MappingNode variablesNode,
+            MappingNode loggingNode,
             Map<String, String> transientVariables) {
         this.rootNode = rootNode;
         this.configurationKeyNode = configurationKeyNode;
         this.configurationNode = configurationNode;
         this.variablesNode = variablesNode;
+        this.loggingNode = loggingNode;
         this.transientVariables = new LinkedHashMap<>(transientVariables);
     }
 
@@ -280,6 +286,11 @@ public final class YamlConfiguration implements IMutableConfiguration {
     }
 
     @Override
+    public IMutableLoggingConfig getLoggingConfig() {
+        return new YamlLoggingConfig(this);
+    }
+
+    @Override
     public ImmutableMap<String, String> getVariables() {
         final var effective = new LinkedHashMap<>(getPersistedVariables());
         effective.putAll(this.transientVariables);
@@ -410,17 +421,7 @@ public final class YamlConfiguration implements IMutableConfiguration {
     }
 
     private Map<String, String> readPersistedVariablesRaw() {
-        if (this.variablesNode == null) {
-            return Map.of();
-        }
-        final var result = new LinkedHashMap<String, String>();
-        for (final var tuple : this.variablesNode.getValue()) {
-            if (tuple.getKeyNode() instanceof ScalarNode keyNode
-                    && tuple.getValueNode() instanceof ScalarNode valueNode) {
-                result.put(keyNode.getValue(), valueNode.getValue());
-            }
-        }
-        return result;
+        return this.variablesNode == null ? Map.of() : YamlNodeSupport.scalarEntries(this.variablesNode);
     }
 
     private MappingNode ensureVariablesNode() {
@@ -432,6 +433,40 @@ public final class YamlConfiguration implements IMutableConfiguration {
             this.rootNode.setValue(tuples);
         }
         return this.variablesNode;
+    }
+
+    /**
+     * The value node of the {@code logging:} entry, if the document has one.
+     */
+    Optional<MappingNode> loggingNode() {
+        return Optional.ofNullable(this.loggingNode);
+    }
+
+    /**
+     * Returns the value node of the {@code logging:} entry, creating an empty section (and
+     * appending it to the root document) if not yet present.
+     */
+    MappingNode ensureLoggingNode() {
+        if (this.loggingNode == null) {
+            this.loggingNode = YamlNodeSupport.ensureMappingNode(this.rootNode, "logging");
+        }
+        return this.loggingNode;
+    }
+
+    /**
+     * The key node of the {@code logging:} entry, if the document has one.
+     */
+    Optional<Node> loggingKeyNode() {
+        return YamlNodeSupport.findEntry(this.rootNode, "logging").map(NodeTuple::getKeyNode);
+    }
+
+    /**
+     * Returns the key node of the {@code logging:} entry, creating an empty section if not yet
+     * present.
+     */
+    Node ensureLoggingKeyNode() {
+        ensureLoggingNode();
+        return loggingKeyNode().orElseThrow();
     }
 
     private void validateFieldName(String fieldName) {

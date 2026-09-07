@@ -52,7 +52,12 @@ class YamlValueSetRuleTest {
                 """);
         final var configEntry = root.getValue().get(0);
         return new YamlConfiguration(
-                root, configEntry.getKeyNode(), (MappingNode) configEntry.getValueNode(), null, transientVariables);
+                root,
+                configEntry.getKeyNode(),
+                (MappingNode) configEntry.getValueNode(),
+                null,
+                null,
+                transientVariables);
     }
 
     @Test
@@ -190,6 +195,83 @@ class YamlValueSetRuleTest {
         final var rule = new YamlValueSetRule(element, owner(Map.of()));
         rule.setFieldComment("canonicalURI", "the ValueSet to generate");
         assertThat(rule.getFieldComment("canonicalURI")).contains("the ValueSet to generate");
+    }
+
+    @Test
+    void test_ClearFieldComment_RemovesExistingComment() {
+        final var element = compose(
+                """
+                canonicalURI: http://foo.bar/vs
+                enumName: TheEnum
+                """);
+        final var rule = new YamlValueSetRule(element, owner(Map.of()));
+        rule.setFieldComment("canonicalURI", "the ValueSet to generate");
+        rule.clearFieldComment("canonicalURI");
+        assertThat(rule.getFieldComment("canonicalURI")).isEmpty();
+    }
+
+    @Test
+    void test_ClearFieldComment_OnUnsetField_IsNoOp() {
+        final var element = compose(
+                """
+                canonicalURI: http://foo.bar/vs
+                enumName: TheEnum
+                """);
+        final var rule = new YamlValueSetRule(element, owner(Map.of()));
+        rule.clearFieldComment("targetNamespace");
+        assertThat(rule.getFieldComment("targetNamespace")).isEmpty();
+    }
+
+    @Test
+    void test_ClearFieldComment_WithUnknownField_Throws() {
+        final var element = compose(
+                """
+                canonicalURI: http://foo.bar/vs
+                enumName: TheEnum
+                """);
+        final var rule = new YamlValueSetRule(element, owner(Map.of()));
+        assertThatIllegalArgumentException().isThrownBy(() -> rule.clearFieldComment("valueSet"));
+    }
+
+    @Test
+    void test_GetComment_WhenNoCommentPresent_IsEmpty() {
+        final var element = compose(
+                """
+                canonicalURI: http://foo.bar/vs
+                enumName: TheEnum
+                """);
+        final var rule = new YamlValueSetRule(element, owner(Map.of()));
+        assertThat(rule.getComment()).isEmpty();
+    }
+
+    @Test
+    void test_GetComment_OnEmptyElement_IsEmpty() {
+        final var element = compose("{}\n");
+        final var rule = new YamlValueSetRule(element, owner(Map.of()));
+        assertThat(rule.getComment()).isEmpty();
+    }
+
+    @Test
+    void test_SetAndClearComment_RoundTripsThroughGetComment() {
+        final var element = compose(
+                """
+                canonicalURI: http://foo.bar/vs
+                enumName: TheEnum
+                """);
+        final var rule = new YamlValueSetRule(element, owner(Map.of()));
+        rule.setComment("a comment");
+        assertThat(rule.getComment()).contains("a comment");
+        rule.clearComment();
+        assertThat(rule.getComment()).isEmpty();
+    }
+
+    @Test
+    void test_GetCanonicalURI_WhenMissing_Throws() {
+        final var element = compose("""
+                enumName: TheEnum
+                """);
+        final var rule = new YamlValueSetRule(element, owner(Map.of()));
+        assertThatIllegalStateException().isThrownBy(rule::getCanonicalURI);
     }
 
     @Test

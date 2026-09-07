@@ -54,7 +54,12 @@ class YamlNestedClassRuleTest {
                 """);
         final var configEntry = root.getValue().get(0);
         return new YamlConfiguration(
-                root, configEntry.getKeyNode(), (MappingNode) configEntry.getValueNode(), null, transientVariables);
+                root,
+                configEntry.getKeyNode(),
+                (MappingNode) configEntry.getValueNode(),
+                null,
+                null,
+                transientVariables);
     }
 
     @Test
@@ -220,6 +225,102 @@ class YamlNestedClassRuleTest {
         final var rule = new YamlNestedClassRule(element, owner(Map.of()));
         rule.setFieldComment("superClass", "the base type");
         assertThat(rule.getFieldComment("superClass")).contains("the base type");
+    }
+
+    @Test
+    void test_ClearFieldComment_RemovesExistingComment() {
+        final var element = compose(
+                """
+                elementId: Patient.name
+                className: ExtendedName
+                superClass: org.hl7.fhir.r4.model.HumanName
+                """);
+        final var rule = new YamlNestedClassRule(element, owner(Map.of()));
+        rule.setFieldComment("superClass", "the base type");
+        rule.clearFieldComment("superClass");
+        assertThat(rule.getFieldComment("superClass")).isEmpty();
+    }
+
+    @Test
+    void test_ClearFieldComment_OnUnsetField_IsNoOp() {
+        final var element = compose(
+                """
+                elementId: Patient.name
+                className: ExtendedName
+                superClass: org.hl7.fhir.r4.model.HumanName
+                """);
+        final var rule = new YamlNestedClassRule(element, owner(Map.of()));
+        rule.clearFieldComment("superClass");
+        assertThat(rule.getFieldComment("superClass")).isEmpty();
+    }
+
+    @Test
+    void test_ClearFieldComment_WithUnknownField_Throws() {
+        final var element = compose(
+                """
+                elementId: Patient.name
+                className: ExtendedName
+                superClass: org.hl7.fhir.r4.model.HumanName
+                """);
+        final var rule = new YamlNestedClassRule(element, owner(Map.of()));
+        assertThatIllegalArgumentException().isThrownBy(() -> rule.clearFieldComment("bogus"));
+    }
+
+    @Test
+    void test_GetComment_WhenNoCommentPresent_IsEmpty() {
+        final var element = compose(
+                """
+                elementId: Patient.name
+                className: ExtendedName
+                superClass: org.hl7.fhir.r4.model.HumanName
+                """);
+        final var rule = new YamlNestedClassRule(element, owner(Map.of()));
+        assertThat(rule.getComment()).isEmpty();
+    }
+
+    @Test
+    void test_GetComment_OnEmptyElement_IsEmpty() {
+        final var element = compose("{}\n");
+        final var rule = new YamlNestedClassRule(element, owner(Map.of()));
+        assertThat(rule.getComment()).isEmpty();
+    }
+
+    @Test
+    void test_SetFieldComment_OnUnsetField_Throws() {
+        final var element = compose(
+                """
+                elementId: Patient.name
+                className: ExtendedName
+                superClass: org.hl7.fhir.r4.model.HumanName
+                """);
+        final var rule = new YamlNestedClassRule(element, owner(Map.of()));
+        assertThatIllegalStateException().isThrownBy(() -> rule.setFieldComment("instantiation", "x"));
+    }
+
+    @Test
+    void test_SetAndClearComment_RoundTripsThroughGetComment() {
+        final var element = compose(
+                """
+                elementId: Patient.name
+                className: ExtendedName
+                superClass: org.hl7.fhir.r4.model.HumanName
+                """);
+        final var rule = new YamlNestedClassRule(element, owner(Map.of()));
+        rule.setComment("a comment");
+        assertThat(rule.getComment()).contains("a comment");
+        rule.clearComment();
+        assertThat(rule.getComment()).isEmpty();
+    }
+
+    @Test
+    void test_GetElementId_WhenMissing_Throws() {
+        final var element = compose(
+                """
+                className: ExtendedName
+                superClass: org.hl7.fhir.r4.model.HumanName
+                """);
+        final var rule = new YamlNestedClassRule(element, owner(Map.of()));
+        assertThatIllegalStateException().isThrownBy(rule::getElementId);
     }
 
     @Test

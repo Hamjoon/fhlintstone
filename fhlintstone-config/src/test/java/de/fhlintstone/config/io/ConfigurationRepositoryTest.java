@@ -24,7 +24,15 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
 
 import ca.uhn.fhir.context.FhirVersionEnum;
+import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import de.fhlintstone.config.api.IConfiguration;
+import de.fhlintstone.config.api.ILoggingConfig;
+import de.fhlintstone.config.api.INestedClassRule;
+import de.fhlintstone.config.api.ISourceFHIRPackage;
+import de.fhlintstone.config.api.IStructureDefinitionRule;
+import de.fhlintstone.config.api.IValueSetRule;
+import de.fhlintstone.config.api.StructureClassInstantiation;
 import java.io.File;
 import java.io.IOException;
 import java.net.URI;
@@ -32,10 +40,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.Optional;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.mockito.Mockito;
+import org.slf4j.event.Level;
 import org.yaml.snakeyaml.error.YAMLException;
 
 @Tag("UnitTest")
@@ -118,6 +128,28 @@ class ConfigurationRepositoryTest {
         final var file = writeFile("This is not a YAML mapping at all.");
         assertThatExceptionOfType(ConfigurationValidationException.class)
                 .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()));
+    }
+
+    @Test
+    void test_Load_WithNonMappingConfigurationSection_ThrowsValidationException() throws Exception {
+        final var file = writeFile("""
+                configuration: "not a mapping"
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()))
+                .withMessageContaining("mapping");
+    }
+
+    @Test
+    void test_Load_WithNullTransientVariables_TreatsAsEmptyMap() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                """);
+        final var configuration = this.repository.load(file.toFile(), null);
+        assertThat(configuration.getVariables()).isEmpty();
     }
 
     @Test
@@ -328,6 +360,25 @@ class ConfigurationRepositoryTest {
     }
 
     @Test
+    void test_Load_WithNestedClassMissingClassNameField_ThrowsValidationException() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  structureDefinitions:
+                    - canonicalURI: http://foo.bar/sd
+                      className: TheClass
+                      nestedClasses:
+                        - elementId: Patient.name
+                          superClass: org.hl7.fhir.r4.model.HumanName
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()))
+                .withMessageContaining("className");
+    }
+
+    @Test
     void test_Load_WithNestedClassMissingSuperClassField_ThrowsValidationException() throws Exception {
         final var file = writeFile(
                 """
@@ -498,5 +549,286 @@ class ConfigurationRepositoryTest {
         assertThatIllegalArgumentException()
                 .isThrownBy(() -> this.repository.save(
                         foreignConfiguration, this.tempDir.resolve("out.yaml").toFile()));
+    }
+
+    @Test
+    void test_Load_WithoutLoggingSection_DefaultsAreUsed() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                """);
+        final var configuration = this.repository.load(file.toFile(), Map.of());
+        assertThat(configuration.getLoggingConfig().getDefaultLevel()).isEqualTo(Level.INFO);
+        assertThat(configuration.getLoggingConfig().getClassLevels()).isEmpty();
+    }
+
+    @Test
+    void test_Load_WithLoggingSection_ParsesDefaultLevelAndClassLevels() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                logging:
+                  defaultLevel: debug
+                  classLevels:
+                    de.fhlintstone.core.Processor: trace
+                """);
+        final var configuration = this.repository.load(file.toFile(), Map.of());
+        assertThat(configuration.getLoggingConfig().getDefaultLevel()).isEqualTo(Level.DEBUG);
+        assertThat(configuration.getLoggingConfig().getClassLevels())
+                .containsEntry("de.fhlintstone.core.Processor", Level.TRACE);
+    }
+
+    @Test
+    void test_Load_WithInvalidDefaultLevel_ThrowsValidationException() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                logging:
+                  defaultLevel: sungular
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()))
+                .withMessageContaining("defaultLevel");
+    }
+
+    @Test
+    void test_Load_WithInvalidClassLevel_ThrowsValidationException() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                logging:
+                  classLevels:
+                    de.fhlintstone.core.Processor: sungular
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()))
+                .withMessageContaining("class log level");
+    }
+
+    @Test
+    void test_SaveThenLoad_RoundTripsLoggingSection() throws Exception {
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                """);
+        final var configuration = this.repository.load(file.toFile(), Map.of());
+        configuration.getLoggingConfig().setDefaultLevel(Level.WARN);
+        configuration.getLoggingConfig().setClassLevel("de.fhlintstone.core.Processor", Level.TRACE);
+        this.repository.save(configuration, file.toFile());
+
+        final var reloaded = this.repository.load(file.toFile(), Map.of());
+        assertThat(reloaded.getLoggingConfig().getDefaultLevel()).isEqualTo(Level.WARN);
+        assertThat(reloaded.getLoggingConfig().getClassLevels())
+                .containsEntry("de.fhlintstone.core.Processor", Level.TRACE);
+    }
+
+    @Test
+    void test_ToMutable_CopiesAllSectionsFromAForeignConfiguration() {
+        final var source = Mockito.mock(IConfiguration.class);
+        Mockito.doReturn(FhirVersionEnum.R4).when(source).getFhirVersion();
+        Mockito.doReturn("src-gen").when(source).getOutputPath();
+        Mockito.doReturn(Optional.of("foo.bar")).when(source).getDefaultNamespace();
+
+        final var packageSource = Mockito.mock(ISourceFHIRPackage.class);
+        Mockito.doReturn(Optional.of(new File("hl7.fhir.r4.core.tgz")))
+                .when(packageSource)
+                .getSourceFile();
+        Mockito.doReturn(ImmutableList.of(packageSource)).when(source).getPackageSources();
+
+        final var valueSet = Mockito.mock(IValueSetRule.class);
+        Mockito.doReturn(URI.create("http://foo.bar/vs")).when(valueSet).getCanonicalURI();
+        Mockito.doReturn(Optional.<String>empty()).when(valueSet).getTargetNamespace();
+        Mockito.doReturn("TheEnum").when(valueSet).getEnumName();
+        Mockito.doReturn(ImmutableList.of(valueSet)).when(source).getValueSets();
+
+        final var nestedClass = Mockito.mock(INestedClassRule.class);
+        Mockito.doReturn("Patient.name").when(nestedClass).getElementId();
+        Mockito.doReturn("ExtendedName").when(nestedClass).getClassName();
+        Mockito.doReturn("org.hl7.fhir.r4.model.HumanName").when(nestedClass).getSuperClass();
+        Mockito.doReturn(StructureClassInstantiation.DEFAULT).when(nestedClass).getInstantiation();
+
+        final var structureDefinition = Mockito.mock(IStructureDefinitionRule.class);
+        Mockito.doReturn(URI.create("http://foo.bar/sd"))
+                .when(structureDefinition)
+                .getCanonicalURI();
+        Mockito.doReturn(Optional.<String>empty()).when(structureDefinition).getTargetNamespace();
+        Mockito.doReturn("TheClass").when(structureDefinition).getClassName();
+        Mockito.doReturn(StructureClassInstantiation.ABSTRACT)
+                .when(structureDefinition)
+                .getInstantiation();
+        Mockito.doReturn(true).when(structureDefinition).useVersion();
+        Mockito.doReturn(ImmutableList.of(nestedClass))
+                .when(structureDefinition)
+                .getNestedClasses();
+        Mockito.doReturn(ImmutableList.of(structureDefinition)).when(source).getStructureDefinitions();
+
+        Mockito.doReturn(ImmutableMap.of("base", "/home/build")).when(source).getVariables();
+
+        final var loggingConfig = Mockito.mock(ILoggingConfig.class);
+        Mockito.doReturn(Level.DEBUG).when(loggingConfig).getDefaultLevel();
+        Mockito.doReturn(ImmutableMap.of("de.fhlintstone.core.Processor", Level.TRACE))
+                .when(loggingConfig)
+                .getClassLevels();
+        Mockito.doReturn(loggingConfig).when(source).getLoggingConfig();
+
+        final var copy = this.repository.toMutable(source);
+
+        assertThat(copy.getFhirVersion()).isEqualTo(FhirVersionEnum.R4);
+        assertThat(copy.getOutputPath()).isEqualTo("src-gen");
+        assertThat(copy.getDefaultNamespace()).contains("foo.bar");
+        assertThat(copy.getPackageSources())
+                .extracting(p -> p.getSourceFile().orElseThrow())
+                .containsExactly(new File("hl7.fhir.r4.core.tgz"));
+        assertThat(copy.getValueSets()).extracting(rule -> rule.getEnumName()).containsExactly("TheEnum");
+        assertThat(copy.getStructureDefinitions())
+                .extracting(rule -> rule.getClassName())
+                .containsExactly("TheClass");
+        assertThat(copy.getStructureDefinitions().get(0).getNestedClasses())
+                .extracting(rule -> rule.getElementId())
+                .containsExactly("Patient.name");
+        assertThat(copy.getVariables()).containsEntry("base", "/home/build");
+        assertThat(copy.getLoggingConfig().getDefaultLevel()).isEqualTo(Level.DEBUG);
+        assertThat(copy.getLoggingConfig().getClassLevels())
+                .containsEntry("de.fhlintstone.core.Processor", Level.TRACE);
+        assertThat(copy.isReverseSubstitutionEnabled()).isTrue();
+    }
+
+    @Test
+    void test_SaveThenLoad_FullExampleConfiguration_RoundTripsEveryField() throws Exception {
+        final var file = writeFile(
+                """
+                # Full example - covers every field combination
+                configuration:
+                  fhirVersion: R4
+                  outputPath: ${project.build.directory}/generated-sources/fhir
+                  defaultNamespace: foo.bar
+
+                  packageSources:
+                    - sourceFile: ${project.build.directory}/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz
+                    # second package source
+                    - sourceFile: ${project.build.directory}/maven-shared-archive-resources/demo-data.tgz
+
+                  valueSets:
+                    - canonicalURI: http://foo.bar/vs
+                      enumName: TheFirstValueSet
+                    - canonicalURI: http://boo.far/vs
+                      targetNamespace: boo.far
+                      enumName: TheSecondValueSet
+
+                  structureDefinitions:
+                    - canonicalURI: http://foo.bar/sd
+                      className: TheFirstClass
+                      instantiation: abstract
+
+                    - canonicalURI: http://boo.far/sd
+                      targetNamespace: boo.far
+                      className: TheSecondClass
+                      instantiation: default
+
+                    - canonicalURI: http://fhlintstone.de/test/pkg0020/test-patient
+                      targetNamespace: bar.baz
+                      className: TestPatientWithNestedClasses
+                      instantiation: builder
+                      useVersion: true
+                      nestedClasses:
+                        - elementId: Patient.name
+                          superClass: org.hl7.fhir.r4.model.HumanName
+                          className: ExtendedName
+                          instantiation: builder
+                        - elementId: Patient.contact
+                          superClass: org.hl7.fhir.r4.model.BackboneElement
+                          className: ExtendedContact
+
+                logging:
+                  defaultLevel: info
+                  classLevels:
+                    de.fhlintstone.fhir.dependencies.DependencyGraphBuilder: debug
+
+                variables:
+                  sharedNamespace: bar.baz
+                """);
+        final var transientVariables = Map.of("project.build.directory", "/home/build/target");
+        final var configuration = this.repository.load(file.toFile(), transientVariables);
+
+        assertThat(configuration.getFhirVersion()).isEqualTo(FhirVersionEnum.R4);
+        assertThat(configuration.getOutputPath()).isEqualTo("/home/build/target/generated-sources/fhir");
+        assertThat(configuration.getDefaultNamespace()).contains("foo.bar");
+
+        assertThat(configuration.getPackageSources())
+                .extracting(p -> p.getSourceFile().orElseThrow())
+                .containsExactly(
+                        new File("/home/build/target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz"),
+                        new File("/home/build/target/maven-shared-archive-resources/demo-data.tgz"));
+        assertThat(configuration.getPackageSources().get(1).getComment()).contains("second package source");
+
+        assertThat(configuration.getValueSets())
+                .extracting(v -> v.getEnumName())
+                .containsExactly("TheFirstValueSet", "TheSecondValueSet");
+        assertThat(configuration.getValueSets().get(0).getEffectiveTargetNamespace(configuration))
+                .contains("foo.bar");
+        assertThat(configuration.getValueSets().get(1).getTargetNamespace()).contains("boo.far");
+
+        final var structureDefinitions = configuration.getStructureDefinitions();
+        assertThat(structureDefinitions)
+                .extracting(s -> s.getClassName())
+                .containsExactly("TheFirstClass", "TheSecondClass", "TestPatientWithNestedClasses");
+        assertThat(structureDefinitions.get(0).getInstantiation()).isEqualTo(StructureClassInstantiation.ABSTRACT);
+        assertThat(structureDefinitions.get(1).getInstantiation()).isEqualTo(StructureClassInstantiation.DEFAULT);
+        assertThat(structureDefinitions.get(1).getTargetNamespace()).contains("boo.far");
+        assertThat(structureDefinitions.get(2).getInstantiation()).isEqualTo(StructureClassInstantiation.BUILDER);
+        assertThat(structureDefinitions.get(2).useVersion()).isTrue();
+
+        final var nestedClasses = structureDefinitions.get(2).getNestedClasses();
+        assertThat(nestedClasses).extracting(n -> n.getClassName()).containsExactly("ExtendedName", "ExtendedContact");
+        assertThat(nestedClasses.get(0).getInstantiation()).isEqualTo(StructureClassInstantiation.BUILDER);
+        assertThat(nestedClasses.get(1).getInstantiation()).isEqualTo(StructureClassInstantiation.DEFAULT);
+
+        assertThat(configuration.getLoggingConfig().getDefaultLevel()).isEqualTo(Level.INFO);
+        assertThat(configuration.getLoggingConfig().getClassLevels())
+                .containsEntry("de.fhlintstone.fhir.dependencies.DependencyGraphBuilder", Level.DEBUG);
+
+        assertThat(configuration.getPersistedVariables()).containsEntry("sharedNamespace", "bar.baz");
+
+        this.repository.save(configuration, file.toFile());
+        final var reloaded = this.repository.load(file.toFile(), transientVariables);
+
+        assertThat(reloaded.getOutputPath()).isEqualTo(configuration.getOutputPath());
+        assertThat(reloaded.getStructureDefinitions().get(2).getNestedClasses())
+                .extracting(n -> n.getClassName())
+                .containsExactly("ExtendedName", "ExtendedContact");
+        assertThat(reloaded.getLoggingConfig().getClassLevels())
+                .containsEntry("de.fhlintstone.fhir.dependencies.DependencyGraphBuilder", Level.DEBUG);
+        assertThat(reloaded.getPackageSources().get(1).getComment()).contains("second package source");
+    }
+
+    @Test
+    void test_ToMutable_ResultCanBeSaved() throws Exception {
+        final var source = Mockito.mock(IConfiguration.class);
+        Mockito.doReturn(FhirVersionEnum.R4).when(source).getFhirVersion();
+        Mockito.doReturn("src-gen").when(source).getOutputPath();
+        Mockito.doReturn(Optional.<String>empty()).when(source).getDefaultNamespace();
+        Mockito.doReturn(ImmutableList.of()).when(source).getPackageSources();
+        Mockito.doReturn(ImmutableList.of()).when(source).getValueSets();
+        Mockito.doReturn(ImmutableList.of()).when(source).getStructureDefinitions();
+        Mockito.doReturn(ImmutableMap.of()).when(source).getVariables();
+        Mockito.doReturn(ILoggingConfig.NONE).when(source).getLoggingConfig();
+
+        final var copy = this.repository.toMutable(source);
+        final var file = this.tempDir.resolve("copy.yaml").toFile();
+        this.repository.save(copy, file);
+
+        final var reloaded = this.repository.load(file, Map.of());
+        assertThat(reloaded.getFhirVersion()).isEqualTo(FhirVersionEnum.R4);
+        assertThat(reloaded.getOutputPath()).isEqualTo("src-gen");
     }
 }

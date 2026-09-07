@@ -59,4 +59,16 @@ public interface IConfigurationRepository {
      *     repository
      */
     void save(IConfiguration configuration, File file) throws IOException;
+
+    /**
+     * Creates a new, independent, editable copy of an arbitrary configuration. Unlike {@link
+     * de.fhlintstone.config.edit.IMutableConfiguration#toMutable(de.fhlintstone.config.api.ISourceFHIRPackage)}
+     * and its siblings (which resolve an existing element within a graph), this always builds a
+     * brand-new object graph, populated from {@code source}'s already-resolved getters - {@code
+     * source} need not have originated from this repository, or from any YAML document at all.
+     *
+     * @param source the configuration to copy
+     * @return the new, independent copy
+     */
+    IMutableConfiguration toMutable(IConfiguration source);
 }
