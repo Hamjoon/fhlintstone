@@ -32,6 +32,11 @@
 			<artifactId>fhlintstone-core</artifactId>
 			<version>${project.version}</version>
 		</dependency>
+		<dependency>
+			<groupId>de.fhlintstone</groupId>
+			<artifactId>fhlintstone-config</artifactId>
+			<version>${project.version}</version>
+		</dependency>
 		<!-- HAPI FHIR -->
 		<dependency>
 			<groupId>ca.uhn.hapi.fhir</groupId>
@@ -70,16 +75,6 @@
 			<groupId>org.eclipse.sisu</groupId>
 			<artifactId>org.eclipse.sisu.inject</artifactId>
 		</dependency>
-		<!-- XML binding -->
-		<dependency>
-			<groupId>jakarta.xml.bind</groupId>
-			<artifactId>jakarta.xml.bind-api</artifactId>
-		</dependency>
-		<dependency>
-			<groupId>com.sun.xml.bind</groupId>
-			<artifactId>jaxb-impl</artifactId>
-			<scope>runtime</scope>
-		</dependency>
 		<!-- CLI handling -->
 		<dependency>
 			<groupId>info.picocli</groupId>
@@ -101,6 +96,17 @@
 		<dependency>
 			<groupId>org.slf4j</groupId>
 			<artifactId>slf4j-ext</artifactId>
+		</dependency>
+		<!--
+		slf4j-simple is the CLI's actual runtime binding (not just a test dependency): the CLI is a
+		thin, standalone jar with no other SLF4J binding provided by a host application, and
+		LoggingApplier configures it by setting its system properties from the configuration's
+		logging: section.
+		-->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-simple</artifactId>
+			<scope>runtime</scope>
 		</dependency>
 		<!-- general utilities -->
 		<dependency>
@@ -126,11 +132,6 @@
 			<groupId>de.fhlintstone</groupId>
 			<artifactId>fhlintstone-test-data</artifactId>
 			<version>0.2.2-SNAPSHOT</version>
-			<scope>test</scope>
-		</dependency>
-		<dependency>
-			<groupId>org.slf4j</groupId>
-			<artifactId>slf4j-simple</artifactId>
 			<scope>test</scope>
 		</dependency>
 		<dependency>

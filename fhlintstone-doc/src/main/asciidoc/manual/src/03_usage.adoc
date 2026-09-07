@@ -3,15 +3,48 @@ ifndef::imagesdir[:imagesdir: ../images]
 [[section-usage]]
 == Usage
 
+[[section-usage-general-principles]]
 === General Principles
 
-Fhlintstone uses a common configuration structure for both the Maven integration and the command line interface. 
-The configuration consists of the following sections: 
+Fhlintstone is configured through a single YAML configuration file, shared by the Maven integration and the command line interface. The file has up to three top-level sections:
 
-* general settings,
-* a list of one or multiple <<g-npm-package>> files,
-* a list of <<g-valueset>> mappings and
-* a list of <<g-structuredefinition>> mappings. 
+* `configuration` (required) -- general settings, the <<g-npm-package>> files to read, and the <<g-valueset>>/<<g-structuredefinition>> mappings to generate,
+* `logging` (optional) -- the log level Fhlintstone runs with,
+* `variables` (optional) -- substitution variables shared by every value in the file.
+
+[source, yaml]
+----
+configuration:
+  fhirVersion: R4
+  outputPath: ../some/path
+  defaultNamespace: org.myApp.fhir
+
+  packageSources:
+    - sourceFile: my.package-1.2.3.tgz
+
+  valueSets:
+    - canonicalURI: http://sample.org/MyValueSet
+      enumName: MyValueSet
+      targetNamespace: org.myApp.fhir
+
+  structureDefinitions:
+    - canonicalURI: http://sample.org/MyPatient
+      className: MyPatient
+      instantiation: abstract
+      targetNamespace: org.myApp.fhir
+      nestedClasses:
+        - elementId: "Patient.link:mySlice"
+          superClass: org.hl7.fhir.r4.model.Patient.PatientLinkComponent
+          className: MyLinkComponent
+
+logging:
+  defaultLevel: info
+
+variables:
+  sharedNamespace: org.myApp.fhir
+----
+
+The `configuration` section's structure is:
 
 [plantuml, target=config_structure, format=png]
 ....
@@ -32,14 +65,14 @@ object "packageSource" as packageSource {
 
 together {
 
-  object "valueSetEnum" as valueSet {
-    valueSet = "http://sample.org/MyValueSet"
+  object "valueSet" as valueSet {
+    canonicalURI = "http://sample.org/MyValueSet"
     enumName = "MyValueSet"
     targetNamespace = "org.myApp.fhir"
   }
 
-  object "structureDefinitionClass" as structureDefinition {
-    structureDefinition = "http://sample.org/MyPatient"
+  object "structureDefinition" as structureDefinition {
+    canonicalURI = "http://sample.org/MyPatient"
     className = "MyPatient"
     instantiation = abstract
     targetNamespace = "org.myApp.fhir"
@@ -54,25 +87,25 @@ object "nestedClass" as nested {
 }
 
 config *-l-"1..*" packageSource : packageSources
-config *-r-"*" valueSet : valueSetEnums
-config *-d-"*" structureDefinition : structureDefinitionClasses
+config *-r-"*" valueSet : valueSets
+config *-d-"*" structureDefinition : structureDefinitions
 structureDefinition *--"*" nested: nestedClasses
 @enduml
 ....
 
-Either (or both) of the mapping lists may be empty, i.e. it is possible to generate only ValueSet enums or only StructureDefinition classes.
+Either (or both) of `valueSets`/`structureDefinitions` may be empty, i.e. it is possible to generate only ValueSet enums or only StructureDefinition classes.
 Each mapping entry specifies both the source object (i.e. the ValueSet or the StructureDefinition) and the name of the target type (enum or class).
 Fhlintstone will not attempt to automatically generate Java type names from the FHIR definitions since that will usually lead to some near-illegible type names.
 
 ==== General Settings
 
-The general section provides the following options:
+The `configuration` section provides the following general options:
 
 [cols="e,2e,e,e" options="header"]
 |===
 |Option |Description |Required |Values
 
-|`fhirVersion` 
+|`fhirVersion`
 |The FHIR version (or release) to use.
 |yes
 |R4, R4B, R5 _(see <<section-limitations>>)_
@@ -91,13 +124,13 @@ The general section provides the following options:
 
 ==== NPM Package Files
 
-The NPM package files are listed by name only; currently there are no further package-level configuration options. 
+Each entry of `packageSources` is listed by name only; currently there are no further package-level configuration options.
 
 [cols="e,2e,e,e" options="header"]
 |===
 |Option |Description |Required |Values
 
-|`sourceFile` 
+|`sourceFile`
 |The name (and optional path) to the NPM package file.
 |yes
 |
@@ -106,13 +139,13 @@ The NPM package files are listed by name only; currently there are no further pa
 
 ==== ValueSet Settings
 
-To generate a Java enum type for a <<g-valueset>>, an entry with the following options must be added to the configuration:
+To generate a Java enum type for a <<g-valueset>>, an entry with the following options must be added to `valueSets`:
 
 [cols="e,2e,e,e" options="header"]
 |===
 |Option |Description |Required |Values
 
-|`valueSet` 
+|`canonicalURI`
 |The URI identifying the ValueSet.
 |yes
 |
@@ -123,21 +156,21 @@ To generate a Java enum type for a <<g-valueset>>, an entry with the following o
 |
 
 |`enumName`
-|The name of the Java type to generate. 
+|The name of the Java type to generate.
 |yes
 |
 
 |===
 
-=== StructureDefinition Settings
+==== StructureDefinition Settings
 
-To generate a Java class type for a <<g-structuredefinition>>, an entry with the following options must be added to the configuration:
+To generate a Java class type for a <<g-structuredefinition>>, an entry with the following options must be added to `structureDefinitions`:
 
 [cols="e,2e,e,e" options="header"]
 |===
 |Option |Description |Required |Values
 
-|`structureDefinition` 
+|`canonicalURI`
 |The URI identifying the StructureDefinition.
 |yes
 |
@@ -148,14 +181,14 @@ To generate a Java class type for a <<g-structuredefinition>>, an entry with the
 |
 
 |`className`
-|The name of the Java type to generate. 
+|The name of the Java type to generate.
 |yes
 |
 
 |`instantiation`
 |The way in which the generated class can be instantiated.
-|yes
-|abstract, default, builder
+|no
+|abstract, default, builder (default: default)
 
 |`useVersion`
 |Whether to consider the Structure Definition's version when generating a resource (e.g. in the resource's url)
@@ -164,20 +197,20 @@ To generate a Java class type for a <<g-structuredefinition>>, an entry with the
 
 |===
 
-Additionally, you can specify a mapping of nested classes for each StructureDefinition. 
+Additionally, you can specify `nestedClasses` for each StructureDefinition.
 These are commonly used when a FHIR StructureDefinition contains an anonymous type that is mapped to a nested class in the HAPI structures.
 
 [cols="e,2e,e,e" options="header"]
 |===
 |Option |Description |Required |Values
 
-|`elementId` 
+|`elementId`
 |The full ID of the element for which the nested class is generated (e.g. `Patient.name`).
 |yes
 |
 
 |`className`
-|The name of the nested class to generate. 
+|The name of the nested class to generate.
 |yes
 |
 
@@ -189,20 +222,108 @@ These are commonly used when a FHIR StructureDefinition contains an anonymous ty
 
 |`instantiation`
 |The way in which the generated class can be instantiated.
-|yes
-|abstract, default, builder
+|no
+|abstract, default, builder (default: default)
 
 |===
 
 The instantiation mode controls how the class or nested class is generated:
 
-* *abstract* will generate an abstract class that cannot be instantiated. 
+* *abstract* will generate an abstract class that cannot be instantiated.
   This is useful if you have to include intermediary StructureDefinitions that you're not planning on using yourself.
-* *default* will generate a standard implementation class as described by the <<g-hapi>> documentation. 
+* *default* will generate a standard implementation class as described by the <<g-hapi>> documentation.
   Note that these classes contain the structural components defined by the package contents, but do not contain provisions to handle slices or fixed values.
 * *builder* will (eventually) supply a builder for each class that will provide additional measures to ensure that the generated resource complies with the package contents.
   It will, for example, set fixed values and ensure that cardinality constraints are met.
   Note that this option is not yet implemented (see <<section-limitations>>).
+
+==== Logging
+
+The optional, top-level `logging` section controls the log level Fhlintstone runs with:
+
+[source, yaml]
+----
+logging:
+  defaultLevel: info
+  classLevels:
+    de.fhlintstone.fhir.dependencies.DependencyGraphBuilder: debug
+----
+
+[cols="e,2e,e,e" options="header"]
+|===
+|Option |Description |Required |Values
+
+|`defaultLevel`
+|The log level applied to every class without a more specific entry in `classLevels`.
+|no
+|error, warn, info, debug, trace (default: info)
+
+|`classLevels`
+|A map from fully-qualified Java class name to the log level to apply for that class, overriding `defaultLevel`.
+|no
+|
+
+|===
+
+==== Substitution Variables
+
+Any string value in the `configuration` section may reference a substitution variable with `${key}` syntax, resolved before the value is used.
+This is useful for values that are shared across several entries, or that change depending on where or how Fhlintstone is invoked (e.g. an output directory).
+
+Variables come from two places, which are combined:
+
+Persisted variables:: defined directly in the file, in the optional, top-level `variables` section. They are part of the configuration file itself.
++
+[source, yaml]
+----
+variables:
+  sharedNamespace: org.myApp.fhir
+----
+
+External variables:: supplied by the Maven integration or the command line interface at invocation time, without editing the file itself; see the corresponding sections below for how. They are never written back to the configuration file -- they are only available for the current invocation.
+
+Every string value under `configuration` may reference both persisted and external variables.
+A persisted variable's own value may in turn reference an external variable -- this is how a single value supplied from outside the file (e.g. a base package name) can be expanded into several derived, file-local values.
+Persisted variables may *not* reference other persisted variables, which keeps resolution simple and rules out circular references.
+If the same variable name is defined both as a persisted and as an external variable, the external value takes precedence.
+
+If a value in the configuration file references a variable that is defined neither in the file's own `variables` section nor supplied externally, code generation fails before generating any code.
+
+.Example: deriving two target namespaces from one externally supplied base package
+====
+Given the following configuration file:
+
+[source, yaml]
+----
+configuration:
+  fhirVersion: R4
+  outputPath: src/gen/java
+
+  valueSets:
+    - canonicalURI: http://sample.org/demo/ValueSet/MyValueSet
+      targetNamespace: ${valueSetNamespace}
+      enumName: MyValueSet
+
+  structureDefinitions:
+    - canonicalURI: http://sample.org/demo/StructureDefinition/GeneralPatient
+      targetNamespace: ${structureDefinitionNamespace}
+      className: GeneralPatient
+      instantiation: abstract
+
+variables:
+  valueSetNamespace: ${basePackage}.valueset
+  structureDefinitionNamespace: ${basePackage}.model
+----
+
+and invoked from the command line with the externally supplied `basePackage` variable:
+
+[source, bash]
+----
+fhlintstone generate-code my-config.yaml --define basePackage=org.myApp.fhir
+----
+
+the `MyValueSet` enum is generated into namespace `org.myApp.fhir.valueset`, and the `GeneralPatient` class into `org.myApp.fhir.model` -- both derived, within the file, from the single `basePackage` value supplied on the command line.
+====
 
 === Maven Integration
 
@@ -263,6 +384,31 @@ To use Fhlintstone in your Maven build, add a plugin to your POM:
 </plugin>
 ----
 
+NOTE: The Maven integration does not yet read the YAML configuration file described above; its POM `<configuration>` element uses its own, differently-named options (`valueSet`/`structureDefinition` instead of `canonicalURI`, `valueSetEnums`/`structureDefinitionClasses` instead of `valueSets`/`structureDefinitions`), and does not support the `logging` or `variables` sections.
+
 === Command Line Interface
 
-#TODO: document the command line interface#
+To run Fhlintstone from the command line, invoke the `generate-code` subcommand with the path to a YAML configuration file, as described under <<section-usage-general-principles>> above:
+
+[source, bash]
+----
+fhlintstone generate-code my-config.yaml
+----
+
+In addition to the `variables` section of the configuration file, the command line interface can supply substitution variables directly:
+
+[cols="e,2e" options="header"]
+|===
+|Option |Description
+
+|`--define key=value`
+|Defines a substitution variable. May be repeated for multiple variables.
+
+|`--pass-env VAR_NAME`
+|Passes through the named environment variable as a substitution variable of the same name. May be repeated. Fails if the named environment variable is not set.
+
+|===
+
+==== Migrating from XML Configuration Files
+
+Configuration files for the command line interface are YAML documents, as described above. Existing XML configuration files must be converted to the equivalent YAML structure; there is no automatic conversion tool.

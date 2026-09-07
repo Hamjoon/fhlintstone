@@ -19,17 +19,24 @@
  */
 package de.fhlintstone.cli;
 
-import de.fhlintstone.cli.config.GeneratorConfiguration;
-import de.fhlintstone.cli.config.IConfigurationParser;
+import de.fhlintstone.config.io.ConfigurationValidationException;
+import de.fhlintstone.config.io.IConfigurationRepository;
+import de.fhlintstone.config.io.LoggingApplier;
+import de.fhlintstone.config.io.VariableResolutionValidator;
 import de.fhlintstone.process.IProcessor;
 import de.fhlintstone.process.ProcessException;
-import jakarta.xml.bind.JAXBException;
 import java.io.File;
+import java.io.IOException;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Callable;
 import javax.inject.Inject;
 import javax.inject.Named;
 import lombok.extern.slf4j.XSlf4j;
+import org.yaml.snakeyaml.error.YAMLException;
 import picocli.CommandLine.Command;
+import picocli.CommandLine.Option;
 import picocli.CommandLine.Parameters;
 
 /**
@@ -42,47 +49,67 @@ import picocli.CommandLine.Parameters;
 @XSlf4j
 public class GenerateCodeCommand implements Callable<Integer> {
 
-    private final IConfigurationParser configurationParser;
+    private final IConfigurationRepository configurationRepository;
 
     private final IProcessor processor;
 
     @Parameters(index = "0", arity = "1", description = "the generator configuration file to use")
     private File configFile;
 
+    @Option(names = "--define", description = "defines a substitution variable as key=value, may be repeated")
+    private Map<String, String> defines = new LinkedHashMap<>();
+
+    @Option(
+            names = "--pass-env",
+            description =
+                    "passes through the named environment variable as a substitution variable of the same name, may be repeated")
+    private List<String> passEnv = List.of();
+
     /**
      * Constructor for dependency injection
-     * @param configurationParser the {@link IConfigurationParser} to use
+     * @param configurationRepository the {@link IConfigurationRepository} to use
      * @param processor the {@link IProcessor} to use
      */
     @Inject
-    public GenerateCodeCommand(IConfigurationParser configurationParser, IProcessor processor) {
+    public GenerateCodeCommand(IConfigurationRepository configurationRepository, IProcessor processor) {
         super();
-        this.configurationParser = configurationParser;
+        this.configurationRepository = configurationRepository;
         this.processor = processor;
     }
 
     @Override
     public Integer call() {
-        Integer rc = 0;
         logger.entry();
-        logger.info("Loading configuration from file {}", this.configFile.getName());
-        GeneratorConfiguration configuration = null;
+        int rc;
         try {
-            configuration = this.configurationParser.parseGeneratorConfiguration(this.configFile);
-        } catch (final JAXBException e) {
-            logger.error("Unable to parse configuration file", e);
+            final var variables = collectTransientVariables();
+            logger.info("Loading configuration from file {}", this.configFile.getName());
+            final var configuration = this.configurationRepository.load(this.configFile, variables);
+            LoggingApplier.apply(configuration.getLoggingConfig());
+            VariableResolutionValidator.validate(configuration);
+            logger.info("Starting generator...");
+            this.processor.execute(configuration);
+            logger.info("Done.");
+            rc = 0;
+        } catch (final IllegalStateException | ConfigurationValidationException | YAMLException | IOException e) {
+            logger.error("Unable to load configuration file", e);
             rc = 1;
-        }
-        if (configuration != null) {
-            try {
-                logger.info("Starting generator...");
-                this.processor.execute(configuration.toProcessorConfiguration());
-                logger.info("Done.");
-            } catch (final ProcessException e) {
-                logger.error(e.getMessage(), e);
-                rc = 2;
-            }
+        } catch (final ProcessException e) {
+            logger.error(e.getMessage(), e);
+            rc = 2;
         }
         return logger.exit(rc);
+    }
+
+    private Map<String, String> collectTransientVariables() {
+        final var variables = new LinkedHashMap<>(this.defines);
+        for (final var name : this.passEnv) {
+            final var value = System.getenv(name);
+            if (value == null) {
+                throw new IllegalStateException("--pass-env %s: no such environment variable is set.".formatted(name));
+            }
+            variables.put(name, value);
+        }
+        return variables;
     }
 }

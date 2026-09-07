@@ -91,7 +91,7 @@ class GeneratorIT {
         final StringWriter sw = new StringWriter();
         cmd.setOut(new PrintWriter(sw));
 
-        final int exitCode = cmd.execute("generate-code", "src/test/resources/Integration/" + configName + ".xml");
+        final int exitCode = cmd.execute("generate-code", "src/test/resources/Integration/" + configName + ".yaml");
         assertEquals(0, exitCode);
 
         compileSourceFile("target/src-gen/" + configName, className);

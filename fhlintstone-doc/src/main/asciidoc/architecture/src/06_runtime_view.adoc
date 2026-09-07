@@ -38,31 +38,34 @@ It is then handed to the core processor where it is used to generate the output 
 
 This scenario describes the use of Fhlintstone when called from a command line.
 
-[plantuml, target=runtime-maven, format=png]
+[plantuml, target=runtime-cli, format=png]
 ....
 participant User as user
 participant "CLI Application" as app
-participant "CLI Configuration" as cliconfig
-participant "Core Configuration" as coreconfig
+participant "Configuration Repository" as configrepo
+participant "Configuration" as config
+participant "Logging Applier" as loggingapplier
+participant "Variable Resolution Validator" as varvalidator
 participant "Core Processor" as processor
 
 user -> app **: start
 activate app
-  app -> app ++ : load configuration
-    app -> cliconfig ** : new
-  return 
-  app -> app ++ : map configuration
-    app -> coreconfig ** : new
-  return 
+  app -> configrepo ++ : load(file, variables)
+    note over configrepo: structural validation happens here (required fields, supported values, ...)
+    configrepo -> config ** : new
+  return configuration
+  app -> loggingapplier : apply(configuration.getLoggingConfig())
+  app -> varvalidator : validate(configuration)
   app -> processor ** : new
-  app -> processor ++ : execute(core configuration)
+  app -> processor ++ : execute(configuration)
     note over processor: see detail diagram below
   return
 return
 ....
 
-In this case, the CLI specific configuration is loaded from an XML file and mapped to the core configuration. 
-It is then handed to the core processor where it is used to generate the output files as described below.
+The CLI application loads the configuration directly from a YAML file via the Configuration component's `ConfigurationRepository` (see <<section-bb-l1-bb-config>>), which performs structural validation while parsing.
+It then applies the configuration's `logging:` section to the SLF4J binding, and runs the `VariableResolutionValidator` pre-flight check to ensure every `${key}` placeholder is resolvable, before handing the configuration to the core processor.
+No separate mapping step is needed: `ConfigurationRepository.load(...)` already returns an implementation of the core processor's configuration interface.
 
 === Core Processor Initialization
 

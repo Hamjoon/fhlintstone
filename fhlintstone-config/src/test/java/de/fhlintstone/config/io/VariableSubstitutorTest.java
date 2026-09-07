@@ -100,4 +100,34 @@ class VariableSubstitutorTest {
         assertThat(VariableSubstitutor.reverseSubstitute("/home/bar/output", variables))
                 .isEqualTo("${foo}/output");
     }
+
+    @Test
+    void test_FindUnresolvedKeys_WithAllKeysKnown_IsEmpty() {
+        assertThat(VariableSubstitutor.findUnresolvedKeys("${foo}/${baz}", VARIABLES))
+                .isEmpty();
+    }
+
+    @Test
+    void test_FindUnresolvedKeys_WithUnknownKey_ReturnsIt() {
+        assertThat(VariableSubstitutor.findUnresolvedKeys("${undefined.property}/out", VARIABLES))
+                .containsExactly("undefined.property");
+    }
+
+    @Test
+    void test_FindUnresolvedKeys_WithMixOfKnownAndUnknown_ReturnsOnlyUnknown() {
+        assertThat(VariableSubstitutor.findUnresolvedKeys("${foo}/${bogus}", VARIABLES))
+                .containsExactly("bogus");
+    }
+
+    @Test
+    void test_FindUnresolvedKeys_WithNoPlaceholders_IsEmpty() {
+        assertThat(VariableSubstitutor.findUnresolvedKeys("plain-value", VARIABLES))
+                .isEmpty();
+    }
+
+    @Test
+    void test_FindUnresolvedKeys_WithEscapedDollar_IsEmpty() {
+        assertThat(VariableSubstitutor.findUnresolvedKeys("$${literal}/out", VARIABLES))
+                .isEmpty();
+    }
 }

@@ -19,6 +19,7 @@
  */
 package de.fhlintstone.config.io;
 
+import com.google.common.collect.ImmutableSet;
 import java.util.Map;
 import java.util.regex.Pattern;
 
@@ -125,5 +126,25 @@ public final class VariableSubstitutor {
             pos = bestIndex + bestLength;
         }
         return result.toString();
+    }
+
+    /**
+     * The keys of every {@code ${key}} placeholder in {@code raw} that is not present in {@code
+     * variables}, i.e. the placeholders {@link #substitute(String, Map)} would leave untouched.
+     *
+     * @param raw the value as literally stored in the configuration document
+     * @param variables the effective variable map to check against
+     * @return the unresolved placeholder keys, in order of first occurrence
+     */
+    public static ImmutableSet<String> findUnresolvedKeys(String raw, Map<String, String> variables) {
+        final var result = ImmutableSet.<String>builder();
+        final var matcher = TOKEN_PATTERN.matcher(raw);
+        while (matcher.find()) {
+            final var key = matcher.group(1);
+            if (key != null && !variables.containsKey(key)) {
+                result.add(key);
+            }
+        }
+        return result.build();
     }
 }

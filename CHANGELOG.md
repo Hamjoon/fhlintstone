@@ -10,6 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+  - **Breaking:** The command line interface's configuration file format changed from XML to YAML.
+    Existing configuration files must be converted to the equivalent YAML structure; there is no automatic conversion tool.
+    See the user manual's "Command Line Interface" section for the new format, including the `--define`/`--pass-env` options for substitution variables.
+    (Issue [#87](https://codeberg.org/Fhlintstone/fhlintstone/issues/87))
+
 ### Deprecated
 
 ### Removed

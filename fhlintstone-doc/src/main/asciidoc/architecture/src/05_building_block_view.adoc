@@ -79,7 +79,8 @@ This component is implemented as a Maven submodule `fhlintstone-core` of the mai
 ==== Black Box: Command Line Interface
 
 This component makes the functions of the core module available to the user for calling from the command line.
-It has a compatible configuration model that can read the configuration from an XML source file and transfer it to the internal configuration model.
+It loads its configuration directly from a YAML source file via the Configuration component's `ConfigurationRepository`, which already implements the shared configuration model consumed by the core module -- no separate mapping step is required.
+Substitution variables not persisted in the file can additionally be supplied on the command line (see <<section-adr-04>>).
 
 This component is implemented as a Maven submodule `fhlintstone-cli` of the main project.
 
@@ -102,12 +103,7 @@ Since this is a very simply structured component, it is not broken down further 
 This component provides the unified configuration model, shared by Core, CLI, and the Maven plug-in (see <<section-adr-03>>).
 It is split into read-only interfaces (for consumption by Core and the generators), corresponding mutable interfaces (for programmatic editing), and a YAML-based, comment-preserving load/save layer.
 
-This component is implemented as a Maven submodule `fhlintstone-config` of the main project, with the following Java package hierarchy below `de.fhlintstone.config`:
-
-* `api` -- the read-only configuration interfaces (`IConfiguration`, `ISourceFHIRPackage`, `IValueSetRule`, `IStructureDefinitionRule`, `INestedClassRule`, `ILoggingConfig`), plus the shared `ICommentable` mixin and the `StructureClassInstantiation` enum.
-* `edit` -- the mutable counterparts of the `api` interfaces, used by tooling that creates or modifies a configuration.
-* `io` -- SnakeYAML-based loading and saving, including variable substitution and validation.
-* `model` -- internal implementation classes backing both the `api` and `edit` interfaces.
+This component is implemented as a Maven submodule `fhlintstone-config` of the main project; see <<section-bb-l2-wb-config>> for a breakdown of its internal structure.
 
 [[section-bb-l1-if-npm]]
 ==== Interface: FHIR NPM Package Files
@@ -218,7 +214,7 @@ Important Interfaces::
 |===
 
 [[section-bb-l2-bb-accessors]]
-==== Black Box: Accessors
+===== Black Box: Accessors
 
 Fhlintstone is designed to support multiple FHIR versions (releases). 
 For versions up to and including R5, <<g-hapi>> uses parallel inheritance structures to implement each FHIR version separately from every other version. 
@@ -244,7 +240,7 @@ The contents of this sub-component provide this kind of access.
 Because this implementation needs to access the underlying HAPI classes directly, it is part of the accessor component.
 
 [[section-bb-l2-bb-fhir]]
-==== Black Box: FHIR Tooling
+===== Black Box: FHIR Tooling
 
 This package contains implementations of various functions that are used by the code generator to examine FHIR structures. 
 These functions include the generation of a dependency tree and the conversion of the flat list of ElementDefinitions contained in a StructureDefinition into a tree structure.
@@ -253,7 +249,7 @@ This component uses the accessors and may not access the version-specific HAPI i
 This component is contained in the Java package hierarchy below `de.fhlintstone.fhir`.
 
 [[section-bb-l2-bb-package]]
-==== Black Box: Package Handling
+===== Black Box: Package Handling
 
 <<g-profile,FHIR profiles>> are provided as <<g-npm-package,NPM Packages>>. 
 This component contains a central registry that maintains an index of all packages used and provides access to the resources contained within these packages.
@@ -261,7 +257,7 @@ This component contains a central registry that maintains an index of all packag
 This component is contained in the Java package hierarchy below `de.fhlintstone.packages`.
 
 [[section-bb-l2-bb-generator]]
-==== Black Box: Generator
+===== Black Box: Generator
 
 This component contains the code generators.
 Fhlintstone uses a modularized approach with separate generators for each resource type and target structure type.
@@ -269,7 +265,7 @@ Fhlintstone uses a modularized approach with separate generators for each resour
 This component is contained in the Java package hierarchy below `de.fhlintstone.generator`.
 
 [[section-bb-l2-bb-generator-class]]
-==== Black Box: StructureDefinition Class Generator
+===== Black Box: StructureDefinition Class Generator
 
 This component contains the generator module that produces Java classes corresponding to FHIR <<g-structuredefinition,StructureDefinitions>>.
 The component is split into two main parts: 
@@ -282,7 +278,7 @@ This component use the accessors and may not access the version-specific HAPI im
 This component is contained in the Java package hierarchy below `de.fhlintstone.generator.structuredefinition`.
 
 [[section-bb-l2-bb-generator-enum]]
-==== Black Box: ValueSet Enum Generator    
+===== Black Box: ValueSet Enum Generator    
 
 This component contains the generator module that produces Java enums corresponding to FHIR <<g-valueset,ValueSets>>.
 It converts the FHIR value information into a model that can be used to produce the code generator control model.
@@ -293,7 +289,7 @@ This component use the accessors and may not access the version-specific HAPI im
 This component is contained in the Java package hierarchy below `de.fhlintstone.generator.valueset`.
 
 [[section-bb-l2-bb-process]]
-==== Black Box: Process Control
+===== Black Box: Process Control
 
 This component contains the main process control of the Fhlintstone core logic.
 It prepares the environment and delegates the actual code generation to the individual generator components.
@@ -302,22 +298,117 @@ For the time being, the Fhlintstone Core has its own configuration model - conta
 (See https://codeberg.org/Fhlintstone/fhlintstone/issues/87[issue 87] for a discussion on how these redundant configuration models might be combined in a future version.) 
 
 [[section-bb-l2-if-npm]]
-==== Interface: FHIR NPM Package Files
+===== Interface: FHIR NPM Package Files
 
 The source resources for code generation are available in the form of <<g-npm-package,FHIR NPM Packages>>.
 Both the package format and the relevant resources (<<g-codesystem,CodeSystems>>, <<g-valueset,ValueSets>>, <<g-structuredefinition,StructureDefinitions>> and others) are specified by the HL7 FHIR standard.
 The relevant standard sections are linked in the glossary.
 
 [[section-bb-l2-if-config]]
-==== Interface: Configuration    
+===== Interface: Configuration    
 
 The configuration is represented at this level by a Java class model, which is instantiated at runtime by the caller and passed to the processing logic.
 (See https://codeberg.org/Fhlintstone/fhlintstone/issues/87[issue 87] for a discussion on how these redundant configuration models might be combined in a future version.) 
 
 [[section-bb-l2-if-gensrc]]
-==== Interface: Generated Source Code
+===== Interface: Generated Source Code
 
 The generated code is written to the output directories specified by the configuration using the output method supplied by <<g-javapoet>>.
+
+[[section-bb-l2-wb-config]]
+==== White Box: Configuration
+
+[plantuml, target=whitebox_config, format=png]
+....
+:Frontend:
+
+(Configuration File)
+
+package "Fhlintstone Configuration" {
+  [api]
+  [edit]
+  [io]
+  [model]
+}
+
+:Frontend: --> [io] : load / save
+[io] --> (Configuration File) : read / write
+[io] ..> [model] : construct
+[model] ..> [api] : implement
+[model] ..> [edit] : implement
+[edit] ..> [api] : extend
+:Frontend: ..> [api] : consume (read-only)
+:Frontend: ..> [edit] : consume (optional editing)
+....
+
+Motivation::
+
+The configuration model is split into a read-only view and a mutable editing view of the same underlying object graph (see <<section-adr-03>>), backed by SnakeYAML's comment-preserving node representation of the YAML file.
+A separate component provides loading, saving, and the supporting checks a frontend runs around them.
+
+Contained Building Blocks::
+
+[options="header",cols="1,2"]
+|===
+| Name                                        | Description
+| <<section-bb-l2-bb-config-api,api>>         | Read-only configuration interfaces, consumed by Core and the generators.
+| <<section-bb-l2-bb-config-edit,edit>>       | Mutable counterparts of the `api` interfaces, used by tooling that creates or modifies a configuration.
+| <<section-bb-l2-bb-config-io,io>>           | Loading, saving, and the supporting checks a frontend runs around them.
+| <<section-bb-l2-bb-config-model,model>>     | Internal implementation classes backing both `api` and `edit`.
+|===
+
+Important Interfaces::
+
+[options="header",cols="1,2"]
+|===
+| Name               | Description
+| Configuration File | The YAML document read and written by `io` (see <<section-adr-01>>).
+|===
+
+[[section-bb-l2-bb-config-api]]
+===== Black Box: api
+
+The read-only configuration interfaces: `IConfiguration`, `ISourceFHIRPackage`, `IValueSetRule`, `IStructureDefinitionRule`, `INestedClassRule`, `ILoggingConfig`, plus the shared `ICommentable` mixin and the `StructureClassInstantiation` enum.
+These are the only configuration types Core and the generators depend on.
+
+This component is contained in the Java package hierarchy below `de.fhlintstone.config.api`.
+
+[[section-bb-l2-bb-config-edit]]
+===== Black Box: edit
+
+The mutable counterparts of the `api` interfaces (e.g. `IMutableConfiguration`), used by tooling that creates or modifies a configuration.
+Each mutable interface extends its read-only counterpart, so a mutable instance can be passed anywhere a read-only one is expected.
+
+This component is contained in the Java package hierarchy below `de.fhlintstone.config.edit`.
+
+[[section-bb-l2-bb-config-io]]
+===== Black Box: io
+
+SnakeYAML-based loading and saving, plus supporting utilities frontends call around it:
+
+`ConfigurationRepository`::
+`load(File, Map<String,String>)`/`save(IConfiguration, File)`. Loading performs structural validation eagerly (required fields, supported enum values, rejection of YAML anchors/merge keys, see <<section-adr-04>>), but does *not* require every `${key}` placeholder to already be resolvable -- a configuration with unresolved placeholders can still be loaded, edited, and saved (e.g. by future interactive tooling).
+
+`VariableSubstitutor`::
+The `${key}` placeholder substitution mechanism used throughout `model` (see <<section-adr-04>>).
+
+`VariableResolutionValidator`::
+An explicit pre-flight check, run by a frontend once it considers every variable a real generation run needs to be in place, that fails if any configuration value still references an undefined `${key}`. Deliberately not part of `ConfigurationRepository.load(...)`, for the reason given there.
+
+`LoggingApplier`::
+Applies a loaded configuration's `logging:` section to the SLF4J `slf4j-simple` binding via its system properties.
+
+A frontend (CLI, and the Maven plug-in once migrated, see <<section-adr-03>>) is expected to call these in sequence: `load(...)`, then `LoggingApplier.apply(...)`, then `VariableResolutionValidator.validate(...)`, and only then hand the configuration to the core processor -- see <<section-runtime-view>> for the concrete sequence.
+
+This component is contained in the Java package hierarchy below `de.fhlintstone.config.io`.
+
+[[section-bb-l2-bb-config-model]]
+===== Black Box: model
+
+Internal implementation classes backing both the `api` and `edit` interfaces.
+Each class holds a reference to its underlying SnakeYAML node (or, for the root configuration and the logging section, the document's root node), so that edits made via the `edit` interfaces are immediately reflected when read back through the `api` interfaces, and are preserved -- together with the document's structure and comments -- when `io` saves the configuration.
+
+This component is contained in the Java package hierarchy below `de.fhlintstone.config.model` and is not accessed directly by any other component.
 
 === Level 3
 

@@ -1,0 +1,21 @@
+configuration:
+  fhirVersion: R4
+  outputPath: target/src-gen/StructureDefinition02
+  defaultNamespace: foo.bar
+  packageSources:
+    # the integration test is executed in .../fhlintstone-cli/
+    - sourceFile: target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz
+    - sourceFile: target/maven-shared-archive-resources/test-data-pkg0008.tgz
+  structureDefinitions:
+    - canonicalURI: http://fhlintstone.de/test/pkg0008/test-model
+      targetNamespace: boo.far
+      className: TheSecondClass
+      instantiation: default
+      useVersion: false
+      nestedClasses:
+        - elementId: test-model.FieldFive
+          superClass: org.hl7.fhir.r4.model.BackboneElement
+          className: FieldFiveType
+    - canonicalURI: http://fhlintstone.de/test/pkg0008/test-submodel
+      className: TheSecondClass
+      instantiation: default
