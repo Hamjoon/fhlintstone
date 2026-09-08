@@ -1,0 +1,19 @@
+configuration:
+  fhirVersion: R4
+  outputPath: target/src-gen/StructureDefinition10
+  defaultNamespace: foo.bar
+  packageSources:
+    # the integration test is executed in .../fhlintstone-maven-plugin/
+    - sourceFile: target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz
+    - sourceFile: target/maven-shared-archive-resources/test-data-pkg0011.tgz
+  structureDefinitions:
+    - canonicalURI: http://fhlintstone.de/test/pkg0011/test-extension-single
+      className: SingleExtension
+      instantiation: builder
+    - canonicalURI: http://fhlintstone.de/test/pkg0011/test-extension-multiple
+      className: MultipleExtension
+      instantiation: builder
+    - canonicalURI: http://fhlintstone.de/test/pkg0011/test-patient
+      className: TestPatientWithBuilder
+      instantiation: builder
+      useVersion: true

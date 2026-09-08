@@ -1,0 +1,12 @@
+configuration:
+  fhirVersion: R4
+  outputPath: target/src-gen/StructureDefinition08
+  defaultNamespace: foo.bar
+  packageSources:
+    # the integration test is executed in .../fhlintstone-maven-plugin/
+    - sourceFile: target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz
+    - sourceFile: target/maven-shared-archive-resources/test-data-pkg0010.tgz
+  structureDefinitions:
+    - canonicalURI: http://fhlintstone.de/test/pkg0010/test-patient
+      className: TestPatientWithBuilder
+      instantiation: builder

@@ -17,38 +17,7 @@
 				<artifactId>fhlintstone-maven-plugin</artifactId>
 				<version>0.0.1-SNAPSHOT</version>
 				<configuration>
-					<fhirVersion>R4</fhirVersion>
-					<outputPath>target/src-gen/StructureDefinition03</outputPath>
-					<defaultNamespace>foo.bar</defaultNamespace>
-					<packageSources>
-						<!-- the integration test is executed in .../fhlintstone-maven-plugin/ -->
-						<packageSource>
-							<sourceFile>target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz</sourceFile>
-						</packageSource>
-						<packageSource>
-							<sourceFile>target/maven-shared-archive-resources/test-data-pkg0008.tgz</sourceFile>
-						</packageSource>
-					</packageSources>
-					<structureDefinitionClasses>
-						<structureDefinitionClass>
-							<structureDefinition>http://fhlintstone.de/test/pkg0008/test-model</structureDefinition>
-							<targetNamespace>bar.baz</targetNamespace>
-							<className>ThirdClass</className>
-							<instantiation>builder</instantiation>
-							<nestedClasses>
-								<nestedClass>
-									<elementId>test-model.FieldFive</elementId>
-									<superClass>org.hl7.fhir.r4.model.BackboneElement</superClass>
-									<className>FieldFiveType</className>
-								</nestedClass>
-							</nestedClasses>
-						</structureDefinitionClass>
-						<structureDefinitionClass>
-							<structureDefinition>http://fhlintstone.de/test/pkg0008/test-submodel</structureDefinition>
-							<className>TheSecondClass</className>
-							<instantiation>default</instantiation>
-						</structureDefinitionClass>
-					</structureDefinitionClasses>
+					<configFile>src/test/resources/StructureDefinition03/fhlintstone-config.yaml</configFile>
 				</configuration>
 			</plugin>
 		</plugins>

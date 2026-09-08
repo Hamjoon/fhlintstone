@@ -70,6 +70,15 @@
 						<goals>
 							<goal>report-aggregate</goal>
 						</goals>
+						<configuration>
+							<!--
+							exclude fhlintstone-maven-plugin's generated HelpMojo: pure boilerplate
+							with no authored logic to test
+							-->
+							<excludes>
+								<exclude>de/fhlintstone/fhlintstone_maven_plugin/**</exclude>
+							</excludes>
+						</configuration>
 					</execution>
 				</executions>
 			</plugin>

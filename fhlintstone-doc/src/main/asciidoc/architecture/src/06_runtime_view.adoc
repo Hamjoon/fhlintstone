@@ -11,28 +11,36 @@ This scenario describes the use of Fhlintstone when integrated into a Maven buil
 ....
 participant Maven as maven
 participant "Maven Plug-In" as plugin
-participant "Plug-In Configuration" as piconfig
-participant "Core Configuration" as coreconfig
+participant "Configuration Repository" as configrepo
+participant "Configuration" as config
+participant "Logging Applier" as loggingapplier
+participant "Variable Resolution Validator" as varvalidator
 participant "Core Processor" as processor
 
 maven -> plugin ** : load
 
 maven -> plugin: configure
-  plugin -> piconfig ** : new
+  note over plugin: configFile and variables (direct or passthrough) come from the POM
 
 maven -> plugin ++ : execute
-  plugin -> plugin ++ : map configuration
-    plugin -> coreconfig ** : new
-  return 
+  plugin -> plugin : resolve <passthrough> variables against the Maven build
+  plugin -> configrepo ++ : load(configFile, variables)
+    note over configrepo: structural validation happens here (required fields, supported values, ...)
+    configrepo -> config ** : new
+  return configuration
+  plugin -> loggingapplier : apply(configuration.getLoggingConfig())
+  plugin -> varvalidator : validate(configuration)
   plugin -> processor ** : new
-  plugin -> processor ++ : execute(core configuration)
+  plugin -> processor ++ : execute(configuration)
     note over processor: see detail diagram below
   return
 return
 ....
 
-The plug-in specific configuration is injected by Maven and mapped to the core configuration. 
-It is then handed to the core processor where it is used to generate the output files as described below.
+The Maven plug-in loads the configuration directly from a YAML file via the Configuration component's `ConfigurationRepository` (see <<section-bb-l1-bb-config>>), which performs structural validation while parsing.
+Before loading, `<passthrough>` variables from the POM's `<variables>` element are resolved against the current Maven build (e.g. `project.basedir`); direct `<key>`/`<value>` variables are used as configured.
+The plug-in then applies the configuration's `logging:` section to the SLF4J binding, and runs the `VariableResolutionValidator` pre-flight check to ensure every `${key}` placeholder is resolvable, before handing the configuration to the core processor.
+`ConfigurationRepository.load(...)` returns an implementation of the core processor's configuration interface directly.
 
 === Command Line Execution
 
@@ -65,7 +73,7 @@ return
 
 The CLI application loads the configuration directly from a YAML file via the Configuration component's `ConfigurationRepository` (see <<section-bb-l1-bb-config>>), which performs structural validation while parsing.
 It then applies the configuration's `logging:` section to the SLF4J binding, and runs the `VariableResolutionValidator` pre-flight check to ensure every `${key}` placeholder is resolvable, before handing the configuration to the core processor.
-No separate mapping step is needed: `ConfigurationRepository.load(...)` already returns an implementation of the core processor's configuration interface.
+`ConfigurationRepository.load(...)` returns an implementation of the core processor's configuration interface directly.
 
 === Core Processor Initialization
 

@@ -14,6 +14,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
     Existing configuration files must be converted to the equivalent YAML structure; there is no automatic conversion tool.
     See the user manual's "Command Line Interface" section for the new format, including the `--define`/`--pass-env` options for substitution variables.
     (Issue [#87](https://codeberg.org/Fhlintstone/fhlintstone/issues/87))
+  - **Breaking:** The Maven plugin no longer reads its configuration from the POM's `<configuration>` element.
+    It now reads the same YAML configuration file format as the command line interface, via a new `<configFile>` parameter (defaulting to `${project.basedir}/fhlintstone-config.yaml`).
+    Substitution variables can be supplied via a new `<variables>` parameter, either as a direct `<key>`/`<value>` pair or as a `<passthrough>` of a named Maven expression (e.g. `project.basedir`).
+    Existing POM `<configuration>` blocks must be converted to an external YAML file; there is no automatic conversion tool.
+    See the user manual's "Maven Integration" section for the new format.
+    (Issue [#87](https://codeberg.org/Fhlintstone/fhlintstone/issues/87))
 
 ### Deprecated
 

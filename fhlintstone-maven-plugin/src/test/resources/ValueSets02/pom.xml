@@ -17,25 +17,7 @@
 				<artifactId>fhlintstone-maven-plugin</artifactId>
 				<version>0.0.1-SNAPSHOT</version>
 				<configuration>
-					<fhirVersion>R4</fhirVersion>
-					<outputPath>target/src-gen/ValueSets02</outputPath>
-					<defaultNamespace>foo.bar</defaultNamespace>
-					<packageSources>
-						<!-- the integration test is executed in .../fhlintstone-maven-plugin/ -->
-						<packageSource>
-							<sourceFile>target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz</sourceFile>
-						</packageSource>
-						<packageSource>
-							<sourceFile>target/maven-shared-archive-resources/test-data-pkg0003.tgz</sourceFile>
-						</packageSource>
-					</packageSources>
-					<valueSetEnums>
-						<valueSetEnum>
-							<valueSet>http://fhlintstone.de/test/pkg0003/letters</valueSet>
-							<targetNamespace>boo.far</targetNamespace>
-							<enumName>LettersInDifferentNamespace</enumName>
-						</valueSetEnum>
-					</valueSetEnums>
+					<configFile>src/test/resources/ValueSets02/fhlintstone-config.yaml</configFile>
 				</configuration>
 			</plugin>
 		</plugins>

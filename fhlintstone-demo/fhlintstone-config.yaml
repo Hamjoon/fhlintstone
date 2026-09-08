@@ -1,0 +1,40 @@
+configuration:
+  fhirVersion: R4
+  outputPath: ${project.basedir}/src/gen/java
+  defaultNamespace: de.fhlintstone.demo
+
+  packageSources:
+    - sourceFile: ${project.build.directory}/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz
+    - sourceFile: ${project.build.directory}/maven-shared-archive-resources/demo-data.tgz
+
+  valueSets:
+    - canonicalURI: http://fhlintstone.de/demo/ValueSet/BasicColors
+      enumName: BasicColors
+    - canonicalURI: http://fhlintstone.de/demo/ValueSet/ColorAbsentReason
+      enumName: ColorAbsentReason
+    - canonicalURI: http://fhlintstone.de/demo/ValueSet/GrayColors
+      enumName: GrayColors
+    - canonicalURI: http://fhlintstone.de/demo/ValueSet/NamedColors
+      enumName: NamedColors
+    - canonicalURI: http://fhlintstone.de/demo/ValueSet/PhoneticAlphabet
+      enumName: PhoneticAlphabet
+
+  structureDefinitions:
+    - canonicalURI: http://fhlintstone.de/StructureDefinition/ColorExtension
+      className: ColorExtension
+      instantiation: builder
+    - canonicalURI: http://fhlintstone.de/demo/StructureDefinition/GeneralPatient
+      className: GeneralPatient
+      instantiation: abstract
+      useVersion: true
+      nestedClasses:
+        - elementId: "Patient.communication:preferred"
+          superClass: org.hl7.fhir.r4.model.Patient.PatientCommunicationComponent
+          className: PreferredCommunicationComponent
+    - canonicalURI: http://fhlintstone.de/demo/StructureDefinition/SpecializedPatient
+      className: SpecializedPatient
+      instantiation: builder
+      nestedClasses:
+        - elementId: "Patient.link:duplicate"
+          superClass: org.hl7.fhir.r4.model.Patient.PatientLinkComponent
+          className: DuplicateLinkComponent

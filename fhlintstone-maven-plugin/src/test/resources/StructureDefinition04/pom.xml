@@ -17,26 +17,7 @@
 				<artifactId>fhlintstone-maven-plugin</artifactId>
 				<version>0.0.1-SNAPSHOT</version>
 				<configuration>
-					<fhirVersion>R4</fhirVersion>
-					<outputPath>target/src-gen/StructureDefinition04</outputPath>
-					<defaultNamespace>foo.bar</defaultNamespace>
-					<packageSources>
-						<!-- the integration test is executed in .../fhlintstone-maven-plugin/ -->
-						<packageSource>
-							<sourceFile>target/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz</sourceFile>
-						</packageSource>
-						<packageSource>
-							<sourceFile>target/maven-shared-archive-resources/test-data-pkg0009.tgz</sourceFile>
-					</packageSource>
-				</packageSources>
-				<structureDefinitionClasses>
-					<structureDefinitionClass>
-						<structureDefinition>http://fhlintstone.de/test/pkg0009/test-patient</structureDefinition>
-						<className>TheFirstClass</className>
-						<instantiation>abstract</instantiation>
-						<useVersion>true</useVersion>
-					</structureDefinitionClass>
-				</structureDefinitionClasses>
+					<configFile>src/test/resources/StructureDefinition04/fhlintstone-config.yaml</configFile>
 				</configuration>
 			</plugin>
 		</plugins>

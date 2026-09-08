@@ -1,0 +1,103 @@
+configuration:
+  fhirVersion: R4
+  outputPath: ${project.build.directory}/generated-sources/fhir
+  # no defaultNamespace - every structureDefinition/valueSet sets targetNamespace itself
+
+  packageSources:
+    - sourceFile: ${project.build.directory}/maven-shared-archive-resources/hl7.fhir.r4.core-4.0.1.tgz
+    - sourceFile: ${project.build.directory}/maven-shared-archive-resources/test-data-pkg0024.tgz
+    - sourceFile: ${project.build.directory}/maven-shared-archive-resources/test-data-pkg0027.tgz
+
+  valueSets:
+    - canonicalURI: http://fhlintstone.de/test/pkg0024/letters
+      targetNamespace: ${valuesetNamespace}
+      enumName: LettersValueSet
+    - canonicalURI: http://fhlintstone.de/test/pkg0027/letters
+      targetNamespace: ${valuesetNamespace}
+      enumName: CodingVersionValueSet
+    - canonicalURI: http://fhlintstone.de/test/pkg0027/letters-pinned
+      targetNamespace: ${valuesetNamespace}
+      enumName: CodingVersionPinnedValueSet
+    - canonicalURI: http://fhlintstone.de/test/pkg0024/referenced-value-sets
+      targetNamespace: ${valuesetNamespace}
+      enumName: ReferencedValueSet
+    - canonicalURI: http://fhlintstone.de/test/pkg0024/hierarchical-value-set
+      targetNamespace: ${valuesetNamespace}
+      enumName: HierarchicalValueSet
+    - canonicalURI: http://fhlintstone.de/test/pkg0024/filtered-value-set
+      targetNamespace: ${valuesetNamespace}
+      enumName: FilteredValueSet
+
+  structureDefinitions:
+    # logical model
+    - canonicalURI: http://fhlintstone.de/test/pkg0024/test-logical-model
+      targetNamespace: ${modelNamespace}
+      className: LogicalModel
+      nestedClasses:
+        - elementId: test-logical-model.FieldFive
+          superClass: org.hl7.fhir.r4.model.BackboneElement
+          className: FieldFiveType
+    - canonicalURI: http://fhlintstone.de/test/pkg0024/test-logical-submodel
+      targetNamespace: ${modelNamespace}
+      className: LogicalSubmodel
+
+    # profiles with extensions
+    - canonicalURI: http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionSpecializedPatientLevelOne
+      targetNamespace: ${profileNamespace}
+      className: ExtensionLevelOne
+    - canonicalURI: http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionSpecializedPatientLevelTwo
+      targetNamespace: ${profileNamespace}
+      className: ExtensionLevelTwo
+    - canonicalURI: http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionSpecializedPatientLevelThree
+      targetNamespace: ${profileNamespace}
+      className: ExtensionLevelThree
+    - canonicalURI: http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionWithChoiceField
+      targetNamespace: ${profileNamespace}
+      className: ExtensionWithChoiceField
+    - canonicalURI: http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtensionWithFixedValue
+      targetNamespace: ${profileNamespace}
+      className: ExtensionWithFixedValue
+    - canonicalURI: http://fhlintstone.de/test/pkg0024/StructureDefinition/ModifierExtensionWithFixedValue
+      targetNamespace: ${profileNamespace}
+      className: ModifierExtensionWithFixedValue
+    - canonicalURI: http://fhlintstone.de/test/pkg0024/StructureDefinition/ExtendedAddress
+      targetNamespace: ${profileNamespace}
+      className: ExtendedAddress
+      nestedClasses:
+        - elementId: Address.line
+          superClass: org.hl7.fhir.r4.model.StringType
+          className: ExtendedLine
+    - canonicalURI: http://fhlintstone.de/test/pkg0024/StructureDefinition/FixedIdentifier
+      targetNamespace: ${profileNamespace}
+      className: FixedIdentifier
+    - canonicalURI: http://fhlintstone.de/test/pkg0024/StructureDefinition/PatternIdentifier
+      targetNamespace: ${profileNamespace}
+      className: PatternIdentifier
+    - canonicalURI: http://fhlintstone.de/test/pkg0024/StructureDefinition/PatientGeneral
+      targetNamespace: ${profileNamespace}
+      className: PatientGeneral
+      nestedClasses:
+        # TODO #161 disabled until top-level classes for anonymous nested types are supported
+        # - elementId: Patient.name
+        #   superClass: org.hl7.fhir.r4.model.HumanName
+        #   className: ExtendedName
+        - elementId: Patient.gender
+          superClass: "org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.Enumerations.AdministrativeGender>"
+          className: ExtendedGender
+        - elementId: Patient.contact
+          superClass: org.hl7.fhir.r4.model.Patient.ContactComponent
+          className: ExtendedContact
+        - elementId: Patient.managingOrganization
+          superClass: org.hl7.fhir.r4.model.Reference
+          className: ExtendedManagingOrganization
+    - canonicalURI: http://fhlintstone.de/test/pkg0024/StructureDefinition/PatientSpecialized
+      targetNamespace: ${profileNamespace}
+      className: PatientSpecialized
+    - canonicalURI: http://fhlintstone.de/test/pkg0024/StructureDefinition/PatientFixed
+      targetNamespace: ${profileNamespace}
+      className: PatientFixed
+
+variables:
+  valuesetNamespace: de.fhlintstone.systemtest.valueset
+  modelNamespace: de.fhlintstone.systemtest.model
+  profileNamespace: de.fhlintstone.systemtest.profile

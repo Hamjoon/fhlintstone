@@ -79,7 +79,7 @@ This component is implemented as a Maven submodule `fhlintstone-core` of the mai
 ==== Black Box: Command Line Interface
 
 This component makes the functions of the core module available to the user for calling from the command line.
-It loads its configuration directly from a YAML source file via the Configuration component's `ConfigurationRepository`, which already implements the shared configuration model consumed by the core module -- no separate mapping step is required.
+It loads its configuration directly from a YAML source file via the Configuration component's `ConfigurationRepository`, which implements the shared configuration model consumed directly by the core module.
 Substitution variables not persisted in the file can additionally be supplied on the command line (see <<section-adr-04>>).
 
 This component is implemented as a Maven submodule `fhlintstone-cli` of the main project.
@@ -90,8 +90,8 @@ Since this is a very simply structured component, it is not broken down further 
 ==== Black Box: Maven Plug-In
 
 This component makes the functions of the core module available within a Maven build process.
-The plug-in allows the configuration to be specified directly in the Maven POM.
-It is able to transfer the specified settings to the internal configuration model.
+It loads its configuration directly from a YAML source file via the Configuration component's `ConfigurationRepository`, which implements the shared configuration model consumed directly by the core module.
+Substitution variables not persisted in the file can additionally be supplied through the plug-in's own POM `<configuration>` element, either directly or as a passthrough of a named Maven expression (see <<section-adr-04>>).
 
 This component is implemented as a Maven submodule `fhlintstone-maven-plugin` of the main project.
 

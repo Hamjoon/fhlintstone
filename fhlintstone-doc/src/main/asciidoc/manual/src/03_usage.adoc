@@ -327,7 +327,7 @@ the `MyValueSet` enum is generated into namespace `org.myApp.fhir.valueset`, and
 
 === Maven Integration
 
-To use Fhlintstone in your Maven build, add a plugin to your POM:
+To use Fhlintstone in your Maven build, add a plugin to your POM. The plugin reads the same YAML configuration file described under <<section-usage-general-principles>> above:
 
 [source, xml]
 ----
@@ -335,45 +335,7 @@ To use Fhlintstone in your Maven build, add a plugin to your POM:
 	<groupId>de.fhlintstone</groupId>
 	<artifactId>fhlintstone-maven-plugin</artifactId>
 	<version>x.y.z</version>
-	<configuration>
-		<fhirVersion>R4</fhirVersion>
-		<outputPath>${project.basedir}/src/gen/java</outputPath>
-		<defaultNamespace>org.myApp.fhir</defaultNamespace>
-		<packageSources>
-			<packageSource>
-				<sourceFile>src/main/resources/hl7.fhir.r4.core-4.0.1.tgz</sourceFile>
-			</packageSource>
-			<packageSource>
-				<sourceFile>src/main/resources/my-profile.1.2.3.tgz</sourceFile>
-			</packageSource>
-		</packageSources>
-		<valueSetEnums>
-			<valueSetEnum>
-				<valueSet>http://sample.org/demo/ValueSet/MyValueSet</valueSet>
-				<enumName>MyValueSet</enumName>
-			</valueSetEnum>
-		</valueSetEnums>
-		<structureDefinitionClasses>
-			<structureDefinitionClass>
-				<structureDefinition>http://sample.org/demo/StructureDefinition/GeneralPatient</structureDefinition>
-				<className>GeneralPatient</className>
-				<instantiation>abstract</instantiation>
-			</structureDefinitionClass>
-			<structureDefinitionClass>
-				<structureDefinition>http://sample.org/demo/StructureDefinition/SpecializedPatient</structureDefinition>
-				<className>SpecializedPatient</className>
-				<instantiation>builder</instantiation>
-				<nestedClasses>
-					<nestedClass>
-						<elementId>Patient.link:mySlice</elementId>
-						<superClass>
-							org.hl7.fhir.r4.model.Patient.PatientLinkComponent</superClass>
-						<className>MyLinkComponent</className>
-					</nestedClass>
-				</nestedClasses>
-			</structureDefinitionClass>
-		</structureDefinitionClasses>
-	</configuration>
+	<!-- configFile defaults to ${project.basedir}/fhlintstone-config.yaml -->
 	<executions>
 		<execution>
 			<goals>
@@ -384,7 +346,37 @@ To use Fhlintstone in your Maven build, add a plugin to your POM:
 </plugin>
 ----
 
-NOTE: The Maven integration does not yet read the YAML configuration file described above; its POM `<configuration>` element uses its own, differently-named options (`valueSet`/`structureDefinition` instead of `canonicalURI`, `valueSetEnums`/`structureDefinitionClasses` instead of `valueSets`/`structureDefinitions`), and does not support the `logging` or `variables` sections.
+By default, the plugin looks for a file named `fhlintstone-config.yaml` in the project's base directory. A different location can be set explicitly:
+
+[source, xml]
+----
+<configuration>
+	<configFile>${project.basedir}/config/my-config.yaml</configFile>
+</configuration>
+----
+
+In addition to the `variables` section of the configuration file, the Maven integration can supply substitution variables directly, as a list of `<variable>` entries, each either a direct `<key>`/`<value>` pair or a `<passthrough>` of a named Maven expression (e.g. `project.basedir`), read from the current build and passed through under that same name as the key:
+
+[source, xml]
+----
+<configuration>
+	<variables>
+		<variable>
+			<key>myCustomKey</key>
+			<value>${some.maven.property}/subpath</value>
+		</variable>
+		<variable>
+			<passthrough>project.basedir</passthrough>
+		</variable>
+	</variables>
+</configuration>
+----
+
+A direct `<value>` may itself contain Maven property expressions, resolved by Maven while parsing the POM; a `<passthrough>` needs no `${...}` syntax and instead names the expression to resolve directly. Each `<variable>` entry must set exactly one of the two forms, never both or neither.
+
+==== Migrating from POM-Based Configuration
+
+Configuration for the Maven integration is a YAML file, as described above, rather than a POM `<configuration>` element. Existing POM `<configuration>` blocks must be converted to an equivalent YAML file; there is no automatic conversion tool. Values that previously relied on Maven resolving a property expression directly inside the POM XML (e.g. `${project.build.directory}/...` in a `<sourceFile>`) now need an explicit `<variable>` entry -- typically a `<passthrough>` of the same expression -- since Maven no longer parses the YAML file itself.
 
 === Command Line Interface
 
