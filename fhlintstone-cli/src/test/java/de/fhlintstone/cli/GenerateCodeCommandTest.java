@@ -23,6 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
+import de.fhlintstone.config.api.ISourceFHIRPackage;
 import de.fhlintstone.config.edit.IMutableConfiguration;
 import de.fhlintstone.config.edit.IMutableLoggingConfig;
 import de.fhlintstone.config.io.ConfigurationValidationException;
@@ -64,6 +65,11 @@ class GenerateCodeCommandTest {
         Mockito.doReturn(ImmutableList.of()).when(configuration).getMutablePackageSources();
         Mockito.doReturn(ImmutableList.of()).when(configuration).getMutableValueSets();
         Mockito.doReturn(ImmutableList.of()).when(configuration).getMutableStructureDefinitions();
+        Mockito.doReturn(ImmutableList.of(Mockito.mock(ISourceFHIRPackage.class)))
+                .when(configuration)
+                .getPackageSources();
+        Mockito.doReturn(ImmutableList.of()).when(configuration).getValueSets();
+        Mockito.doReturn(ImmutableList.of()).when(configuration).getStructureDefinitions();
         final var loggingConfig = Mockito.mock(IMutableLoggingConfig.class);
         Mockito.doReturn(Level.INFO).when(loggingConfig).getDefaultLevel();
         Mockito.doReturn(ImmutableMap.<String, Level>of()).when(loggingConfig).getClassLevels();

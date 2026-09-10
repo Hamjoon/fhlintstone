@@ -102,6 +102,40 @@ class VariableSubstitutorTest {
     }
 
     @Test
+    void test_ReverseSubstitute_WithEscapedDollar_LeavesItUnchanged() {
+        assertThat(VariableSubstitutor.reverseSubstitute("$${literal}/out", VARIABLES))
+                .isEqualTo("$${literal}/out");
+    }
+
+    @Test
+    void test_ReverseSubstitute_WhenLaterCheckedEntryMatchesEarlierPosition_PrefersEarlierPosition() {
+        // "later" is checked first (map iteration order) and matches at the later position; "earlier"
+        // is checked second but matches further left, so it must still win over the already-found
+        // candidate.
+        final var variables = ImmutableMap.of("later", "output", "earlier", "home");
+        assertThat(VariableSubstitutor.reverseSubstitute("home/output", variables))
+                .isEqualTo("${earlier}/${later}");
+    }
+
+    @Test
+    void test_ReverseSubstitute_WhenLaterCheckedEntryMatchesLaterPosition_KeepsEarlierMatch() {
+        // "second" is checked after "first" and matches strictly further right, so it must not
+        // displace the earlier-positioned match already found for "first".
+        final var variables = ImmutableMap.of("first", "home", "second", "output");
+        assertThat(VariableSubstitutor.reverseSubstitute("home/output", variables))
+                .isEqualTo("${first}/${second}");
+    }
+
+    @Test
+    void test_ReverseSubstitute_WhenLaterCheckedEntryMatchesSamePositionButShorter_KeepsLongerMatch() {
+        // "short" is checked after "long" and matches at the very same position, but with a shorter
+        // value, so the longest-match-wins rule must keep "long" rather than switch to "short".
+        final var variables = ImmutableMap.of("long", "/home/bar/baz", "short", "/home/bar");
+        assertThat(VariableSubstitutor.reverseSubstitute("/home/bar/baz/output", variables))
+                .isEqualTo("${long}/output");
+    }
+
+    @Test
     void test_FindUnresolvedKeys_WithAllKeysKnown_IsEmpty() {
         assertThat(VariableSubstitutor.findUnresolvedKeys("${foo}/${baz}", VARIABLES))
                 .isEmpty();

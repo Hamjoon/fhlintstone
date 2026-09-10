@@ -32,13 +32,13 @@ import com.palantir.javapoet.ClassName;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.model.IValueSetAccessor;
+import de.fhlintstone.config.api.IConfiguration;
+import de.fhlintstone.config.api.IValueSetRule;
 import de.fhlintstone.fhir.dependencies.IDependencyGraph;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.packages.IPackageRegistry;
-import de.fhlintstone.process.config.ProcessConfiguration;
-import de.fhlintstone.process.config.ValueSetEnumConfiguration;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Optional;
@@ -113,10 +113,10 @@ class ValueSetGeneratorTest {
 
         when(this.generatedTypeNameRegistry.getEnumName(valueSetURI)).thenReturn(Optional.of(enumName));
 
-        final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
+        final var valueSetConfig = mock(IValueSetRule.class);
         when(valueSetConfig.getCanonicalURI()).thenReturn(valueSetURI);
 
-        final var globalConfig = mock(ProcessConfiguration.class);
+        final var globalConfig = mock(IConfiguration.class);
         when(globalConfig.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(globalConfig.getOutputPath()).thenReturn("the/output/path");
         when(globalConfig.getValueSets()).thenReturn(ImmutableList.of(valueSetConfig));
@@ -160,10 +160,10 @@ class ValueSetGeneratorTest {
 
         final var valueSetURI = new URI("http://the.value.set");
 
-        final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
+        final var valueSetConfig = mock(IValueSetRule.class);
         when(valueSetConfig.getCanonicalURI()).thenReturn(valueSetURI);
 
-        final var globalConfig = mock(ProcessConfiguration.class);
+        final var globalConfig = mock(IConfiguration.class);
         when(globalConfig.getValueSets()).thenReturn(ImmutableList.of(valueSetConfig));
 
         when(this.packageRegistry.getUniqueResource(valueSetURI)).thenReturn(Optional.empty());
@@ -182,10 +182,10 @@ class ValueSetGeneratorTest {
 
         final var valueSetURI = new URI("http://the.value.set");
 
-        final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
+        final var valueSetConfig = mock(IValueSetRule.class);
         when(valueSetConfig.getCanonicalURI()).thenReturn(valueSetURI);
 
-        final var globalConfig = mock(ProcessConfiguration.class);
+        final var globalConfig = mock(IConfiguration.class);
         when(globalConfig.getFhirVersion()).thenReturn(FhirVersionEnum.R5);
         when(globalConfig.getValueSets()).thenReturn(ImmutableList.of(valueSetConfig));
 

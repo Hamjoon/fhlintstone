@@ -499,6 +499,45 @@ class ConfigurationRepositoryTest {
     }
 
     @Test
+    void test_Load_WithMergeKeyAndNoAnchor_ThrowsValidationException() throws Exception {
+        // Unlike the test above, this document has no YAML anchor anywhere, so the anchor check
+        // cannot short-circuit the traversal first - this is the only way to reach the merge-key
+        // check's own throw branch rather than the anchor check's.
+        final var file = writeFile(
+                """
+                configuration:
+                  fhirVersion: R4
+                  outputPath: src-gen
+                  structureDefinitions:
+                    - <<: {className: Base}
+                      structureDefinition: http://foo.bar/sd
+                """);
+        assertThatExceptionOfType(ConfigurationValidationException.class)
+                .isThrownBy(() -> this.repository.load(file.toFile(), Map.of()))
+                .withMessageContaining("merge key");
+    }
+
+    @Test
+    void test_Load_WithNonScalarKeyedEntry_IgnoresItAndLoadsSuccessfully() throws Exception {
+        // YAML's explicit "? ... : ..." syntax allows a non-scalar (here: sequence) key; the internal
+        // field lookup must skip such an entry rather than fail while looking for the scalar-keyed
+        // fields it actually cares about. It is placed first so the field lookup's predicate is
+        // actually evaluated against it, rather than short-circuiting via findFirst() on an earlier,
+        // real match.
+        final var file = writeFile(
+                """
+                configuration:
+                  ? [a, b]
+                  : ignored
+                  fhirVersion: R4
+                  outputPath: src-gen
+                """);
+        final var configuration = this.repository.load(file.toFile(), Map.of());
+        assertThat(configuration.getFhirVersion()).isEqualTo(FhirVersionEnum.R4);
+        assertThat(configuration.getOutputPath()).isEqualTo("src-gen");
+    }
+
+    @Test
     void test_SaveThenLoad_PreservesCommentsAndAppliesEdit() throws Exception {
         final var file = writeFile(
                 """
@@ -809,6 +848,17 @@ class ConfigurationRepositoryTest {
         assertThat(reloaded.getLoggingConfig().getClassLevels())
                 .containsEntry("de.fhlintstone.fhir.dependencies.DependencyGraphBuilder", Level.DEBUG);
         assertThat(reloaded.getPackageSources().get(1).getComment()).contains("second package source");
+
+        // Reverse substitution: a newly set value containing a known variable's resolved value must
+        // be stored back as a ${key} placeholder, not the literal value, so the file keeps working as
+        // a reusable template.
+        reloaded.setOutputPath("/home/build/target/other-output");
+        this.repository.save(reloaded, file.toFile());
+        assertThat(Files.readString(file, StandardCharsets.UTF_8))
+                .contains("outputPath: ${project.build.directory}/other-output");
+
+        final var reloadedAfterEdit = this.repository.load(file.toFile(), transientVariables);
+        assertThat(reloadedAfterEdit.getOutputPath()).isEqualTo("/home/build/target/other-output");
     }
 
     @Test

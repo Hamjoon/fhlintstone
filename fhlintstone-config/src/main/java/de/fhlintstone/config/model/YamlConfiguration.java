@@ -398,20 +398,16 @@ public final class YamlConfiguration implements IMutableConfiguration {
     }
 
     private String requiredRaw(String field) {
-        return YamlNodeSupport.getScalarValue(this.configurationNode, field)
-                .orElseThrow(() -> new IllegalStateException(
-                        "'%s' is required and should have been validated when this configuration was loaded."
-                                .formatted(field)));
+        return YamlRuleSupport.requiredRaw(this.configurationNode, field);
     }
 
     private String resolve(String raw) {
-        return VariableSubstitutor.substitute(raw, getVariables());
+        return YamlRuleSupport.resolve(raw, getVariables());
     }
 
     private String reverseSubstituteIfEnabled(String resolvedValue) {
-        return this.reverseSubstitutionEnabled
-                ? VariableSubstitutor.reverseSubstitute(resolvedValue, getVariables())
-                : resolvedValue;
+        return YamlRuleSupport.reverseSubstituteIfEnabled(
+                resolvedValue, getVariables(), this.reverseSubstitutionEnabled);
     }
 
     private String reverseSubstituteAgainstTransientIfEnabled(String resolvedValue) {
@@ -470,9 +466,7 @@ public final class YamlConfiguration implements IMutableConfiguration {
     }
 
     private void validateFieldName(String fieldName) {
-        if (!FIELD_NAMES.contains(fieldName)) {
-            throw new IllegalArgumentException("'%s' is not a field of IConfiguration".formatted(fieldName));
-        }
+        YamlRuleSupport.validateFieldName(FIELD_NAMES, "IConfiguration", fieldName);
     }
 
     private MappingNode fieldParent(String fieldName) {
@@ -480,12 +474,10 @@ public final class YamlConfiguration implements IMutableConfiguration {
     }
 
     private Optional<Node> findFieldKeyNode(String fieldName) {
-        return YamlNodeSupport.findEntry(fieldParent(fieldName), fieldName).map(NodeTuple::getKeyNode);
+        return YamlRuleSupport.findFieldKeyNode(fieldParent(fieldName), fieldName);
     }
 
     private Node requireFieldKeyNode(String fieldName) {
-        return findFieldKeyNode(fieldName)
-                .orElseThrow(() -> new IllegalStateException(
-                        "Field '%s' is not currently set; cannot attach a comment to it.".formatted(fieldName)));
+        return YamlRuleSupport.requireFieldKeyNode(fieldParent(fieldName), fieldName);
     }
 }

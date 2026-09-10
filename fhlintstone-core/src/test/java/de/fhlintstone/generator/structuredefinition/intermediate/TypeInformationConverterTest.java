@@ -34,14 +34,14 @@ import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.IMappedType;
 import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.accessors.model.StringifiedValue;
+import de.fhlintstone.config.api.IConfiguration;
+import de.fhlintstone.config.api.INestedClassRule;
+import de.fhlintstone.config.api.IStructureDefinitionRule;
 import de.fhlintstone.config.api.StructureClassInstantiation;
 import de.fhlintstone.fhir.ClassAnnotation;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
 import de.fhlintstone.generator.structuredefinition.code.AccessorGenerationMode;
-import de.fhlintstone.process.config.NestedClassConfiguration;
-import de.fhlintstone.process.config.ProcessConfiguration;
-import de.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 import java.net.URI;
 import java.util.ArrayList;
 import java.util.List;
@@ -64,10 +64,10 @@ import org.mockito.quality.Strictness;
 class TypeInformationConverterTest {
 
     @Mock
-    ProcessConfiguration processConfiguration;
+    IConfiguration processConfiguration;
 
     @Mock(answer = Answers.CALLS_REAL_METHODS)
-    StructureDefinitionClassConfiguration classConfiguration;
+    IStructureDefinitionRule classConfiguration;
 
     @Mock
     ITypeInformation typeInformation;
@@ -876,7 +876,7 @@ class TypeInformationConverterTest {
         when(nestedType.getVersionedCanonicalURI()).thenReturn(uri);
 
         when(nestedType.getDefinitionName()).thenReturn("TheDefinition");
-        final var nestedConfiguration = mock(NestedClassConfiguration.class, Mockito.CALLS_REAL_METHODS);
+        final var nestedConfiguration = mock(INestedClassRule.class, Mockito.CALLS_REAL_METHODS);
         when(nestedConfiguration.getInstantiation()).thenReturn(StructureClassInstantiation.DEFAULT);
         when(nestedConfiguration.getSuperClass()).thenReturn("the.package.NestedSuperclass");
 

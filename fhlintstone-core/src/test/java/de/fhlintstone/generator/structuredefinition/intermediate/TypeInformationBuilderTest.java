@@ -35,6 +35,8 @@ import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.accessors.model.IElementDefinitionAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
 import de.fhlintstone.accessors.model.IStructureDefinitionSnapshotComponentAccessor;
+import de.fhlintstone.config.api.IConfiguration;
+import de.fhlintstone.config.api.IStructureDefinitionRule;
 import de.fhlintstone.fhir.ClassAnnotation;
 import de.fhlintstone.fhir.ExtensionType;
 import de.fhlintstone.fhir.FhirException;
@@ -46,8 +48,6 @@ import de.fhlintstone.fhir.elements.IElementTreeNode;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.packages.IPackageRegistry;
-import de.fhlintstone.process.config.ProcessConfiguration;
-import de.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.util.Optional;
@@ -74,7 +74,7 @@ class TypeInformationBuilderTest {
     IAccessorProvider accessorProvider;
 
     @Mock
-    ProcessConfiguration configuration;
+    IConfiguration configuration;
 
     @Mock
     IStructureDefinitionIntrospector structureDefinitionIntrospector;
@@ -129,7 +129,7 @@ class TypeInformationBuilderTest {
         when(this.structureDefinitionIntrospector.getExtensionType(accessor)).thenReturn(ExtensionType.COMPLEX);
 
         // GIVEN no configured StructureDefinition class entries
-        when(this.configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(this.configuration.getStructureDefinitions()).thenReturn(ImmutableList.of());
 
         // WHEN the type information is built
         this.builder.buildTypeInformation(this.configuration, node);
@@ -155,7 +155,7 @@ class TypeInformationBuilderTest {
         when(this.structureDefinitionIntrospector.getExtensionType(accessor)).thenReturn(ExtensionType.COMPLEX);
 
         // GIVEN no configured StructureDefinition class entries
-        when(this.configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of());
+        when(this.configuration.getStructureDefinitions()).thenReturn(ImmutableList.of());
 
         // WHEN the type information is built
         this.builder.buildTypeInformation(this.configuration, node);
@@ -565,12 +565,11 @@ class TypeInformationBuilderTest {
         return accessor;
     }
 
-    private StructureDefinitionClassConfiguration mockClassConfiguration(final URI structureDefinitionURI) {
-        final var classConfiguration =
-                mock(StructureDefinitionClassConfiguration.class, "config of " + structureDefinitionURI);
-        when(classConfiguration.getStructureDefinition()).thenReturn(structureDefinitionURI);
+    private IStructureDefinitionRule mockClassConfiguration(final URI structureDefinitionURI) {
+        final var classConfiguration = mock(IStructureDefinitionRule.class, "config of " + structureDefinitionURI);
+        when(classConfiguration.getCanonicalURI()).thenReturn(structureDefinitionURI);
         when(classConfiguration.getNestedClasses()).thenReturn(ImmutableList.of());
-        when(this.configuration.getStructureDefinitionClasses()).thenReturn(ImmutableList.of(classConfiguration));
+        when(this.configuration.getStructureDefinitions()).thenReturn(ImmutableList.of(classConfiguration));
         when(this.configuration.getStructureDefinition(structureDefinitionURI))
                 .thenReturn(Optional.of(classConfiguration));
         return classConfiguration;

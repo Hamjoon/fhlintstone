@@ -21,12 +21,10 @@ package de.fhlintstone.config.model;
 
 import com.google.common.collect.ImmutableSet;
 import de.fhlintstone.config.edit.IMutableValueSetRule;
-import de.fhlintstone.config.io.VariableSubstitutor;
 import java.net.URI;
 import java.util.Optional;
 import lombok.EqualsAndHashCode;
 import org.yaml.snakeyaml.nodes.MappingNode;
-import org.yaml.snakeyaml.nodes.Node;
 
 /**
  * SnakeYAML-backed implementation of {@link IMutableValueSetRule}, wrapping a single element of the
@@ -48,7 +46,7 @@ final class YamlValueSetRule implements IMutableValueSetRule {
 
     @Override
     public URI getCanonicalURI() {
-        return URI.create(resolve(requiredRaw("canonicalURI")));
+        return URI.create(resolve(YamlRuleSupport.requiredRaw(this.elementNode, "canonicalURI")));
     }
 
     @Override
@@ -74,7 +72,7 @@ final class YamlValueSetRule implements IMutableValueSetRule {
 
     @Override
     public String getEnumName() {
-        return resolve(requiredRaw("enumName"));
+        return resolve(YamlRuleSupport.requiredRaw(this.elementNode, "enumName"));
     }
 
     @Override
@@ -84,83 +82,49 @@ final class YamlValueSetRule implements IMutableValueSetRule {
 
     @Override
     public Optional<String> getRawValue(String fieldName) {
-        validateFieldName(fieldName);
+        YamlRuleSupport.validateFieldName(FIELD_NAMES, "IValueSetRule", fieldName);
         return YamlNodeSupport.getScalarValue(this.elementNode, fieldName);
     }
 
     @Override
     public Optional<String> getComment() {
-        return YamlNodeSupport.getComment(firstChildKeyNode());
+        return YamlNodeSupport.getComment(YamlRuleSupport.firstChildKeyNode(this.elementNode));
     }
 
     @Override
     public void setComment(String comment) {
-        YamlNodeSupport.setComment(firstChildKeyNode(), comment);
+        YamlNodeSupport.setComment(YamlRuleSupport.firstChildKeyNode(this.elementNode), comment);
     }
 
     @Override
     public void clearComment() {
-        YamlNodeSupport.clearComment(firstChildKeyNode());
+        YamlNodeSupport.clearComment(YamlRuleSupport.firstChildKeyNode(this.elementNode));
     }
 
     @Override
     public Optional<String> getFieldComment(String fieldName) {
-        validateFieldName(fieldName);
-        return findFieldKeyNode(fieldName).flatMap(YamlNodeSupport::getComment);
+        YamlRuleSupport.validateFieldName(FIELD_NAMES, "IValueSetRule", fieldName);
+        return YamlRuleSupport.findFieldKeyNode(this.elementNode, fieldName).flatMap(YamlNodeSupport::getComment);
     }
 
     @Override
     public void setFieldComment(String fieldName, String comment) {
-        validateFieldName(fieldName);
-        YamlNodeSupport.setComment(requireFieldKeyNode(fieldName), comment);
+        YamlRuleSupport.validateFieldName(FIELD_NAMES, "IValueSetRule", fieldName);
+        YamlNodeSupport.setComment(YamlRuleSupport.requireFieldKeyNode(this.elementNode, fieldName), comment);
     }
 
     @Override
     public void clearFieldComment(String fieldName) {
-        validateFieldName(fieldName);
-        findFieldKeyNode(fieldName).ifPresent(YamlNodeSupport::clearComment);
-    }
-
-    private String requiredRaw(String fieldName) {
-        return YamlNodeSupport.getScalarValue(this.elementNode, fieldName)
-                .orElseThrow(() -> new IllegalStateException(
-                        "'%s' is required and should have been validated when this configuration was loaded, or set via the edit API before being read."
-                                .formatted(fieldName)));
+        YamlRuleSupport.validateFieldName(FIELD_NAMES, "IValueSetRule", fieldName);
+        YamlRuleSupport.findFieldKeyNode(this.elementNode, fieldName).ifPresent(YamlNodeSupport::clearComment);
     }
 
     private String resolve(String raw) {
-        return VariableSubstitutor.substitute(raw, this.owner.getVariables());
+        return YamlRuleSupport.resolve(raw, this.owner.getVariables());
     }
 
     private String reverseSubstituteIfEnabled(String resolvedValue) {
-        return this.owner.isReverseSubstitutionEnabled()
-                ? VariableSubstitutor.reverseSubstitute(resolvedValue, this.owner.getVariables())
-                : resolvedValue;
-    }
-
-    /**
-     * A comment written immediately before this element in a YAML sequence attaches to this
-     * mapping's first child node, not to the mapping node itself.
-     */
-    private Node firstChildKeyNode() {
-        return this.elementNode.getValue().isEmpty()
-                ? this.elementNode
-                : this.elementNode.getValue().get(0).getKeyNode();
-    }
-
-    private void validateFieldName(String fieldName) {
-        if (!FIELD_NAMES.contains(fieldName)) {
-            throw new IllegalArgumentException("'%s' is not a field of IValueSetRule".formatted(fieldName));
-        }
-    }
-
-    private Optional<Node> findFieldKeyNode(String fieldName) {
-        return YamlNodeSupport.findEntry(this.elementNode, fieldName).map(tuple -> tuple.getKeyNode());
-    }
-
-    private Node requireFieldKeyNode(String fieldName) {
-        return findFieldKeyNode(fieldName)
-                .orElseThrow(() -> new IllegalStateException(
-                        "Field '%s' is not currently set; cannot attach a comment to it.".formatted(fieldName)));
+        return YamlRuleSupport.reverseSubstituteIfEnabled(
+                resolvedValue, this.owner.getVariables(), this.owner.isReverseSubstitutionEnabled());
     }
 }

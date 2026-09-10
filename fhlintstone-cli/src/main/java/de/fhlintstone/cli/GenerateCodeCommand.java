@@ -19,10 +19,10 @@
  */
 package de.fhlintstone.cli;
 
+import de.fhlintstone.config.io.ConfigurationReadinessValidator;
 import de.fhlintstone.config.io.ConfigurationValidationException;
 import de.fhlintstone.config.io.IConfigurationRepository;
 import de.fhlintstone.config.io.LoggingApplier;
-import de.fhlintstone.config.io.VariableResolutionValidator;
 import de.fhlintstone.process.IProcessor;
 import de.fhlintstone.process.ProcessException;
 import java.io.File;
@@ -86,7 +86,7 @@ public class GenerateCodeCommand implements Callable<Integer> {
             logger.info("Loading configuration from file {}", this.configFile.getName());
             final var configuration = this.configurationRepository.load(this.configFile, variables);
             LoggingApplier.apply(configuration.getLoggingConfig());
-            VariableResolutionValidator.validate(configuration);
+            ConfigurationReadinessValidator.validate(configuration);
             logger.info("Starting generator...");
             this.processor.execute(configuration);
             logger.info("Done.");

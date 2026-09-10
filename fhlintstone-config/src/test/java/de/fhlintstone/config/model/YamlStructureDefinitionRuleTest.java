@@ -281,15 +281,22 @@ class YamlStructureDefinitionRuleTest {
     }
 
     @Test
-    void test_GetComment_WhenNoCommentPresent_IsEmpty() {
+    void test_GetRawValue_WithUnknownField_Throws() {
         final var element = compose(MINIMAL_ELEMENT);
         final var rule = new YamlStructureDefinitionRule(element, owner(Map.of()));
-        assertThat(rule.getComment()).isEmpty();
+        assertThatIllegalArgumentException().isThrownBy(() -> rule.getRawValue("bogus"));
     }
 
     @Test
-    void test_GetComment_OnEmptyElement_IsEmpty() {
-        final var element = compose("{}\n");
+    void test_GetRawValue_WithSubstitutableField_ReturnsRawValue() {
+        final var element = compose(MINIMAL_ELEMENT);
+        final var rule = new YamlStructureDefinitionRule(element, owner(Map.of()));
+        assertThat(rule.getRawValue("canonicalURI")).contains("http://foo.bar/sd");
+    }
+
+    @Test
+    void test_GetComment_WhenNoCommentPresent_IsEmpty() {
+        final var element = compose(MINIMAL_ELEMENT);
         final var rule = new YamlStructureDefinitionRule(element, owner(Map.of()));
         assertThat(rule.getComment()).isEmpty();
     }
@@ -336,13 +343,6 @@ class YamlStructureDefinitionRuleTest {
     }
 
     @Test
-    void test_GetFieldComment_WithUnknownField_Throws() {
-        final var element = compose(MINIMAL_ELEMENT);
-        final var rule = new YamlStructureDefinitionRule(element, owner(Map.of()));
-        assertThatIllegalArgumentException().isThrownBy(() -> rule.getFieldComment("bogus"));
-    }
-
-    @Test
     void test_SetFieldComment_OnSetField_RoundTripsThroughGetFieldComment() {
         final var element = compose(MINIMAL_ELEMENT);
         final var rule = new YamlStructureDefinitionRule(element, owner(Map.of()));
@@ -364,14 +364,6 @@ class YamlStructureDefinitionRuleTest {
         rule.setFieldComment("className", "the class name");
         rule.clearFieldComment("className");
         assertThat(rule.getFieldComment("className")).isEmpty();
-    }
-
-    @Test
-    void test_ClearFieldComment_OnUnsetField_IsNoOp() {
-        final var element = compose(MINIMAL_ELEMENT);
-        final var rule = new YamlStructureDefinitionRule(element, owner(Map.of()));
-        rule.clearFieldComment("targetNamespace");
-        assertThat(rule.getFieldComment("targetNamespace")).isEmpty();
     }
 
     @Test

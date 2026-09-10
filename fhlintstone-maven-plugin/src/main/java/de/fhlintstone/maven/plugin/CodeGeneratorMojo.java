@@ -20,10 +20,10 @@
 package de.fhlintstone.maven.plugin;
 
 import de.fhlintstone.config.edit.IMutableConfiguration;
+import de.fhlintstone.config.io.ConfigurationReadinessValidator;
 import de.fhlintstone.config.io.ConfigurationValidationException;
 import de.fhlintstone.config.io.IConfigurationRepository;
 import de.fhlintstone.config.io.LoggingApplier;
-import de.fhlintstone.config.io.VariableResolutionValidator;
 import de.fhlintstone.process.IProcessor;
 import de.fhlintstone.process.ProcessException;
 import java.io.File;
@@ -123,7 +123,7 @@ public class CodeGeneratorMojo extends AbstractMojo {
         }
         LoggingApplier.apply(configuration.getLoggingConfig());
         try {
-            VariableResolutionValidator.validate(configuration);
+            ConfigurationReadinessValidator.validate(configuration);
         } catch (final ConfigurationValidationException e) {
             throw new MojoExecutionException("Unable to load configuration file %s.".formatted(this.configFile), e);
         }

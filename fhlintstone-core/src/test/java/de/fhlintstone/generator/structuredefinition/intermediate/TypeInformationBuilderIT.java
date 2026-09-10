@@ -26,11 +26,14 @@ import static org.mockito.Mockito.when;
 import ca.uhn.fhir.context.FhirVersionEnum;
 import ca.uhn.fhir.model.api.annotation.Child;
 import com.google.common.collect.ImmutableList;
+import com.palantir.javapoet.ClassName;
+import com.palantir.javapoet.ParameterizedTypeName;
 import de.fhlintstone.accessors.AccessorProvider;
 import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.implementations.IFrameworkTypeLocator;
 import de.fhlintstone.accessors.implementations.LocatorSelector;
 import de.fhlintstone.accessors.model.PrimitiveDatatype;
+import de.fhlintstone.config.api.IStructureDefinitionRule;
 import de.fhlintstone.config.api.StructureClassInstantiation;
 import de.fhlintstone.fhir.ClassAnnotation;
 import de.fhlintstone.fhir.IResourceUtilities;
@@ -43,15 +46,15 @@ import de.fhlintstone.fhir.elements.IElementTreeBuilder;
 import de.fhlintstone.generator.GeneratedTypeNameRegistry;
 import de.fhlintstone.generator.GeneratorException;
 import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
+import de.fhlintstone.generator.structuredefinition.intermediate.MockConfigurationSupport.TestConfiguration;
+import de.fhlintstone.generator.structuredefinition.intermediate.MockConfigurationSupport.TestNestedClassRule;
+import de.fhlintstone.generator.structuredefinition.intermediate.MockConfigurationSupport.TestStructureDefinitionRule;
 import de.fhlintstone.packages.FhirResourceType;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.packages.PackageFileException;
 import de.fhlintstone.packages.PackageRegistry;
 import de.fhlintstone.process.ContextProvider;
 import de.fhlintstone.process.IContextProvider;
-import de.fhlintstone.process.config.NestedClassConfiguration;
-import de.fhlintstone.process.config.ProcessConfiguration;
-import de.fhlintstone.process.config.StructureDefinitionClassConfiguration;
 import java.io.File;
 import java.net.URI;
 import java.util.ArrayList;
@@ -1336,8 +1339,7 @@ class TypeInformationBuilderIT {
     private ITypeInformation buildTypeInformationFor(final String packageName, String relativeType)
             throws GeneratorException {
         Map<String, String> uriToClassNameMap;
-        Optional<Consumer<StructureDefinitionClassConfiguration.StructureDefinitionClassConfigurationBuilder>>
-                classConfigurator = Optional.empty();
+        Optional<Consumer<TestStructureDefinitionRule.Builder>> classConfigurator = Optional.empty();
         switch (packageName) {
             case "pkg0008":
                 uriToClassNameMap = Map.of(
@@ -1347,10 +1349,10 @@ class TypeInformationBuilderIT {
                         "TestSubModel");
                 if (relativeType.equals("test-model")) {
                     classConfigurator = Optional.of(classConfigBuilder -> {
-                        classConfigBuilder.withNestedClass(NestedClassConfiguration.builder()
+                        classConfigBuilder.withNestedClass(TestNestedClassRule.builder()
                                 .withElementId("test-model.FieldFive")
                                 .withClassName("FieldFiveType")
-                                .withSuperClass("org.hl7.fhir.r4.model.BackboneElement")
+                                .withSuperTypeName(ClassName.bestGuess("org.hl7.fhir.r4.model.BackboneElement"))
                                 .withInstantiation(StructureClassInstantiation.DEFAULT)
                                 .build());
                     });
@@ -1397,26 +1399,26 @@ class TypeInformationBuilderIT {
                 if (relativeType.equals("test-patient")) {
                     classConfigurator = Optional.of(classConfigBuilder -> {
                         classConfigBuilder
-                                .withNestedClass(NestedClassConfiguration.builder()
+                                .withNestedClass(TestNestedClassRule.builder()
                                         .withElementId("Patient.name")
                                         .withClassName("ExtendedName")
-                                        .withSuperClass("org.hl7.fhir.r4.model.HumanName")
+                                        .withSuperTypeName(ClassName.bestGuess("org.hl7.fhir.r4.model.HumanName"))
                                         .withInstantiation(StructureClassInstantiation.DEFAULT)
                                         .build())
-                                .withNestedClass(NestedClassConfiguration.builder()
+                                .withNestedClass(TestNestedClassRule.builder()
                                         .withElementId("Patient.contact")
                                         .withClassName("ExtendedContact")
-                                        .withSuperClass("org.hl7.fhir.r4.model.BackboneElement")
+                                        .withSuperTypeName(ClassName.bestGuess("org.hl7.fhir.r4.model.BackboneElement"))
                                         .withInstantiation(StructureClassInstantiation.DEFAULT)
                                         .build());
                     });
                 }
                 if (relativeType.equals("test-address")) {
                     classConfigurator = Optional.of(classConfigBuilder -> {
-                        classConfigBuilder.withNestedClass(NestedClassConfiguration.builder()
+                        classConfigBuilder.withNestedClass(TestNestedClassRule.builder()
                                 .withElementId("Address.line")
                                 .withClassName("ExtendedLine")
-                                .withSuperClass("org.hl7.fhir.r4.model.StringType")
+                                .withSuperTypeName(ClassName.bestGuess("org.hl7.fhir.r4.model.StringType"))
                                 .withInstantiation(StructureClassInstantiation.DEFAULT)
                                 .build());
                     });
@@ -1454,10 +1456,10 @@ class TypeInformationBuilderIT {
                         "PatternIdentifier");
                 if (relativeType.equals("test-patient")) {
                     classConfigurator = Optional.of(classConfigBuilder -> {
-                        classConfigBuilder.withNestedClass(NestedClassConfiguration.builder()
+                        classConfigBuilder.withNestedClass(TestNestedClassRule.builder()
                                 .withElementId("Patient.address")
                                 .withClassName("ExtendedAddress")
-                                .withSuperClass("org.hl7.fhir.r4.model.Address")
+                                .withSuperTypeName(ClassName.bestGuess("org.hl7.fhir.r4.model.Address"))
                                 .withInstantiation(StructureClassInstantiation.DEFAULT)
                                 .build());
                     });
@@ -1467,11 +1469,12 @@ class TypeInformationBuilderIT {
                 uriToClassNameMap = Map.of("http://fhlintstone.de/test/pkg0025/test-patient", "TestPatient");
                 if (relativeType.equals("test-patient")) {
                     classConfigurator = Optional.of(classConfigBuilder -> {
-                        classConfigBuilder.withNestedClass(NestedClassConfiguration.builder()
+                        classConfigBuilder.withNestedClass(TestNestedClassRule.builder()
                                 .withElementId("Patient.gender")
                                 .withClassName("ExtendedGender")
-                                .withSuperClass(
-                                        "org.hl7.fhir.r4.model.Enumeration<org.hl7.fhir.r4.model.Enumerations.AdministrativeGender>")
+                                .withSuperTypeName(ParameterizedTypeName.get(
+                                        ClassName.bestGuess("org.hl7.fhir.r4.model.Enumeration"),
+                                        ClassName.bestGuess("org.hl7.fhir.r4.model.Enumerations.AdministrativeGender")))
                                 .withInstantiation(StructureClassInstantiation.DEFAULT)
                                 .build());
                     });
@@ -1491,13 +1494,12 @@ class TypeInformationBuilderIT {
             String namespace,
             Map<String, String> uriToClassNameMap,
             String target,
-            Optional<Consumer<StructureDefinitionClassConfiguration.StructureDefinitionClassConfigurationBuilder>>
-                    classConfigurator)
+            Optional<Consumer<TestStructureDefinitionRule.Builder>> classConfigurator)
             throws GeneratorException {
-        final var classConfigurations = new ArrayList<StructureDefinitionClassConfiguration>();
+        final var classConfigurations = new ArrayList<IStructureDefinitionRule>();
         for (final var entry : uriToClassNameMap.entrySet()) {
             final var structureDefinitionURI = URI.create(entry.getKey());
-            final var classConfigurationBuilder = StructureDefinitionClassConfiguration.builder()
+            final var classConfigurationBuilder = TestStructureDefinitionRule.builder()
                     .withStructureDefinition(structureDefinitionURI)
                     .withInstantiation(StructureClassInstantiation.DEFAULT)
                     .withClassName(entry.getValue());
@@ -1506,7 +1508,7 @@ class TypeInformationBuilderIT {
             }
             classConfigurations.add(classConfigurationBuilder.build());
         }
-        final var configuration = ProcessConfiguration.builder()
+        final var configuration = TestConfiguration.builder()
                 .withFhirVersion(FhirVersionEnum.R4)
                 .withDefaultNamespace(Optional.of(namespace))
                 .withStructureDefinitionClasses(classConfigurations)

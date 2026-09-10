@@ -22,14 +22,12 @@ package de.fhlintstone.config.model;
 import com.google.common.collect.ImmutableMap;
 import de.fhlintstone.config.api.ILoggingConfig;
 import de.fhlintstone.config.edit.IMutableLoggingConfig;
-import de.fhlintstone.config.io.VariableSubstitutor;
 import java.util.ArrayList;
 import java.util.Locale;
 import java.util.Optional;
 import lombok.EqualsAndHashCode;
 import org.slf4j.event.Level;
 import org.yaml.snakeyaml.nodes.MappingNode;
-import org.yaml.snakeyaml.nodes.Node;
 
 /**
  * SnakeYAML-backed implementation of {@link IMutableLoggingConfig}, wrapping the (optional) {@code
@@ -122,20 +120,21 @@ final class YamlLoggingConfig implements IMutableLoggingConfig {
 
     @Override
     public Optional<String> getFieldComment(String fieldName) {
-        validateFieldName(fieldName);
-        return findFieldKeyNode(fieldName).flatMap(YamlNodeSupport::getComment);
+        YamlRuleSupport.validateFieldName(ILoggingConfig.FIELD_NAMES, "ILoggingConfig", fieldName);
+        return YamlRuleSupport.findFieldKeyNode(this.owner.loggingNode(), fieldName)
+                .flatMap(YamlNodeSupport::getComment);
     }
 
     @Override
     public void setFieldComment(String fieldName, String comment) {
-        validateFieldName(fieldName);
-        YamlNodeSupport.setComment(requireFieldKeyNode(fieldName), comment);
+        YamlRuleSupport.validateFieldName(ILoggingConfig.FIELD_NAMES, "ILoggingConfig", fieldName);
+        YamlNodeSupport.setComment(YamlRuleSupport.requireFieldKeyNode(this.owner.loggingNode(), fieldName), comment);
     }
 
     @Override
     public void clearFieldComment(String fieldName) {
-        validateFieldName(fieldName);
-        findFieldKeyNode(fieldName).ifPresent(YamlNodeSupport::clearComment);
+        YamlRuleSupport.validateFieldName(ILoggingConfig.FIELD_NAMES, "ILoggingConfig", fieldName);
+        YamlRuleSupport.findFieldKeyNode(this.owner.loggingNode(), fieldName).ifPresent(YamlNodeSupport::clearComment);
     }
 
     private static Level parseLevel(String raw) {
@@ -147,29 +146,11 @@ final class YamlLoggingConfig implements IMutableLoggingConfig {
     }
 
     private String resolve(String raw) {
-        return VariableSubstitutor.substitute(raw, this.owner.getVariables());
+        return YamlRuleSupport.resolve(raw, this.owner.getVariables());
     }
 
     private String reverseSubstituteIfEnabled(String resolvedValue) {
-        return this.owner.isReverseSubstitutionEnabled()
-                ? VariableSubstitutor.reverseSubstitute(resolvedValue, this.owner.getVariables())
-                : resolvedValue;
-    }
-
-    private void validateFieldName(String fieldName) {
-        if (!ILoggingConfig.FIELD_NAMES.contains(fieldName)) {
-            throw new IllegalArgumentException("'%s' is not a field of ILoggingConfig".formatted(fieldName));
-        }
-    }
-
-    private Optional<Node> findFieldKeyNode(String fieldName) {
-        return this.owner.loggingNode().flatMap(node -> YamlNodeSupport.findEntry(node, fieldName)
-                .map(tuple -> tuple.getKeyNode()));
-    }
-
-    private Node requireFieldKeyNode(String fieldName) {
-        return findFieldKeyNode(fieldName)
-                .orElseThrow(() -> new IllegalStateException(
-                        "Field '%s' is not currently set; cannot attach a comment to it.".formatted(fieldName)));
+        return YamlRuleSupport.reverseSubstituteIfEnabled(
+                resolvedValue, this.owner.getVariables(), this.owner.isReverseSubstitutionEnabled());
     }
 }

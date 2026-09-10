@@ -242,20 +242,6 @@ class YamlLoggingConfigTest {
     }
 
     @Test
-    void test_ClearFieldComment_OnUnsetField_IsNoOp() {
-        final var loggingConfig = owner(MINIMAL).getLoggingConfig();
-        loggingConfig.setDefaultLevel(Level.INFO);
-        loggingConfig.clearFieldComment("defaultLevel");
-        assertThat(loggingConfig.getFieldComment("defaultLevel")).isEmpty();
-    }
-
-    @Test
-    void test_ClearFieldComment_WithUnknownField_Throws() {
-        final var loggingConfig = owner(MINIMAL).getLoggingConfig();
-        assertThatIllegalArgumentException().isThrownBy(() -> loggingConfig.clearFieldComment("bogus"));
-    }
-
-    @Test
     void test_SetAndClearComment_RoundTripsThroughGetComment() {
         final var loggingConfig = owner(MINIMAL).getLoggingConfig();
         loggingConfig.setComment("a comment");

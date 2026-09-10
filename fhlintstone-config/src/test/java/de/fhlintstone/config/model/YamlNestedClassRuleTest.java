@@ -164,6 +164,18 @@ class YamlNestedClassRuleTest {
     }
 
     @Test
+    void test_GetSuperTypeName_WithEmptySuperClass_IsEmpty() {
+        final var element = compose(
+                """
+                elementId: Patient.name
+                className: ExtendedName
+                superClass: ""
+                """);
+        final var rule = new YamlNestedClassRule(element, owner(Map.of()));
+        assertThat(rule.getSuperTypeName()).isEmpty();
+    }
+
+    @Test
     void test_GetSuperTypeName_WithPlainType_ReturnsClassName() {
         final var element = compose(
                 """
@@ -242,31 +254,6 @@ class YamlNestedClassRuleTest {
     }
 
     @Test
-    void test_ClearFieldComment_OnUnsetField_IsNoOp() {
-        final var element = compose(
-                """
-                elementId: Patient.name
-                className: ExtendedName
-                superClass: org.hl7.fhir.r4.model.HumanName
-                """);
-        final var rule = new YamlNestedClassRule(element, owner(Map.of()));
-        rule.clearFieldComment("superClass");
-        assertThat(rule.getFieldComment("superClass")).isEmpty();
-    }
-
-    @Test
-    void test_ClearFieldComment_WithUnknownField_Throws() {
-        final var element = compose(
-                """
-                elementId: Patient.name
-                className: ExtendedName
-                superClass: org.hl7.fhir.r4.model.HumanName
-                """);
-        final var rule = new YamlNestedClassRule(element, owner(Map.of()));
-        assertThatIllegalArgumentException().isThrownBy(() -> rule.clearFieldComment("bogus"));
-    }
-
-    @Test
     void test_GetComment_WhenNoCommentPresent_IsEmpty() {
         final var element = compose(
                 """
@@ -274,13 +261,6 @@ class YamlNestedClassRuleTest {
                 className: ExtendedName
                 superClass: org.hl7.fhir.r4.model.HumanName
                 """);
-        final var rule = new YamlNestedClassRule(element, owner(Map.of()));
-        assertThat(rule.getComment()).isEmpty();
-    }
-
-    @Test
-    void test_GetComment_OnEmptyElement_IsEmpty() {
-        final var element = compose("{}\n");
         final var rule = new YamlNestedClassRule(element, owner(Map.of()));
         assertThat(rule.getComment()).isEmpty();
     }

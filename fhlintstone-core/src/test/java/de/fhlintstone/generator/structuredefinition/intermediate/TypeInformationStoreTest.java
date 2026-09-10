@@ -26,8 +26,8 @@ import static org.mockito.Mockito.when;
 
 import com.google.common.collect.ImmutableList;
 import com.palantir.javapoet.ClassName;
+import de.fhlintstone.config.api.INestedClassRule;
 import de.fhlintstone.generator.IGeneratedTypeNameRegistry;
-import de.fhlintstone.process.config.NestedClassConfiguration;
 import java.net.URI;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
@@ -276,7 +276,7 @@ class TypeInformationStoreTest {
         final var typeInformation = mockTypeInformation(canonical, description, ImmutableList.of());
         when(typeInformation.getParentCanonicalURI()).thenReturn(Optional.of(parentCanonical));
         when(typeInformation.getElementId()).thenReturn(Optional.of(elementId));
-        when(typeInformation.getNestedConfiguration()).thenReturn(Optional.of(mock(NestedClassConfiguration.class)));
+        when(typeInformation.getNestedConfiguration()).thenReturn(Optional.of(mock(INestedClassRule.class)));
         return typeInformation;
     }
 

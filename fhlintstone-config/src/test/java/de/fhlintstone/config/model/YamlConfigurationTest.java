@@ -656,6 +656,20 @@ class YamlConfigurationTest {
     }
 
     @Test
+    void test_RemovePersistedVariable_WhenNoVariablesSectionExists_IsNoOp() {
+        final var configuration = load(MINIMAL);
+        configuration.removePersistedVariable("a");
+        assertThat(configuration.getPersistedVariables()).isEmpty();
+    }
+
+    @Test
+    void test_ClearPersistedVariables_WhenNoVariablesSectionExists_IsNoOp() {
+        final var configuration = load(MINIMAL);
+        configuration.clearPersistedVariables();
+        assertThat(configuration.getPersistedVariables()).isEmpty();
+    }
+
+    @Test
     void test_TransientVariables_AreNeverPersisted() {
         final var configuration = load(MINIMAL);
         configuration.setTransientVariable("sessionKey", "sessionValue");

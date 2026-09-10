@@ -28,12 +28,7 @@ Fhlintstone is published to a Maven artifact repository. You can use the Maven p
                 <groupId>de.fhlintstone</groupId>
                 <artifactId>fhlintstone-maven-plugin</artifactId>
                 <version>0.2.1</version>
-                <configuration>
-                    <fhirVersion>R4</fhirVersion>
-                    <outputPath>src-gen/java</outputPath>
-                    <packageSources>
-                    </packageSources>                
-                </configuration>
+                <!-- configFile defaults to ${project.basedir}/fhlintstone-config.yaml -->
                 <executions>
                     <execution>
                         <goals>
@@ -45,6 +40,27 @@ Fhlintstone is published to a Maven artifact repository. You can use the Maven p
 ```
 
 or you can use the [cli tool](https://repo1.maven.org/maven2/de/fhlintstone/fhlintstone-cli/0.2.1/fhlintstone-cli-0.2.1.jar).
+
+The generation itself is controlled by a separate YAML configuration file (`fhlintstone-config.yaml` by default), shared by both the Maven plugin and the CLI tool. A minimal example looks like this:
+
+```yaml
+configuration:
+  fhirVersion: R4
+  outputPath: src-gen/java
+
+  packageSources:
+    - sourceFile: hl7.fhir.r4.core-4.0.1.tgz
+
+  valueSets:
+    - canonicalURI: http://hl7.org/fhir/ValueSet/administrative-gender
+      enumName: AdministrativeGender
+
+  structureDefinitions:
+    - canonicalURI: http://hl7.org/fhir/StructureDefinition/Patient
+      className: Patient
+```
+
+See the user manual for the full configuration schema, including substitution variables and logging configuration.
 
 ## Further Documentation
 

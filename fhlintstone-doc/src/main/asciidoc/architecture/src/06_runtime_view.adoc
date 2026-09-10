@@ -14,7 +14,7 @@ participant "Maven Plug-In" as plugin
 participant "Configuration Repository" as configrepo
 participant "Configuration" as config
 participant "Logging Applier" as loggingapplier
-participant "Variable Resolution Validator" as varvalidator
+participant "Configuration Readiness Validator" as readinessvalidator
 participant "Core Processor" as processor
 
 maven -> plugin ** : load
@@ -29,7 +29,7 @@ maven -> plugin ++ : execute
     configrepo -> config ** : new
   return configuration
   plugin -> loggingapplier : apply(configuration.getLoggingConfig())
-  plugin -> varvalidator : validate(configuration)
+  plugin -> readinessvalidator : validate(configuration)
   plugin -> processor ** : new
   plugin -> processor ++ : execute(configuration)
     note over processor: see detail diagram below
@@ -39,7 +39,7 @@ return
 
 The Maven plug-in loads the configuration directly from a YAML file via the Configuration component's `ConfigurationRepository` (see <<section-bb-l1-bb-config>>), which performs structural validation while parsing.
 Before loading, `<passthrough>` variables from the POM's `<variables>` element are resolved against the current Maven build (e.g. `project.basedir`); direct `<key>`/`<value>` variables are used as configured.
-The plug-in then applies the configuration's `logging:` section to the SLF4J binding, and runs the `VariableResolutionValidator` pre-flight check to ensure every `${key}` placeholder is resolvable, before handing the configuration to the core processor.
+The plug-in then applies the configuration's `logging:` section to the SLF4J binding, and runs the `ConfigurationReadinessValidator` pre-flight check (unresolved `${key}` placeholders, empty `packageSources`, unresolvable target namespaces or invalid Java type names) before handing the configuration to the core processor.
 `ConfigurationRepository.load(...)` returns an implementation of the core processor's configuration interface directly.
 
 === Command Line Execution
@@ -53,7 +53,7 @@ participant "CLI Application" as app
 participant "Configuration Repository" as configrepo
 participant "Configuration" as config
 participant "Logging Applier" as loggingapplier
-participant "Variable Resolution Validator" as varvalidator
+participant "Configuration Readiness Validator" as readinessvalidator
 participant "Core Processor" as processor
 
 user -> app **: start
@@ -63,7 +63,7 @@ activate app
     configrepo -> config ** : new
   return configuration
   app -> loggingapplier : apply(configuration.getLoggingConfig())
-  app -> varvalidator : validate(configuration)
+  app -> readinessvalidator : validate(configuration)
   app -> processor ** : new
   app -> processor ++ : execute(configuration)
     note over processor: see detail diagram below
@@ -72,7 +72,7 @@ return
 ....
 
 The CLI application loads the configuration directly from a YAML file via the Configuration component's `ConfigurationRepository` (see <<section-bb-l1-bb-config>>), which performs structural validation while parsing.
-It then applies the configuration's `logging:` section to the SLF4J binding, and runs the `VariableResolutionValidator` pre-flight check to ensure every `${key}` placeholder is resolvable, before handing the configuration to the core processor.
+It then applies the configuration's `logging:` section to the SLF4J binding, and runs the `ConfigurationReadinessValidator` pre-flight check (unresolved `${key}` placeholders, empty `packageSources`, unresolvable target namespaces or invalid Java type names) before handing the configuration to the core processor.
 `ConfigurationRepository.load(...)` returns an implementation of the core processor's configuration interface directly.
 
 === Core Processor Initialization

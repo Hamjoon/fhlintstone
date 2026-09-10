@@ -26,6 +26,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.google.common.collect.ImmutableList;
+import de.fhlintstone.config.api.IConfiguration;
 import de.fhlintstone.fhir.dependencies.IDependencyGraph;
 import de.fhlintstone.fhir.dependencies.IDependencyNode;
 import de.fhlintstone.generator.GeneratorException;
@@ -36,7 +37,6 @@ import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformatio
 import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformationConverter;
 import de.fhlintstone.generator.structuredefinition.intermediate.ITypeInformationStore;
 import de.fhlintstone.packages.FhirResourceType;
-import de.fhlintstone.process.config.ProcessConfiguration;
 import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -63,7 +63,7 @@ class StructureDefinitionGeneratorTest {
     ICodeEmitter codeEmitter;
 
     @Mock
-    ProcessConfiguration processConfiguration;
+    IConfiguration processConfiguration;
 
     MockitoSession mockito;
 

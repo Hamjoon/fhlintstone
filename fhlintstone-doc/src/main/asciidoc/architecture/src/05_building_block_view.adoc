@@ -200,7 +200,7 @@ Contained Building Blocks::
 | <<section-bb-l2-bb-generator,Generator>>                                 | Modular generator subsystem.
 | <<section-bb-l2-bb-generator-class,StructureDefinition Class Generator>> | Generator module to create Java classes from <<g-structuredefinition,StructureDefinitions>>.
 | <<section-bb-l2-bb-generator-enum,ValueSet Enum Generator>>              | Generator module to create Java enums from <<g-valueset,ValueSets>>.
-| <<section-bb-l2-bb-process,Process Control>>                             | Configuration handling and overall control of the generation process.
+| <<section-bb-l2-bb-process,Process Control>>                             | Overall control of the generation process.
 |===
 
 Important Interfaces::
@@ -294,8 +294,7 @@ This component is contained in the Java package hierarchy below `de.fhlintstone.
 This component contains the main process control of the Fhlintstone core logic.
 It prepares the environment and delegates the actual code generation to the individual generator components.
 
-For the time being, the Fhlintstone Core has its own configuration model - contained in this component - that is mirrored by each calling component.
-(See https://codeberg.org/Fhlintstone/fhlintstone/issues/87[issue 87] for a discussion on how these redundant configuration models might be combined in a future version.) 
+It consumes the configuration exclusively through the read-only interfaces of the Configuration component (see <<section-bb-l1-bb-config>>); it holds no configuration model of its own.
 
 [[section-bb-l2-if-npm]]
 ===== Interface: FHIR NPM Package Files
@@ -307,8 +306,7 @@ The relevant standard sections are linked in the glossary.
 [[section-bb-l2-if-config]]
 ===== Interface: Configuration    
 
-The configuration is represented at this level by a Java class model, which is instantiated at runtime by the caller and passed to the processing logic.
-(See https://codeberg.org/Fhlintstone/fhlintstone/issues/87[issue 87] for a discussion on how these redundant configuration models might be combined in a future version.) 
+The configuration is represented at this level by the `IConfiguration` read-only interface (see <<section-bb-l2-wb-config>>), which the caller obtains from the Configuration component and passes to the processing logic.
 
 [[section-bb-l2-if-gensrc]]
 ===== Interface: Generated Source Code
@@ -392,13 +390,13 @@ SnakeYAML-based loading and saving, plus supporting utilities frontends call aro
 `VariableSubstitutor`::
 The `${key}` placeholder substitution mechanism used throughout `model` (see <<section-adr-04>>).
 
-`VariableResolutionValidator`::
-An explicit pre-flight check, run by a frontend once it considers every variable a real generation run needs to be in place, that fails if any configuration value still references an undefined `${key}`. Deliberately not part of `ConfigurationRepository.load(...)`, for the reason given there.
+`ConfigurationReadinessValidator`::
+An explicit pre-flight check, run by a frontend once it considers a configuration ready for a real generation run, that fails if any configuration value still references an undefined `${key}`, if `packageSources` is empty, or if any ValueSet/StructureDefinition rule cannot resolve to both a target namespace and a valid Java type name. Deliberately not part of `ConfigurationRepository.load(...)`, for the reason given there.
 
 `LoggingApplier`::
 Applies a loaded configuration's `logging:` section to the SLF4J `slf4j-simple` binding via its system properties.
 
-A frontend (CLI, and the Maven plug-in once migrated, see <<section-adr-03>>) is expected to call these in sequence: `load(...)`, then `LoggingApplier.apply(...)`, then `VariableResolutionValidator.validate(...)`, and only then hand the configuration to the core processor -- see <<section-runtime-view>> for the concrete sequence.
+A frontend (CLI and Maven plug-in) is expected to call these in sequence: `load(...)`, then `LoggingApplier.apply(...)`, then `ConfigurationReadinessValidator.validate(...)`, and only then hand the configuration to the core processor -- see <<section-runtime-view>> for the concrete sequence.
 
 This component is contained in the Java package hierarchy below `de.fhlintstone.config.io`.
 

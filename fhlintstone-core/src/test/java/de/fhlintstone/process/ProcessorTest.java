@@ -34,6 +34,11 @@ import de.fhlintstone.accessors.IAccessorProvider;
 import de.fhlintstone.accessors.UnsupportedFHIRVersionException;
 import de.fhlintstone.accessors.implementations.ITypeSpecification;
 import de.fhlintstone.accessors.model.IStructureDefinitionAccessor;
+import de.fhlintstone.config.api.IConfiguration;
+import de.fhlintstone.config.api.INestedClassRule;
+import de.fhlintstone.config.api.ISourceFHIRPackage;
+import de.fhlintstone.config.api.IStructureDefinitionRule;
+import de.fhlintstone.config.api.IValueSetRule;
 import de.fhlintstone.fhir.FhirException;
 import de.fhlintstone.fhir.IStructureDefinitionIntrospector;
 import de.fhlintstone.fhir.dependencies.DependencyException;
@@ -45,11 +50,6 @@ import de.fhlintstone.generator.structuredefinition.IStructureDefinitionGenerato
 import de.fhlintstone.generator.valueset.IValueSetGenerator;
 import de.fhlintstone.packages.IPackageRegistry;
 import de.fhlintstone.packages.PackageFileException;
-import de.fhlintstone.process.config.NestedClassConfiguration;
-import de.fhlintstone.process.config.PackageSourceConfiguration;
-import de.fhlintstone.process.config.ProcessConfiguration;
-import de.fhlintstone.process.config.StructureDefinitionClassConfiguration;
-import de.fhlintstone.process.config.ValueSetEnumConfiguration;
 import java.io.File;
 import java.net.URI;
 import java.util.Optional;
@@ -131,10 +131,10 @@ class ProcessorTest {
     void test_Execute_MustClearPackageRegistry(FhirVersionEnum theVersion)
             throws ProcessException, DependencyException {
         final var sourceFile = mock(File.class);
-        final var sourcePkg1 = mock(PackageSourceConfiguration.class);
+        final var sourcePkg1 = mock(ISourceFHIRPackage.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
         final var sourcePkg = sourcePkg1;
-        final var configuration = mock(ProcessConfiguration.class);
+        final var configuration = mock(IConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(theVersion);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
         when(configuration.getValueSets()).thenReturn(ImmutableList.of());
@@ -159,10 +159,10 @@ class ProcessorTest {
             names = {"R4", "R4B", "R5"})
     void test_Execute_MustTransferFhirVersion(FhirVersionEnum theVersion) throws ProcessException, DependencyException {
         final var sourceFile = mock(File.class);
-        final var sourcePkg1 = mock(PackageSourceConfiguration.class);
+        final var sourcePkg1 = mock(ISourceFHIRPackage.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
         final var sourcePkg = sourcePkg1;
-        final var configuration = mock(ProcessConfiguration.class);
+        final var configuration = mock(IConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(theVersion);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
         when(configuration.getValueSets()).thenReturn(ImmutableList.of());
@@ -187,10 +187,10 @@ class ProcessorTest {
             names = {"DSTU2", "DSTU2_HL7ORG", "DSTU2_1", "DSTU3"})
     void test_Execute_MustThrowException_ForUnsupportedVersion(FhirVersionEnum theVersion) {
         final var sourceFile = mock(File.class);
-        final var sourcePkg1 = mock(PackageSourceConfiguration.class);
+        final var sourcePkg1 = mock(ISourceFHIRPackage.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
         final var sourcePkg = sourcePkg1;
-        final var configuration = mock(ProcessConfiguration.class);
+        final var configuration = mock(IConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(theVersion);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
         when(configuration.getValueSets()).thenReturn(ImmutableList.of());
@@ -209,10 +209,10 @@ class ProcessorTest {
     @Test
     void test_Execute_MustThrowException_ForMissingFhirVersion() {
         final var sourceFile = mock(File.class);
-        final var sourcePkg1 = mock(PackageSourceConfiguration.class);
+        final var sourcePkg1 = mock(ISourceFHIRPackage.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
         final var sourcePkg = sourcePkg1;
-        final var configuration = mock(ProcessConfiguration.class);
+        final var configuration = mock(IConfiguration.class);
         // FHIR version is NOT set
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
         when(configuration.getValueSets()).thenReturn(ImmutableList.of());
@@ -229,7 +229,7 @@ class ProcessorTest {
 
     @Test
     void test_Execute_MustThrowException_WithoutSourcePackages() {
-        final var configuration = mock(ProcessConfiguration.class);
+        final var configuration = mock(IConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of()); // empty list
         when(configuration.getValueSets()).thenReturn(ImmutableList.of());
@@ -247,10 +247,10 @@ class ProcessorTest {
     @Test
     void test_Execute_MustRegisterSourcePackages() throws ProcessException, PackageFileException, DependencyException {
         final var sourceFile = mock(File.class);
-        final var sourcePkg1 = mock(PackageSourceConfiguration.class);
+        final var sourcePkg1 = mock(ISourceFHIRPackage.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
         final var sourcePkg = sourcePkg1;
-        final var configuration = mock(ProcessConfiguration.class);
+        final var configuration = mock(IConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
         when(configuration.getValueSets()).thenReturn(ImmutableList.of());
@@ -272,10 +272,10 @@ class ProcessorTest {
 
     @Test
     void test_Execute_MustThrowException_ForMissingFile() {
-        final var sourcePkg1 = mock(PackageSourceConfiguration.class);
+        final var sourcePkg1 = mock(ISourceFHIRPackage.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.empty());
         final var sourcePkg = sourcePkg1;
-        final var configuration = mock(ProcessConfiguration.class);
+        final var configuration = mock(IConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
         when(configuration.getValueSets()).thenReturn(ImmutableList.of());
@@ -293,10 +293,10 @@ class ProcessorTest {
     @Test
     void test_Execute_MustThrowException_OnPackageRegistrationError() throws PackageFileException {
         final var sourceFile = mock(File.class);
-        final var sourcePkg1 = mock(PackageSourceConfiguration.class);
+        final var sourcePkg1 = mock(ISourceFHIRPackage.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
         final var sourcePkg = sourcePkg1;
-        final var configuration = mock(ProcessConfiguration.class);
+        final var configuration = mock(IConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
         when(configuration.getValueSets()).thenReturn(ImmutableList.of());
@@ -321,13 +321,12 @@ class ProcessorTest {
     //
     // final var packageFile = new
     // File("target/maven-shared-archive-resources/test-data-pkg0001.tgz");
-    // final var packageSource =
-    // PackageSourceConfiguration.builder().withSourceFile(packageFile).build();
+    // final var packageSource = mock(ISourceFHIRPackage.class);
+    // when(packageSource.getSourceFile()).thenReturn(Optional.of(packageFile));
     //
-    // final var configuration = ProcessConfiguration.builder()
-    // .withFhirVersion(FhirVersionEnum.R4)
-    // .withPackageSources(List.of(packageSource))
-    // .build();
+    // final var configuration = mock(IConfiguration.class);
+    // when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
+    // when(configuration.getPackageSources()).thenReturn(ImmutableList.of(packageSource));
     //
     // assertThrows(ProcessException.class, () -> {
     // this.processor.execute(configuration);
@@ -337,17 +336,17 @@ class ProcessorTest {
     @Test
     void test_Execute_MustCreateDependencyGraph_WithValueSets() throws ProcessException, DependencyException {
         final var sourceFile = mock(File.class);
-        final var sourcePkg1 = mock(PackageSourceConfiguration.class);
+        final var sourcePkg1 = mock(ISourceFHIRPackage.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
         final var sourcePkg = sourcePkg1;
 
         final var valueSetURI = mock(URI.class);
-        final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
+        final var valueSetConfig = mock(IValueSetRule.class);
         when(valueSetConfig.getCanonicalURI()).thenReturn(valueSetURI);
         final var valueSet = mock(IBaseResource.class);
         when(this.packageRegistry.getUniqueResource(valueSetURI)).thenReturn(Optional.of(valueSet));
 
-        final var configuration = mock(ProcessConfiguration.class);
+        final var configuration = mock(IConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
         when(configuration.getValueSets()).thenReturn(ImmutableList.of(valueSetConfig));
@@ -372,19 +371,19 @@ class ProcessorTest {
     void test_Execute_MustCreateDependencyGraph_WithStructureDefinition()
             throws ProcessException, DependencyException, FhirException {
         final var sourceFile = mock(File.class);
-        final var sourcePkg1 = mock(PackageSourceConfiguration.class);
+        final var sourcePkg1 = mock(ISourceFHIRPackage.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
         final var sourcePkg = sourcePkg1;
 
         final var structureDefinitionURI = mock(URI.class);
-        final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
+        final var structureDefinitionConfig = mock(IStructureDefinitionRule.class);
         when(structureDefinitionConfig.getCanonicalURI()).thenReturn(structureDefinitionURI);
         final var structureDefinition = mock(IBaseResource.class);
         when(this.packageRegistry.getUniqueResource(structureDefinitionURI))
                 .thenReturn(Optional.of(structureDefinition));
 
         final String elementID = "Element.ID";
-        final var nestedConfig = mock(NestedClassConfiguration.class);
+        final var nestedConfig = mock(INestedClassRule.class);
         when(nestedConfig.getElementId()).thenReturn(elementID);
         when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of(nestedConfig));
 
@@ -409,7 +408,7 @@ class ProcessorTest {
         final var profileResource = mock(IBaseResource.class);
         when(this.packageRegistry.getUniqueResource(profileURI)).thenReturn(Optional.of(profileResource));
 
-        final var configuration = mock(ProcessConfiguration.class);
+        final var configuration = mock(IConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
         when(configuration.getValueSets()).thenReturn(ImmutableList.of());
@@ -435,16 +434,16 @@ class ProcessorTest {
     @Test
     void test_Execute_MustThrowException_ForUnavailableResource() {
         final var sourceFile = mock(File.class);
-        final var sourcePkg1 = mock(PackageSourceConfiguration.class);
+        final var sourcePkg1 = mock(ISourceFHIRPackage.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
         final var sourcePkg = sourcePkg1;
 
         final var valueSetURI = mock(URI.class);
-        final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
+        final var valueSetConfig = mock(IValueSetRule.class);
         when(valueSetConfig.getCanonicalURI()).thenReturn(valueSetURI);
         when(this.packageRegistry.getUniqueResource(valueSetURI)).thenReturn(Optional.empty());
 
-        final var configuration = mock(ProcessConfiguration.class);
+        final var configuration = mock(IConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
         when(configuration.getValueSets()).thenReturn(ImmutableList.of(valueSetConfig));
@@ -462,17 +461,17 @@ class ProcessorTest {
     @Test
     void test_Execute_MustThrowException_WhenAddingToDependencyBuilderFails() throws DependencyException {
         final var sourceFile = mock(File.class);
-        final var sourcePkg1 = mock(PackageSourceConfiguration.class);
+        final var sourcePkg1 = mock(ISourceFHIRPackage.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
         final var sourcePkg = sourcePkg1;
 
         final var valueSetURI = mock(URI.class);
-        final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
+        final var valueSetConfig = mock(IValueSetRule.class);
         when(valueSetConfig.getCanonicalURI()).thenReturn(valueSetURI);
         final var valueSet = mock(IBaseResource.class);
         when(this.packageRegistry.getUniqueResource(valueSetURI)).thenReturn(Optional.of(valueSet));
 
-        final var configuration = mock(ProcessConfiguration.class);
+        final var configuration = mock(IConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
         when(configuration.getValueSets()).thenReturn(ImmutableList.of(valueSetConfig));
@@ -492,11 +491,11 @@ class ProcessorTest {
     @Test
     void test_Execute_MustThrowException_WhenDependencyGraphBuildFails() throws DependencyException {
         final var sourceFile = mock(File.class);
-        final var sourcePkg1 = mock(PackageSourceConfiguration.class);
+        final var sourcePkg1 = mock(ISourceFHIRPackage.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
         final var sourcePkg = sourcePkg1;
 
-        final var configuration = mock(ProcessConfiguration.class);
+        final var configuration = mock(IConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
         when(configuration.getValueSets()).thenReturn(ImmutableList.of());
@@ -516,17 +515,17 @@ class ProcessorTest {
     @Test
     void test_Execute_MustCallValueSetGenerator() throws ProcessException, DependencyException {
         final var sourceFile = mock(File.class);
-        final var sourcePkg1 = mock(PackageSourceConfiguration.class);
+        final var sourcePkg1 = mock(ISourceFHIRPackage.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
         final var sourcePkg = sourcePkg1;
 
         final var valueSetURI = mock(URI.class);
-        final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
+        final var valueSetConfig = mock(IValueSetRule.class);
         when(valueSetConfig.getCanonicalURI()).thenReturn(valueSetURI);
         final var valueSet = mock(IBaseResource.class);
         when(this.packageRegistry.getUniqueResource(valueSetURI)).thenReturn(Optional.of(valueSet));
 
-        final var configuration = mock(ProcessConfiguration.class);
+        final var configuration = mock(IConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
         when(configuration.getValueSets()).thenReturn(ImmutableList.of(valueSetConfig));
@@ -549,17 +548,17 @@ class ProcessorTest {
     @Test
     void test_Execute_MustThrowException_OnValueSetGeneratorError() throws DependencyException {
         final var sourceFile = mock(File.class);
-        final var sourcePkg1 = mock(PackageSourceConfiguration.class);
+        final var sourcePkg1 = mock(ISourceFHIRPackage.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
         final var sourcePkg = sourcePkg1;
 
         final var valueSetURI = mock(URI.class);
-        final var valueSetConfig = mock(ValueSetEnumConfiguration.class);
+        final var valueSetConfig = mock(IValueSetRule.class);
         when(valueSetConfig.getCanonicalURI()).thenReturn(valueSetURI);
         final var valueSet = mock(IBaseResource.class);
         when(this.packageRegistry.getUniqueResource(valueSetURI)).thenReturn(Optional.of(valueSet));
 
-        final var configuration = mock(ProcessConfiguration.class);
+        final var configuration = mock(IConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
         when(configuration.getValueSets()).thenReturn(ImmutableList.of(valueSetConfig));
@@ -580,19 +579,19 @@ class ProcessorTest {
     @Test
     void test_Execute_MustCallStructureDefinitionGenerator() throws ProcessException, DependencyException {
         final var sourceFile = mock(File.class);
-        final var sourcePkg1 = mock(PackageSourceConfiguration.class);
+        final var sourcePkg1 = mock(ISourceFHIRPackage.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
         final var sourcePkg = sourcePkg1;
 
         final var structureDefinitionURI = mock(URI.class);
-        final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
+        final var structureDefinitionConfig = mock(IStructureDefinitionRule.class);
         when(structureDefinitionConfig.getCanonicalURI()).thenReturn(structureDefinitionURI);
         when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of());
         final var structureDefinition = mock(IBaseResource.class);
         when(this.packageRegistry.getUniqueResource(structureDefinitionURI))
                 .thenReturn(Optional.of(structureDefinition));
 
-        final var configuration = mock(ProcessConfiguration.class);
+        final var configuration = mock(IConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
         when(configuration.getValueSets()).thenReturn(ImmutableList.of());
@@ -615,19 +614,19 @@ class ProcessorTest {
     @Test
     void test_Execute_MustThrowException_OnStructureDefinitionGeneratorError() throws DependencyException {
         final var sourceFile = mock(File.class);
-        final var sourcePkg1 = mock(PackageSourceConfiguration.class);
+        final var sourcePkg1 = mock(ISourceFHIRPackage.class);
         when(sourcePkg1.getSourceFile()).thenReturn(Optional.of(sourceFile));
         final var sourcePkg = sourcePkg1;
 
         final var structureDefinitionURI = mock(URI.class);
-        final var structureDefinitionConfig = mock(StructureDefinitionClassConfiguration.class);
+        final var structureDefinitionConfig = mock(IStructureDefinitionRule.class);
         when(structureDefinitionConfig.getCanonicalURI()).thenReturn(structureDefinitionURI);
         when(structureDefinitionConfig.getNestedClasses()).thenReturn(ImmutableList.of());
         final var structureDefinition = mock(IBaseResource.class);
         when(this.packageRegistry.getUniqueResource(structureDefinitionURI))
                 .thenReturn(Optional.of(structureDefinition));
 
-        final var configuration = mock(ProcessConfiguration.class);
+        final var configuration = mock(IConfiguration.class);
         when(configuration.getFhirVersion()).thenReturn(FhirVersionEnum.R4);
         when(configuration.getPackageSources()).thenReturn(ImmutableList.of(sourcePkg));
         when(configuration.getValueSets()).thenReturn(ImmutableList.of());

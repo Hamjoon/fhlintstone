@@ -21,7 +21,6 @@ package de.fhlintstone.config.model;
 
 import com.google.common.collect.ImmutableSet;
 import de.fhlintstone.config.edit.IMutableSourceFHIRPackage;
-import de.fhlintstone.config.io.VariableSubstitutor;
 import java.io.File;
 import java.util.Optional;
 import lombok.EqualsAndHashCode;
@@ -48,7 +47,7 @@ final class YamlSourceFHIRPackage implements IMutableSourceFHIRPackage {
     @Override
     public Optional<File> getSourceFile() {
         return YamlNodeSupport.getScalarValue(this.elementNode, "sourceFile")
-                .map(raw -> VariableSubstitutor.substitute(raw, this.owner.getVariables()))
+                .map(raw -> YamlRuleSupport.resolve(raw, this.owner.getVariables()))
                 .map(File::new);
     }
 
@@ -57,15 +56,14 @@ final class YamlSourceFHIRPackage implements IMutableSourceFHIRPackage {
         // File.getPath() uses the platform separator; YAML path values are always written with
         // forward slashes for portability, matching every example in the configuration schema.
         final var resolved = value.getPath().replace(File.separatorChar, '/');
-        final var stored = this.owner.isReverseSubstitutionEnabled()
-                ? VariableSubstitutor.reverseSubstitute(resolved, this.owner.getVariables())
-                : resolved;
+        final var stored = YamlRuleSupport.reverseSubstituteIfEnabled(
+                resolved, this.owner.getVariables(), this.owner.isReverseSubstitutionEnabled());
         YamlNodeSupport.setScalarValue(this.elementNode, "sourceFile", stored);
     }
 
     @Override
     public Optional<String> getRawValue(String fieldName) {
-        validateFieldName(fieldName);
+        YamlRuleSupport.validateFieldName(FIELD_NAMES, "ISourceFHIRPackage", fieldName);
         return YamlNodeSupport.getScalarValue(this.elementNode, fieldName);
     }
 
@@ -86,37 +84,28 @@ final class YamlSourceFHIRPackage implements IMutableSourceFHIRPackage {
 
     @Override
     public Optional<String> getFieldComment(String fieldName) {
-        validateFieldName(fieldName);
+        YamlRuleSupport.validateFieldName(FIELD_NAMES, "ISourceFHIRPackage", fieldName);
         return YamlNodeSupport.getComment(commentNode());
     }
 
     @Override
     public void setFieldComment(String fieldName, String comment) {
-        validateFieldName(fieldName);
+        YamlRuleSupport.validateFieldName(FIELD_NAMES, "ISourceFHIRPackage", fieldName);
         YamlNodeSupport.setComment(commentNode(), comment);
     }
 
     @Override
     public void clearFieldComment(String fieldName) {
-        validateFieldName(fieldName);
+        YamlRuleSupport.validateFieldName(FIELD_NAMES, "ISourceFHIRPackage", fieldName);
         YamlNodeSupport.clearComment(commentNode());
     }
 
     /**
-     * A comment written immediately before this element in a YAML sequence attaches to this
-     * mapping's first child node, not to the mapping node itself; {@code sourceFile} is this
-     * element's only field, so the object-level comment and the {@code sourceFile} field comment
-     * share the same underlying node.
+     * {@code sourceFile} is this element's only field, so the object-level comment and the {@code
+     * sourceFile} field comment share the same underlying node (see {@link
+     * YamlRuleSupport#firstChildKeyNode(MappingNode)}).
      */
     private Node commentNode() {
-        return this.elementNode.getValue().isEmpty()
-                ? this.elementNode
-                : this.elementNode.getValue().get(0).getKeyNode();
-    }
-
-    private void validateFieldName(String fieldName) {
-        if (!FIELD_NAMES.contains(fieldName)) {
-            throw new IllegalArgumentException("'%s' is not a field of ISourceFHIRPackage".formatted(fieldName));
-        }
+        return YamlRuleSupport.firstChildKeyNode(this.elementNode);
     }
 }

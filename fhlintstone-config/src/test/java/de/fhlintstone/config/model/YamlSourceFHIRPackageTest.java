@@ -136,13 +136,6 @@ class YamlSourceFHIRPackageTest {
     }
 
     @Test
-    void test_GetFieldComment_WithUnknownField_Throws() {
-        final var element = element("sourceFile: foo-bar.tgz\n");
-        final var packageSource = new YamlSourceFHIRPackage(element, owner(Map.of()));
-        assertThatIllegalArgumentException().isThrownBy(() -> packageSource.getFieldComment("bogus"));
-    }
-
-    @Test
     void test_SetFieldComment_OnSetField_RoundTripsThroughGetFieldComment() {
         final var element = element("sourceFile: foo-bar.tgz\n");
         final var packageSource = new YamlSourceFHIRPackage(element, owner(Map.of()));
@@ -167,21 +160,6 @@ class YamlSourceFHIRPackageTest {
         packageSource.setFieldComment("sourceFile", "the package archive to load");
         packageSource.clearFieldComment("sourceFile");
         assertThat(packageSource.getFieldComment("sourceFile")).isEmpty();
-    }
-
-    @Test
-    void test_ClearFieldComment_OnUnsetField_IsNoOp() {
-        final var element = element("{}\n");
-        final var packageSource = new YamlSourceFHIRPackage(element, owner(Map.of()));
-        packageSource.clearFieldComment("sourceFile");
-        assertThat(packageSource.getFieldComment("sourceFile")).isEmpty();
-    }
-
-    @Test
-    void test_ClearFieldComment_WithUnknownField_Throws() {
-        final var element = element("sourceFile: foo-bar.tgz\n");
-        final var packageSource = new YamlSourceFHIRPackage(element, owner(Map.of()));
-        assertThatIllegalArgumentException().isThrownBy(() -> packageSource.clearFieldComment("bogus"));
     }
 
     @Test

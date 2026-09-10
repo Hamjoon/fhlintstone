@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.Optional;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.yaml.snakeyaml.DumperOptions.ScalarStyle;
 import org.yaml.snakeyaml.LoaderOptions;
 import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.nodes.MappingNode;
@@ -59,6 +60,19 @@ class YamlNodeSupportTest {
                 foo: bar
                 """);
         assertThat(YamlNodeSupport.findEntry(mapping, "bogus")).isEmpty();
+    }
+
+    @Test
+    void test_FindEntry_IgnoresNonScalarKeyedEntry() {
+        // YAML's explicit "? ... : ..." syntax allows a non-scalar (here: sequence) key, which this
+        // application never writes itself but must not choke on when reading a hand-edited document.
+        final var mapping = compose(
+                """
+                ? [a, b]
+                : bar
+                foo: baz
+                """);
+        assertThat(YamlNodeSupport.findEntry(mapping, "foo")).isPresent();
     }
 
     @Test
@@ -106,6 +120,21 @@ class YamlNodeSupportTest {
     }
 
     @Test
+    void test_SetScalarValue_OverwritingNonScalarValue_UsesPlainStyle() {
+        final var mapping =
+                compose("""
+                foo:
+                  - one
+                  - two
+                """);
+        YamlNodeSupport.setScalarValue(mapping, "foo", "bar");
+        assertThat(YamlNodeSupport.getScalarValue(mapping, "foo")).contains("bar");
+        final var valueNode = (ScalarNode)
+                YamlNodeSupport.findEntry(mapping, "foo").orElseThrow().getValueNode();
+        assertThat(valueNode.getScalarStyle()).isEqualTo(ScalarStyle.PLAIN);
+    }
+
+    @Test
     void test_SetScalarValue_WithMissingKey_AppendsNewEntry() {
         final var mapping = compose("""
                 foo: bar
@@ -143,6 +172,15 @@ class YamlNodeSupportTest {
         assertThat(YamlNodeSupport.getComment(
                         YamlNodeSupport.findEntry(mapping, "foo").orElseThrow().getKeyNode()))
                 .isEmpty();
+    }
+
+    @Test
+    void test_GetComment_OnFreshlyCreatedNode_ReturnsEmpty() {
+        // A node built programmatically (not loaded from a document) never had setBlockComments(...)
+        // called, so getBlockComments() is null rather than an empty list - a distinct code path from
+        // a parsed, comment-free node (which SnakeYAML gives an empty, non-null list).
+        final var node = new ScalarNode(org.yaml.snakeyaml.nodes.Tag.STR, "value", null, null, ScalarStyle.PLAIN);
+        assertThat(YamlNodeSupport.getComment(node)).isEmpty();
     }
 
     @Test
@@ -290,5 +328,16 @@ class YamlNodeSupportTest {
         assertThat(YamlNodeSupport.scalarEntries(mapping))
                 .containsExactly(Map.entry("a", "one"), Map.entry("c", "three"))
                 .doesNotContainKey("b");
+    }
+
+    @Test
+    void test_ScalarEntries_IgnoresNonScalarKeyedEntry() {
+        final var mapping = compose(
+                """
+                ? [a, b]
+                : bar
+                foo: baz
+                """);
+        assertThat(YamlNodeSupport.scalarEntries(mapping)).containsExactly(Map.entry("foo", "baz"));
     }
 }
