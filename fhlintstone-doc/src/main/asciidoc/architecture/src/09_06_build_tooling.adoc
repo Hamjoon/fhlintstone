@@ -1,0 +1,371 @@
+ifndef::imagesdir[:imagesdir: ../images]
+
+[[section-adr-06]]
+=== ADR06: Build Tooling Strategy (Maven vs. Gradle)
+
+* Status: decided
+* Deciders: Daniel Käfer, Rene Klemm, Volker Wegert
+* Date: 2026-09-11
+
+==== Context and Problem Statement
+
+Fhlintstone is a Maven multi-module project.
+It comprises a Core Library, a CLI, a Maven Plugin, several data-only modules, a system-test and demo harness, and a documentation module.
+Several of these modules are published as separate Maven Central and Codeberg artifacts under one shared, project-wide version.
+Today, signing and publishing to Sonatype Central are configured in a dedicated Maven "release" profile that is only activated for an actual release.
+At the time of this decision, no CI runner is available for this project.
+Every release step -- versioning, signing, publishing -- is triggered locally and manually by a single person.
+
+The project intends to offer a Gradle Plugin in addition to the existing Maven Plugin, so that Fhlintstone code generation can also be consumed from Gradle-based FHIR projects.
+This need is the actual driver for reconsidering the build tooling.
+It is not motivated by dissatisfaction with Maven itself.
+
+A structured technical investigation preceded this decision.
+It consisted of a repository inventory, ten executed proof-of-concept Gradle builds, and an independent critical review of their results.
+The load-bearing findings, as they stood at the time of this decision, are summarized below.
+The underlying investigation material itself is not attached to this document and is not required to follow the decision made here.
+Most of these findings describe a snapshot that this decision is meant to change; they are not expected to still hold once the plan below has been acted on.
+
+* No hard, technically unresolvable blocker was found anywhere in the build.
+* A dedicated Gradle plugin generates the Maven Plugin's descriptor file, which every existing Maven consumer of the plugin depends on.
+  Its functionally relevant content matches the Maven-generated one, and an unmodified, real Maven consumer project loads the Gradle-built plugin and executes its code-generation goal.
+* All three of the Maven Plugin's test categories pass under Gradle: 19 of 19 harness-based integration tests, 15 of 15 unit tests, and the invoker test.
+  The harness suite's earlier failure under Gradle was a build-configuration mistake in the trial setup, corrected by a single line and involving no production code.
+  Only the invoker test starts a Maven process, and it does so deliberately, as a test runtime under Gradle's control.
+* The CLI module builds under Gradle, and its real runtime dependency-injection bootstrap resolves the same components as under Maven, confirmed by an actual end-to-end code-generation run rather than by a synthetic smoke test.
+  No production wiring code had to change.
+  The Maven-specific mechanism that merges dependency-injection indexes across jar files turned out not to be needed, because the runtime classpath scan already covers the dependency jars.
+* The dependency-visibility defect in the Core Library has been corrected and verified end to end.
+  With the corrected declaration, a separate consumer module that references only the Core Library artifact compiles a call to the affected entry point; the same consumer fails against the uncorrected variant, and the corrected published metadata now matches the Maven-generated one for that dependency.
+* A newly surfaced item of the same kind is still open.
+  Besides the configuration module's types, the Core Library also exposes third-party types -- FHIR model, collection, and code-generation libraries -- in public signatures, and all of them are currently declared in the narrower form.
+  The verification method that proved the first correction applies unchanged, but the per-module mapping has not yet been carried out.
+* Signing works.
+  With a disposable key, real signature files were produced and verified for every artifact of the modules built so far, and the modules that must not be published were absent from the result by construction.
+* What no local rehearsal can show remains open: authentication against the real publishing portal, the manual release step there, and whether the portal accepts the signature layout and Gradle's own module-metadata file.
+* Software-bill-of-materials attachments, bound into four of today's module builds, have not yet been reproduced under Gradle.
+* Build definitions exist for four of the eleven modules: the shared configuration module, the Core Library, the Maven Plugin, and the CLI.
+  The remaining seven still need them -- three FHIR-package data carriers, the demo project, the documentation module, the system-test module, and the coverage-report module.
+  None of those seven is intended for use outside Fhlintstone, has a public API surface, or, for two of them, is published as a Maven artifact at all.
+* A single build setting drives one consistent, project-wide version across every module that was built, for both snapshot and release-style version strings.
+
+This ADR decides how the build-tooling situation should be resolved, given these findings.
+
+==== Decision Drivers
+
+[options="header",cols="1,2,8"]
+|===
+| ID | Description
+ | Explanation
+| D01 | Build and release consolidation
+ | Whether the option converges on a single build tool and a single release path, and how long two tools/paths must be maintained side by side.
+| D02 | Maven Plugin descriptor
+ | Whether the option puts at risk the generation of the Maven Plugin's descriptor file, which every existing Maven consumer depends on.
+| D03 | Maven Plugin tests
+ | Whether the option puts at risk any of the plugin's three test categories, and whether Maven is needed only as a test runtime or also as the build orchestrator for them.
+| D04 | Artifact and metadata compatibility
+ | Whether published coordinates, dependency visibility, classifiers, and attached artifacts remain compatible with existing consumers.
+| D05 | Versioning
+ | Whether one consistent version can be propagated to all modules and publications without a CI runner.
+| D06 | Signing and publishing
+ | Whether signing and publishing to Maven Central and Codeberg can be carried out reliably, including the parts that cannot be rehearsed locally.
+| D07 | Local release without CI
+ | Whether the release procedure stays operable by a single person, locally, without a safety net from an automated pipeline.
+| D08 | Ongoing maintenance effort
+ | Effort to keep the chosen setup working over time, including the effort of running two build tools in parallel where applicable.
+| D09 | Risk and fallback
+ | How large the damage would be if the option fails partway, and how easily the project could fall back to the previously working state.
+| D10 | Dual-operation burden
+ | How long two build tools and two release procedures would have to be operated productively side by side. With no CI runner and a manually executed release, every additional parallel path multiplies the opportunity for operator error, so the project treats a prolonged dual-operation phase as unacceptable rather than merely costly.
+|===
+
+==== Considered Options
+
+[options="header",cols="2,1,1,1,1,1,1,1,1,1,1"]
+|===
+| Option
+| D01
+| D02
+| D03
+| D04
+| D05
+| D06
+| D07
+| D08
+| D09
+| D10
+
+| <<section-adr-06-option-o01-maven-embedded-gradle>>
+| Con
+| Pro
+| Pro
+| Pro
+| Undec
+| Con
+| Con
+| Con
+| Pro
+| Con
+
+| <<section-adr-06-option-o02-single-release-migration>>
+| Pro
+| Pro
+| Pro
+| Undec
+| Pro
+| Undec
+| Pro
+| Pro
+| Undec
+| Pro
+
+| <<section-adr-06-option-o03-prolonged-dual-operation>>
+| Con
+| Pro
+| Pro
+| Undec
+| Pro
+| Undec
+| Con
+| Con
+| Pro
+| Con
+|===
+
+==== Decision Outcome
+
+Preferred: <<section-adr-06-option-o02-single-release-migration>>.
+
+At the time of this decision, every question that previously argued for delaying the commitment has been answered by an executed build rather than by reasoning.
+This covers the Maven Plugin's descriptor generation, all three of its test categories, the CLI's runtime dependency injection, the dependency-visibility correction, and local signing.
+What remains is either ordinary implementation work -- build definitions for seven low-risk modules, the software-bill-of-materials attachments, and a per-module review of which dependencies belong in the published compile scope -- or one single step that cannot be verified anywhere except in production: the upload to and release through the real publishing portal.
+Delaying the decision further would not reduce that last risk, because no local rehearsal can exercise it.
+
+A prolonged phase in which both build systems are productively maintained is explicitly rejected.
+With no CI runner and a manually executed release, two parallel release procedures would multiply the opportunity for operator error instead of containing it, and would have to be kept correct for as long as the phase lasted.
+The switch therefore happens in exactly one release.
+
+===== What "A Single Release" Means
+
+The Gradle build is developed on a branch while the Maven build on the main branch stays untouched and remains the productive build.
+Nothing is published from the Gradle build before the switch.
+One release then switches the project: that release is built, signed, and published by Gradle, and the same change removes the Maven build definitions instead of leaving them in place as a second, parallel path.
+At no point are both build systems used productively at the same time.
+The fallback is to revert that change and release again from the previous state, not to keep a second toolchain alive for that purpose.
+
+===== Order of the Migration Work
+
+The work itself proceeds in stages that follow the modules' existing dependency order, rather than being attempted all at once:
+
+1. the three data-providing modules first, since nothing depends on their build behaviour and other modules' tests consume their output;
+2. then the shared configuration module and the Core Library, whose build definitions already exist and mainly need the dependency-visibility mapping completed;
+3. then the Maven Plugin and the CLI, whose build definitions also already exist;
+4. then the demo and system-test modules;
+5. then the documentation and coverage-report modules last.
+
+These stages are development milestones inside one migration effort.
+They are not separate releases and do not create a period of parallel productive operation.
+
+===== Completion Criteria Before the Switching Release
+
+* All eleven modules build and pass their tests under Gradle in one full local run.
+* Every published module declares its dependencies so that consumers receive at compile time what they receive today, verified for each such module by the consumer-compile check that already proved the Core Library's correction, not by inspecting metadata alone.
+* Software-bill-of-materials generation is reproduced under Gradle, or a deliberate decision to drop or replace it is recorded.
+* A signed release rehearsal into an isolated local repository succeeds for the complete set of modules that will be published, with the modules that must not be published absent from the result.
+* The handling of Gradle's own module-metadata file -- published or suppressed -- has been decided deliberately.
+* The written release checklist has been updated to the Gradle commands and rehearsed end to end, excluding only the portal step itself.
+
+===== Handling the One Step That Cannot Be Rehearsed
+
+The upload to and release through the publishing portal is the only part of the process that no local rehearsal can exercise.
+It is therefore scheduled as the last step of the switching release, and that release is a patch version, so the exposure of a failed attempt stays limited to that version.
+If the portal rejects the Gradle-produced artifacts for a reason that cannot be resolved on the spot, the migration change is reverted and the version is re-released from the previous state.
+
+==== Consequences
+
+===== Positive
+
+* The project converges on one build tool, which removes the duplication that offering a Gradle Plugin from a Maven-built project would otherwise make permanent.
+* Every technical question that could be answered locally has been answered by an executed build before the commitment is made.
+* Two build systems are never operated productively at the same time.
+* The dependency-visibility defect, which today would silently break consumers of a Gradle-published Core Library, is fixed, and its verification method is reusable for the remaining modules.
+
+===== Negative
+
+* The switching release carries one unrehearsed step, the portal upload, whose failure mode only becomes visible at that moment.
+* Until the switch, the Gradle build is never exercised by a real release, so problems that appear only under release conditions surface late.
+* The per-module compile-scope mapping is a broader task than the single defect already fixed, and getting it wrong is invisible in the project's own build -- it shows up only at consumers.
+
+===== Technical Debt
+
+* The build definitions carried over from the verification work are exploratory in quality and need a clean-up pass, including a pinned Gradle version, before the switching release.
+* Two build-configuration details found during verification must be carried into the production build deliberately: the harness test suite needs a raised test-JVM heap to run all its cases in one pass, and the CLI needs one dependency declared explicitly that it receives transitively under Maven.
+* Small parity gaps remain open in the generated plugin descriptor and in per-package compiled output, and should be closed before the switching release.
+
+===== Operational and Release Consequences Without CI
+
+* Every completion criterion is a manual verification step; without a CI runner, "met" means a documented, reproducible local run, not an automated check that blocks a merge.
+* The switching release is the highest-risk manual operation in this plan, which is why it is a patch version and why the release checklist is rehearsed beforehand.
+* After the switch there is exactly one release procedure to keep correct, which is the main operational argument for this option over the alternatives.
+
+===== Impact on Future Consumers
+
+* Maven consumers of the Maven Plugin see no change: the goal name, its parameters, and its coordinates are preserved.
+* Consumers of the Core Library and the shared configuration module are unaffected only if the compile-scope mapping is completed, which is why it is a completion criterion rather than a follow-up.
+* Unless it is suppressed, consumers will additionally receive Gradle's own module-metadata file alongside the classic Maven descriptor; this is a decision to record before the switching release, not a side effect to discover afterwards.
+
+==== Risks and Mitigations
+
+[options="header",cols="2,3,3"]
+|===
+| Risk area | Risk | Mitigation
+| Publishing portal
+| The portal rejects the Gradle-produced signature layout or module metadata, and this becomes visible only during the switching release.
+| Schedule the portal step last, make the switching release a patch version, and have the revert-and-re-release fallback prepared before starting.
+
+| Compile-scope mapping
+| A published module declares a dependency more narrowly than it does today, silently breaking consumers who compile against it.
+| Apply the consumer-compile check that proved the Core Library correction to every published module, as a completion criterion rather than a later review.
+
+| Classifiers and special artifacts
+| Software-bill-of-materials attachments and bundled data payloads are dropped unnoticed during the switch.
+| The completion criteria require either reproducing them or recording a deliberate decision to drop or replace them.
+
+| Maven Plugin descriptor
+| A later upgrade of Maven or of the descriptor-generation plugin breaks compatibility, after the Maven-side generation has been removed.
+| Re-run the established descriptor comparison whenever either is upgraded; the comparison is cheap and already defined.
+
+| Maven Plugin tests
+| The harness suite is sensitive to the test-JVM heap and fails with a misleading, empty compiler diagnostic when it runs out.
+| Set the raised heap explicitly in the production build and record why, so that any later reduction is a conscious change rather than an accident.
+
+| Shared versioning
+| Module versions drift during the migration work.
+| One build setting drives the project version, and a cross-module consistency check runs as part of the build.
+
+| Local release safety
+| Operator error during the switching release.
+| Rehearse the written checklist end to end, excluding only the portal step, before cutting the release.
+
+| Missing automation
+| This structural risk persists regardless of which option is chosen.
+| Not solved by this decision. It is the reason "verified" means a documented, reproducible local run throughout this plan, and the reason a prolonged dual-operation phase is rejected.
+|===
+
+==== Implementation and Open Points
+
+1. Consolidate the existing build definitions for the shared configuration module, the Core Library, the Maven Plugin, and the CLI into one committed migration branch that uses a pinned Gradle version.
+2. Complete the per-module compile-scope mapping, and extend the consumer-compile check to every module that is published.
+3. Add build definitions for the remaining seven modules, in the dependency order given above.
+4. Reproduce the software-bill-of-materials attachments or record a deliberate decision to drop them, and decide on Gradle's module-metadata file.
+5. Rehearse the full signed release into an isolated local repository for the complete set of published modules, and update the written release checklist to the Gradle commands.
+6. Cut the switching release as a patch version, removing the Maven build definitions in the same change.
+
+Open points not resolved by this decision:
+
+* The portal-side behaviour -- authentication, the manual release step, and acceptance of the signature layout and module metadata -- can only be established during the switching release.
+* The purpose of the placeholder artifacts for the three data-providing modules is still undocumented, which affects whether that pattern is reproduced or dropped.
+* The CLI's future operating model -- whether it becomes a self-contained, directly executable artifact -- is independent of this decision, but a bundled artifact would require re-verifying how its dependency-injection index is read at runtime.
+
+==== Pros and Cons of the Options
+
+[[section-adr-06-option-o01-maven-embedded-gradle]]
+===== O01: Maven Remains the Orchestrator; Gradle Is Embedded Only for the Gradle Plugin
+
+Maven continues to build, test, version, sign, and publish every existing module exactly as today.
+A separate, additional Gradle build produces only the new Gradle Plugin artifact.
+No existing Maven module or Maven artifact is touched.
+
+[options="header",cols="1,2,8"]
+|===
+| ID | Description
+ | Pro/Con/Undec
+| D01 | Build and release consolidation
+ | Con: two build tools and two release paths coexist permanently; this option does not converge at all.
+| D02 | Maven Plugin descriptor
+ | Pro: entirely untouched; today's descriptor generation keeps working exactly as it does now.
+| D03 | Maven Plugin tests
+ | Pro: entirely untouched; all of today's plugin tests keep passing under Maven exactly as they do now.
+| D04 | Artifact and metadata compatibility
+ | Pro: no change to any existing published artifact; the only new artifact is the Gradle Plugin, which has no prior consumers to break.
+| D05 | Versioning
+ | Undec: the new Gradle Plugin's version must be kept in sync with the rest of the project's version across two independent tools, and no synchronization mechanism for this has been built.
+| D06 | Signing and publishing
+ | Con: requires a second, independent signing-and-publishing setup for the Gradle Plugin, maintained indefinitely alongside the existing one.
+| D07 | Local release without CI
+ | Con: two independent manual release procedures must be executed correctly by the same person, indefinitely.
+| D08 | Ongoing maintenance effort
+ | Con: permanent duplication of build tooling, even though the duplicated surface starts out small.
+| D09 | Risk and fallback
+ | Pro: lowest risk to the existing, published multi-module project; a problem on the Gradle side is confined to the new Gradle Plugin artifact, and rolling it back is trivial.
+| D10 | Dual-operation burden
+ | Con: the dual-operation period is not a transition under this option; it is the permanent end state, and therefore the worst possible outcome against this driver.
+|===
+
+[[section-adr-06-option-o02-single-release-migration]]
+===== O02: Full Migration to Gradle, Switched in a Single Release
+
+All eleven modules move to a single Gradle build, developed on a branch in dependency order.
+One release is then built, signed, and published by Gradle, and the same change removes the Maven build definitions.
+The Maven Plugin continues to be published as a valid Maven plugin, generated from the Gradle build.
+
+[options="header",cols="1,2,8"]
+|===
+| ID | Description
+ | Pro/Con/Undec
+| D01 | Build and release consolidation
+ | Pro: full consolidation onto a single toolchain, with no lasting duplication.
+| D02 | Maven Plugin descriptor
+ | Pro: verified, including a real Maven consumer executing a goal against the Gradle-built plugin.
+| D03 | Maven Plugin tests
+ | Pro: all three categories pass under Gradle -- 19 of 19 harness cases, 15 of 15 unit tests, and the invoker case. Only the invoker case starts a Maven process, deliberately and under Gradle's control.
+| D04 | Artifact and metadata compatibility
+ | Undec: the CLI is verified and the known visibility defect is fixed and proven against a real consumer, but the per-module compile-scope mapping for third-party types is still open and the software-bill-of-materials attachments are not yet reproduced. Both are bounded work with an established verification method rather than open risk.
+| D05 | Versioning
+ | Pro: one setting drives a consistent version across all built modules, for both snapshot and release-style versions.
+| D06 | Signing and publishing
+ | Undec: local signing is fully proven, including verified signatures for every artifact and the correct absence of the modules that must not be published; the portal-side interaction cannot be verified outside a real release.
+| D07 | Local release without CI
+ | Pro: the local part of the release is rehearsed end to end and stays operable by one person, and after the switch there is exactly one procedure to keep correct.
+| D08 | Ongoing maintenance effort
+ | Pro: removes the duplication permanently instead of carrying it.
+| D09 | Risk and fallback
+ | Undec: the risk is concentrated in one unrehearsable step, and the fallback is a revert and re-release from the previous state rather than a maintained second toolchain. A rejected upload cannot be undone, but a patch-version switch bounds the exposure.
+| D10 | Dual-operation burden
+ | Pro: there is no dual-operation window at all, since the switch is a single release.
+|===
+
+[[section-adr-06-option-o03-prolonged-dual-operation]]
+===== O03: Staged Transition with a Prolonged Dual-Operation Phase
+
+Maven stays the productive orchestrator and publishing path while a Gradle build is introduced alongside it and adopted module by module over an extended period.
+Both build systems are maintained, and releases continue to be cut from Maven, until a later decision completes the switch.
+
+This option was preferable while the Maven Plugin's harness tests, the CLI's runtime dependency injection, the dependency-visibility correction, and local signing were still unverified, because it closed those questions before committing to them.
+All four have since been verified, so the option no longer offers anything the single-release switch does not already have, while still carrying its dual-operation cost.
+
+[options="header",cols="1,2,8"]
+|===
+| ID | Description
+ | Pro/Con/Undec
+| D01 | Build and release consolidation
+ | Con: the project runs two build tools and two release paths for the whole transition, and the end of that period is set by a later decision rather than by this one.
+| D02 | Maven Plugin descriptor
+ | Pro: no additional descriptor risk; the mechanism is the same one already verified.
+| D03 | Maven Plugin tests
+ | Pro: no additional test risk; all three categories are already verified under Gradle.
+| D04 | Artifact and metadata compatibility
+ | Undec: exactly the same open items as the single-release option -- the compile-scope mapping and the software-bill-of-materials attachments -- neither improved nor worsened by staging.
+| D05 | Versioning
+ | Pro: the same version mechanism applies, although it must be kept aligned across two build systems for the whole duration.
+| D06 | Signing and publishing
+ | Undec: the portal-side interaction stays unverified for as long as releases continue from Maven, so this option postpones the one genuinely open question instead of resolving it.
+| D07 | Local release without CI
+ | Con: two manual release procedures must be kept correct at the same time, with no automated check to catch a mistake in either.
+| D08 | Ongoing maintenance effort
+ | Con: the duplication is carried for the entire transition, on top of the migration work itself.
+| D09 | Risk and fallback
+ | Pro: the fallback stays trivially available throughout, since Maven remains productive. This is the option's only real advantage.
+| D10 | Dual-operation burden
+ | Con: a prolonged dual-operation window is the defining property of this option, and it is precisely what the project has ruled out.
+|===

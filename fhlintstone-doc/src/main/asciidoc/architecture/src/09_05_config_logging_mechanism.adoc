@@ -3,9 +3,9 @@ ifndef::imagesdir[:imagesdir: ../images]
 [[section-adr-05]]
 === ADR05: Logging Configuration Mechanism
 
-* Status: proposed
-* Deciders:
-* Date:
+* Status: decided
+* Deciders: Daniel Käfer, Rene Klemm, Volker Wegert
+* Date: 31.08.2026
 
 Technical Story: https://codeberg.org/Fhlintstone/fhlintstone/issues/87[Issue 87]
 
