@@ -5,7 +5,7 @@
 	<parent>
 		<groupId>de.fhlintstone</groupId>
 		<artifactId>fhlintstone</artifactId>
-		<version>0.2.2-SNAPSHOT</version>
+		<version>0.3.0</version>
 	</parent>
 
 	<artifactId>fhlintstone-doc</artifactId>
