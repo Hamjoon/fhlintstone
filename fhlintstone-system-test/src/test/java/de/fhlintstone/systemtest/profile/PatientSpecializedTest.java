@@ -266,7 +266,7 @@ class PatientSpecializedTest {
         });
         // * extension[choiceExt][+] (2nd entry)
         assertThat(choiceExtensions.get(1)).satisfies(dateTimeEntry -> {
-            //   * extension[data].valueDateTime = "1980-02-03T05:06:07+08:00"
+            //   * extension[data].valueDateTime = "1980-02-03T05:06:07+01:00"
             assertThat(dateTimeEntry.getDataDateTimeType()).satisfies(value -> assertThat(value.getValue())
                     .isEqualTo(Date.from(
                             Instant.from(DateTimeFormatter.ISO_DATE_TIME.parse("1980-02-03T05:06:07+01:00")))));
@@ -424,9 +424,8 @@ class PatientSpecializedTest {
         // * extension[choiceExt][+]
         final var choiceExtB = patient.addChoiceExt();
 
-        //   * extension[data].valueDateTime = "1980-02-03T05:06:07+08:00"
-        choiceExtB.setData(new DateTimeType(
-                Date.from(Instant.from(DateTimeFormatter.ISO_DATE_TIME.parse("1980-02-03T05:06:07+01:00")))));
+        //   * extension[data].valueDateTime = "1980-02-03T05:06:07+01:00"
+        choiceExtB.setData(new DateTimeType("1980-02-03T05:06:07+01:00"));
 
         //   * extension[validity].valuePeriod
         //     * start = "2021-01-01"
