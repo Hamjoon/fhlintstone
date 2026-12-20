@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.3.0]
 
 ### Added
 
@@ -20,6 +20,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
     Existing POM `<configuration>` blocks must be converted to an external YAML file; there is no automatic conversion tool.
     See the user manual's "Maven Integration" section for the new format.
     (Issue [#87](https://codeberg.org/Fhlintstone/fhlintstone/issues/87))
+  - The versions of dependencies and used tooling was updated to the latest stable versions available.
+    Equalsverifier was excluded because the update caused unclear error messages that need to be investigated.
+    (Issue [#280](https://codeberg.org/Fhlintstone/fhlintstone/issues/280))
 
 ### Deprecated
 
