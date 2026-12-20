@@ -1,9 +1,11 @@
-**/target/
-**/.mvn/
-**/.settings/
 **/.classpath
+**/.idea/
+**/.mvn/
 **/.project
+**/.settings/
+**/.vscode/
 **/.wtpmodules
+**/target/
 
 fhlintstone-doc/html/**/.asciidoctor/**
 fhlintstone-test-data/src/main/resources/**/input-cache/

@@ -1,0 +1,14 @@
+on: [push, pull_request]
+
+jobs:
+  build:
+    runs-on: java-21-maven
+    container:
+      image: registry:5000/ci/java-maven:21
+      volumes:
+        - ci-m2-cache:/root/.m2/repository
+    steps:
+      - uses: actions/checkout@v7
+      - run: mvn -B -ntp verify
+        env:
+          MAVEN_OPTS: -Xmx1g
