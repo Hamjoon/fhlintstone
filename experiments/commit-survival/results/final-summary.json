@@ -1,0 +1,1361 @@
+{
+  "environment_reruns": {
+    "dev": 0,
+    "ouedraogo": 0,
+    "ktester": 0,
+    "testpilot": 0
+  },
+  "environment_rerun_unit": "method attempts; derived groups inherit their source observations",
+  "status": "completed",
+  "finished": "2027-01-01T07:09:06.783204+00:00",
+  "frozen": {
+    "dev": 812,
+    "ouedraogo": 11665,
+    "ktester": 7531,
+    "testpilot": 2741
+  },
+  "denominators": {
+    "dev": 798,
+    "ouedraogo": 4296,
+    "ktester": 5300,
+    "testpilot": 1194
+  },
+  "final_survivors": {
+    "dev": 672,
+    "ouedraogo": 3269,
+    "ktester": 4549,
+    "testpilot": 1122
+  },
+  "model_rounds": {
+    "ouedraogo": {
+      "config_hash": "f544eec5fcf72dc3f01cc0f24ce8b26cc1baa7f5e6d9b57ddf2bf2cab6254bce",
+      "rounds": [
+        {
+          "round": 1,
+          "directory": "round1",
+          "funnel": {
+            "group": "ouedraogo",
+            "round": "round1",
+            "files": 511,
+            "parsed_files": 492,
+            "pattern_files": 19,
+            "uncountable_files": 0,
+            "files_with_tests": 511,
+            "methods": 11959,
+            "duplicates": 146,
+            "ambiguous_methods": 148,
+            "ambiguous": [
+              "generated/ouedraogo/round1/sources/MappedType/ZSL/MappedTypeTest.java|de.fhlintstone.accessors.implementations.MappedTypeTest|notEqualsWhenProfileDiffers",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testConstructorCreatesWrapper",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testGetStringifiedValueBoolean",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testGetStringifiedValueEmptyTypes",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testGetStringifiedValueNumericTypes",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testGetStringifiedValueStringLikeTypes",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testGetStringifiedValueUnsupportedTypes",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testGetStringifiedValueUsesSetValueAsSetterMethod",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testIsTypeBase64Binary",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testIsTypeBoolean",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testIsTypeCanonical",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testIsTypeCode",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testIsTypeDecimal",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testIsTypeDistinguishesSimilarTypes",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testIsTypeId",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testIsTypeInteger",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testIsTypeInteger64",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testIsTypeMarkdown",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testIsTypeOid",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testIsTypePositiveInt",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testIsTypeString",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testIsTypeUnsignedInt",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testIsTypeUri",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testIsTypeUrl",
+              "generated/ouedraogo/round1/sources/PrimitiveTypeAccessorR5/FSL/PrimitiveTypeAccessorR5Test.java|de.fhlintstone.accessors.model.PrimitiveTypeAccessorR5Test|testIsTypeUuid",
+              "generated/ouedraogo/round1/sources/ProcessConfiguration/CoT/ProcessConfigurationTest.java|de.fhlintstone.process.config.ProcessConfigurationTest|testBuilderFactoryReturnsIndependentInstances",
+              "generated/ouedraogo/round1/sources/ProcessConfiguration/CoT/ProcessConfigurationTest.java|de.fhlintstone.process.config.ProcessConfigurationTest|testBuilderPopulatesScalarProperties",
+              "generated/ouedraogo/round1/sources/ProcessConfiguration/CoT/ProcessConfigurationTest.java|de.fhlintstone.process.config.ProcessConfigurationTest|testClearSingularCollectionsKeepsListsEmpty",
+              "generated/ouedraogo/round1/sources/ProcessConfiguration/CoT/ProcessConfigurationTest.java|de.fhlintstone.process.config.ProcessConfigurationTest|testDefaultValuesAreEmpty",
+              "generated/ouedraogo/round1/sources/ProcessConfiguration/CoT/ProcessConfigurationTest.java|de.fhlintstone.process.config.ProcessConfigurationTest|testEqualConfigurationsAreEqual",
+              "generated/ouedraogo/round1/sources/ProcessConfiguration/CoT/ProcessConfigurationTest.java|de.fhlintstone.process.config.ProcessConfigurationTest|testEqualsDistinguishesDefaultNamespace",
+              "generated/ouedraogo/round1/sources/ProcessConfiguration/CoT/ProcessConfigurationTest.java|de.fhlintstone.process.config.ProcessConfigurationTest|testEqualsDistinguishesFhirVersions",
+              "generated/ouedraogo/round1/sources/ProcessConfiguration/CoT/ProcessConfigurationTest.java|de.fhlintstone.process.config.ProcessConfigurationTest|testEqualsDistinguishesOutputPaths",
+              "generated/ouedraogo/round1/sources/ProcessConfiguration/CoT/ProcessConfigurationTest.java|de.fhlintstone.process.config.ProcessConfigurationTest|testEqualsHandlesNullAndForeignTypes",
+              "generated/ouedraogo/round1/sources/ProcessConfiguration/CoT/ProcessConfigurationTest.java|de.fhlintstone.process.config.ProcessConfigurationTest|testGetStructureDefinitionAcrossDifferentVersions",
+              "generated/ouedraogo/round1/sources/ProcessConfiguration/CoT/ProcessConfigurationTest.java|de.fhlintstone.process.config.ProcessConfigurationTest|testGetStructureDefinitionDoesNotMatchSimilarUris",
+              "generated/ouedraogo/round1/sources/ProcessConfiguration/CoT/ProcessConfigurationTest.java|de.fhlintstone.process.config.ProcessConfigurationTest|testGetStructureDefinitionIsIdempotent",
+              "generated/ouedraogo/round1/sources/ProcessConfiguration/CoT/ProcessConfigurationTest.java|de.fhlintstone.process.config.ProcessConfigurationTest|testGetStructureDefinitionReturnsEmptyWhenNothingConfigured",
+              "generated/ouedraogo/round1/sources/ProcessConfiguration/CoT/ProcessConfigurationTest.java|de.fhlintstone.process.config.ProcessConfigurationTest|testHashCodeIsStableAcrossCalls",
+              "generated/ouedraogo/round1/sources/ProcessConfiguration/CoT/ProcessConfigurationTest.java|de.fhlintstone.process.config.ProcessConfigurationTest|testSingularGettersReturnStableCollections",
+              "generated/ouedraogo/round1/sources/ProcessConfiguration/CoT/ProcessConfigurationTest.java|de.fhlintstone.process.config.ProcessConfigurationTest|testSingularSettersAcceptEmptyCollections",
+              "generated/ouedraogo/round1/sources/ProcessConfiguration/CoT/ProcessConfigurationTest.java|de.fhlintstone.process.config.ProcessConfigurationTest|testToStringIsAvailable",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testAccessorImplementsExpectedInterfaces",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testAllAccessorsOnEmptyValueSet",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testAllAccessorsOnFullyPopulatedValueSet",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testConstructorCreatesAccessor",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testEqualsIsReflexive",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testEqualsWithSameCacheAndSameValueSet",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testGetComposeReflectsMutationOfWrappedValueSet",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testGetComposeReturnsAccessorFromCacheIfPresent",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testGetComposeReturnsEmptyIfNotSet",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testGetComposeReturnsNewOptionalOnEveryCall",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testGetDescriptionDoesNotUseCache",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testGetDescriptionReflectsMutationOfWrappedValueSet",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testGetDescriptionReturnsDescriptionIfPresent",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testGetDescriptionReturnsEmptyIfNotSet",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testGetDescriptionReturnsEmptyStringIfDescriptionSetToEmptyString",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testGetIdReturnsEmptyIfNotSet",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testGetIdReturnsIdIfPresent",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testGetNameDoesNotUseCache",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testGetNameReflectsMutationOfWrappedValueSet",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testGetNameReturnsEmptyIfNotSet",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testGetNameReturnsEmptyStringIfNameSetToEmptyString",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testGetNameReturnsNameIfPresent",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testGetUrlDoesNotUseCache",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testGetUrlReflectsMutationOfWrappedValueSet",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testGetUrlReturnsEmptyIfNotSet",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testGetUrlReturnsEmptyStringIfUrlSetToEmptyString",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testGetUrlReturnsUrlIfPresent",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testHashCodeIsStable",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testNotEqualsWithDifferentValueSet",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testNotEqualsWithNull",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testNotEqualsWithOtherType",
+              "generated/ouedraogo/round1/sources/ValueSetAccessorR4B/ZSL/ValueSetAccessorR4BTest.java|de.fhlintstone.accessors.model.ValueSetAccessorR4BTest|testToStringIsNotNull"
+            ],
+            "kept_this_round": 11665,
+            "total_kept": 11665,
+            "developer_denominator": 812,
+            "ratio_to_dev": 14.36576354679803,
+            "uncountable": [],
+            "per_prompt": {
+              "ZSL": {
+                "files": 97,
+                "files_with_tests": 97,
+                "methods": 2706,
+                "duplicates": 41,
+                "ambiguous": 66,
+                "kept": 2599
+              },
+              "FSL": {
+                "files": 101,
+                "files_with_tests": 101,
+                "methods": 1840,
+                "duplicates": 18,
+                "ambiguous": 48,
+                "kept": 1774
+              },
+              "CoT": {
+                "files": 105,
+                "files_with_tests": 105,
+                "methods": 3203,
+                "duplicates": 41,
+                "ambiguous": 34,
+                "kept": 3128
+              },
+              "ToT": {
+                "files": 103,
+                "files_with_tests": 103,
+                "methods": 1928,
+                "duplicates": 16,
+                "ambiguous": 0,
+                "kept": 1912
+              },
+              "GToT": {
+                "files": 105,
+                "files_with_tests": 105,
+                "methods": 2282,
+                "duplicates": 30,
+                "ambiguous": 0,
+                "kept": 2252
+              }
+            },
+            "dev_unmapped_excluded": 0,
+            "notes": []
+          },
+          "model_calls": 525,
+          "import_hints": true
+        }
+      ],
+      "stopped": "max-rounds"
+    },
+    "ktester": {
+      "config_hash": "450c7faee0aeb3694c85b986fa8a42c85ede72015f4400061e78bc54669ab132",
+      "rounds": [
+        {
+          "round": 1,
+          "directory": "round1",
+          "funnel": {
+            "group": "ktester",
+            "round": "round1",
+            "files": 351,
+            "parsed_files": 350,
+            "pattern_files": 1,
+            "uncountable_files": 0,
+            "files_with_tests": 351,
+            "methods": 7590,
+            "duplicates": 59,
+            "ambiguous_methods": 0,
+            "ambiguous": [],
+            "kept_this_round": 7531,
+            "total_kept": 7531,
+            "developer_denominator": 812,
+            "ratio_to_dev": 9.274630541871922,
+            "uncountable": [],
+            "per_prompt": {
+              "KTester": {
+                "files": 351,
+                "files_with_tests": 351,
+                "methods": 7590,
+                "duplicates": 59,
+                "ambiguous": 0,
+                "kept": 7531
+              }
+            },
+            "post_process": {
+              "status": "completed",
+              "visited": 352,
+              "total": 352,
+              "skipped": 1,
+              "error": "de.fhlintstone.accessors.model.ValueSetAccessorR4B_getDescription_Test: FileNotFoundError: [Errno 2] No such file or directory: '/repo/experiments/commit-survival/work/ktester/ktester/rounds/round1/fhlintstone/test_classes/ValueSetAccessorR4B_getDescription_Test.java'"
+            },
+            "dev_unmapped_excluded": 0,
+            "notes": []
+          },
+          "model_calls": 2350
+        }
+      ],
+      "stopped": "max-rounds"
+    },
+    "testpilot": {
+      "config_hash": "c234eccb2058b41e9941958f5d0e71b949e25ddcc787d2dcc3b67af6929f3ff6",
+      "rounds": [
+        {
+          "round": 1,
+          "directory": "round1",
+          "funnel": {
+            "group": "testpilot",
+            "round": "round1",
+            "files": 2861,
+            "parsed_files": 2851,
+            "pattern_files": 10,
+            "uncountable_files": 0,
+            "files_with_tests": 2861,
+            "methods": 2861,
+            "duplicates": 120,
+            "ambiguous_methods": 0,
+            "ambiguous": [],
+            "kept_this_round": 2741,
+            "total_kept": 2741,
+            "developer_denominator": 812,
+            "ratio_to_dev": 3.375615763546798,
+            "uncountable": [],
+            "per_prompt": {
+              "sig": {
+                "files": 704,
+                "files_with_tests": 704,
+                "methods": 704,
+                "duplicates": 0,
+                "ambiguous": 0,
+                "kept": 704
+              },
+              "sig-body": {
+                "files": 704,
+                "files_with_tests": 704,
+                "methods": 704,
+                "duplicates": 0,
+                "ambiguous": 0,
+                "kept": 704
+              },
+              "sig-body-doc": {
+                "files": 38,
+                "files_with_tests": 38,
+                "methods": 38,
+                "duplicates": 0,
+                "ambiguous": 0,
+                "kept": 38
+              },
+              "sig-body-doc-retry": {
+                "files": 21,
+                "files_with_tests": 21,
+                "methods": 21,
+                "duplicates": 3,
+                "ambiguous": 0,
+                "kept": 18
+              },
+              "sig-body-retry": {
+                "files": 473,
+                "files_with_tests": 473,
+                "methods": 473,
+                "duplicates": 49,
+                "ambiguous": 0,
+                "kept": 424
+              },
+              "sig-body-usage": {
+                "files": 144,
+                "files_with_tests": 144,
+                "methods": 144,
+                "duplicates": 0,
+                "ambiguous": 0,
+                "kept": 144
+              },
+              "sig-body-usage-retry": {
+                "files": 90,
+                "files_with_tests": 90,
+                "methods": 90,
+                "duplicates": 19,
+                "ambiguous": 0,
+                "kept": 71
+              },
+              "sig-doc": {
+                "files": 38,
+                "files_with_tests": 38,
+                "methods": 38,
+                "duplicates": 0,
+                "ambiguous": 0,
+                "kept": 38
+              },
+              "sig-doc-retry": {
+                "files": 20,
+                "files_with_tests": 20,
+                "methods": 20,
+                "duplicates": 4,
+                "ambiguous": 0,
+                "kept": 16
+              },
+              "sig-retry": {
+                "files": 420,
+                "files_with_tests": 420,
+                "methods": 420,
+                "duplicates": 39,
+                "ambiguous": 0,
+                "kept": 381
+              },
+              "sig-usage": {
+                "files": 144,
+                "files_with_tests": 144,
+                "methods": 144,
+                "duplicates": 0,
+                "ambiguous": 0,
+                "kept": 144
+              },
+              "sig-usage-retry": {
+                "files": 65,
+                "files_with_tests": 65,
+                "methods": 65,
+                "duplicates": 6,
+                "ambiguous": 0,
+                "kept": 59
+              }
+            },
+            "dev_unmapped_excluded": 0,
+            "notes": []
+          },
+          "model_calls": 2912
+        }
+      ],
+      "stopped": "max-rounds"
+    }
+  },
+  "phase_seconds": {
+    "prepare": 164.981,
+    "scope": 1.258,
+    "generate": 3.039,
+    "survive": 33497.479,
+    "cover": 847.62
+  },
+  "final_verification": {
+    "transition_identity": true,
+    "alive_within_denominator": true,
+    "never_failed_at_most_alive": true,
+    "never_failed_nonincreasing": true,
+    "raw_count_matches": true,
+    "missing_survival_records": 0,
+    "missing_coverage_records": 0
+  },
+  "survival_consistency": {
+    "transition_identity": true,
+    "alive_within_denominator": true,
+    "never_failed_at_most_alive": true,
+    "never_failed_nonincreasing": true,
+    "index_zero_from_anchor": true,
+    "frozen": {
+      "dev": 812,
+      "ouedraogo": 11665,
+      "ktester": 7531,
+      "testpilot": 2741
+    },
+    "passing_at_t": {
+      "dev": 798,
+      "ouedraogo": 4296,
+      "ktester": 5300,
+      "testpilot": 1194
+    },
+    "frozen_sha256": "f93ad20ab2da7ab46222c82f373134ffa1e4a39f75770fb75b7ec4b81007b9e3",
+    "raw_records": 324,
+    "expected_raw_records": 324,
+    "raw_count_matches": true,
+    "missing_records": [],
+    "build_fail_indices": [],
+    "measured_raw_records": 324,
+    "derived_raw_records": 0,
+    "expected_measured_raw_records": 324,
+    "expected_derived_raw_records": 0,
+    "skipped_indices": [
+      2,
+      3,
+      6,
+      40,
+      41,
+      44,
+      45,
+      51,
+      54,
+      56,
+      61,
+      63,
+      64,
+      65,
+      66,
+      70,
+      71,
+      72,
+      74
+    ]
+  },
+  "coverage_consistency": {
+    "coverage_indices": 47,
+    "production_changes": 40,
+    "identical_executable_line_sets": [
+      0,
+      1,
+      4,
+      5,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      43,
+      46,
+      47,
+      48,
+      49,
+      50,
+      58,
+      59,
+      60,
+      68,
+      69,
+      80
+    ],
+    "missing": [],
+    "zero_executable_change_commits": 2,
+    "unavailable_commits": 0,
+    "totals": {
+      "all": {
+        "executable": 2261,
+        "dev": 92,
+        "ouedraogo": 105,
+        "ktester": 94,
+        "testpilot": 72
+      },
+      "scope": {
+        "executable": 1330,
+        "dev": 83,
+        "ouedraogo": 101,
+        "ktester": 91,
+        "testpilot": 69
+      },
+      "other": {
+        "executable": 931,
+        "dev": 9,
+        "ouedraogo": 4,
+        "ktester": 3,
+        "testpilot": 3
+      }
+    },
+    "totals_passing_only": {
+      "all": {
+        "dev": 92,
+        "ouedraogo": 91,
+        "ktester": 85,
+        "testpilot": 69
+      },
+      "scope": {
+        "dev": 83,
+        "ouedraogo": 91,
+        "ktester": 82,
+        "testpilot": 66
+      },
+      "other": {
+        "dev": 9,
+        "ouedraogo": 0,
+        "ktester": 3,
+        "testpilot": 3
+      }
+    },
+    "totals_broken_in_listed_commits": {
+      "all": {
+        "dev": 120,
+        "ouedraogo": 1012,
+        "ktester": 686,
+        "testpilot": 66
+      },
+      "scope": {
+        "dev": 120,
+        "ouedraogo": 1012,
+        "ktester": 686,
+        "testpilot": 66
+      },
+      "other": {
+        "dev": 74,
+        "ouedraogo": 973,
+        "ktester": 611,
+        "testpilot": 60
+      }
+    },
+    "baseline": {
+      "src/main/java/de/fhlintstone/accessors/AccessorCache.java": {
+        "executable": 22,
+        "dev": 22,
+        "ouedraogo": 22,
+        "ktester": 16,
+        "testpilot": 13
+      },
+      "src/main/java/de/fhlintstone/accessors/AccessorCacheR4.java": {
+        "executable": 38,
+        "dev": 36,
+        "ouedraogo": 11,
+        "ktester": 11,
+        "testpilot": 10
+      },
+      "src/main/java/de/fhlintstone/accessors/AccessorCacheR4B.java": {
+        "executable": 38,
+        "dev": 35,
+        "ouedraogo": 11,
+        "ktester": 11,
+        "testpilot": 7
+      },
+      "src/main/java/de/fhlintstone/accessors/AccessorCacheR5.java": {
+        "executable": 39,
+        "dev": 36,
+        "ouedraogo": 39,
+        "ktester": 37,
+        "testpilot": 13
+      },
+      "src/main/java/de/fhlintstone/accessors/AccessorProvider.java": {
+        "executable": 93,
+        "dev": 27,
+        "ouedraogo": 92,
+        "ktester": 87,
+        "testpilot": 46
+      },
+      "src/main/java/de/fhlintstone/accessors/UnsupportedTypeException.java": {
+        "executable": 6,
+        "dev": 4,
+        "ouedraogo": 6,
+        "ktester": 6,
+        "testpilot": 6
+      },
+      "src/main/java/de/fhlintstone/accessors/dependencies/DependencyResourceVisitorR4.java": {
+        "executable": 123,
+        "dev": 47,
+        "ouedraogo": 108,
+        "ktester": 102,
+        "testpilot": 34
+      },
+      "src/main/java/de/fhlintstone/accessors/dependencies/DependencyResourceVisitorR4B.java": {
+        "executable": 111,
+        "dev": 43,
+        "ouedraogo": 107,
+        "ktester": 17,
+        "testpilot": 11
+      },
+      "src/main/java/de/fhlintstone/accessors/dependencies/DependencyResourceVisitorR5.java": {
+        "executable": 111,
+        "dev": 43,
+        "ouedraogo": 106,
+        "ktester": 45,
+        "testpilot": 11
+      },
+      "src/main/java/de/fhlintstone/accessors/dependencies/VisitorSelector.java": {
+        "executable": 22,
+        "dev": 22,
+        "ouedraogo": 22,
+        "ktester": 22,
+        "testpilot": 0
+      },
+      "src/main/java/de/fhlintstone/accessors/implementations/FrameworkTypeLocatorBase.java": {
+        "executable": 107,
+        "dev": 97,
+        "ouedraogo": 106,
+        "ktester": 62,
+        "testpilot": 25
+      },
+      "src/main/java/de/fhlintstone/accessors/implementations/FrameworkTypeLocatorR4.java": {
+        "executable": 313,
+        "dev": 72,
+        "ouedraogo": 239,
+        "ktester": 186,
+        "testpilot": 170
+      },
+      "src/main/java/de/fhlintstone/accessors/implementations/LocatorSelector.java": {
+        "executable": 30,
+        "dev": 15,
+        "ouedraogo": 30,
+        "ktester": 28,
+        "testpilot": 20
+      },
+      "src/main/java/de/fhlintstone/accessors/implementations/MappedType.java": {
+        "executable": 1,
+        "dev": 1,
+        "ouedraogo": 1,
+        "ktester": 1,
+        "testpilot": 1
+      },
+      "src/main/java/de/fhlintstone/accessors/model/BaseAccessorR4.java": {
+        "executable": 9,
+        "dev": 8,
+        "ouedraogo": 6,
+        "ktester": 9,
+        "testpilot": 4
+      },
+      "src/main/java/de/fhlintstone/accessors/model/BaseAccessorR4B.java": {
+        "executable": 9,
+        "dev": 8,
+        "ouedraogo": 6,
+        "ktester": 9,
+        "testpilot": 9
+      },
+      "src/main/java/de/fhlintstone/accessors/model/BaseAccessorR5.java": {
+        "executable": 9,
+        "dev": 8,
+        "ouedraogo": 9,
+        "ktester": 9,
+        "testpilot": 6
+      },
+      "src/main/java/de/fhlintstone/accessors/model/CanonicalTypeAccessorR4.java": {
+        "executable": 6,
+        "dev": 6,
+        "ouedraogo": 6,
+        "ktester": 6,
+        "testpilot": 6
+      },
+      "src/main/java/de/fhlintstone/accessors/model/CanonicalTypeAccessorR4B.java": {
+        "executable": 6,
+        "dev": 6,
+        "ouedraogo": 6,
+        "ktester": 6,
+        "testpilot": 6
+      },
+      "src/main/java/de/fhlintstone/accessors/model/CanonicalTypeAccessorR5.java": {
+        "executable": 6,
+        "dev": 6,
+        "ouedraogo": 6,
+        "ktester": 6,
+        "testpilot": 6
+      },
+      "src/main/java/de/fhlintstone/accessors/model/CodeSystemAccessorR4.java": {
+        "executable": 15,
+        "dev": 15,
+        "ouedraogo": 15,
+        "ktester": 15,
+        "testpilot": 15
+      },
+      "src/main/java/de/fhlintstone/accessors/model/CodeSystemAccessorR4B.java": {
+        "executable": 15,
+        "dev": 15,
+        "ouedraogo": 15,
+        "ktester": 12,
+        "testpilot": 15
+      },
+      "src/main/java/de/fhlintstone/accessors/model/CodeSystemAccessorR5.java": {
+        "executable": 15,
+        "dev": 15,
+        "ouedraogo": 15,
+        "ktester": 12,
+        "testpilot": 15
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ConceptDefinitionComponentAccessorR4.java": {
+        "executable": 15,
+        "dev": 15,
+        "ouedraogo": 15,
+        "ktester": 15,
+        "testpilot": 15
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ConceptDefinitionComponentAccessorR4B.java": {
+        "executable": 15,
+        "dev": 15,
+        "ouedraogo": 15,
+        "ktester": 14,
+        "testpilot": 12
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ConceptDefinitionComponentAccessorR5.java": {
+        "executable": 15,
+        "dev": 15,
+        "ouedraogo": 15,
+        "ktester": 14,
+        "testpilot": 12
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ConceptPropertyComponentAccessorR4.java": {
+        "executable": 9,
+        "dev": 9,
+        "ouedraogo": 9,
+        "ktester": 9,
+        "testpilot": 8
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ConceptPropertyComponentAccessorR4B.java": {
+        "executable": 9,
+        "dev": 9,
+        "ouedraogo": 9,
+        "ktester": 9,
+        "testpilot": 9
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ConceptPropertyComponentAccessorR5.java": {
+        "executable": 9,
+        "dev": 9,
+        "ouedraogo": 8,
+        "ktester": 6,
+        "testpilot": 9
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ConceptReferenceComponentAccessorR4.java": {
+        "executable": 9,
+        "dev": 9,
+        "ouedraogo": 9,
+        "ktester": 9,
+        "testpilot": 9
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ConceptReferenceComponentAccessorR4B.java": {
+        "executable": 9,
+        "dev": 9,
+        "ouedraogo": 9,
+        "ktester": 9,
+        "testpilot": 9
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ConceptReferenceComponentAccessorR5.java": {
+        "executable": 9,
+        "dev": 9,
+        "ouedraogo": 9,
+        "ktester": 9,
+        "testpilot": 8
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ConceptSetComponentAccessorR4.java": {
+        "executable": 15,
+        "dev": 15,
+        "ouedraogo": 0,
+        "ktester": 15,
+        "testpilot": 12
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ConceptSetComponentAccessorR4B.java": {
+        "executable": 15,
+        "dev": 15,
+        "ouedraogo": 15,
+        "ktester": 15,
+        "testpilot": 12
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ConceptSetComponentAccessorR5.java": {
+        "executable": 15,
+        "dev": 15,
+        "ouedraogo": 15,
+        "ktester": 15,
+        "testpilot": 15
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ConceptSetFilterComponentAccessorR4.java": {
+        "executable": 22,
+        "dev": 22,
+        "ouedraogo": 11,
+        "ktester": 22,
+        "testpilot": 22
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ConceptSetFilterComponentAccessorR4B.java": {
+        "executable": 22,
+        "dev": 22,
+        "ouedraogo": 11,
+        "ktester": 22,
+        "testpilot": 11
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ConceptSetFilterComponentAccessorR5.java": {
+        "executable": 24,
+        "dev": 24,
+        "ouedraogo": 11,
+        "ktester": 24,
+        "testpilot": 14
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ElementDefinitionAccessorR4.java": {
+        "executable": 35,
+        "dev": 35,
+        "ouedraogo": 35,
+        "ktester": 34,
+        "testpilot": 32
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ElementDefinitionAccessorR4B.java": {
+        "executable": 35,
+        "dev": 35,
+        "ouedraogo": 0,
+        "ktester": 26,
+        "testpilot": 25
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ElementDefinitionAccessorR5.java": {
+        "executable": 35,
+        "dev": 35,
+        "ouedraogo": 30,
+        "ktester": 34,
+        "testpilot": 34
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ElementDefinitionBindingComponentAccessorR4.java": {
+        "executable": 18,
+        "dev": 14,
+        "ouedraogo": 17,
+        "ktester": 17,
+        "testpilot": 6
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ElementDefinitionBindingComponentAccessorR4B.java": {
+        "executable": 17,
+        "dev": 14,
+        "ouedraogo": 16,
+        "ktester": 16,
+        "testpilot": 13
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ElementDefinitionBindingComponentAccessorR5.java": {
+        "executable": 18,
+        "dev": 14,
+        "ouedraogo": 17,
+        "ktester": 17,
+        "testpilot": 5
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ElementTypeRefComponentAccessorR4.java": {
+        "executable": 11,
+        "dev": 11,
+        "ouedraogo": 0,
+        "ktester": 11,
+        "testpilot": 11
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ElementTypeRefComponentAccessorR4B.java": {
+        "executable": 11,
+        "dev": 11,
+        "ouedraogo": 11,
+        "ktester": 11,
+        "testpilot": 11
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ElementTypeRefComponentAccessorR5.java": {
+        "executable": 11,
+        "dev": 11,
+        "ouedraogo": 11,
+        "ktester": 11,
+        "testpilot": 11
+      },
+      "src/main/java/de/fhlintstone/accessors/model/PrimitiveTypeAccessorR4.java": {
+        "executable": 77,
+        "dev": 73,
+        "ouedraogo": 77,
+        "ktester": 77,
+        "testpilot": 34
+      },
+      "src/main/java/de/fhlintstone/accessors/model/PrimitiveTypeAccessorR4B.java": {
+        "executable": 81,
+        "dev": 74,
+        "ouedraogo": 79,
+        "ktester": 79,
+        "testpilot": 17
+      },
+      "src/main/java/de/fhlintstone/accessors/model/PrimitiveTypeAccessorR5.java": {
+        "executable": 81,
+        "dev": 74,
+        "ouedraogo": 79,
+        "ktester": 27,
+        "testpilot": 8
+      },
+      "src/main/java/de/fhlintstone/accessors/model/PropertyAccessorR4.java": {
+        "executable": 14,
+        "dev": 13,
+        "ouedraogo": 13,
+        "ktester": 12,
+        "testpilot": 13
+      },
+      "src/main/java/de/fhlintstone/accessors/model/PropertyAccessorR4B.java": {
+        "executable": 14,
+        "dev": 13,
+        "ouedraogo": 0,
+        "ktester": 13,
+        "testpilot": 13
+      },
+      "src/main/java/de/fhlintstone/accessors/model/PropertyAccessorR5.java": {
+        "executable": 14,
+        "dev": 13,
+        "ouedraogo": 14,
+        "ktester": 12,
+        "testpilot": 11
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ResourceAccessorR4.java": {
+        "executable": 6,
+        "dev": 6,
+        "ouedraogo": 6,
+        "ktester": 6,
+        "testpilot": 6
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ResourceAccessorR4B.java": {
+        "executable": 6,
+        "dev": 6,
+        "ouedraogo": 6,
+        "ktester": 6,
+        "testpilot": 6
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ResourceAccessorR5.java": {
+        "executable": 6,
+        "dev": 6,
+        "ouedraogo": 6,
+        "ktester": 6,
+        "testpilot": 6
+      },
+      "src/main/java/de/fhlintstone/accessors/model/StringifiedValue.java": {
+        "executable": 1,
+        "dev": 0,
+        "ouedraogo": 1,
+        "ktester": 1,
+        "testpilot": 1
+      },
+      "src/main/java/de/fhlintstone/accessors/model/StructureDefinitionAccessorR4.java": {
+        "executable": 34,
+        "dev": 34,
+        "ouedraogo": 3,
+        "ktester": 26,
+        "testpilot": 29
+      },
+      "src/main/java/de/fhlintstone/accessors/model/StructureDefinitionAccessorR4B.java": {
+        "executable": 34,
+        "dev": 34,
+        "ouedraogo": 3,
+        "ktester": 31,
+        "testpilot": 34
+      },
+      "src/main/java/de/fhlintstone/accessors/model/StructureDefinitionAccessorR5.java": {
+        "executable": 34,
+        "dev": 34,
+        "ouedraogo": 28,
+        "ktester": 31,
+        "testpilot": 29
+      },
+      "src/main/java/de/fhlintstone/accessors/model/StructureDefinitionDifferentialComponentAccessorR4.java": {
+        "executable": 8,
+        "dev": 8,
+        "ouedraogo": 8,
+        "ktester": 8,
+        "testpilot": 0
+      },
+      "src/main/java/de/fhlintstone/accessors/model/StructureDefinitionDifferentialComponentAccessorR4B.java": {
+        "executable": 8,
+        "dev": 8,
+        "ouedraogo": 8,
+        "ktester": 8,
+        "testpilot": 0
+      },
+      "src/main/java/de/fhlintstone/accessors/model/StructureDefinitionDifferentialComponentAccessorR5.java": {
+        "executable": 8,
+        "dev": 8,
+        "ouedraogo": 8,
+        "ktester": 8,
+        "testpilot": 8
+      },
+      "src/main/java/de/fhlintstone/accessors/model/StructureDefinitionSnapshotComponentAccessorR4.java": {
+        "executable": 8,
+        "dev": 8,
+        "ouedraogo": 8,
+        "ktester": 8,
+        "testpilot": 8
+      },
+      "src/main/java/de/fhlintstone/accessors/model/StructureDefinitionSnapshotComponentAccessorR4B.java": {
+        "executable": 8,
+        "dev": 8,
+        "ouedraogo": 8,
+        "ktester": 0,
+        "testpilot": 0
+      },
+      "src/main/java/de/fhlintstone/accessors/model/StructureDefinitionSnapshotComponentAccessorR5.java": {
+        "executable": 8,
+        "dev": 8,
+        "ouedraogo": 8,
+        "ktester": 8,
+        "testpilot": 5
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ValueSetAccessorR4.java": {
+        "executable": 16,
+        "dev": 16,
+        "ouedraogo": 14,
+        "ktester": 12,
+        "testpilot": 12
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ValueSetAccessorR4B.java": {
+        "executable": 16,
+        "dev": 16,
+        "ouedraogo": 14,
+        "ktester": 16,
+        "testpilot": 12
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ValueSetAccessorR5.java": {
+        "executable": 16,
+        "dev": 16,
+        "ouedraogo": 14,
+        "ktester": 16,
+        "testpilot": 12
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ValueSetComposeComponentAccessorR4.java": {
+        "executable": 9,
+        "dev": 9,
+        "ouedraogo": 9,
+        "ktester": 9,
+        "testpilot": 6
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ValueSetComposeComponentAccessorR4B.java": {
+        "executable": 9,
+        "dev": 9,
+        "ouedraogo": 9,
+        "ktester": 9,
+        "testpilot": 6
+      },
+      "src/main/java/de/fhlintstone/accessors/model/ValueSetComposeComponentAccessorR5.java": {
+        "executable": 9,
+        "dev": 9,
+        "ouedraogo": 9,
+        "ktester": 9,
+        "testpilot": 9
+      },
+      "src/main/java/de/fhlintstone/fhir/FhirUtilities.java": {
+        "executable": 17,
+        "dev": 17,
+        "ouedraogo": 17,
+        "ktester": 8,
+        "testpilot": 17
+      },
+      "src/main/java/de/fhlintstone/fhir/ResourceUtilities.java": {
+        "executable": 70,
+        "dev": 41,
+        "ouedraogo": 68,
+        "ktester": 63,
+        "testpilot": 62
+      },
+      "src/main/java/de/fhlintstone/fhir/StructureDefinitionIntrospector.java": {
+        "executable": 156,
+        "dev": 22,
+        "ouedraogo": 105,
+        "ktester": 113,
+        "testpilot": 24
+      },
+      "src/main/java/de/fhlintstone/fhir/dependencies/Dependency.java": {
+        "executable": 2,
+        "dev": 0,
+        "ouedraogo": 2,
+        "ktester": 0,
+        "testpilot": 2
+      },
+      "src/main/java/de/fhlintstone/fhir/dependencies/DependencyGraph.java": {
+        "executable": 122,
+        "dev": 91,
+        "ouedraogo": 109,
+        "ktester": 102,
+        "testpilot": 57
+      },
+      "src/main/java/de/fhlintstone/fhir/dependencies/DependencyGraphBuilder.java": {
+        "executable": 102,
+        "dev": 0,
+        "ouedraogo": 40,
+        "ktester": 0,
+        "testpilot": 29
+      },
+      "src/main/java/de/fhlintstone/fhir/dependencies/DependencyNode.java": {
+        "executable": 3,
+        "dev": 0,
+        "ouedraogo": 3,
+        "ktester": 3,
+        "testpilot": 2
+      },
+      "src/main/java/de/fhlintstone/fhir/elements/ElementTree.java": {
+        "executable": 49,
+        "dev": 47,
+        "ouedraogo": 49,
+        "ktester": 33,
+        "testpilot": 28
+      },
+      "src/main/java/de/fhlintstone/fhir/elements/ElementTreeBuilder.java": {
+        "executable": 258,
+        "dev": 26,
+        "ouedraogo": 230,
+        "ktester": 25,
+        "testpilot": 0
+      },
+      "src/main/java/de/fhlintstone/fhir/elements/ElementTreeIterator.java": {
+        "executable": 10,
+        "dev": 9,
+        "ouedraogo": 10,
+        "ktester": 10,
+        "testpilot": 10
+      },
+      "src/main/java/de/fhlintstone/fhir/elements/ElementTreeNode.java": {
+        "executable": 59,
+        "dev": 47,
+        "ouedraogo": 50,
+        "ktester": 50,
+        "testpilot": 49
+      },
+      "src/main/java/de/fhlintstone/generator/GeneratedTypeNameRegistry.java": {
+        "executable": 74,
+        "dev": 70,
+        "ouedraogo": 22,
+        "ktester": 65,
+        "testpilot": 24
+      },
+      "src/main/java/de/fhlintstone/generator/structuredefinition/StructureDefinitionGenerator.java": {
+        "executable": 223,
+        "dev": 208,
+        "ouedraogo": 0,
+        "ktester": 48,
+        "testpilot": 9
+      },
+      "src/main/java/de/fhlintstone/generator/structuredefinition/code/ClassAttribute.java": {
+        "executable": 3,
+        "dev": 2,
+        "ouedraogo": 0,
+        "ktester": 3,
+        "testpilot": 3
+      },
+      "src/main/java/de/fhlintstone/generator/structuredefinition/code/ClassAttributeAnnotation.java": {
+        "executable": 1,
+        "dev": 0,
+        "ouedraogo": 1,
+        "ktester": 0,
+        "testpilot": 1
+      },
+      "src/main/java/de/fhlintstone/generator/structuredefinition/code/ClassData.java": {
+        "executable": 6,
+        "dev": 6,
+        "ouedraogo": 6,
+        "ktester": 6,
+        "testpilot": 6
+      },
+      "src/main/java/de/fhlintstone/generator/structuredefinition/code/CodeEmitter.java": {
+        "executable": 1180,
+        "dev": 744,
+        "ouedraogo": 260,
+        "ktester": 0,
+        "testpilot": 0
+      },
+      "src/main/java/de/fhlintstone/generator/structuredefinition/code/TopLevelClass.java": {
+        "executable": 3,
+        "dev": 3,
+        "ouedraogo": 3,
+        "ktester": 3,
+        "testpilot": 3
+      },
+      "src/main/java/de/fhlintstone/generator/structuredefinition/intermediate/TypeAttribute.java": {
+        "executable": 1,
+        "dev": 0,
+        "ouedraogo": 1,
+        "ktester": 1,
+        "testpilot": 1
+      },
+      "src/main/java/de/fhlintstone/generator/structuredefinition/intermediate/TypeFixedValue.java": {
+        "executable": 8,
+        "dev": 0,
+        "ouedraogo": 8,
+        "ktester": 8,
+        "testpilot": 8
+      },
+      "src/main/java/de/fhlintstone/generator/structuredefinition/intermediate/TypeInformation.java": {
+        "executable": 9,
+        "dev": 1,
+        "ouedraogo": 9,
+        "ktester": 9,
+        "testpilot": 9
+      },
+      "src/main/java/de/fhlintstone/generator/structuredefinition/intermediate/TypeInformationBuilder.java": {
+        "executable": 577,
+        "dev": 194,
+        "ouedraogo": 142,
+        "ktester": 0,
+        "testpilot": 23
+      },
+      "src/main/java/de/fhlintstone/generator/valueset/CodeEmitter.java": {
+        "executable": 165,
+        "dev": 0,
+        "ouedraogo": 3,
+        "ktester": 0,
+        "testpilot": 5
+      },
+      "src/main/java/de/fhlintstone/generator/valueset/ConstantGenerator.java": {
+        "executable": 140,
+        "dev": 114,
+        "ouedraogo": 139,
+        "ktester": 43,
+        "testpilot": 13
+      },
+      "src/main/java/de/fhlintstone/generator/valueset/EnumConstant.java": {
+        "executable": 6,
+        "dev": 6,
+        "ouedraogo": 6,
+        "ktester": 6,
+        "testpilot": 6
+      },
+      "src/main/java/de/fhlintstone/generator/valueset/FilterCalculator.java": {
+        "executable": 228,
+        "dev": 215,
+        "ouedraogo": 223,
+        "ktester": 0,
+        "testpilot": 12
+      },
+      "src/main/java/de/fhlintstone/generator/valueset/ValueSetGenerator.java": {
+        "executable": 45,
+        "dev": 44,
+        "ouedraogo": 14,
+        "ktester": 0,
+        "testpilot": 15
+      },
+      "src/main/java/de/fhlintstone/packages/AmbiguousResourceURIException.java": {
+        "executable": 4,
+        "dev": 0,
+        "ouedraogo": 4,
+        "ktester": 4,
+        "testpilot": 4
+      },
+      "src/main/java/de/fhlintstone/packages/PackageRegistry.java": {
+        "executable": 202,
+        "dev": 0,
+        "ouedraogo": 135,
+        "ktester": 68,
+        "testpilot": 56
+      },
+      "src/main/java/de/fhlintstone/process/ContextProvider.java": {
+        "executable": 40,
+        "dev": 20,
+        "ouedraogo": 40,
+        "ktester": 39,
+        "testpilot": 33
+      },
+      "src/main/java/de/fhlintstone/process/Processor.java": {
+        "executable": 157,
+        "dev": 120,
+        "ouedraogo": 32,
+        "ktester": 0,
+        "testpilot": 15
+      },
+      "src/main/java/de/fhlintstone/process/config/ProcessConfiguration.java": {
+        "executable": 5,
+        "dev": 5,
+        "ouedraogo": 5,
+        "ktester": 5,
+        "testpilot": 5
+      },
+      "src/main/java/de/fhlintstone/utilities/StringUtilities.java": {
+        "executable": 19,
+        "dev": 19,
+        "ouedraogo": 19,
+        "ktester": 19,
+        "testpilot": 19
+      }
+    }
+  },
+  "pushed": false,
+  "selection": "affected",
+  "selection_totals": {
+    "dev": {
+      "executed": 21819,
+      "carried": 27713
+    },
+    "ouedraogo": {
+      "executed": 569570,
+      "carried": 141995
+    },
+    "ktester": {
+      "executed": 459391,
+      "carried": 0
+    },
+    "testpilot": {
+      "executed": 129057,
+      "carried": 38144
+    }
+  },
+  "selection_anchor": {
+    "dev": {
+      "executed": 812,
+      "carried": 0
+    },
+    "ouedraogo": {
+      "executed": 11665,
+      "carried": 0
+    },
+    "ktester": {
+      "executed": 7531,
+      "carried": 0
+    },
+    "testpilot": {
+      "executed": 2741,
+      "carried": 0
+    }
+  },
+  "execution": "batch",
+  "coverage_scope": "production",
+  "ignored_settings": [
+    "survival.flaky_rerun",
+    "survival.environment_errors"
+  ],
+  "dev_unmapped_excluded": 0,
+  "notes": [
+    "Batch execution measures production line coverage. Flaky and environment reruns are ignored for batch measurements."
+  ],
+  "dev_build_discovery": {
+    "command": [
+      "mvn",
+      "-o",
+      "test",
+      "-Dmaven.test.failure.ignore=true",
+      "-pl",
+      "fhlintstone-core",
+      "-am"
+    ],
+    "cwd": "/repo/experiments/commit-survival/work/checkouts/0",
+    "exit_code": 0,
+    "timeout": false,
+    "seconds": 26.216,
+    "log": "results/dev-build-test-phase.log",
+    "input_sha256": "aa703664a719209edfd49ec571bd096576af5af2ab2a398b97761cbe6b0aa645",
+    "sha": "ff55a16931f28c8e34aa96a09ffaea28c23bb745",
+    "complete": true,
+    "counts": {
+      "run": 1982,
+      "failed": 0,
+      "skipped": 2,
+      "methods_run": 812,
+      "excluded": 65,
+      "unmapped": 0
+    },
+    "excluded_by_reason": {
+      "disabled": 3,
+      "not-reported-by-build": 62
+    },
+    "inherited_methods_run": 0,
+    "unmapped_by_reason": {},
+    "reason_basis": "Skipped reports and literal module Surefire configuration/source annotations; otherwise not-reported-by-build"
+  }
+}

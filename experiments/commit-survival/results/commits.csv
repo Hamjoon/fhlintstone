@@ -1,0 +1,81 @@
+index,sha,date,subject,changes-src-main,changes-pom
+1,c7e01642062e0c980deb2ecb8bdb2a8af9543697,2025-07-21T17:19:48+02:00,[maven-release-plugin] prepare for next development iteration,no,yes
+2,4c7957420ce7d69cab1053e5abb668c0ddff7b9f,2025-07-25T16:29:09+02:00,ADR01: Configuration File Format (#191),no,no
+3,5c15e188eda11a88dc1ee286746907a809444608,2025-08-20T09:42:37+02:00,update maven central information (#195),no,no
+4,3fbafcd38c47fe29bbad649435cfebbe4d660c1a,2025-08-20T14:40:56+02:00,feature/#157-fix-warnings (#194),yes,no
+5,3380db6fd798cb83f7482b85787d166c0307c882,2025-08-21T10:20:08+02:00,Allow versioned Structure Definition URL (#193),yes,no
+6,4fe6dbf5129d57cf97ad1bc00c1fa1faab12f703,2025-08-27T09:11:11+02:00,Documentation of the new `useVersion` feature and usage of lombok experimental feature `@Accessors` (#196),no,no
+7,a4f2b4d95c21343341fb64b6d87367ea5f0978f4,2025-08-28T16:47:24+02:00,Fixed values and patterns for complex types (#197),yes,no
+8,4243cc02e5b99151444aaa942e3b1e0a82e98933,2025-09-04T14:04:34+02:00,support for parameterized supertypes of nested classes (part 1) (#199),yes,no
+9,4f3e71d50d753613fa156df3e9ce5820b6e88433,2025-09-04T15:49:14+02:00,pushed dependency graph iteration from Processor out to individual generators (#203),yes,no
+10,e7ec25c3b6ccaf0aca5ce5795a23379dc631d0a5,2025-09-05T13:49:21+02:00,"Remove superflous ""use"" in Javadoc (#207)",yes,no
+11,17005aa90cf12d97e0bdeb2bb7c440a50f7ec459,2025-09-08T09:42:56+02:00,moved model conversion to separate class (#204),yes,no
+12,f9fa84535ceeb32294a13346000d7dc49386e2a8,2025-09-08T10:44:42+02:00,Handling ElementTree BaseRelationship for slice children of anonymous types (#206),yes,no
+13,83c0c70e2392b57bed111e66ff638e5f64b928e3,2025-09-12T14:51:52+02:00,moved determination of attribute name to TypeInformationConverter (#208),yes,no
+14,0b2a518d7db25f2779399db85b7a350c99629cf3,2025-09-16T10:41:32+02:00,moved determination of attribute type to TypeInformationConverter (#209),yes,no
+15,b2b6f98f34ced402736689c8e3fdc1d2dc0d1901,2025-09-16T12:00:55+02:00,moved determination of type name to TypeInformationConverter (#211),yes,no
+16,fd4f0dae47d196596a37f41127e812c4bab4e8e1,2025-09-16T13:08:14+02:00,moved parent type determination to TypeInformationConverter (#212),yes,no
+17,cb464c7fbafcab4dbb596cc49d491fa3a2859d2f,2025-09-17T09:39:48+02:00,split FHIR type determination (#213),yes,no
+18,818e930a0683af5ec38150bc470e894e3a5fdcdd,2025-09-17T11:26:05+02:00,Move fixed value type determination (#214),yes,no
+19,f4b9aa207f6186fa13b53aa9da97084127696141,2025-09-18T11:13:02+02:00,decouple ElementTreeBuilder from IMappedType (#215),yes,no
+20,aa50ed2efbe6c60d3cec6f041dde6d227e770fc0,2025-09-18T14:20:33+02:00,simplify IMappedType (#216),yes,no
+21,102408a57e8cc690e65d21e1e5346b8ff3e8acbb,2025-09-19T10:36:34+02:00,encapsulate codes and canonical URIs in type references (#217),yes,no
+22,3b48bbd66b22c0f473579a9f01f8eb65a9897598,2025-09-19T12:56:50+02:00,fixes handling of canonical URLs with versions (#220),yes,no
+23,ade46507e2d45a4cf4d01e2774123a94703f015e,2025-09-25T09:24:41+02:00,improve recording and reporting of ambiguous resource source packages (#222),yes,no
+24,82b59c2267f8fc8b61c9953d227838f8d516c9d5,2025-09-25T09:27:09+02:00,split and isolate type mapping (#221),yes,no
+25,5d857e5fe417e9e626e9eedce571142a16a769a0,2025-10-02T08:52:29+02:00,add supertype mapping (#224),yes,no
+26,a49cce303e4aab702e857afa394d01277c3dbde0,2025-10-02T11:39:02+02:00,add constructors to code generation (#225),yes,no
+27,fa7abbc90d7a8311892c9213ccf5c57f3d025ed3,2025-10-06T20:11:43+02:00,added constructor determination to IFrameworkTypeLocator (#226),yes,no
+28,898e50d9f8dd0760878137315f555a6453d6d895,2025-10-07T18:58:11+02:00,complete generation of subclasses of parameterized classes (#229),yes,no
+29,ba57a5fbe78f14f68bb548423d75022f168adf25,2025-10-07T19:44:41+02:00,feature/223-graceful-handling-ambigious-resources (#227),yes,yes
+30,14775ebc3b814708bd5eb555e0fe4a3240fb5366,2025-10-13T08:44:04+02:00,re-work ITypeInformation references (#232),yes,no
+31,3eeabf0456b8d8c19b7c1d59029787b82ca92921,2025-10-14T10:25:26+02:00,Fix handling of multiple extensions under an element with same url (#231),yes,no
+32,7d0d99911e933a7da76ae68c38a330413bda08a8,2025-10-15T10:16:34+02:00,replace obsolete method (#234),yes,no
+33,b9079d72963da2b84826a71fe1be26db34ffe978,2025-10-15T13:17:55+02:00,reduce build log output (#235),yes,yes
+34,141eef9a110c1c1a6cd679be09f1de577d75a585,2025-10-17T09:56:37+02:00,add base TypeInformation links (#236),yes,no
+35,8e1255130d097809aaa71bd12dbae5a3e03b0602,2025-10-21T08:56:33+02:00,type mapping additions (#237),yes,no
+36,effb9373f291bbf7f6acb8aa9a9914b6b5c873fd,2025-10-22T18:31:39+02:00,added and integrated ITypeInformationStore (#238),yes,no
+37,3f4a9b4d646a47104491aa65426d152591f75e7e,2025-10-23T13:49:11+02:00,complete supertype determination (#239),yes,no
+38,c40a803aa49d0df3cccc4f1042711dd0b4f5ec20,2025-10-23T14:07:11+02:00,configured default tag name format for release process (#243),no,no
+39,1ade867780b3fa906556658e763bc532fafa7284,2025-10-23T14:33:11+02:00,dependency updates for 0.2.0 (#241),no,no
+40,7c3a47092c89270b2a1a7042b2a012986ead5d71,2025-10-23T15:06:58+02:00,tagged tests and documented tagging (#242),no,no
+41,b882c542ffcca347e27065c3ea708c6320a3eac0,2025-10-24T13:20:06+02:00,added changelog and documented best practices (#244),no,no
+42,418620e333fc6a9c76276d54fec0f6786a819874,2025-10-24T13:37:12+02:00,[maven-release-plugin] prepare release release/0.2.0,no,yes
+43,069eb60da13687184068f1131fec9041b53410f3,2025-10-24T13:37:20+02:00,[maven-release-plugin] prepare for next development iteration,no,yes
+44,b3579891bf52cab938c09df7e37dfc88542c3383,2026-02-20T13:30:47+01:00,added ADR proposal for YAML library selection (#246),no,no
+45,74432c3afb1f26d1ce8e5f4bf41707a42fc7da0f,2026-03-12T11:57:35+01:00,status update of ADR02 (#247),no,no
+46,085c2fb1ebded9e665b839f08217b7cdef424cd8,2026-03-26T15:58:26+01:00,Introduce fixed value generation for extension slices (#249),yes,no
+47,2c8a9c95e74d9007317d52ba3602f3db4237342c,2026-04-14T12:00:32+02:00,Fix: Escaping whitespaces in ValueSet codes for constant names (#250),yes,no
+48,6d3dd4b325d02d59840eb831eaa4314c4ec8dc89,2026-07-09T09:30:47+02:00,updated all dependencies except javapoet and equalsverifier (#252),no,no
+49,36772ea390a443f93b5c90d5f1e58386246759c4,2026-07-14T17:12:09+02:00,Added functionality to generate Codings with version in ValueSet enums (#254),yes,no
+50,25e3b84f5a7bb64a9b22d4e66d107044a37f3c54,2026-07-20T13:30:38+02:00,Fix: do not traverse down the element tree for fixed value generation on extensions (#256),yes,no
+51,02066d0ceb3dbc1e9187fefcdc9b0c40de76d3ec,2026-07-20T13:56:26+02:00,documentation updates for release 0.2.1 (#257),no,no
+52,535bf6c971b706ea9036e03a2739c4b09aeb24d5,2026-07-20T15:01:36+02:00,[maven-release-plugin] prepare release release/0.2.1,no,yes
+53,a17cfad7385855a29047b20ced41edfdd208f003,2026-07-20T15:01:55+02:00,[maven-release-plugin] prepare for next development iteration,no,yes
+54,240cef20109b80315def5cbb393234beae9b74f4,2026-08-25T12:39:07+02:00,proposal for ADR03: architecture of configuration handling (#248),no,no
+55,c54ce160db9e0f9d47c513668ddd31204315b68e,2026-08-25T12:56:48+02:00,"updated javapoet to 0.19.0, re-generated demo code (#260)",no,no
+56,7df550ebff9058c0fb23061b41a144810fbdc345,2026-08-26T16:45:16+02:00,added ADR04 after YAML spike (#262),no,no
+57,097f1d81d816c9828973d1f6a43405bb0caf976f,2026-08-27T17:10:31+02:00,add JaCoCo-based coverage reporting (#265),no,yes
+58,8969c5a3958913cf16957ba2cbbf88b835db22e6,2026-08-28T11:19:26+02:00,implementation of new configuration API (#266),no,no
+59,166e636ccb20c5b8ccbf7e8dcac6913ae37d5fb7,2026-08-31T10:47:15+02:00,adapted existing core configuration to cover new API for transition (#267),yes,yes
+60,86f0d830e9108292730eccad372ba551971e0bd0,2026-08-31T12:27:40+02:00,migrate core consumers onto `config.api` (#268),yes,no
+61,a03f98d4923c993273541ea05bece81d81ba9f2d,2026-08-31T15:35:46+02:00,added ADR05 after logging spike (#263),no,no
+62,f9b365eea561c41ae606573fb0453dfec1de1402,2026-09-02T10:07:25+02:00,added YAML implementation for global settings (#269),no,no
+63,9ed967af6b9ebf058e0aea890035d419926fa5c0,2026-09-03T08:21:01+02:00,added YAML implementation for FHIR source packages (#270),no,no
+64,823d16d5ef80f8064077c27d4824073571d0d0a6,2026-09-03T14:58:06+02:00,"added YAML implementation for ValueSets, cleaning up the canonicalURI attribute naming (#271)",no,no
+65,3faff5bba0246d5c7150a1c86328b638a5f8cfba,2026-09-04T12:10:09+02:00,added YAML implementation for StructureDefinitions (#272),no,no
+66,1340ea9c029bc73891c2a133b2f2628cd0f8176c,2026-09-07T08:25:29+02:00,added logging configuration (#273),no,no
+67,e65a43791636b46c981a52d7e5c15c76b00450ac,2026-09-07T13:52:55+02:00,implemented and documented YAML support of CLI (#274),no,no
+68,1f2d2a3a82063d9eb4ac47b90e36f48049602ddd,2026-09-08T11:29:31+02:00,implemented and documented YAML support of Maven plugin (#275),no,no
+69,1510fe6bc1f8edc87830e41da17c106d4c69790e,2026-09-10T08:26:59+02:00,cleanup of new configuration implementation (#276),yes,no
+70,8801b17fe25e9606c248921e32e5da0133fe2a41,2026-09-11T17:23:04+02:00,ADR for build tooling (Maven/Gradle) strategy (#277),no,no
+71,bb1f087ba70712527bd20e3101e94a4871fefd0b,2026-12-20T18:24:35+01:00,added build workflow for PR/MR verification (#281),no,no
+72,295b9ce391c849101024fdba6c75a0bfc50ea251,2026-12-20T19:24:23+01:00,fixed system test that fails in CI/CD (#283),no,no
+73,677cdc26591d4196b41c31b548e200c25615bfe6,2026-12-20T20:48:30+01:00,dependency updates (#284),no,no
+74,8adff378578d00aaedb7f6e7ef8f156f7cab0b08,2026-12-20T21:30:11+01:00,updated changelog (#285),no,no
+75,d47338d00b75fb4e82ec5a54f72e265d793e5bea,2026-12-20T21:46:40+01:00,[maven-release-plugin] prepare release release/0.3.0,no,yes
+76,f4419dd5f8a1a50592c24069fe3e1090b8430134,2026-12-20T21:46:54+01:00,[maven-release-plugin] prepare for next development iteration,no,yes
+77,da20cc5347a961830992693a816274a821aa2d72,2026-12-20T22:05:12+01:00,[maven-release-plugin] rollback the release of release/0.3.0,no,yes
+78,99f7bd2a3ad78fca1823a021be6f254a42aeec1c,2026-12-20T22:08:35+01:00,updated publishing plugin (#286),no,no
+79,6d97730fed415a3dbad9040c18e4ddbf037ad099,2026-12-20T22:17:49+01:00,[maven-release-plugin] prepare release release/0.3.0,no,yes
+80,de0fa5ffadd317e1815b3fe43ad144689f52e00c,2026-12-20T22:18:05+01:00,[maven-release-plugin] prepare for next development iteration,no,yes

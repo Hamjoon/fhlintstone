@@ -1,0 +1,142 @@
+package de.fhlintstone.accessors.model;
+
+import de.fhlintstone.accessors.IAccessor;
+import de.fhlintstone.accessors.IAccessorCache;
+import org.hl7.fhir.r4.model.Patient;
+import org.hl7.fhir.r4.model.Resource;
+import org.junit.Test;
+
+import java.util.Optional;
+
+import static org.junit.Assert.*;
+
+public class ResourceAccessorR4Test {
+
+    /** -----------------------------------------------------------------------
+     *  Helper: a very small stub implementation of IAccessorCache that does
+     *  nothing – the cache is not used by the methods we are testing.
+     * ------------------------------------------------------------------------ */
+    private static class DummyCache implements IAccessorCache {
+        @Override
+        public IAccessor getAccessor(Object modelObject) {
+            return null;
+        }
+
+        @Override
+        public <T extends IAccessor> T getAccessor(Object modelObject, Class<T> accessorType) {
+            return null;
+        }
+    }
+
+    private static final IAccessorCache DUMMY_CACHE = new DummyCache();
+
+    /** -----------------------------------------------------------------------
+     *  1️⃣  Basic happy‑path test – a Resource that already has an id should
+     *      return an Optional containing that id.
+     * ------------------------------------------------------------------------ */
+    @Test
+    public void testGetId_WhenIdIsPresent_ReturnsId() {
+        // arrange
+        Patient patient = new Patient();
+        patient.setId("patient-123");
+        ResourceAccessorR4 accessor = new ResourceAccessorR4(DUMMY_CACHE, patient);
+
+        // act
+        Optional<String> result = accessor.getId();
+
+        // assert
+        assertTrue("Expected id to be present", result.isPresent());
+        assertEquals("patient-123", result.get());
+    }
+
+    /** -----------------------------------------------------------------------
+     *  2️⃣  Edge case – a freshly created Resource has no id; getId() must
+     *      return Optional.empty().
+     * ------------------------------------------------------------------------ */
+    @Test
+    public void testGetId_WhenIdIsAbsent_ReturnsEmptyOptional() {
+        // arrange
+        Patient patient = new Patient();               // no id set
+        ResourceAccessorR4 accessor = new ResourceAccessorR4(DUMMY_CACHE, patient);
+
+        // act
+        Optional<String> result = accessor.getId();
+
+        // assert
+        assertFalse("Expected id to be absent", result.isPresent());
+    }
+
+    /** -----------------------------------------------------------------------
+     *  3️⃣  Edge case – id is an empty string.  HAPI‑FHIR treats an empty
+     *      string as “no id”, therefore hasId() returns false and the
+     *      accessor should still return Optional.empty().
+     * ------------------------------------------------------------------------ */
+    @Test
+    public void testGetId_WhenIdIsEmptyString_ReturnsEmptyOptional() {
+        // arrange
+        Patient patient = new Patient();
+        patient.setId("");                              // explicitly empty
+        ResourceAccessorR4 accessor = new ResourceAccessorR4(DUMMY_CACHE, patient);
+
+        // act
+        Optional<String> result = accessor.getId();
+
+        // assert
+        assertFalse("Empty string should be treated as no id", result.isPresent());
+    }
+
+    /** -----------------------------------------------------------------------
+     *  4️⃣  Edge case – the accessor cache supplied to the constructor is null.
+     *      The current implementation does not dereference the cache, so the
+     *      object should be created successfully and behaviour of getId()
+     *      remains unchanged.
+     * ------------------------------------------------------------------------ */
+    @Test
+    public void testConstructor_WithNullCache_AllowsOperation() {
+        // arrange
+        Patient patient = new Patient();
+        patient.setId("null-cache-test");
+        ResourceAccessorR4 accessor = new ResourceAccessorR4(null, patient);
+
+        // act
+        Optional<String> result = accessor.getId();
+
+        // assert
+        assertTrue(result.isPresent());
+        assertEquals("null-cache-test", result.get());
+    }
+
+    /** -----------------------------------------------------------------------
+     *  5️⃣  Error scenario – passing a null Resource to the constructor must
+     *      raise a NullPointerException (the super‑class expects a non‑null Base).
+     * ------------------------------------------------------------------------ */
+    @Test(expected = NullPointerException.class)
+    public void testConstructor_WithNullResource_ThrowsNPE() {
+        // act
+        new ResourceAccessorR4(DUMMY_CACHE, null);
+        // exception expected
+    }
+
+    /** -----------------------------------------------------------------------
+     *  6️⃣  Additional sanity test – verify that the private getter generated by
+     *      Lombok (getResource()) indeed returns the same instance that was
+     *      supplied to the constructor.  This uses reflection because the
+     *      method is private.
+     * ------------------------------------------------------------------------ */
+    @Test
+    public void testPrivateResourceGetter_ReturnsSameInstance() throws Exception {
+        // arrange
+        Patient patient = new Patient();
+        patient.setId("reflect-test");
+        ResourceAccessorR4 accessor = new ResourceAccessorR4(DUMMY_CACHE, patient);
+
+        // act
+        java.lang.reflect.Method getter = ResourceAccessorR4.class
+                .getDeclaredMethod("getResource");
+        getter.setAccessible(true);
+        Resource retrieved = (Resource) getter.invoke(accessor);
+
+        // assert
+        assertSame("The private getter should return the original resource", patient, retrieved);
+    }
+}

@@ -1,0 +1,70 @@
+name: fhlintstone-ouedraogo-gpt-oss-120b
+project:
+  repo: /opt/experiment/experiment-projects/fhlintstone
+  language: java
+  build: maven
+  module: "fhlintstone-core"
+  test_framework: auto
+anchor: ff55a16931f28c8e34aa96a09ffaea28c23bb745   # tag release/0.1.0, 2025-07-21
+range:
+  branch: origin/master
+  end: de0fa5ffadd317e1815b3fe43ad144689f52e00c   # origin/master on 2026-12-20: 80 first-parent commits after t
+  mode: first-parent
+  limit: 1        # generation comparison: t and one later commit are enough
+  skip_untouched: main-sources
+scope:
+  rule: all-eligible              # every production class of fhlintstone-core with at least one target method at t
+  rank_by: method-count
+  min_methods: 1
+  exclude_accessor_heavy: false
+  max_dev_scope: 100000           # ignored by all-eligible
+dev:
+  discovery: build
+  unmapped: exclude
+  stable_runs: 1
+  groups:
+    - name: dev
+      denominator: project
+model:
+  provider: openrouter
+  name: openai/gpt-oss-120b
+  env_file: /opt/experiment/setup/model.env
+  env_key: OPENROUTER_API_KEY
+generators:
+  - name: ouedraogo
+    display: Ouédraogo
+    method: ouedraogo
+    impl: native
+    params: {prompts: [ZSL, FSL, CoT, ToT, GToT], temperature: 0.7, max_tokens: 65536, workers: 8}
+    rounds: {max: 1}
+    context:
+      dependency_signatures: {enabled: true, max_types: 200, max_lines: 5000}
+    prompt:
+      api_constraint: true
+      import_hints: true
+    postprocess:
+      import_repair: {enabled: true, passes: 2}
+population:
+  dedup: exact-body
+  matching: none      # every counted test is measured; a sample of Dev's size is computed from the per-test records afterwards
+survival:
+  execution: batch
+  selection: affected
+  definition: per-commit-fixed-denominator
+  flaky_rerun: 1
+  build_fail: carry-over
+coverage:
+  changed_line: true
+  at_anchor: true
+  groups: executed
+runner:
+  docker:
+    image: survival-java:21-maven3.10.3   # Maven 3.10.3: the project's enforcer rule asks for it from commit 677cdc2 on
+    m2_volume: survival-m2-fhlintstone    # own Maven cache
+    mounts:
+      /opt/experiment/experiment-projects/fhlintstone: /repo
+    env_file: /opt/experiment/setup/fhlintstone-runner.env
+  javac_mode: subprocess
+  workers: {build: 8, survive: 16, cover: 16}   # shared lab server (64 cores)
+  timeouts: {build: 1800, compile: 300, test_class: 120}
+  jvm: {launcher: 1g, javac: 512m, jacoco: 2g}
